@@ -79,3 +79,9 @@ python tests/rc_studio.py
 ```
 
 若只有默认合辑，可只传 out/all.html。浏览器测试验证行为，不能推算人眼流畅度或真实掌握率。
+
+## 版式与标题
+
+页面的 title 用于目录，heading 可单独写屏幕上的问题，phase 可写短小的阶段提示。省略后两项时保留原有标题行为。参考 [排版方法](layout.md) 和 examples/course.py。内置的 opening、proof、practice 与 data-lab 布局只服务于对应任务，复制时保留子元素层级。自行设计实验时可直接用 data-lab 挂载模型，移除 grid 类并自行排版。给窄屏重新编排的控件还要检查键盘焦点顺序。
+
+运行 `python tests/layout.py out/all.html` 验证示例首屏，也可以同时传入多个构建版本。

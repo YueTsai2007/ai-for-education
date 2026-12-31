@@ -122,6 +122,8 @@ if (window.Reveal) {
 }
 for (const b of all("[data-feedback]"))
   b.onclick = () => {
+    for (const option of b.parentElement.querySelectorAll("[data-feedback]"))
+      option.setAttribute("aria-pressed", String(option === b));
     b.parentElement.querySelector("[role=status]").textContent =
       b.dataset.feedback;
   };

@@ -749,6 +749,48 @@
         transition: none !important;
       }
     }
+    /* Keep the circuit, active controls and their readings together. */
+    main {max-width:1440px}
+    #lesson button:not(#lensText button) {border-radius:6px}
+    header {padding-bottom:.5em;border-bottom:1px solid var(--rule);margin-bottom:1.2em}
+    #action {margin-left:auto}
+    #title {text-wrap:balance;letter-spacing:0;font-size:clamp(30px,2.85vw,48px)}
+    #guide {color:#394c5b;line-height:1.7}
+    #stage figcaption {border-top:1px solid var(--rule);color:#253746}
+    #toggle,#yawL,#yawR {color:var(--blue)}
+    #readings {font-size:1.06em}
+    #controls {padding:.4em .6em;background:#f5f8fb;border-radius:8px;max-width:990px;margin:.5em auto}
+    #nav {gap:6px}
+    #nav button {border-radius:6px;min-width:44px}
+    #next:enabled {color:white;background:var(--blue)}
+    #observation {color:var(--ink);font-weight:500;line-height:1.75;max-width:44em}
+    .tile {border-radius:5px}
+    @media(min-width:901px) {
+      #lesson[data-mode="1"] #stage {grid-template-columns:1fr .83fr 1.17fr}
+      #lesson[data-mode="1"] #lensText {margin:.5em 0}
+      #lesson[data-mode="1"] #guide {margin-bottom:1.3em}
+      #lesson[data-mode="1"] #wireFig svg {max-height:32vh}
+      #lesson[data-mode="1"] #plates {max-height:32vh}
+      #lesson[data-mode="1"] #plot {max-height:32vh}
+      #lesson[data-mode="3"] #controls {width:100%}
+    }
+    @media(max-width:590px) {
+      #lesson[data-mode="1"] {display:flex;flex-direction:column}
+      #lesson[data-mode="1"] #stage {display:contents}
+      #lesson[data-mode="1"] figure {width:100%}
+      #lesson[data-mode="1"] #fieldFig {order:2}
+      #lesson[data-mode="1"] #lensText {order:3}
+      #lesson[data-mode="1"] #labNote {order:4}
+      #lesson[data-mode="1"] #graphFig {order:1}
+      #lesson[data-mode="1"] #guide {margin-bottom:1em}
+      #lesson[data-mode="1"] #fork {order:1}
+      #lesson #title {font-size:clamp(24px,6vw,32px)}
+      #lesson header {margin-bottom:.9em}
+      #controls {width:100%;padding:.25em}
+      #controls button {padding-inline:6px}
+      #readings {font-size:.98em}
+      #lesson #observation {margin-bottom:1em}
+    }
   </style>
   <main>
     <section id="home">
@@ -1621,8 +1663,10 @@ const Presentation = (() => {
           : dot(x, Y(m.drop), red));
     }
     function plotPosition(e) {
-      const b = $("plot").getBoundingClientRect();
-      return Math.min(1, Math.max(0, (((e.clientX - b.left) * 408) / b.width - 37) / 342));
+      const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+        $("plot").getScreenCTM().inverse(),
+      );
+      return Math.min(1, Math.max(0, (point.x - 37) / 342));
     }
     drag("plot", (e) => {
       if (mode === 4) return;

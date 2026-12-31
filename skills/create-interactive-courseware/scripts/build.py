@@ -36,8 +36,14 @@ def build(source, output, reveal=None):
         f'<a href="#{p["id"]}">{i:02d}　{html.escape(p["title"])}</a>'
         for i, p in enumerate(pages, 1)
     )
+
+    def heading(p):
+        phase = html.escape(p.get("phase", ""))
+        label = f'<div class="phase">{phase}</div>' if phase else ""
+        return label + "<h1>" + html.escape(p.get("heading") or p["title"]) + "</h1>"
+
     body = "".join(
-        f'<section id="{p["id"]}"><article><h1>{html.escape(p["title"])}</h1>{p["body"]}</article></section>'
+        f'<section id="{p["id"]}"><article>{heading(p)}{p["body"]}</article></section>'
         for p in pages
     )
     engine = css = ""

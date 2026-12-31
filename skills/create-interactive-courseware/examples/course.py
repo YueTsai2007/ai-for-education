@@ -1,6 +1,6 @@
 """Generate six standalone mini-lessons or one chaptered anthology."""
 
-import argparse, json, sys
+import argparse, json, sys, math
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -8,6 +8,57 @@ sys.path.insert(0, str(HERE.parent / "scripts"))
 from build import build, read
 
 lessons = []
+
+
+def figure(slug):
+    # Each drawing illustrates one condition used in the argument.
+    captions = {
+        "rc": "沿蓝色箭头绕一圈，看看 5 V 分给了谁。",
+        "bjt": "中频小信号等效图。沿集电极节点找到两条并联支路。",
+        "eigen": "横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？",
+        "fourier": "一秒内，蓝线振荡三次，橙线振荡四次。对齐同一时刻看正负。",
+        "fiber": "浅色为包层。只把纤芯半径从 a 增大到 2a。",
+        "tdlas": "两点到中心等距。比较它们在吸收曲线上的高度。",
+    }
+    caption = captions[slug]
+    if slug in ("rc", "bjt"):
+        svg = read(HERE / (slug + ".svg"))
+    else:
+        blue, red = "#1551bd", "#b3420b"
+        if slug == "eigen":
+            art = "".join(
+                f'<path d="M{x} 18V242" stroke="#e4eaf1"/>' for x in range(50, 471, 40)
+            )
+            art += "".join(
+                f'<path d="M30 {y}H470" stroke="#e4eaf1"/>' for y in range(40, 241, 40)
+            )
+            art += """
+            <path d="M30 200H470M130 18V242" stroke="#77869a"/>
+            <path d="M90 240L307 23" stroke="#67798c" stroke-width="2" stroke-dasharray="5 5"/>
+            <path d="M250 80H370" stroke="#77869a" stroke-dasharray="4 4"/>
+            <path d="M130 200L370 80m-10 14 10-14-17 0" stroke="#b3420b" stroke-width="4" fill="none"/>
+            <path d="M130 200L250 80m-4 17 4-17-17 4" stroke="#1551bd" stroke-width="4" fill="none"/>
+            <text x="208" y="76" fill="#1551bd">x</text><text x="379" y="76" fill="#b3420b">Ax</text>"""
+        elif slug == "fiber":
+            art = ""
+            for x, r, name in [(128, 36, "a"), (372, 72, "2a")]:
+                art += f'<circle cx="{x}" cy="130" r="105" fill="#f1f5fa" stroke="#acbed1"/><circle cx="{x}" cy="130" r="{r}" fill="#c6defe" stroke="{blue}" stroke-width="2"/><circle cx="{x}" cy="130" r="4"/><path d="M{x} 130h{r}m-9 -5 9 5-9 5" stroke="#172d47" fill="none" stroke-width="2"/><text x="{x+r/2}" text-anchor="middle" y="116">{name}</text>'
+        elif slug == "fourier":
+            art = '<path d="M76 72H476M76 188H476M226 14V246" stroke="#96a8be" stroke-dasharray="5 4"/>'
+            for n, y, c in [(3, 72, blue), (4, 188, red)]:
+                pts = " ".join(
+                    f"{76+i},{y-46*math.sin(n*math.tau*i/400):.2f}" for i in range(401)
+                )
+                art += f'<text x="10" y="{y+6}" fill="{c}">{n} Hz</text><polyline points="{pts}" stroke="{c}" stroke-width="3" fill="none"/>'
+        else:
+            pts = " ".join(
+                f"{250+i},{218-184/(1+(i/55)**2):.2f}" for i in range(-215, 216)
+            )
+            art = f'<path d="M35 24V218H470" fill="none" stroke="#8392a3"/><text x="49" y="45">吸收</text><text x="392" y="246">失谐量</text><path d="M250 22V218M195 218V126H305V218" fill="none" stroke="#8a9db1" stroke-dasharray="4 4"/><polyline points="{pts}" stroke="{blue}" stroke-width="3" fill="none"/>'
+            for x, lab in [(195, "−m"), (305, "+m")]:
+                art += f'<circle cx="{x}" cy="126" r="7" fill="{red}"/><text x="{x}" y="246" text-anchor="middle">{lab}</text>'
+        svg = f'<svg viewBox="0 0 500 260" role="img" aria-label="{caption}" font-size="20">{art}</svg>'
+    return f"<figure>{svg}<figcaption>{caption}</figcaption></figure>"
 
 
 def lesson(
@@ -36,38 +87,73 @@ def lesson(
         f'<details data-build><summary>{i+1}　{name}</summary><p class="eq">{eq}</p><p>{why}</p></details>'
         for i, (name, eq, why) in enumerate(steps)
     )
-    intro = f'<div class="grid"><div><p>{question}</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>{prediction}</h2>{choices}<p role="status"></p></div></div>'
-    lab = f"""<div class="grid" data-lab><div><p>{task}</p><div class="fields"></div><small>{scope}</small></div>
-    <div><svg viewBox="0 0 500 260" role="img" aria-label="{title}参数关系图"></svg><output></output>
-    <button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
-    <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select>
-    <button class="save">留作对照</button><button class="reset">重置</button><p class="saved note"></p></div></div>"""
-    practice = f"""<div class="grid"><div><form data-answer="{answer}" data-tolerance="{tol}" data-hint="{hint}">
+    drawing = figure(slug)
+    intro = f'<div class="grid opening"><p>{question}</p>{drawing}<div class="choices"><h2>{prediction}</h2>{choices}<p role="status">选一个判断，看看理由。</p></div></div>'
+    proof = f'<div class="grid proof"><div>{proof}</div>{drawing}</div>'
+    lab = f"""<div class="grid" data-lab><p>{task}</p>
+    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <div class="chart"><svg viewBox="0 0 500 260" role="img" aria-label="{title}参数关系图"></svg><output></output>
+    <p class="saved note"></p></div>
+    <div class="transport"><button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
+    <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select></div>
+    <small>{scope}</small></div>"""
+    practice = f"""<div class="grid practice"><div><h2>算一算</h2><form data-answer="{answer}" data-tolerance="{tol}" data-hint="{hint}">
     <label>{exercise}<br><input required type="number" step="any" aria-label="数值答案"></label>
     <button class="primary">核对结果</button><p role="status"></p></form>
     <details><summary>一点提示</summary>{hint}</details><details><summary>参考解答</summary>{solution}</details></div>
     <div><h2>换个条件</h2><p>{transfer}</p><details><summary>对照自己的解释</summary>{check}</details>
     <p><a href="#{slug}-lab">返回实验验证</a></p></div></div>"""
-    if slug in ("rc", "bjt"):
-        caption = (
-            "接通后的串联回路"
-            if slug == "rc"
-            else "中频小信号模型，rπ 为基极输入电阻。"
-        )
-        proof = f'<div class="grid"><div>{proof}</div><div>{read(HERE/(slug+".svg"))}<small>{caption}</small></div></div>'
     if slug == "bjt":
         practice += """<details><summary>追问 · 保留符号的两步计算</summary>
         <form data-follow="-40" data-factor="3"><p>仍取上述负载，瞬时输入为 +3 mV。</p>
         <label>有符号电压增益 <input type="number" step="any" required></label>
         <label>瞬时输出 / mV <input type="number" step="any" required></label>
         <button class="primary">逐步检查</button><p role="status"></p></form></details>"""
+    proof_title, lab_title, test_title = {
+        "rc": (
+            "从回路电压推到充电曲线",
+            "电阻加倍，多久充到 3.16 V？",
+            "用时间常数预测电压",
+        ),
+        "bjt": (
+            "从集电极电流推到电压增益",
+            "负载越重，输出摆幅越小吗？",
+            "从输入峰值算出输出峰值",
+        ),
+        "eigen": (
+            "用面积判断两个向量是否共线",
+            "拖动向量，让阴影消失",
+            "反向和归零时的特征值",
+        ),
+        "fourier": (
+            "两个正弦波相乘后，哪些项会抵消？",
+            "把试探频率从 3 Hz 调到 4 Hz",
+            "投影为零，信号就不存在吗？",
+        ),
+        "fiber": (
+            "从折射率差推到单模条件",
+            "多粗的纤芯能导引下一组模式？",
+            "缩短波长，还能保持单模吗？",
+        ),
+        "tdlas": (
+            "从吸收线形推到二次谐波",
+            "改变调制深度，跟踪同相分量",
+            "用参考相位解释读数变化",
+        ),
+    }[slug]
     pages = [
-        dict(id=slug + "-" + key, title=name, body=body)
-        for key, name, body in [
-            ("start", title, intro),
-            ("proof", "分步推导 · " + title, proof),
-            ("lab", "动手验证 · " + title, lab),
-            ("test", "独立练习 · " + title, practice),
+        dict(
+            id=slug + "-" + key,
+            title=name,
+            heading=name.split(" · ")[-1],
+            phase=phase,
+            body=body,
+        )
+        for key, name, phase, body in [
+            ("start", title, "01　先做预测", intro),
+            ("proof", "分步推导 · " + proof_title, "02　分步推导", proof),
+            ("lab", "动手验证 · " + lab_title, "03　动手验证", lab),
+            ("test", "独立练习 · " + test_title, "04　独立练习", practice),
         ]
     ]
     lessons.append((slug, pages))
@@ -162,7 +248,7 @@ lesson(
         ),
     ],
     "拖动蓝色向量，让阴影消失。试试反向、压到原点，再判断哪些情况下仍是特征向量。",
-    "蓝色是 x，橙色是 Ax。虚线沿 x 延伸。阴影是两向量张成的平行四边形，面积等于行列式的绝对值。重合时蓝色覆盖橙色。",
+    "蓝箭头 x 沿虚线，橙箭头表示 Ax。两者重合时蓝色在上。阴影平行四边形的面积等于行列式的绝对值。",
     "设 a = −2，x = (3, 0)ᵀ。求对应的特征值。",
     -2,
     0,

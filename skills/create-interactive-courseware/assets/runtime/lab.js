@@ -17,7 +17,9 @@ function lab({
     const label = document.createElement("label"),
       input = document.createElement("input"),
       text = document.createElement("span");
-    label.append(text, input);
+    const valueLabel = document.createElement("b");
+    text.textContent = name;
+    label.append(text, valueLabel, input);
     fields.append(label);
     Object.assign(input, { type: "range", min, max, step, value });
     input.onpointerdown = stop;
@@ -28,14 +30,14 @@ function lab({
       state[i] = val;
       draw();
     };
-    return { input, text, name };
+    return { input, valueLabel, name };
   });
   function draw() {
-    inputs.forEach(({ name, input, text }, i) => {
+    inputs.forEach(({ input, valueLabel }, i) => {
       if (continuous && i === frame)
         input.step = timer !== null ? "any" : controls[i][3];
       input.value = state[i];
-      text.textContent = name + "　" + Number(state[i].toFixed(3));
+      valueLabel.textContent = Number(state[i].toFixed(3));
     });
     const result = render(...state);
     svg.innerHTML = result.scene;
@@ -113,7 +115,7 @@ function lab({
   };
   box.querySelector(".save").onclick = () => {
     baseline =
-      inputs.map((o) => o.text.textContent).join("，") +
+      inputs.map((o) => o.name + " " + o.valueLabel.textContent).join("，") +
       " → " +
       box.querySelector("output").textContent;
     draw();
@@ -180,6 +182,7 @@ function plot(fn, xmax, ymin, ymax, label, marker, second) {
     );
   }
   return (
+    '<path d="M54 32H474M54 80.5H474M54 129H474M54 177.5H474" stroke="#e2e8ef" fill="none"/>' +
     '<g font-size="16" fill="#344357"><path d="M54 25V226H474 M54 ' +
     Y(0) +
     'H474" stroke="#758092" fill="none"/>' +

@@ -2,6 +2,14 @@
 
 首个模块 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 面向交互式自学教材的设计、制作与验收。可以单独用作 Agent Skill，也可以只运行其中的 Python 构建器。当前范围为课件制作。
 
+## 图文排版
+
+[排版方法和参考作品](skills/create-interactive-courseware/references/layout.md) 介绍如何安排中文题干、数学推导、主图、读数和练习反馈。下图是[六课合辑](examples/all.html)第 13 页，先比较同一时刻两条波形的符号，再到第 15 页拖动游标检验预测。
+
+![傅里叶正弦投影预测页](examples/layout-preview.jpg)
+
+[手机实验页预览](examples/mobile-preview.jpg) · [桌面实验页预览](examples/lab-preview.jpg) · [改版前的预测页](examples/layout-before.jpg)
+
 ## 从学习困难选择讲法
 
 [七种讲法、分镜和验收方法](skills/create-interactive-courseware/references/seven-methods.md) 将七项设计参考落实到具体任务。演示时单击正文或空白处推进，← 回退，→ 前进。图形、表单和选择文字保留原有操作。减少动效设置下可直接看终态。
