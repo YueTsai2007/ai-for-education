@@ -46,6 +46,8 @@ const Presentation = (() => {
   }
   function bind({ area, enabled, move }) {
     let down = null;
+    const editingSelector =
+      "input:not([type=button]):not([type=submit]):not([type=reset]):not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,[contenteditable]";
     const selected = () => !window.getSelection()?.isCollapsed;
     const blocked = (e) =>
       e.defaultPrevented ||
@@ -57,9 +59,15 @@ const Presentation = (() => {
     document.addEventListener(
       "pointerdown",
       (e) => {
+        const active = document.activeElement;
+        const blurringField =
+          active &&
+          active.closest(editingSelector) &&
+          !active.contains(e.target);
         down =
           e.isPrimary &&
           e.button === 0 &&
+          !blurringField &&
           !blocked(e) &&
           !selected() &&
           area.contains(e.target)

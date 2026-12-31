@@ -35,6 +35,7 @@ with sync_playwright() as p:
                         if(innerWidth<=600){
                             check(rect('.chart').bottom<=rect('.fields').top,'graph after controls');
                             check(rect('input').bottom<=bottom,'first control below fold');
+                            check(Boolean(s.querySelector('.chart').compareDocumentPosition(s.querySelector('.instruments')) & Node.DOCUMENT_POSITION_FOLLOWING),'DOM order reversed');
                         }
                     }
                 }

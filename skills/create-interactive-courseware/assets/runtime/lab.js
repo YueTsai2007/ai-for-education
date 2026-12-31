@@ -11,7 +11,8 @@ function lab({
     fields = box.querySelector(".fields"),
     svg = box.querySelector("svg");
   let timer = null,
-    baseline = null;
+    baseline = null,
+    baselineState = null;
   const state = controls.map((c) => c[4]);
   const inputs = controls.map(([name, min, max, step, value], i) => {
     const label = document.createElement("label"),
@@ -39,13 +40,14 @@ function lab({
       input.value = state[i];
       valueLabel.textContent = Number(state[i].toFixed(3));
     });
-    const result = render(...state);
+    const result = render(...state, baselineState);
     svg.innerHTML = result.scene;
     box.querySelector("output").textContent = result.readout;
     box.querySelector(".saved").textContent = baseline
       ? "对照组 · " + baseline
       : "";
     box.dataset.values = JSON.stringify(result.values);
+    box.dataset.hasBaseline = baselineState ? "1" : "";
   }
   const play = box.querySelector(".play");
   function stop() {
@@ -114,6 +116,7 @@ function lab({
     move(1);
   };
   box.querySelector(".save").onclick = () => {
+    baselineState = [...state];
     baseline =
       inputs.map((o) => o.name + " " + o.valueLabel.textContent).join("，") +
       " → " +
@@ -124,6 +127,7 @@ function lab({
     stop();
     controls.forEach((c, i) => (state[i] = c[4]));
     baseline = null;
+    baselineState = null;
     draw();
   };
   // Controls and SVG gestures share the same clamping and redraw path.
@@ -166,43 +170,114 @@ function lab({
   document.addEventListener("visibilitychange", stop);
   draw();
 }
-function plot(fn, xmax, ymin, ymax, label, marker, second) {
+function plot(fn, xmax, ymin, ymax, label, marker, second, opts = {}) {
   const X = (x) => 54 + (420 * x) / xmax,
-    Y = (y) => 226 - (194 * (y - ymin)) / (ymax - ymin);
-  function curve(f, color) {
+    Y = (y) => 218 - (184 * (y - ymin)) / (ymax - ymin),
+    fmtTick = (v) => String(Number(v.toFixed(2)));
+  function curve(f, color, width = 3, dash = "") {
     const pts = Array.from({ length: 401 }, (_, i) =>
       [X((xmax * i) / 400), Y(f((xmax * i) / 400))].join(","),
     );
     return (
       '<polyline fill="none" stroke="' +
       color +
-      '" stroke-width="3" points="' +
+      '" stroke-width="' +
+      width +
+      '"' +
+      (dash ? ' stroke-dasharray="' + dash + '"' : "") +
+      ' points="' +
       pts.join(" ") +
       '"/>'
     );
   }
+  const parts = label.split("·").map((s) => s.trim());
+  const yLabel = parts[0] || "";
+  const xLabel = parts.slice(1).join(" · ");
+  let grid = "";
+  let ticks = "";
+  for (let j = 0; j <= 4; j++) {
+    const yVal = ymin + ((ymax - ymin) * j) / 4;
+    const py = Y(yVal);
+    grid += '<path d="M54 ' + py.toFixed(1) + 'H474" stroke="#dde3ea" fill="none"/>';
+    ticks +=
+      '<text x="46" y="' +
+      (py + 4).toFixed(1) +
+      '" text-anchor="end">' +
+      fmtTick(yVal) +
+      "</text>";
+  }
+  for (let j = 0; j <= 4; j++) {
+    const xVal = (xmax * j) / 4;
+    const px = X(xVal);
+    if (j > 0)
+      grid += '<path d="M' + px.toFixed(1) + ' 34V218" stroke="#eef2f6" fill="none"/>';
+    ticks +=
+      '<text x="' +
+      px.toFixed(1) +
+      '" y="236" text-anchor="middle">' +
+      fmtTick(xVal) +
+      "</text>";
+  }
+  const zeroAxis =
+    ymin <= 0 && ymax >= 0
+      ? '<path d="M54 ' + Y(0).toFixed(1) + 'H474" stroke="#64748b" fill="none"/>'
+      : "";
+  let ref = "";
+  if (opts.refY && opts.refY.y >= ymin && opts.refY.y <= ymax) {
+    const ry = Y(opts.refY.y);
+    const rc = opts.refY.color || "#525866";
+    const textY = ry - 6 < 44 ? ry + 15 : ry - 6;
+    ref =
+      '<path d="M54 ' +
+      ry.toFixed(1) +
+      'H474" stroke="' +
+      rc +
+      '" stroke-width="1.3" stroke-dasharray="5 4" fill="none"/>' +
+      (opts.refY.text
+        ? '<text x="470" y="' +
+          textY.toFixed(1) +
+          '" text-anchor="end" font-size="12" fill="' +
+          rc +
+          '">' +
+          opts.refY.text +
+          "</text>"
+        : "");
+  }
+  const ghost = opts.ghost ? curve(opts.ghost, "#64748b", 2.2, "6 4") : "";
+  const ghostPin =
+    opts.ghost && opts.ghostMarker != null
+      ? '<circle r="5" fill="white" stroke="#64748b" stroke-width="2" cx="' +
+        X(opts.ghostMarker).toFixed(1) +
+        '" cy="' +
+        Y(opts.ghost(opts.ghostMarker)).toFixed(1) +
+        '"/>'
+      : "";
   return (
-    '<path d="M54 32H474M54 80.5H474M54 129H474M54 177.5H474" stroke="#e2e8ef" fill="none"/>' +
-    '<g font-size="16" fill="#344357"><path d="M54 25V226H474 M54 ' +
-    Y(0) +
-    'H474" stroke="#758092" fill="none"/>' +
-    '<text x="8" y="40">' +
-    ymax +
-    '</text><text x="6" y="229">' +
-    ymin +
-    '</text><text x="50" y="250">0</text><text x="440" y="250">' +
-    xmax +
-    '</text><text x="64" y="19">' +
-    label +
-    "</text></g>" +
-    (second ? curve(second, "#b3420b") : "") +
-    curve(fn, "#1551bd") +
+    grid +
+    '<path d="M54 28V218H474" stroke="#64748b" fill="none"/>' +
+    zeroAxis +
+    ref +
+    '<g font-size="12.5" fill="#525866">' +
+    ticks +
+    '<text x="54" y="18" font-size="13.5" fill="#111827">' +
+    yLabel +
+    "</text>" +
+    (xLabel
+      ? '<text x="264" y="254" text-anchor="middle" font-size="13" fill="#525866">' +
+        xLabel +
+        "</text>"
+      : "") +
+    "</g>" +
+    ghost +
+    (second ? curve(second, "#c2410c", 2.4, "7 4") : "") +
+    curve(fn, "#175cd3", 3) +
+    ghostPin +
     (marker == null
       ? ""
-      : '<circle r="6" fill="#b3420b" cx="' +
-        X(marker) +
+      : '<circle r="6" fill="#c2410c" stroke="white" stroke-width="2" cx="' +
+        X(marker).toFixed(1) +
         '" cy="' +
-        Y(fn(marker)) +
+        Y(fn(marker)).toFixed(1) +
         '"/>')
   );
 }

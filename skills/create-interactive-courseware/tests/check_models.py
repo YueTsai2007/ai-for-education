@@ -55,6 +55,44 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         form.locator("button").click()
         assert expected in form.locator("[role=status]").inner_text()
     print("4 follow-through branches passed")
+    # Shuffled correct option positions across the six lessons
+    correct_positions = page.evaluate("""()=>{
+      return Array.from(document.querySelectorAll('.choices'), g => {
+        const btns = Array.from(g.querySelectorAll('[data-feedback]'));
+        return btns.findIndex(b => b.dataset.correct === 'true');
+      });
+    }""")
+    assert len(correct_positions) == 6 and len(set(correct_positions)) > 1, correct_positions
+    # Cross-page prediction echo
+    page.evaluate("go(0)")
+    page.locator("#rc-start [data-feedback]").first.click()
+    page.evaluate("go(2)")
+    echo_text = page.locator('#rc-lab [data-echo="rc"]').inner_text()
+    assert page.locator('#rc-lab [data-echo="rc"]').is_visible() and "仍为 5 V" in echo_text, echo_text
+    # Baseline overlay trace on rc-lab
+    page.locator("#rc-lab .save").click()
+    page.locator("#rc-lab input[type=range]").nth(1).evaluate(
+        "s=>{s.value=2;s.dispatchEvent(new Event('input'))}"
+    )
+    assert page.locator("#rc-lab [data-lab]").get_attribute("data-has-baseline") == "1"
+    assert page.locator("#rc-lab svg polyline[stroke-dasharray]").count() >= 1
+    page.locator("#rc-lab .reset").click()
+    # Directional / sign / tiered numeric hints
+    page.evaluate("go(11)")  # eigen-test
+    eform = page.locator("#eigen-test form[data-answer]")
+    eform.locator("input").fill("2")
+    eform.locator("button").click()
+    assert "符号反了" in eform.locator("[role=status]").inner_text()
+    page.evaluate("go(3)")  # rc-test
+    rform = page.locator("#rc-test form[data-answer]")
+    rform.locator("input").fill("2")
+    rform.locator("button").click()
+    assert "偏小" in rform.locator("[role=status]").inner_text()
+    rform.locator("input").fill("10")
+    rform.locator("button").click()
+    msg2 = rform.locator("[role=status]").inner_text()
+    assert "偏大" in msg2 and "进一步提示" in msg2, msg2
+    print("pedagogy checks passed")
     page.close()
     print("10 numerical checks passed")
     bad = Path(tmp) / "broken.html"

@@ -89,7 +89,8 @@ function advance(direction) {
       : blocks.reverse().find((d) => d.open);
   if (next) {
     next.open = direction > 0;
-    if (direction > 0) Presentation.ease(next.querySelector("p"), 1, 9, 230);
+    if (direction > 0)
+      Presentation.ease(next.querySelector(".eq, p"), 1, 9, 230);
     next.scrollIntoView({
       block: "nearest",
       behavior: Presentation.reduced.matches ? "instant" : "smooth",
@@ -98,6 +99,22 @@ function advance(direction) {
   }
   go(index + direction);
 }
+const printClosed = new Set();
+window.addEventListener("beforeprint", () => {
+  printClosed.clear();
+  document.documentElement.dataset.printExpanded = "1";
+  for (const d of all("details")) {
+    if (!d.open) {
+      printClosed.add(d);
+      d.open = true;
+    }
+  }
+});
+window.addEventListener("afterprint", () => {
+  for (const d of printClosed) d.open = false;
+  printClosed.clear();
+  delete document.documentElement.dataset.printExpanded;
+});
 Presentation.bind({
   area: main,
   enabled: () => !reading && toc.hidden,
@@ -120,24 +137,67 @@ if (window.Reveal) {
   });
   deck.initialize().then(route);
 }
-for (const b of all("[data-feedback]"))
+for (const b of all("[data-feedback]")) {
+  if (!b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", "false");
   b.onclick = () => {
-    for (const option of b.parentElement.querySelectorAll("[data-feedback]"))
+    const group = b.parentElement;
+    for (const option of group.querySelectorAll("[data-feedback]"))
       option.setAttribute("aria-pressed", String(option === b));
-    b.parentElement.querySelector("[role=status]").textContent =
-      b.dataset.feedback;
+    const status = group.querySelector("[role=status]");
+    status.textContent = b.dataset.feedback;
+    status.classList.toggle("ok", b.dataset.correct === "true");
+    status.classList.toggle("warn", b.dataset.correct === "false");
+    const topic = group.dataset.topic;
+    if (topic) {
+      const echo = document.querySelector(`[data-echo="${topic}"]`);
+      if (echo) {
+        echo.textContent =
+          "你在第 1 页的预测：「" +
+          b.textContent.trim() +
+          "」— 现在用下方实验验证这一判断。";
+        echo.hidden = false;
+      }
+    }
   };
-for (const f of all("form[data-answer]"))
+}
+for (const f of all("form[data-answer]")) {
+  let tries = 0;
   f.onsubmit = (e) => {
     e.preventDefault();
     const x = f.querySelector("input").valueAsNumber;
-    const ok =
-      Math.abs(x - Number(f.dataset.answer)) <=
-      Number(f.dataset.tolerance || 0) + 1e-10;
-    f.querySelector("[role=status]").textContent = ok
-      ? "正确。再解释一下计算中哪些量保持不变。"
-      : f.dataset.hint;
+    const target = Number(f.dataset.answer);
+    const tol = Number(f.dataset.tolerance || 0);
+    const ok = Math.abs(x - target) <= tol + 1e-10;
+    const status = f.querySelector("[role=status]");
+    status.classList.toggle("ok", ok);
+    status.classList.toggle("warn", !ok);
+    if (ok) {
+      tries = 0;
+      const msg = f.dataset.ok || "正确。再解释一下计算中哪些量保持不变。";
+      status.textContent = msg.startsWith("正确") ? msg : "正确。" + msg;
+      return;
+    }
+    tries += 1;
+    let msg = "";
+    if (
+      f.dataset.sign &&
+      target !== 0 &&
+      Math.abs(x + target) <= Math.max(tol, 1e-6) + 1e-6
+    ) {
+      msg = f.dataset.sign;
+    } else if (x < target && f.dataset.low) {
+      msg = f.dataset.low;
+    } else if (x > target && f.dataset.high) {
+      msg = f.dataset.high;
+    } else {
+      msg = f.dataset.hint || "请核对公式与单位后重试。";
+    }
+    if (tries >= 2 && f.dataset.hint2) {
+      msg = msg + " 进一步提示：" + f.dataset.hint2;
+    }
+    status.textContent = msg;
   };
+}
 
 // Optional two-step linear dependency y = kx. Preserve the original verdict on x.
 for (const form of all("form[data-follow]")) {
@@ -147,16 +207,27 @@ for (const form of all("form[data-follow]")) {
       form.querySelectorAll("input"),
       (i) => i.valueAsNumber,
     );
-    const { follow, factor, tol = "0.000001" } = form.dataset;
+    const {
+      follow,
+      factor,
+      tol = "0.000001",
+      msgBoth = "两步都正确。换个输入幅度，预测输出如何变化。",
+      msgFirst = "第一步正确。检查第二步的增益符号和输入幅值。",
+      msgFollow = "第一步有误，第二步与所填增益一致。请先复查并联电阻。",
+      msgNeither = "先检查第一步的并联电阻和反相符号，再用自己的增益乘输入值。",
+    } = form.dataset;
     const close = (a, b) => Math.abs(a - b) <= Number(tol);
     const first = close(x, Number(follow)),
       method = close(y, x * Number(factor));
-    form.querySelector("[role=status]").textContent = first
+    const status = form.querySelector("[role=status]");
+    status.classList.toggle("ok", first && method);
+    status.classList.toggle("warn", !(first && method));
+    status.textContent = first
       ? method
-        ? "两步都正确。换个输入幅度，预测输出如何变化。"
-        : "第一步正确。检查第二步的增益符号和输入幅值。"
+        ? msgBoth
+        : msgFirst
       : method
-        ? "第一步有误，第二步与所填增益一致。请先复查并联电阻。"
-        : "先检查第一步的并联电阻和反相符号，再用自己的增益乘输入值。";
+        ? msgFollow
+        : msgNeither;
   };
 }

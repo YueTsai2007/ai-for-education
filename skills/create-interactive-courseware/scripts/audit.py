@@ -51,9 +51,20 @@ def audit(browser, path, width, height, shots=None):
               for(const svg of s.querySelectorAll('svg')){
                 if(/NaN|Infinity/.test(svg.outerHTML))errors.push('invalid SVG');
                 let r=svg.getBoundingClientRect();
+                if(r.width<=10||r.height<=10)errors.push('SVG collapsed');
+                const boxes=[];
                 for(let t of svg.querySelectorAll('text')){
                   let b=t.getBoundingClientRect();
-                  if(b.left<r.left-1||b.right>r.right+1||b.bottom>r.bottom+1||b.top<r.top-1)errors.push('SVG text bounds')
+                  if(b.width<=0||b.height<=0||parseFloat(getComputedStyle(t).opacity||'1')<=0)continue;
+                  if(b.left<r.left-1||b.right>r.right+1||b.bottom>r.bottom+1||b.top<r.top-1)errors.push('SVG text bounds');
+                  boxes.push(b);
+                }
+                for(let a=0;a<boxes.length;a++){
+                  for(let b=a+1;b<boxes.length;b++){
+                    const x=Math.min(boxes[a].right,boxes[b].right)-Math.max(boxes[a].left,boxes[b].left);
+                    const y=Math.min(boxes[a].bottom,boxes[b].bottom)-Math.max(boxes[a].top,boxes[b].top);
+                    if(x>2&&y>2)errors.push('SVG text overlap');
+                  }
                 }
               }
               return errors.map(x=>s.id+' '+x)
@@ -105,6 +116,18 @@ def audit(browser, path, width, height, shots=None):
                     assert result and result.startswith("正确") == ok, "grading"
             if i + 1 < n:
                 page.locator("#next").click()
+        print_ok = page.evaluate("""()=>{
+          const ds=Array.from(document.querySelectorAll('details'));
+          if(!ds.length)return true;
+          ds.forEach(d=>d.open=false);
+          window.dispatchEvent(new Event('beforeprint'));
+          const allOpen=ds.every(d=>d.open);
+          window.dispatchEvent(new Event('afterprint'));
+          const allClosed=ds.every(d=>!d.open);
+          return allOpen && allClosed;
+        }""")
+        if not print_ok:
+            errors.append("print details expand")
         page.locator("#menu").click()
         page.locator("#toc a").first.click()
         page.wait_for_function(
@@ -128,7 +151,8 @@ def audit(browser, path, width, height, shots=None):
 
 
 def launch(p):
-    return p.chromium.launch(executable_path=shutil.which("chromium"))
+    exe = shutil.which("chromium") or shutil.which("google-chrome")
+    return p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
 
 
 if __name__ == "__main__":

@@ -5,20 +5,28 @@
   box-sizing: border-box;
 }
 :root {
-  --ink: #111;
-  --blue: #1551bd;
-  --warm: #b3420b;
-  --rule: #d9dee7;
+  --bg: #ffffff;
+  --ink: #111827;
+  --muted: #525866;
+  --blue: #175cd3;
+  --warm: #c2410c;
+  --ok: #087f5b;
+  --bad: #b42318;
+  --rule: #dde3ea;
+  --paper: #eff5ff;
+  --font-sans:
+    system-ui, "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --font-serif: "Source Han Serif SC", "Noto Serif CJK SC", Georgia, serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
+  --font-math: "STIX Two Math", "Cambria Math", "Latin Modern Math", Georgia, serif;
 }
 body,
 html {
   margin: 0;
-  background: white;
+  background: var(--bg);
   color: var(--ink);
-  font:
-    17px/1.72 system-ui,
-    "Noto Sans CJK SC",
-    sans-serif;
+  font: 17px/1.72 var(--font-sans);
   overflow: hidden;
 }
 body {
@@ -40,7 +48,7 @@ footer {
   gap: 14px;
   padding: 0 4vw;
   z-index: 4;
-  background: white;
+  background: var(--bg);
   font-size: 15px;
 }
 header {
@@ -60,7 +68,7 @@ header strong {
 button,
 nav a {
   cursor: pointer;
-  background: white;
+  background: var(--bg);
   color: var(--blue);
   border: none;
   min-height: 42px;
@@ -70,7 +78,7 @@ nav a {
 button:hover,
 nav a:hover,
 nav a[aria-current] {
-  background: #edf4ff;
+  background: var(--paper);
 }
 button:disabled {
   color: #777;
@@ -92,13 +100,25 @@ footer button {
 #toc {
   position: fixed;
   inset: 58px auto 54px 0;
-  background: white;
+  background: var(--bg);
   z-index: 5;
   overflow: auto;
   width: min(430px, 100%);
   padding: 16px;
   border-right: 1px solid var(--rule);
   box-shadow: 10px 12px 30px #12234010;
+}
+#toc .toc-group {
+  border-top: 1px solid var(--rule);
+  margin-top: 8px;
+  padding-top: 4px;
+}
+#toc .toc-title {
+  color: var(--muted);
+  font-size: 0.82em;
+  font-weight: 700;
+  padding: 10px 12px 4px;
+  letter-spacing: 0.04em;
 }
 nav a {
   display: block;
@@ -155,15 +175,25 @@ p {
   align-items: center;
 }
 .eq {
-  font:
-    1.26em/1.7 Georgia,
-    serif;
+  font: 1em/1.6 var(--font-math);
   color: var(--blue);
-  overflow-wrap: anywhere;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.eq math,
+math[display="block"] {
+  font-family: var(--font-math);
+  font-size: 1.24em;
+  color: var(--blue);
+  line-height: 1.6;
+}
+math[display="block"] {
+  width: fit-content;
+  margin: 0.25em 0;
 }
 small,
 .note {
-  color: #505a69;
+  color: var(--muted);
   font-size: 0.9em;
 }
 a,
@@ -208,7 +238,23 @@ output {
   margin: 0.6em 0;
 }
 [role="status"] {
-  color: #743304;
+  color: var(--muted);
+}
+[role="status"].ok {
+  color: var(--ok);
+  font-weight: 500;
+}
+[role="status"].warn {
+  color: var(--warm);
+}
+.prediction-echo {
+  border-left: 3px solid var(--blue);
+  padding: 0.35em 0.8em;
+  background: #f8fbff;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.9em;
+  color: var(--ink);
+  margin: 0;
 }
 .reading section {
   border-bottom: 1px solid var(--rule);
@@ -276,7 +322,7 @@ figure {
 }
 figcaption {
   margin-top: 1em;
-  color: #506176;
+  color: var(--muted);
   font-size: 0.88em;
   text-align: center;
 }
@@ -286,6 +332,25 @@ figcaption {
 }
 .grid > * {
   min-width: 0;
+}
+.layout-focus {
+  max-width: 44em;
+  margin: auto;
+}
+.layout-wide {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.layout-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4%;
+  align-items: start;
+}
+.layout-prose {
+  max-width: 38em;
+  line-height: 1.82;
 }
 .opening {
   grid-template-rows: auto 1fr;
@@ -315,7 +380,7 @@ figcaption {
   min-height: 3.5em;
 }
 .choices:not(:has([aria-pressed="true"])) p {
-  color: #526174;
+  color: var(--muted);
 }
 button,
 select,
@@ -326,17 +391,17 @@ article button,
 select {
   font: inherit;
   font-size: 0.92em;
-  color: #193f72;
+  color: var(--ink);
   min-height: 42px;
   border: 1px solid #cad6e5;
-  background: white;
+  background: var(--bg);
   padding: 5px 12px;
   margin: 3px 6px 3px 0;
   vertical-align: middle;
 }
 article button:hover,
 article button[aria-pressed="true"] {
-  background: #eaf3ff;
+  background: var(--paper);
   border-color: var(--blue);
   color: var(--blue);
 }
@@ -365,7 +430,7 @@ details:last-child {
   border-bottom: 1px solid var(--rule);
 }
 summary {
-  color: #192a3f;
+  color: var(--ink);
   list-style: none;
   padding: 0.9em 0;
 }
@@ -384,9 +449,7 @@ details p {
   margin: 0 0 0.8em;
 }
 .eq {
-  font-size: 1.25em;
-  line-height: 1.45;
-  margin: 0 0 0.35em;
+  margin: 0 0 0.45em;
 }
 .practice {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -412,13 +475,30 @@ details p {
 }
 .grid[data-lab] {
   grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
   align-items: start;
-  row-gap: 12px;
+  row-gap: 10px;
 }
-.chart {
+.grid[data-lab] > p {
+  grid-column: 1;
+  grid-row: 1;
+}
+.grid[data-lab] > .prediction-echo {
+  grid-column: 1;
+  grid-row: 2;
+}
+.grid[data-lab] > .instruments {
+  grid-column: 1;
+  grid-row: 3;
+}
+.grid[data-lab] > small {
+  grid-column: 1;
+  grid-row: 4;
+  align-self: end;
+}
+.grid[data-lab] > .chart {
   grid-column: 2;
-  grid-row: 1/3;
+  grid-row: 1 / 4;
 }
 .chart output,
 .saved {
@@ -426,9 +506,9 @@ details p {
   margin: 8px 0 0;
   text-align: center;
 }
-.transport {
+.grid[data-lab] > .transport {
   grid-column: 2;
-  grid-row: 3;
+  grid-row: 4;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -464,12 +544,9 @@ details p {
 .instruments button {
   font-size: 0.86em;
 }
-.grid[data-lab] > small {
-  align-self: center;
-}
 header strong {
   font-weight: 500;
-  color: #455568;
+  color: var(--muted);
 }
 #menu {
   padding-left: 0;
@@ -478,7 +555,7 @@ header strong {
   padding-right: 0;
 }
 #count {
-  color: #526174;
+  color: var(--muted);
 }
 @media screen and (min-width: 901px) {
   body:not(.reading) article:has(.phase) {
@@ -506,26 +583,28 @@ header strong {
   .grid.opening,
   .grid[data-lab],
   .grid.proof,
-  .grid.practice {
+  .grid.practice,
+  .layout-compare {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 18px;
+    gap: 14px;
   }
   .phase {
     font-size: 13px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   article {
     max-width: 660px;
-    padding: 24px 5%;
+    padding: 16px 5%;
   }
   h1 {
-    margin-bottom: 18px;
+    margin-bottom: 12px;
   }
   .opening > p,
   .grid[data-lab] > p {
     font-size: 1em;
+    line-height: 1.65;
   }
   .choices {
     margin: 0;
@@ -547,16 +626,7 @@ header strong {
     font-size: 1.15em;
   }
   .grid[data-lab] {
-    gap: 12px;
-  }
-  .chart {
-    order: -1;
-  }
-  .grid[data-lab] > p {
-    order: -2;
-  }
-  .transport {
-    order: -1;
+    gap: 8px;
   }
   .transport > * {
     padding-inline: 8px;
@@ -566,8 +636,27 @@ header strong {
   .fields input {
     min-height: 36px;
   }
-  .chart output {
+  .chart output,
+  .saved {
     font-size: 0.93em;
+    margin: 4px 0 0;
+  }
+}
+@media (max-height: 520px) {
+  body {
+    grid-template-rows: 42px minmax(0, 1fr) 42px;
+  }
+  header,
+  footer {
+    font-size: 13px;
+  }
+  header button,
+  footer button {
+    min-height: 36px;
+    padding: 3px 10px;
+  }
+  article {
+    padding-block: 14px;
   }
 }
 @media (max-width: 460px) {
@@ -584,6 +673,10 @@ header strong {
   }
   #tip {
     max-width: 42%;
+  }
+  .eq math,
+  math[display="block"] {
+    font-size: 0.96em;
   }
 }
 
@@ -627,7 +720,7 @@ body main .reveal .slides > section article {
 
 #tip {
   margin-right: auto;
-  color: #506176;
+  color: var(--muted);
   font-size: 0.85em;
 }
 .reading #tip {
@@ -652,38 +745,39 @@ body main .reveal {
 }
 </style>
 <body><header><button id="menu" aria-expanded="false" aria-controls="toc">目录</button><strong>六个实验 · 从预测到验证</strong><button id="mode">连续阅读</button></header>
-<nav id="toc" hidden><a href="#rc-start">01　电容充电为什么越来越慢？</a><a href="#rc-proof">02　分步推导 · 从回路电压推到充电曲线</a><a href="#rc-lab">03　动手验证 · 电阻加倍，多久充到 3.16 V？</a><a href="#rc-test">04　独立练习 · 用时间常数预测电压</a><a href="#bjt-start">05　负载为何改变放大倍数？</a><a href="#bjt-proof">06　分步推导 · 从集电极电流推到电压增益</a><a href="#bjt-lab">07　动手验证 · 负载越重，输出摆幅越小吗？</a><a href="#bjt-test">08　独立练习 · 从输入峰值算出输出峰值</a><a href="#eigen-start">09　哪些向量留在原来的直线上？</a><a href="#eigen-proof">10　分步推导 · 用面积判断两个向量是否共线</a><a href="#eigen-lab">11　动手验证 · 拖动向量，让阴影消失</a><a href="#eigen-test">12　独立练习 · 反向和归零时的特征值</a><a href="#fourier-start">13　怎样从波形中找出一个频率？</a><a href="#fourier-proof">14　分步推导 · 两个正弦波相乘后，哪些项会抵消？</a><a href="#fourier-lab">15　动手验证 · 把试探频率从 3 Hz 调到 4 Hz</a><a href="#fourier-test">16　独立练习 · 投影为零，信号就不存在吗？</a><a href="#fiber-start">17　纤芯变粗会多出哪些模式？</a><a href="#fiber-proof">18　分步推导 · 从折射率差推到单模条件</a><a href="#fiber-lab">19　动手验证 · 多粗的纤芯能导引下一组模式？</a><a href="#fiber-test">20　独立练习 · 缩短波长，还能保持单模吗？</a><a href="#tdlas-start">21　为什么在谱线中心仍能测到 2f？</a><a href="#tdlas-proof">22　分步推导 · 从吸收线形推到二次谐波</a><a href="#tdlas-lab">23　动手验证 · 改变调制深度，跟踪同相分量</a><a href="#tdlas-test">24　独立练习 · 用参考相位解释读数变化</a></nav>
+<nav id="toc" hidden><div class="toc-title">第 1 章 · RC 暂态充电</div><a href="#rc-start">01　电容充电为什么越来越慢？</a><a href="#rc-proof">02　分步推导 · 从回路电压推到充电曲线</a><a href="#rc-lab">03　动手验证 · 电阻加倍，多久充到 3.16 V？</a><a href="#rc-test">04　独立练习 · 用时间常数预测电压</a><div class="toc-group"></div><div class="toc-title">第 2 章 · 共射放大电路</div><a href="#bjt-start">05　负载为何改变放大倍数？</a><a href="#bjt-proof">06　分步推导 · 从集电极电流推到电压增益</a><a href="#bjt-lab">07　动手验证 · 负载越重，输出摆幅越小吗？</a><a href="#bjt-test">08　独立练习 · 从输入峰值算出输出峰值</a><div class="toc-group"></div><div class="toc-title">第 3 章 · 特征值与特征方向</div><a href="#eigen-start">09　哪些向量留在原来的直线上？</a><a href="#eigen-proof">10　分步推导 · 用面积判断两个向量是否共线</a><a href="#eigen-lab">11　动手验证 · 拖动向量，让阴影消失</a><a href="#eigen-test">12　独立练习 · 反向和归零时的特征值</a><div class="toc-group"></div><div class="toc-title">第 4 章 · 傅里叶正弦投影</div><a href="#fourier-start">13　怎样从波形中找出一个频率？</a><a href="#fourier-proof">14　分步推导 · 两个正弦波相乘后，哪些项会抵消？</a><a href="#fourier-lab">15　动手验证 · 把试探频率从 3 Hz 调到 4 Hz</a><a href="#fourier-test">16　独立练习 · 投影为零，信号就不存在吗？</a><div class="toc-group"></div><div class="toc-title">第 5 章 · 阶跃光纤单模条件</div><a href="#fiber-start">17　纤芯变粗会多出哪些模式？</a><a href="#fiber-proof">18　分步推导 · 从折射率差推到单模条件</a><a href="#fiber-lab">19　动手验证 · 多粗的纤芯能导引下一组模式？</a><a href="#fiber-test">20　独立练习 · 缩短波长，还能保持单模吗？</a><div class="toc-group"></div><div class="toc-title">第 6 章 · 二次谐波检测</div><a href="#tdlas-start">21　为什么在谱线中心仍能测到 2f？</a><a href="#tdlas-proof">22　分步推导 · 从吸收线形推到二次谐波</a><a href="#tdlas-lab">23　动手验证 · 改变调制深度，跟踪同相分量</a><a href="#tdlas-test">24　独立练习 · 用参考相位解释读数变化</a></nav>
 <main><div class="reveal"><div class="slides"><section id="rc-start"><article><div class="phase">01　先做预测</div><h1>电容充电为什么越来越慢？</h1><div class="grid opening"><p>初始未充电的电容与电阻串联，接通 5 V 理想直流源。电容电压越高，电阻分到的电压越小。</p><figure><svg viewBox="0 0 440 218" role="img" aria-label="电源正端经电阻接电容上板，下板接电源负端，电流流入上板">
 <g stroke="#182336" fill="none" stroke-width="2.6">
 <path d="M82 92V54H176M264 54H348V111M316 111H380M316 125H380M348 125V182H82V144"/>
 <circle cx="82" cy="118" r="26"/><path d="M74 108H90M82 100V116M74 130H90"/>
 <rect x="176" y="42" width="88" height="24"/>
-<path stroke="#1551bd" d="M104 54H151l-10 -6M151 54l-10 6"/>
+<path stroke="#175cd3" d="M104 54H151l-10 -6M151 54l-10 6"/>
 <path d="M82 182v12m-15 0h30m-25 6h20m-15 6h10"/>
 </g>
 <g font-size="20"><text x="12" y="125">5 V</text><text x="213" y="30">R</text><text x="390" y="125">C</text>
-<text x="123" y="40" fill="#1551bd">i</text><text x="285" y="101">+</text><text x="285" y="126">u</text><text x="285" y="152">−</text></g></svg>
-<figcaption>沿蓝色箭头绕一圈，看看 5 V 分给了谁。</figcaption></figure><div class="choices"><h2>电阻加倍，最终电压怎么变？</h2><button data-feedback="正确。稳态电流为零，电阻上没有压降。">仍为 5 V</button><button data-feedback="只有两个电阻分压时才可直接套用电阻比。想想稳态时电容支路的电流。">降到一半</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="rc-proof"><article><div class="phase">02　分步推导</div><h1>从回路电压推到充电曲线</h1><div class="grid proof"><div><details data-build><summary>1　绕回路一周</summary><p class="eq">5 − u = Ri</p><p>取电流流入电容正端。电源电压由电阻和电容分担。</p></details><details data-build><summary>2　把电流换成变化率</summary><p class="eq">du/dt = (5 − u)/(RC)</p><p>由 i = C du/dt，电压差越小，曲线越平。</p></details><details data-build><summary>3　分离变量并积分</summary><p class="eq">ln[5/(5 − u)] = t/(RC)</p><p>从 u(0)=0 积到 u(t)，解得 u = 5(1 − exp(−t/RC))。指数必须无量纲。</p></details></div><figure><svg viewBox="0 0 440 218" role="img" aria-label="电源正端经电阻接电容上板，下板接电源负端，电流流入上板">
+<text x="123" y="40" fill="#175cd3">i</text><text x="285" y="101">+</text><text x="285" y="126">u</text><text x="285" y="152">−</text></g></svg>
+<figcaption>沿蓝色箭头绕一圈，看看 5 V 分给了谁。</figcaption></figure><div class="choices" data-topic="rc"><h2>电阻加倍，最终电压怎么变？</h2><button data-correct="true" data-feedback="正确。稳态电流为零，电阻上没有压降。">仍为 5 V</button><button data-correct="false" data-feedback="只有两个电阻分压时才可直接套用电阻比。想想稳态时电容支路的电流。">降到一半</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="rc-proof"><article><div class="phase">02　分步推导</div><h1>从回路电压推到充电曲线</h1><div class="grid proof"><div><details data-build><summary>1　绕回路一周</summary><div class="eq"><math display="block"><mn>5</mn><mo>−</mo><mi>u</mi><mo>=</mo><mi>R</mi><mi>i</mi></math></div><p>取电流流入电容正端。电源电压由电阻和电容分担。</p></details><details data-build><summary>2　把电流换成变化率</summary><div class="eq"><math display="block"><mfrac><mrow><mi mathvariant="normal">d</mi><mi>u</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>5</mn><mo>−</mo><mi>u</mi></mrow><mrow><mi>R</mi><mi>C</mi></mrow></mfrac></math></div><p>由 i = C du/dt，电压差越小，曲线越平。</p></details><details data-build><summary>3　分离变量并积分</summary><div class="eq"><math display="block"><mi>ln</mi><mrow><mo>(</mo><mfrac><mn>5</mn><mrow><mn>5</mn><mo>−</mo><mi>u</mi></mrow></mfrac><mo>)</mo></mrow><mo>=</mo><mfrac><mi>t</mi><mrow><mi>R</mi><mi>C</mi></mrow></mfrac></math></div><p>从 u(0)=0 积到 u(t)，解得 u = 5(1 − exp(−t/RC))。指数必须无量纲。</p></details></div><figure><svg viewBox="0 0 440 218" role="img" aria-label="电源正端经电阻接电容上板，下板接电源负端，电流流入上板">
 <g stroke="#182336" fill="none" stroke-width="2.6">
 <path d="M82 92V54H176M264 54H348V111M316 111H380M316 125H380M348 125V182H82V144"/>
 <circle cx="82" cy="118" r="26"/><path d="M74 108H90M82 100V116M74 130H90"/>
 <rect x="176" y="42" width="88" height="24"/>
-<path stroke="#1551bd" d="M104 54H151l-10 -6M151 54l-10 6"/>
+<path stroke="#175cd3" d="M104 54H151l-10 -6M151 54l-10 6"/>
 <path d="M82 182v12m-15 0h30m-25 6h20m-15 6h10"/>
 </g>
 <g font-size="20"><text x="12" y="125">5 V</text><text x="213" y="30">R</text><text x="390" y="125">C</text>
-<text x="123" y="40" fill="#1551bd">i</text><text x="285" y="101">+</text><text x="285" y="126">u</text><text x="285" y="152">−</text></g></svg>
+<text x="123" y="40" fill="#175cd3">i</text><text x="285" y="101">+</text><text x="285" y="126">u</text><text x="285" y="152">−</text></g></svg>
 <figcaption>沿蓝色箭头绕一圈，看看 5 V 分给了谁。</figcaption></figure></div></article></section><section id="rc-lab"><article><div class="phase">03　动手验证</div><h1>电阻加倍，多久充到 3.16 V？</h1><div class="grid" data-lab><p>先留作对照，再把 R 调到 2。将 t 调到新的 RC，比较两次读数。</p>
-    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <p class="prediction-echo note" data-echo="rc" hidden></p>
     <div class="chart"><svg viewBox="0 0 500 260" role="img" aria-label="电容充电为什么越来越慢？参数关系图"></svg><output></output>
     <p class="saved note"></p></div>
     <div class="transport"><button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select></div>
-    <small>理想串联 RC。橙点标记当前时刻。kΩ × μF = ms。</small></div></article></section><section id="rc-test"><article><div class="phase">04　独立练习</div><h1>用时间常数预测电压</h1><div class="grid practice"><div><h2>算一算</h2><form data-answer="6" data-tolerance="0.01" data-hint="令 t = RC，再检查单位。">
+    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <small>理想串联 RC。橙点标记当前时刻，虚灰线保留对照轨迹。kΩ × μF = ms。</small></div></article></section><section id="rc-test"><article><div class="phase">04　独立练习</div><h1>用时间常数预测电压</h1><div class="grid practice"><div><h2>算一算</h2><form data-answer="6" data-tolerance="0.01" data-low="时间偏小了，确认是否把 R 和 C 相乘而不是相加。" data-high="时间偏大了，注意 kΩ × μF 直接得到 ms，不必再乘 1000。" data-hint="令 t = RC，再检查单位。" data-hint2="t = RC = 2 kΩ × 3 μF = 6 ms，此时 1 − e⁻¹ ≈ 63.2%。">
     <label>R = 2 kΩ，C = 3 μF。求到达终值约 63.2% 的时间，单位 ms。<br><input required type="number" step="any" aria-label="数值答案"></label>
     <button class="primary">核对结果</button><p role="status"></p></form>
-    <details><summary>一点提示</summary>令 t = RC，再检查单位。</details><details><summary>参考解答</summary>1 − exp(−1) ≈ 0.632，所以 t ≈ 2 × 3 = 6 ms。</details></div>
-    <div><h2>换个条件</h2><p>若初始电压为 2 V，一个时间常数后电压多少？</p><details><summary>对照自己的解释</summary>与终值之差缩小到原来的 1/e，得到 5 − 3/e ≈ 3.90 V。</details>
+    <details><summary>一点提示</summary><p>把题目中的 R 和 C 代入时间常数 τ 的定义，并核对 kΩ × μF 的量纲。</p></details><details><summary>参考解答</summary><p>1 − exp(−1) ≈ 0.632，所以 t ≈ 2 × 3 = 6 ms。</p></details></div>
+    <div><h2>换个条件</h2><p>若初始电压为 2 V，一个时间常数后电压多少？</p><details><summary>对照自己的解释</summary><p>与终值之差缩小到原来的 1/e，得到 5 − 3/e ≈ 3.90 V。</p></details>
     <p><a href="#rc-lab">返回实验验证</a></p></div></div></article></section><section id="bjt-start"><article><div class="phase">01　先做预测</div><h1>负载为何改变放大倍数？</h1><div class="grid opening"><p>共射级的负载经耦合电容接入。直流稳态下这条通路断开，中频时却给交流电流提供了另一条通路。</p><figure><svg viewBox="0 0 470 244" role="img" aria-label="中频小信号等效图。输入接基极至交流地，受控源从集电极流向地，集电极电阻与负载并联">
 <g stroke="#182336" stroke-width="2.4" fill="none">
 <path d="M42 54H104V89M104 149V191M42 191H392V151M392 93V54H200V85M200 157V191M303 54V93M303 151V191M392 54H436"/>
@@ -693,9 +787,9 @@ body main .reveal {
 </g>
 <g fill="#182336"><circle cx="104" cy="191" r="4"/><circle cx="200" cy="191" r="4"/><circle cx="303" cy="54" r="4"/><circle cx="303" cy="191" r="4"/><circle cx="392" cy="54" r="4"/></g>
 <g font-size="19"><text x="22" y="83">+</text><text x="12" y="125">u<tspan dy="4" font-size="14">be</tspan></text><text x="22" y="167">−</text>
-<text x="121" y="126">rπ</text><text x="152" y="33" fill="#1551bd">gₘu<tspan dy="4" font-size="14">be</tspan></text>
+<text x="121" y="126">rπ</text><text x="152" y="33" fill="#175cd3">gₘu<tspan dy="4" font-size="14">be</tspan></text>
 <text x="320" y="126">R<tspan dy="4" font-size="14">C</tspan></text><text x="410" y="126">R<tspan dy="4" font-size="14">L</tspan></text><text x="418" y="34">uₒ</text></g></svg>
-<figcaption>中频小信号等效图。沿集电极节点找到两条并联支路。</figcaption></figure><div class="choices"><h2>负载电阻减小，增益绝对值如何变化？</h2><button data-feedback="对，并联等效电阻变小。">减小</button><button data-feedback="接入更小的电阻，同一信号电流产生的电压变化更小。">增大</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="bjt-proof"><article><div class="phase">02　分步推导</div><h1>从集电极电流推到电压增益</h1><div class="grid proof"><div><details data-build><summary>1　由偏置估算跨导</summary><p class="eq">gₘ = I<sub>C</sub>/Vₜ = 1 mA / 25 mV = 40 mS</p><p>假设工作点在放大区，发射极交流接地，忽略输出电阻。</p></details><details data-build><summary>2　看集电极节点</summary><p class="eq">uₒ/(R<sub>C</sub> ∥ R<sub>L</sub>) + gₘu<sub>be</sub> = 0</p><p>小信号电源端为交流地。输入升高，受控电流流向发射极，集电极电压下降。</p></details><details data-build><summary>3　得到中频电压增益</summary><p class="eq">Aᵥ = −gₘ R<sub>C</sub>R<sub>L</sub>/(R<sub>C</sub> + R<sub>L</sub>)</p><p>取 R<sub>C</sub> = 2 kΩ，输入指基射极小信号电压。</p></details></div><figure><svg viewBox="0 0 470 244" role="img" aria-label="中频小信号等效图。输入接基极至交流地，受控源从集电极流向地，集电极电阻与负载并联">
+<figcaption>中频小信号等效图。沿集电极节点找到两条并联支路。</figcaption></figure><div class="choices" data-topic="bjt"><h2>负载电阻减小，增益绝对值如何变化？</h2><button data-correct="false" data-feedback="接入更小的电阻，同一信号电流产生的电压变化更小。">增大</button><button data-correct="true" data-feedback="对，并联等效电阻变小。">减小</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="bjt-proof"><article><div class="phase">02　分步推导</div><h1>从集电极电流推到电压增益</h1><div class="grid proof"><div><details data-build><summary>1　由偏置估算跨导</summary><div class="eq"><math display="block"><msub><mi>g</mi><mi>m</mi></msub><mo>=</mo><mfrac><msub><mi>I</mi><mi>C</mi></msub><msub><mi>V</mi><mi>T</mi></msub></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn><mspace width="0.2em"/><mi mathvariant="normal">mA</mi></mrow><mrow><mn>25</mn><mspace width="0.2em"/><mi mathvariant="normal">mV</mi></mrow></mfrac><mo>=</mo><mn>40</mn><mspace width="0.2em"/><mi mathvariant="normal">mS</mi></math></div><p>假设工作点在放大区，发射极交流接地，忽略输出电阻。</p></details><details data-build><summary>2　看集电极节点</summary><div class="eq"><math display="block"><mfrac><msub><mi>u</mi><mi>o</mi></msub><mrow><msub><mi>R</mi><mi>C</mi></msub><mo>∥</mo><msub><mi>R</mi><mi>L</mi></msub></mrow></mfrac><mo>+</mo><msub><mi>g</mi><mi>m</mi></msub><msub><mi>u</mi><mrow><mi>b</mi><mi>e</mi></mrow></msub><mo>=</mo><mn>0</mn></math></div><p>小信号电源端为交流地。输入升高，受控电流流向发射极，集电极电压下降。</p></details><details data-build><summary>3　得到中频电压增益</summary><div class="eq"><math display="block"><msub><mi>A</mi><mi>v</mi></msub><mo>=</mo><mo>−</mo><msub><mi>g</mi><mi>m</mi></msub><mfrac><mrow><msub><mi>R</mi><mi>C</mi></msub><msub><mi>R</mi><mi>L</mi></msub></mrow><mrow><msub><mi>R</mi><mi>C</mi></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub></mrow></mfrac></math></div><p>取 R<sub>C</sub> = 2 kΩ，输入指基射极小信号电压。</p></details></div><figure><svg viewBox="0 0 470 244" role="img" aria-label="中频小信号等效图。输入接基极至交流地，受控源从集电极流向地，集电极电阻与负载并联">
 <g stroke="#182336" stroke-width="2.4" fill="none">
 <path d="M42 54H104V89M104 149V191M42 191H392V151M392 93V54H200V85M200 157V191M303 54V93M303 151V191M392 54H436"/>
 <rect x="92" y="89" width="24" height="60"/><rect x="291" y="93" width="24" height="58"/><rect x="380" y="93" width="24" height="58"/>
@@ -704,79 +798,89 @@ body main .reveal {
 </g>
 <g fill="#182336"><circle cx="104" cy="191" r="4"/><circle cx="200" cy="191" r="4"/><circle cx="303" cy="54" r="4"/><circle cx="303" cy="191" r="4"/><circle cx="392" cy="54" r="4"/></g>
 <g font-size="19"><text x="22" y="83">+</text><text x="12" y="125">u<tspan dy="4" font-size="14">be</tspan></text><text x="22" y="167">−</text>
-<text x="121" y="126">rπ</text><text x="152" y="33" fill="#1551bd">gₘu<tspan dy="4" font-size="14">be</tspan></text>
+<text x="121" y="126">rπ</text><text x="152" y="33" fill="#175cd3">gₘu<tspan dy="4" font-size="14">be</tspan></text>
 <text x="320" y="126">R<tspan dy="4" font-size="14">C</tspan></text><text x="410" y="126">R<tspan dy="4" font-size="14">L</tspan></text><text x="418" y="34">uₒ</text></g></svg>
-<figcaption>中频小信号等效图。沿集电极节点找到两条并联支路。</figcaption></figure></div></article></section><section id="bjt-lab"><article><div class="phase">03　动手验证</div><h1>负载越重，输出摆幅越小吗？</h1><div class="grid" data-lab><p>把相位调到 90°，比较负载为 2 和 8 kΩ 时的负峰值。</p>
-    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+<figcaption>中频小信号等效图。沿集电极节点找到两条并联支路。</figcaption></figure></div></article></section><section id="bjt-lab"><article><div class="phase">03　动手验证</div><h1>负载越重，输出摆幅越小吗？</h1><div class="grid" data-lab><p>把相位调到 90°，先留作对照，再比较负载为 2 和 8 kΩ 时的负峰值。</p>
+    <p class="prediction-echo note" data-echo="bjt" hidden></p>
     <div class="chart"><svg viewBox="0 0 500 260" role="img" aria-label="负载为何改变放大倍数？参数关系图"></svg><output></output>
     <p class="saved note"></p></div>
     <div class="transport"><button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select></div>
-    <small>中频线性近似，图示交流分量。未模拟截止、饱和或失真。</small></div></article></section><section id="bjt-test"><article><div class="phase">04　独立练习</div><h1>从输入峰值算出输出峰值</h1><div class="grid practice"><div><h2>算一算</h2><form data-answer="120" data-tolerance="0.1" data-hint="并联后为 1 kΩ。峰值大小取正。">
+    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <small>中频线性近似，图示交流分量。未模拟截止、饱和或失真。</small></div></article></section><section id="bjt-test"><article><div class="phase">04　独立练习</div><h1>从输入峰值算出输出峰值</h1><div class="grid practice"><div><h2>算一算</h2><form data-answer="120" data-tolerance="0.1" data-sign="符号反了。题目问的是“峰值大小”，取正值。" data-low="结果偏小了，确认 g_m = 40 mS 乘 1 kΩ 等效电阻后再乘 3 mV。" data-high="结果偏大了，检查是否忘了 R_C 与 R_L 并联后电阻减半。" data-hint="并联后为 1 kΩ。峰值大小取正。" data-hint2="R_C ∥ R_L = 1 kΩ，|A_v| = 40 × 1 = 40，输出峰值 = 40 × 3 mV = 120 mV。">
     <label>保持上述偏置，负载 2 kΩ，输入峰值 3 mV。求输出峰值大小，单位 mV。<br><input required type="number" step="any" aria-label="数值答案"></label>
     <button class="primary">核对结果</button><p role="status"></p></form>
-    <details><summary>一点提示</summary>并联后为 1 kΩ。峰值大小取正。</details><details><summary>参考解答</summary>增益 −40，峰值 40 × 3 = 120 mV。</details></div>
-    <div><h2>换个条件</h2><p>若移去负载，增益趋向多少？</p><details><summary>对照自己的解释</summary>负载趋于开路，增益趋于 −40 mS × 2 kΩ = −80。</details>
+    <details><summary>一点提示</summary><p>先算 R_C 与 R_L 的并联电阻，再乘跨导 g_m 和输入峰值，最后注意题目问的是大小。</p></details><details><summary>参考解答</summary><p>增益 −40，峰值 40 × 3 = 120 mV。</p></details></div>
+    <div><h2>换个条件</h2><p>若移去负载，增益趋向多少？</p><details><summary>对照自己的解释</summary><p>负载趋于开路，增益趋于 −40 mS × 2 kΩ = −80。</p></details>
     <p><a href="#bjt-lab">返回实验验证</a></p></div></div><details><summary>追问 · 保留符号的两步计算</summary>
-        <form data-follow="-40" data-factor="3"><p>仍取上述负载，瞬时输入为 +3 mV。</p>
+        <form data-follow="-40" data-factor="3"
+        data-msg-both="两步都正确。换个输入幅度，预测输出如何变化。"
+        data-msg-first="第一步正确。检查第二步的增益符号和输入幅值。"
+        data-msg-follow="第一步有误，第二步与所填增益一致。请先复查并联电阻。"
+        data-msg-neither="先检查第一步的并联电阻和反相符号，再用自己的增益乘输入值。">
+        <p>仍取上述负载，瞬时输入为 +3 mV。</p>
         <label>有符号电压增益 <input type="number" step="any" required></label>
         <label>瞬时输出 / mV <input type="number" step="any" required></label>
         <button class="primary">逐步检查</button><p role="status"></p></form></details></article></section><section id="eigen-start"><article><div class="phase">01　先做预测</div><h1>哪些向量留在原来的直线上？</h1><div class="grid opening"><p>把平面中每个点的横坐标乘 a，纵坐标不变。看蓝色单位向量和橙色变换结果。</p><figure><svg viewBox="0 0 500 260" role="img" aria-label="横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？" font-size="20"><path d="M50 18V242" stroke="#e4eaf1"/><path d="M90 18V242" stroke="#e4eaf1"/><path d="M130 18V242" stroke="#e4eaf1"/><path d="M170 18V242" stroke="#e4eaf1"/><path d="M210 18V242" stroke="#e4eaf1"/><path d="M250 18V242" stroke="#e4eaf1"/><path d="M290 18V242" stroke="#e4eaf1"/><path d="M330 18V242" stroke="#e4eaf1"/><path d="M370 18V242" stroke="#e4eaf1"/><path d="M410 18V242" stroke="#e4eaf1"/><path d="M450 18V242" stroke="#e4eaf1"/><path d="M30 40H470" stroke="#e4eaf1"/><path d="M30 80H470" stroke="#e4eaf1"/><path d="M30 120H470" stroke="#e4eaf1"/><path d="M30 160H470" stroke="#e4eaf1"/><path d="M30 200H470" stroke="#e4eaf1"/><path d="M30 240H470" stroke="#e4eaf1"/>
             <path d="M30 200H470M130 18V242" stroke="#77869a"/>
             <path d="M90 240L307 23" stroke="#67798c" stroke-width="2" stroke-dasharray="5 5"/>
             <path d="M250 80H370" stroke="#77869a" stroke-dasharray="4 4"/>
-            <path d="M130 200L370 80m-10 14 10-14-17 0" stroke="#b3420b" stroke-width="4" fill="none"/>
-            <path d="M130 200L250 80m-4 17 4-17-17 4" stroke="#1551bd" stroke-width="4" fill="none"/>
-            <text x="208" y="76" fill="#1551bd">x</text><text x="379" y="76" fill="#b3420b">Ax</text></svg><figcaption>横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？</figcaption></figure><div class="choices"><h2>向量恰好反向，算特征方向吗？</h2><button data-feedback="对，负特征值对应反向。">算</button><button data-feedback="共线允许反向。试把 a 设为 −2，方向取 0°。">不算</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="eigen-proof"><article><div class="phase">02　分步推导</div><h1>用面积判断两个向量是否共线</h1><div class="grid proof"><div><details data-build><summary>1　用角度描述单位向量</summary><p class="eq">x = (cos θ, sin θ)ᵀ</p><p>x 非零。变换得到 Ax = (a cos θ, sin θ)ᵀ。</p></details><details data-build><summary>2　用面积检查共线</summary><p class="eq">det[x, Ax] = (1 − a) cos θ sin θ</p><p>两列向量生成的平行四边形有向面积为零，等价于 Ax = λx。Ax 为零时 λ = 0 也成立。</p></details><details data-build><summary>3　找出全部方向</summary><p class="eq">a ≠ 1 ⇒ cos θ sin θ = 0</p><p>此时只有两条坐标轴。a = 1 时每个非零向量都满足条件。</p></details></div><figure><svg viewBox="0 0 500 260" role="img" aria-label="横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？" font-size="20"><path d="M50 18V242" stroke="#e4eaf1"/><path d="M90 18V242" stroke="#e4eaf1"/><path d="M130 18V242" stroke="#e4eaf1"/><path d="M170 18V242" stroke="#e4eaf1"/><path d="M210 18V242" stroke="#e4eaf1"/><path d="M250 18V242" stroke="#e4eaf1"/><path d="M290 18V242" stroke="#e4eaf1"/><path d="M330 18V242" stroke="#e4eaf1"/><path d="M370 18V242" stroke="#e4eaf1"/><path d="M410 18V242" stroke="#e4eaf1"/><path d="M450 18V242" stroke="#e4eaf1"/><path d="M30 40H470" stroke="#e4eaf1"/><path d="M30 80H470" stroke="#e4eaf1"/><path d="M30 120H470" stroke="#e4eaf1"/><path d="M30 160H470" stroke="#e4eaf1"/><path d="M30 200H470" stroke="#e4eaf1"/><path d="M30 240H470" stroke="#e4eaf1"/>
+            <path d="M130 200L370 80m-10 14 10-14-17 0" stroke="#c2410c" stroke-width="4" fill="none"/>
+            <path d="M130 200L250 80m-4 17 4-17-17 4" stroke="#175cd3" stroke-width="4" fill="none"/>
+            <text x="208" y="76" fill="#175cd3">x</text><text x="379" y="76" fill="#c2410c">Ax</text></svg><figcaption>横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？</figcaption></figure><div class="choices" data-topic="eigen"><h2>向量恰好反向，算特征方向吗？</h2><button data-correct="true" data-feedback="对，负特征值对应反向。">算</button><button data-correct="false" data-feedback="共线允许反向。试把 a 设为 −2，方向取 0°。">不算</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="eigen-proof"><article><div class="phase">02　分步推导</div><h1>用面积判断两个向量是否共线</h1><div class="grid proof"><div><details data-build><summary>1　用角度描述单位向量</summary><div class="eq"><math display="block"><mi mathvariant="bold">x</mi><mo>=</mo><msup><mrow><mo>(</mo><mi>cos</mi><mi>θ</mi><mo>,</mo><mspace width="0.2em"/><mi>sin</mi><mi>θ</mi><mo>)</mo></mrow><mi mathvariant="normal">T</mi></msup></math></div><p>x 非零。变换得到 Ax = (a cos θ, sin θ)ᵀ。</p></details><details data-build><summary>2　用面积检查共线</summary><div class="eq"><math display="block"><mi>det</mi><mrow><mo>[</mo><mi mathvariant="bold">x</mi><mo>,</mo><mspace width="0.2em"/><mi>A</mi><mi mathvariant="bold">x</mi><mo>]</mo></mrow><mo>=</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo>)</mo></mrow><mi>cos</mi><mi>θ</mi><mi>sin</mi><mi>θ</mi></math></div><p>两列向量生成的平行四边形有向面积为零，等价于 Ax = λx。Ax 为零时 λ = 0 也成立。</p></details><details data-build><summary>3　找出全部方向</summary><div class="eq"><math display="block"><mi>a</mi><mo>≠</mo><mn>1</mn><mo>⇒</mo><mi>cos</mi><mi>θ</mi><mi>sin</mi><mi>θ</mi><mo>=</mo><mn>0</mn></math></div><p>此时只有两条坐标轴。a = 1 时每个非零向量都满足条件。</p></details></div><figure><svg viewBox="0 0 500 260" role="img" aria-label="横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？" font-size="20"><path d="M50 18V242" stroke="#e4eaf1"/><path d="M90 18V242" stroke="#e4eaf1"/><path d="M130 18V242" stroke="#e4eaf1"/><path d="M170 18V242" stroke="#e4eaf1"/><path d="M210 18V242" stroke="#e4eaf1"/><path d="M250 18V242" stroke="#e4eaf1"/><path d="M290 18V242" stroke="#e4eaf1"/><path d="M330 18V242" stroke="#e4eaf1"/><path d="M370 18V242" stroke="#e4eaf1"/><path d="M410 18V242" stroke="#e4eaf1"/><path d="M450 18V242" stroke="#e4eaf1"/><path d="M30 40H470" stroke="#e4eaf1"/><path d="M30 80H470" stroke="#e4eaf1"/><path d="M30 120H470" stroke="#e4eaf1"/><path d="M30 160H470" stroke="#e4eaf1"/><path d="M30 200H470" stroke="#e4eaf1"/><path d="M30 240H470" stroke="#e4eaf1"/>
             <path d="M30 200H470M130 18V242" stroke="#77869a"/>
             <path d="M90 240L307 23" stroke="#67798c" stroke-width="2" stroke-dasharray="5 5"/>
             <path d="M250 80H370" stroke="#77869a" stroke-dasharray="4 4"/>
-            <path d="M130 200L370 80m-10 14 10-14-17 0" stroke="#b3420b" stroke-width="4" fill="none"/>
-            <path d="M130 200L250 80m-4 17 4-17-17 4" stroke="#1551bd" stroke-width="4" fill="none"/>
-            <text x="208" y="76" fill="#1551bd">x</text><text x="379" y="76" fill="#b3420b">Ax</text></svg><figcaption>横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？</figcaption></figure></div></article></section><section id="eigen-lab"><article><div class="phase">03　动手验证</div><h1>拖动向量，让阴影消失</h1><div class="grid" data-lab><p>拖动蓝色向量，让阴影消失。试试反向、压到原点，再判断哪些情况下仍是特征向量。</p>
-    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+            <path d="M130 200L370 80m-10 14 10-14-17 0" stroke="#c2410c" stroke-width="4" fill="none"/>
+            <path d="M130 200L250 80m-4 17 4-17-17 4" stroke="#175cd3" stroke-width="4" fill="none"/>
+            <text x="208" y="76" fill="#175cd3">x</text><text x="379" y="76" fill="#c2410c">Ax</text></svg><figcaption>横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？</figcaption></figure></div></article></section><section id="eigen-lab"><article><div class="phase">03　动手验证</div><h1>拖动向量，让阴影消失</h1><div class="grid" data-lab><p>拖动蓝色向量，让阴影消失。试试反向、压到原点，再判断哪些情况下仍是特征向量。</p>
+    <p class="prediction-echo note" data-echo="eigen" hidden></p>
     <div class="chart"><svg viewBox="0 0 500 260" role="img" aria-label="哪些向量留在原来的直线上？参数关系图"></svg><output></output>
     <p class="saved note"></p></div>
     <div class="transport"><button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select></div>
-    <small>蓝箭头 x 沿虚线，橙箭头表示 Ax。两者重合时蓝色在上。阴影平行四边形的面积等于行列式的绝对值。</small></div></article></section><section id="eigen-test"><article><div class="phase">04　独立练习</div><h1>反向和归零时的特征值</h1><div class="grid practice"><div><h2>算一算</h2><form data-answer="-2" data-tolerance="0" data-hint="比较第一分量，保留方向符号。">
+    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <small>蓝箭头 x 沿虚线，橙箭头表示 Ax。两者重合时蓝色在上。阴影平行四边形的面积等于行列式的绝对值。</small></div></article></section><section id="eigen-test"><article><div class="phase">04　独立练习</div><h1>反向和归零时的特征值</h1><div class="grid practice"><div><h2>算一算</h2><form data-answer="-2" data-tolerance="0" data-sign="符号反了。变换后向量指向反方向，特征值应保留负号。" data-low="偏小了，特征值只描述伸缩倍数，不是输出向量第一分量的数值 −6。" data-high="偏大了，检查 Ax = (−6, 0)ᵀ 与 x = (3, 0)ᵀ 的比值。" data-hint="比较第一分量，保留方向符号。" data-hint2="由 Ax = λx 得 −6 = λ × 3，解出 λ = −2。">
     <label>设 a = −2，x = (3, 0)ᵀ。求对应的特征值。<br><input required type="number" step="any" aria-label="数值答案"></label>
     <button class="primary">核对结果</button><p role="status"></p></form>
-    <details><summary>一点提示</summary>比较第一分量，保留方向符号。</details><details><summary>参考解答</summary>Ax = (−6, 0)ᵀ = −2x。</details></div>
-    <div><h2>换个条件</h2><p>若 a = 0，横轴上的非零向量还可以作为特征向量吗？</p><details><summary>对照自己的解释</summary>可以。Ax = 0，特征值为 0。不能取零的是 x。</details>
-    <p><a href="#eigen-lab">返回实验验证</a></p></div></div></article></section><section id="fourier-start"><article><div class="phase">01　先做预测</div><h1>怎样从波形中找出一个频率？</h1><div class="grid opening"><p>把信号和一个试探正弦波逐点相乘，再对一秒内的乘积求和积分。正负抵消的程度告诉我们两者有多相似。</p><figure><svg viewBox="0 0 500 260" role="img" aria-label="一秒内，蓝线振荡三次，橙线振荡四次。对齐同一时刻看正负。" font-size="20"><path d="M76 72H476M76 188H476M226 14V246" stroke="#96a8be" stroke-dasharray="5 4"/><text x="10" y="78" fill="#1551bd">3 Hz</text><polyline points="76,72.00 77,69.83 78,67.67 79,65.52 80,63.38 81,61.26 82,59.17 83,57.10 84,55.07 85,53.07 86,51.12 87,49.21 88,47.35 89,45.55 90,43.81 91,42.13 92,40.51 93,38.97 94,37.49 95,36.10 96,34.79 97,33.55 98,32.41 99,31.35 100,30.38 101,29.50 102,28.72 103,28.03 104,27.45 105,26.96 106,26.57 107,26.28 108,26.09 109,26.01 110,26.02 111,26.14 112,26.36 113,26.68 114,27.11 115,27.63 116,28.25 117,28.97 118,29.78 119,30.69 120,31.69 121,32.78 122,33.95 123,35.21 124,36.56 125,37.98 126,39.47 127,41.04 128,42.68 129,44.38 130,46.14 131,47.97 132,49.84 133,51.76 134,53.73 135,55.74 136,57.79 137,59.86 138,61.97 139,64.09 140,66.23 141,68.39 142,70.56 143,72.72 144,74.89 145,77.05 146,79.20 147,81.33 148,83.44 149,85.53 150,87.58 151,89.60 152,91.59 153,93.52 154,95.42 155,97.26 156,99.04 157,100.76 158,102.42 159,104.01 160,105.53 161,106.98 162,108.35 163,109.63 164,110.84 165,111.96 166,112.99 167,113.92 168,114.77 169,115.52 170,116.17 171,116.73 172,117.19 173,117.54 174,117.80 175,117.95 176,118.00 177,117.95 178,117.80 179,117.54 180,117.19 181,116.73 182,116.17 183,115.52 184,114.77 185,113.92 186,112.99 187,111.96 188,110.84 189,109.63 190,108.35 191,106.98 192,105.53 193,104.01 194,102.42 195,100.76 196,99.04 197,97.26 198,95.42 199,93.52 200,91.59 201,89.60 202,87.58 203,85.53 204,83.44 205,81.33 206,79.20 207,77.05 208,74.89 209,72.72 210,70.56 211,68.39 212,66.23 213,64.09 214,61.97 215,59.86 216,57.79 217,55.74 218,53.73 219,51.76 220,49.84 221,47.97 222,46.14 223,44.38 224,42.68 225,41.04 226,39.47 227,37.98 228,36.56 229,35.21 230,33.95 231,32.78 232,31.69 233,30.69 234,29.78 235,28.97 236,28.25 237,27.63 238,27.11 239,26.68 240,26.36 241,26.14 242,26.02 243,26.01 244,26.09 245,26.28 246,26.57 247,26.96 248,27.45 249,28.03 250,28.72 251,29.50 252,30.38 253,31.35 254,32.41 255,33.55 256,34.79 257,36.10 258,37.49 259,38.97 260,40.51 261,42.13 262,43.81 263,45.55 264,47.35 265,49.21 266,51.12 267,53.07 268,55.07 269,57.10 270,59.17 271,61.26 272,63.38 273,65.52 274,67.67 275,69.83 276,72.00 277,74.17 278,76.33 279,78.48 280,80.62 281,82.74 282,84.83 283,86.90 284,88.93 285,90.93 286,92.88 287,94.79 288,96.65 289,98.45 290,100.19 291,101.87 292,103.49 293,105.03 294,106.51 295,107.90 296,109.21 297,110.45 298,111.59 299,112.65 300,113.62 301,114.50 302,115.28 303,115.97 304,116.55 305,117.04 306,117.43 307,117.72 308,117.91 309,117.99 310,117.98 311,117.86 312,117.64 313,117.32 314,116.89 315,116.37 316,115.75 317,115.03 318,114.22 319,113.31 320,112.31 321,111.22 322,110.05 323,108.79 324,107.44 325,106.02 326,104.53 327,102.96 328,101.32 329,99.62 330,97.86 331,96.03 332,94.16 333,92.24 334,90.27 335,88.26 336,86.21 337,84.14 338,82.03 339,79.91 340,77.77 341,75.61 342,73.44 343,71.28 344,69.11 345,66.95 346,64.80 347,62.67 348,60.56 349,58.47 350,56.42 351,54.40 352,52.41 353,50.48 354,48.58 355,46.74 356,44.96 357,43.24 358,41.58 359,39.99 360,38.47 361,37.02 362,35.65 363,34.37 364,33.16 365,32.04 366,31.01 367,30.08 368,29.23 369,28.48 370,27.83 371,27.27 372,26.81 373,26.46 374,26.20 375,26.05 376,26.00 377,26.05 378,26.20 379,26.46 380,26.81 381,27.27 382,27.83 383,28.48 384,29.23 385,30.08 386,31.01 387,32.04 388,33.16 389,34.37 390,35.65 391,37.02 392,38.47 393,39.99 394,41.58 395,43.24 396,44.96 397,46.74 398,48.58 399,50.48 400,52.41 401,54.40 402,56.42 403,58.47 404,60.56 405,62.67 406,64.80 407,66.95 408,69.11 409,71.28 410,73.44 411,75.61 412,77.77 413,79.91 414,82.03 415,84.14 416,86.21 417,88.26 418,90.27 419,92.24 420,94.16 421,96.03 422,97.86 423,99.62 424,101.32 425,102.96 426,104.53 427,106.02 428,107.44 429,108.79 430,110.05 431,111.22 432,112.31 433,113.31 434,114.22 435,115.03 436,115.75 437,116.37 438,116.89 439,117.32 440,117.64 441,117.86 442,117.98 443,117.99 444,117.91 445,117.72 446,117.43 447,117.04 448,116.55 449,115.97 450,115.28 451,114.50 452,113.62 453,112.65 454,111.59 455,110.45 456,109.21 457,107.90 458,106.51 459,105.03 460,103.49 461,101.87 462,100.19 463,98.45 464,96.65 465,94.79 466,92.88 467,90.93 468,88.93 469,86.90 470,84.83 471,82.74 472,80.62 473,78.48 474,76.33 475,74.17 476,72.00" stroke="#1551bd" stroke-width="3" fill="none"/><text x="10" y="194" fill="#b3420b">4 Hz</text><polyline points="76,188.00 77,185.11 78,182.23 79,179.38 80,176.56 81,173.79 82,171.07 83,168.41 84,165.84 85,163.35 86,160.96 87,158.68 88,156.51 89,154.47 90,152.56 91,150.79 92,149.16 93,147.69 94,146.38 95,145.23 96,144.25 97,143.45 98,142.81 99,142.36 100,142.09 101,142.00 102,142.09 103,142.36 104,142.81 105,143.45 106,144.25 107,145.23 108,146.38 109,147.69 110,149.16 111,150.79 112,152.56 113,154.47 114,156.51 115,158.68 116,160.96 117,163.35 118,165.84 119,168.41 120,171.07 121,173.79 122,176.56 123,179.38 124,182.23 125,185.11 126,188.00 127,190.89 128,193.77 129,196.62 130,199.44 131,202.21 132,204.93 133,207.59 134,210.16 135,212.65 136,215.04 137,217.32 138,219.49 139,221.53 140,223.44 141,225.21 142,226.84 143,228.31 144,229.62 145,230.77 146,231.75 147,232.55 148,233.19 149,233.64 150,233.91 151,234.00 152,233.91 153,233.64 154,233.19 155,232.55 156,231.75 157,230.77 158,229.62 159,228.31 160,226.84 161,225.21 162,223.44 163,221.53 164,219.49 165,217.32 166,215.04 167,212.65 168,210.16 169,207.59 170,204.93 171,202.21 172,199.44 173,196.62 174,193.77 175,190.89 176,188.00 177,185.11 178,182.23 179,179.38 180,176.56 181,173.79 182,171.07 183,168.41 184,165.84 185,163.35 186,160.96 187,158.68 188,156.51 189,154.47 190,152.56 191,150.79 192,149.16 193,147.69 194,146.38 195,145.23 196,144.25 197,143.45 198,142.81 199,142.36 200,142.09 201,142.00 202,142.09 203,142.36 204,142.81 205,143.45 206,144.25 207,145.23 208,146.38 209,147.69 210,149.16 211,150.79 212,152.56 213,154.47 214,156.51 215,158.68 216,160.96 217,163.35 218,165.84 219,168.41 220,171.07 221,173.79 222,176.56 223,179.38 224,182.23 225,185.11 226,188.00 227,190.89 228,193.77 229,196.62 230,199.44 231,202.21 232,204.93 233,207.59 234,210.16 235,212.65 236,215.04 237,217.32 238,219.49 239,221.53 240,223.44 241,225.21 242,226.84 243,228.31 244,229.62 245,230.77 246,231.75 247,232.55 248,233.19 249,233.64 250,233.91 251,234.00 252,233.91 253,233.64 254,233.19 255,232.55 256,231.75 257,230.77 258,229.62 259,228.31 260,226.84 261,225.21 262,223.44 263,221.53 264,219.49 265,217.32 266,215.04 267,212.65 268,210.16 269,207.59 270,204.93 271,202.21 272,199.44 273,196.62 274,193.77 275,190.89 276,188.00 277,185.11 278,182.23 279,179.38 280,176.56 281,173.79 282,171.07 283,168.41 284,165.84 285,163.35 286,160.96 287,158.68 288,156.51 289,154.47 290,152.56 291,150.79 292,149.16 293,147.69 294,146.38 295,145.23 296,144.25 297,143.45 298,142.81 299,142.36 300,142.09 301,142.00 302,142.09 303,142.36 304,142.81 305,143.45 306,144.25 307,145.23 308,146.38 309,147.69 310,149.16 311,150.79 312,152.56 313,154.47 314,156.51 315,158.68 316,160.96 317,163.35 318,165.84 319,168.41 320,171.07 321,173.79 322,176.56 323,179.38 324,182.23 325,185.11 326,188.00 327,190.89 328,193.77 329,196.62 330,199.44 331,202.21 332,204.93 333,207.59 334,210.16 335,212.65 336,215.04 337,217.32 338,219.49 339,221.53 340,223.44 341,225.21 342,226.84 343,228.31 344,229.62 345,230.77 346,231.75 347,232.55 348,233.19 349,233.64 350,233.91 351,234.00 352,233.91 353,233.64 354,233.19 355,232.55 356,231.75 357,230.77 358,229.62 359,228.31 360,226.84 361,225.21 362,223.44 363,221.53 364,219.49 365,217.32 366,215.04 367,212.65 368,210.16 369,207.59 370,204.93 371,202.21 372,199.44 373,196.62 374,193.77 375,190.89 376,188.00 377,185.11 378,182.23 379,179.38 380,176.56 381,173.79 382,171.07 383,168.41 384,165.84 385,163.35 386,160.96 387,158.68 388,156.51 389,154.47 390,152.56 391,150.79 392,149.16 393,147.69 394,146.38 395,145.23 396,144.25 397,143.45 398,142.81 399,142.36 400,142.09 401,142.00 402,142.09 403,142.36 404,142.81 405,143.45 406,144.25 407,145.23 408,146.38 409,147.69 410,149.16 411,150.79 412,152.56 413,154.47 414,156.51 415,158.68 416,160.96 417,163.35 418,165.84 419,168.41 420,171.07 421,173.79 422,176.56 423,179.38 424,182.23 425,185.11 426,188.00 427,190.89 428,193.77 429,196.62 430,199.44 431,202.21 432,204.93 433,207.59 434,210.16 435,212.65 436,215.04 437,217.32 438,219.49 439,221.53 440,223.44 441,225.21 442,226.84 443,228.31 444,229.62 445,230.77 446,231.75 447,232.55 448,233.19 449,233.64 450,233.91 451,234.00 452,233.91 453,233.64 454,233.19 455,232.55 456,231.75 457,230.77 458,229.62 459,228.31 460,226.84 461,225.21 462,223.44 463,221.53 464,219.49 465,217.32 466,215.04 467,212.65 468,210.16 469,207.59 470,204.93 471,202.21 472,199.44 473,196.62 474,193.77 475,190.89 476,188.00" stroke="#b3420b" stroke-width="3" fill="none"/></svg><figcaption>一秒内，蓝线振荡三次，橙线振荡四次。对齐同一时刻看正负。</figcaption></figure><div class="choices"><h2>两个不同正整数频率的正弦波，在一秒窗内的内积呢？</h2><button data-feedback="对，和频与差频都恰好走完整周期。">为零</button><button data-feedback="试把乘积拆成两个余弦。它们的均值分别是多少？">必定为正</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="fourier-proof"><article><div class="phase">02　分步推导</div><h1>两个正弦波相乘后，哪些项会抵消？</h1><div class="grid proof"><div><details data-build><summary>1　构造投影</summary><p class="eq">b(f) = 2∫₀¹ sin(2πkt) sin(2πft) dt</p><p>时间用秒，频率用 Hz。单位正整数频率正弦的平方积分为 1/2，故乘 2。</p></details><details data-build><summary>2　用积化和差</summary><p class="eq">2 sin A sin B = cos(A−B) − cos(A+B)</p><p>分别积分。定义 S(x) = sin(2πx)/(2πx)，连续延拓 S(0)=1。</p></details><details data-build><summary>3　得到响应</summary><p class="eq">b(f) = S(k−f) − S(k+f)</p><p>若正整数 k=f，第一项为 1，第二项为 0。完整复频谱还需要余弦分量。</p></details></div><figure><svg viewBox="0 0 500 260" role="img" aria-label="一秒内，蓝线振荡三次，橙线振荡四次。对齐同一时刻看正负。" font-size="20"><path d="M76 72H476M76 188H476M226 14V246" stroke="#96a8be" stroke-dasharray="5 4"/><text x="10" y="78" fill="#1551bd">3 Hz</text><polyline points="76,72.00 77,69.83 78,67.67 79,65.52 80,63.38 81,61.26 82,59.17 83,57.10 84,55.07 85,53.07 86,51.12 87,49.21 88,47.35 89,45.55 90,43.81 91,42.13 92,40.51 93,38.97 94,37.49 95,36.10 96,34.79 97,33.55 98,32.41 99,31.35 100,30.38 101,29.50 102,28.72 103,28.03 104,27.45 105,26.96 106,26.57 107,26.28 108,26.09 109,26.01 110,26.02 111,26.14 112,26.36 113,26.68 114,27.11 115,27.63 116,28.25 117,28.97 118,29.78 119,30.69 120,31.69 121,32.78 122,33.95 123,35.21 124,36.56 125,37.98 126,39.47 127,41.04 128,42.68 129,44.38 130,46.14 131,47.97 132,49.84 133,51.76 134,53.73 135,55.74 136,57.79 137,59.86 138,61.97 139,64.09 140,66.23 141,68.39 142,70.56 143,72.72 144,74.89 145,77.05 146,79.20 147,81.33 148,83.44 149,85.53 150,87.58 151,89.60 152,91.59 153,93.52 154,95.42 155,97.26 156,99.04 157,100.76 158,102.42 159,104.01 160,105.53 161,106.98 162,108.35 163,109.63 164,110.84 165,111.96 166,112.99 167,113.92 168,114.77 169,115.52 170,116.17 171,116.73 172,117.19 173,117.54 174,117.80 175,117.95 176,118.00 177,117.95 178,117.80 179,117.54 180,117.19 181,116.73 182,116.17 183,115.52 184,114.77 185,113.92 186,112.99 187,111.96 188,110.84 189,109.63 190,108.35 191,106.98 192,105.53 193,104.01 194,102.42 195,100.76 196,99.04 197,97.26 198,95.42 199,93.52 200,91.59 201,89.60 202,87.58 203,85.53 204,83.44 205,81.33 206,79.20 207,77.05 208,74.89 209,72.72 210,70.56 211,68.39 212,66.23 213,64.09 214,61.97 215,59.86 216,57.79 217,55.74 218,53.73 219,51.76 220,49.84 221,47.97 222,46.14 223,44.38 224,42.68 225,41.04 226,39.47 227,37.98 228,36.56 229,35.21 230,33.95 231,32.78 232,31.69 233,30.69 234,29.78 235,28.97 236,28.25 237,27.63 238,27.11 239,26.68 240,26.36 241,26.14 242,26.02 243,26.01 244,26.09 245,26.28 246,26.57 247,26.96 248,27.45 249,28.03 250,28.72 251,29.50 252,30.38 253,31.35 254,32.41 255,33.55 256,34.79 257,36.10 258,37.49 259,38.97 260,40.51 261,42.13 262,43.81 263,45.55 264,47.35 265,49.21 266,51.12 267,53.07 268,55.07 269,57.10 270,59.17 271,61.26 272,63.38 273,65.52 274,67.67 275,69.83 276,72.00 277,74.17 278,76.33 279,78.48 280,80.62 281,82.74 282,84.83 283,86.90 284,88.93 285,90.93 286,92.88 287,94.79 288,96.65 289,98.45 290,100.19 291,101.87 292,103.49 293,105.03 294,106.51 295,107.90 296,109.21 297,110.45 298,111.59 299,112.65 300,113.62 301,114.50 302,115.28 303,115.97 304,116.55 305,117.04 306,117.43 307,117.72 308,117.91 309,117.99 310,117.98 311,117.86 312,117.64 313,117.32 314,116.89 315,116.37 316,115.75 317,115.03 318,114.22 319,113.31 320,112.31 321,111.22 322,110.05 323,108.79 324,107.44 325,106.02 326,104.53 327,102.96 328,101.32 329,99.62 330,97.86 331,96.03 332,94.16 333,92.24 334,90.27 335,88.26 336,86.21 337,84.14 338,82.03 339,79.91 340,77.77 341,75.61 342,73.44 343,71.28 344,69.11 345,66.95 346,64.80 347,62.67 348,60.56 349,58.47 350,56.42 351,54.40 352,52.41 353,50.48 354,48.58 355,46.74 356,44.96 357,43.24 358,41.58 359,39.99 360,38.47 361,37.02 362,35.65 363,34.37 364,33.16 365,32.04 366,31.01 367,30.08 368,29.23 369,28.48 370,27.83 371,27.27 372,26.81 373,26.46 374,26.20 375,26.05 376,26.00 377,26.05 378,26.20 379,26.46 380,26.81 381,27.27 382,27.83 383,28.48 384,29.23 385,30.08 386,31.01 387,32.04 388,33.16 389,34.37 390,35.65 391,37.02 392,38.47 393,39.99 394,41.58 395,43.24 396,44.96 397,46.74 398,48.58 399,50.48 400,52.41 401,54.40 402,56.42 403,58.47 404,60.56 405,62.67 406,64.80 407,66.95 408,69.11 409,71.28 410,73.44 411,75.61 412,77.77 413,79.91 414,82.03 415,84.14 416,86.21 417,88.26 418,90.27 419,92.24 420,94.16 421,96.03 422,97.86 423,99.62 424,101.32 425,102.96 426,104.53 427,106.02 428,107.44 429,108.79 430,110.05 431,111.22 432,112.31 433,113.31 434,114.22 435,115.03 436,115.75 437,116.37 438,116.89 439,117.32 440,117.64 441,117.86 442,117.98 443,117.99 444,117.91 445,117.72 446,117.43 447,117.04 448,116.55 449,115.97 450,115.28 451,114.50 452,113.62 453,112.65 454,111.59 455,110.45 456,109.21 457,107.90 458,106.51 459,105.03 460,103.49 461,101.87 462,100.19 463,98.45 464,96.65 465,94.79 466,92.88 467,90.93 468,88.93 469,86.90 470,84.83 471,82.74 472,80.62 473,78.48 474,76.33 475,74.17 476,72.00" stroke="#1551bd" stroke-width="3" fill="none"/><text x="10" y="194" fill="#b3420b">4 Hz</text><polyline points="76,188.00 77,185.11 78,182.23 79,179.38 80,176.56 81,173.79 82,171.07 83,168.41 84,165.84 85,163.35 86,160.96 87,158.68 88,156.51 89,154.47 90,152.56 91,150.79 92,149.16 93,147.69 94,146.38 95,145.23 96,144.25 97,143.45 98,142.81 99,142.36 100,142.09 101,142.00 102,142.09 103,142.36 104,142.81 105,143.45 106,144.25 107,145.23 108,146.38 109,147.69 110,149.16 111,150.79 112,152.56 113,154.47 114,156.51 115,158.68 116,160.96 117,163.35 118,165.84 119,168.41 120,171.07 121,173.79 122,176.56 123,179.38 124,182.23 125,185.11 126,188.00 127,190.89 128,193.77 129,196.62 130,199.44 131,202.21 132,204.93 133,207.59 134,210.16 135,212.65 136,215.04 137,217.32 138,219.49 139,221.53 140,223.44 141,225.21 142,226.84 143,228.31 144,229.62 145,230.77 146,231.75 147,232.55 148,233.19 149,233.64 150,233.91 151,234.00 152,233.91 153,233.64 154,233.19 155,232.55 156,231.75 157,230.77 158,229.62 159,228.31 160,226.84 161,225.21 162,223.44 163,221.53 164,219.49 165,217.32 166,215.04 167,212.65 168,210.16 169,207.59 170,204.93 171,202.21 172,199.44 173,196.62 174,193.77 175,190.89 176,188.00 177,185.11 178,182.23 179,179.38 180,176.56 181,173.79 182,171.07 183,168.41 184,165.84 185,163.35 186,160.96 187,158.68 188,156.51 189,154.47 190,152.56 191,150.79 192,149.16 193,147.69 194,146.38 195,145.23 196,144.25 197,143.45 198,142.81 199,142.36 200,142.09 201,142.00 202,142.09 203,142.36 204,142.81 205,143.45 206,144.25 207,145.23 208,146.38 209,147.69 210,149.16 211,150.79 212,152.56 213,154.47 214,156.51 215,158.68 216,160.96 217,163.35 218,165.84 219,168.41 220,171.07 221,173.79 222,176.56 223,179.38 224,182.23 225,185.11 226,188.00 227,190.89 228,193.77 229,196.62 230,199.44 231,202.21 232,204.93 233,207.59 234,210.16 235,212.65 236,215.04 237,217.32 238,219.49 239,221.53 240,223.44 241,225.21 242,226.84 243,228.31 244,229.62 245,230.77 246,231.75 247,232.55 248,233.19 249,233.64 250,233.91 251,234.00 252,233.91 253,233.64 254,233.19 255,232.55 256,231.75 257,230.77 258,229.62 259,228.31 260,226.84 261,225.21 262,223.44 263,221.53 264,219.49 265,217.32 266,215.04 267,212.65 268,210.16 269,207.59 270,204.93 271,202.21 272,199.44 273,196.62 274,193.77 275,190.89 276,188.00 277,185.11 278,182.23 279,179.38 280,176.56 281,173.79 282,171.07 283,168.41 284,165.84 285,163.35 286,160.96 287,158.68 288,156.51 289,154.47 290,152.56 291,150.79 292,149.16 293,147.69 294,146.38 295,145.23 296,144.25 297,143.45 298,142.81 299,142.36 300,142.09 301,142.00 302,142.09 303,142.36 304,142.81 305,143.45 306,144.25 307,145.23 308,146.38 309,147.69 310,149.16 311,150.79 312,152.56 313,154.47 314,156.51 315,158.68 316,160.96 317,163.35 318,165.84 319,168.41 320,171.07 321,173.79 322,176.56 323,179.38 324,182.23 325,185.11 326,188.00 327,190.89 328,193.77 329,196.62 330,199.44 331,202.21 332,204.93 333,207.59 334,210.16 335,212.65 336,215.04 337,217.32 338,219.49 339,221.53 340,223.44 341,225.21 342,226.84 343,228.31 344,229.62 345,230.77 346,231.75 347,232.55 348,233.19 349,233.64 350,233.91 351,234.00 352,233.91 353,233.64 354,233.19 355,232.55 356,231.75 357,230.77 358,229.62 359,228.31 360,226.84 361,225.21 362,223.44 363,221.53 364,219.49 365,217.32 366,215.04 367,212.65 368,210.16 369,207.59 370,204.93 371,202.21 372,199.44 373,196.62 374,193.77 375,190.89 376,188.00 377,185.11 378,182.23 379,179.38 380,176.56 381,173.79 382,171.07 383,168.41 384,165.84 385,163.35 386,160.96 387,158.68 388,156.51 389,154.47 390,152.56 391,150.79 392,149.16 393,147.69 394,146.38 395,145.23 396,144.25 397,143.45 398,142.81 399,142.36 400,142.09 401,142.00 402,142.09 403,142.36 404,142.81 405,143.45 406,144.25 407,145.23 408,146.38 409,147.69 410,149.16 411,150.79 412,152.56 413,154.47 414,156.51 415,158.68 416,160.96 417,163.35 418,165.84 419,168.41 420,171.07 421,173.79 422,176.56 423,179.38 424,182.23 425,185.11 426,188.00 427,190.89 428,193.77 429,196.62 430,199.44 431,202.21 432,204.93 433,207.59 434,210.16 435,212.65 436,215.04 437,217.32 438,219.49 439,221.53 440,223.44 441,225.21 442,226.84 443,228.31 444,229.62 445,230.77 446,231.75 447,232.55 448,233.19 449,233.64 450,233.91 451,234.00 452,233.91 453,233.64 454,233.19 455,232.55 456,231.75 457,230.77 458,229.62 459,228.31 460,226.84 461,225.21 462,223.44 463,221.53 464,219.49 465,217.32 466,215.04 467,212.65 468,210.16 469,207.59 470,204.93 471,202.21 472,199.44 473,196.62 474,193.77 475,190.89 476,188.00" stroke="#b3420b" stroke-width="3" fill="none"/></svg><figcaption>一秒内，蓝线振荡三次，橙线振荡四次。对齐同一时刻看正负。</figcaption></figure></div></article></section><section id="fourier-lab"><article><div class="phase">03　动手验证</div><h1>把试探频率从 3 Hz 调到 4 Hz</h1><div class="grid" data-lab><p>拖动竖线，跟踪同一时刻。蓝色信号与橙色试探波同号时，乘积在横轴上方。改为 4 Hz，看看哪些面积抵消了。</p>
-    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <details><summary>一点提示</summary><p>把 Ax 的每一分量写成 λ 乘 x 的对应分量，不要漏掉方向是否反转。</p></details><details><summary>参考解答</summary><p>Ax = (−6, 0)ᵀ = −2x。</p></details></div>
+    <div><h2>换个条件</h2><p>若 a = 0，横轴上的非零向量还可以作为特征向量吗？</p><details><summary>对照自己的解释</summary><p>可以。Ax = 0，特征值为 0。不能取零的是 x。</p></details>
+    <p><a href="#eigen-lab">返回实验验证</a></p></div></div></article></section><section id="fourier-start"><article><div class="phase">01　先做预测</div><h1>怎样从波形中找出一个频率？</h1><div class="grid opening"><p>把信号和一个试探正弦波逐点相乘，再对一秒内的乘积求和积分。正负抵消的程度告诉我们两者有多相似。</p><figure><svg viewBox="0 0 500 260" role="img" aria-label="一秒内，蓝线振荡三次，橙线振荡四次。对齐同一时刻看正负。" font-size="20"><path d="M76 72H476M76 188H476M226 14V246" stroke="#96a8be" stroke-dasharray="5 4"/><text x="10" y="78" fill="#175cd3">3 Hz</text><polyline points="76,72.00 77,69.83 78,67.67 79,65.52 80,63.38 81,61.26 82,59.17 83,57.10 84,55.07 85,53.07 86,51.12 87,49.21 88,47.35 89,45.55 90,43.81 91,42.13 92,40.51 93,38.97 94,37.49 95,36.10 96,34.79 97,33.55 98,32.41 99,31.35 100,30.38 101,29.50 102,28.72 103,28.03 104,27.45 105,26.96 106,26.57 107,26.28 108,26.09 109,26.01 110,26.02 111,26.14 112,26.36 113,26.68 114,27.11 115,27.63 116,28.25 117,28.97 118,29.78 119,30.69 120,31.69 121,32.78 122,33.95 123,35.21 124,36.56 125,37.98 126,39.47 127,41.04 128,42.68 129,44.38 130,46.14 131,47.97 132,49.84 133,51.76 134,53.73 135,55.74 136,57.79 137,59.86 138,61.97 139,64.09 140,66.23 141,68.39 142,70.56 143,72.72 144,74.89 145,77.05 146,79.20 147,81.33 148,83.44 149,85.53 150,87.58 151,89.60 152,91.59 153,93.52 154,95.42 155,97.26 156,99.04 157,100.76 158,102.42 159,104.01 160,105.53 161,106.98 162,108.35 163,109.63 164,110.84 165,111.96 166,112.99 167,113.92 168,114.77 169,115.52 170,116.17 171,116.73 172,117.19 173,117.54 174,117.80 175,117.95 176,118.00 177,117.95 178,117.80 179,117.54 180,117.19 181,116.73 182,116.17 183,115.52 184,114.77 185,113.92 186,112.99 187,111.96 188,110.84 189,109.63 190,108.35 191,106.98 192,105.53 193,104.01 194,102.42 195,100.76 196,99.04 197,97.26 198,95.42 199,93.52 200,91.59 201,89.60 202,87.58 203,85.53 204,83.44 205,81.33 206,79.20 207,77.05 208,74.89 209,72.72 210,70.56 211,68.39 212,66.23 213,64.09 214,61.97 215,59.86 216,57.79 217,55.74 218,53.73 219,51.76 220,49.84 221,47.97 222,46.14 223,44.38 224,42.68 225,41.04 226,39.47 227,37.98 228,36.56 229,35.21 230,33.95 231,32.78 232,31.69 233,30.69 234,29.78 235,28.97 236,28.25 237,27.63 238,27.11 239,26.68 240,26.36 241,26.14 242,26.02 243,26.01 244,26.09 245,26.28 246,26.57 247,26.96 248,27.45 249,28.03 250,28.72 251,29.50 252,30.38 253,31.35 254,32.41 255,33.55 256,34.79 257,36.10 258,37.49 259,38.97 260,40.51 261,42.13 262,43.81 263,45.55 264,47.35 265,49.21 266,51.12 267,53.07 268,55.07 269,57.10 270,59.17 271,61.26 272,63.38 273,65.52 274,67.67 275,69.83 276,72.00 277,74.17 278,76.33 279,78.48 280,80.62 281,82.74 282,84.83 283,86.90 284,88.93 285,90.93 286,92.88 287,94.79 288,96.65 289,98.45 290,100.19 291,101.87 292,103.49 293,105.03 294,106.51 295,107.90 296,109.21 297,110.45 298,111.59 299,112.65 300,113.62 301,114.50 302,115.28 303,115.97 304,116.55 305,117.04 306,117.43 307,117.72 308,117.91 309,117.99 310,117.98 311,117.86 312,117.64 313,117.32 314,116.89 315,116.37 316,115.75 317,115.03 318,114.22 319,113.31 320,112.31 321,111.22 322,110.05 323,108.79 324,107.44 325,106.02 326,104.53 327,102.96 328,101.32 329,99.62 330,97.86 331,96.03 332,94.16 333,92.24 334,90.27 335,88.26 336,86.21 337,84.14 338,82.03 339,79.91 340,77.77 341,75.61 342,73.44 343,71.28 344,69.11 345,66.95 346,64.80 347,62.67 348,60.56 349,58.47 350,56.42 351,54.40 352,52.41 353,50.48 354,48.58 355,46.74 356,44.96 357,43.24 358,41.58 359,39.99 360,38.47 361,37.02 362,35.65 363,34.37 364,33.16 365,32.04 366,31.01 367,30.08 368,29.23 369,28.48 370,27.83 371,27.27 372,26.81 373,26.46 374,26.20 375,26.05 376,26.00 377,26.05 378,26.20 379,26.46 380,26.81 381,27.27 382,27.83 383,28.48 384,29.23 385,30.08 386,31.01 387,32.04 388,33.16 389,34.37 390,35.65 391,37.02 392,38.47 393,39.99 394,41.58 395,43.24 396,44.96 397,46.74 398,48.58 399,50.48 400,52.41 401,54.40 402,56.42 403,58.47 404,60.56 405,62.67 406,64.80 407,66.95 408,69.11 409,71.28 410,73.44 411,75.61 412,77.77 413,79.91 414,82.03 415,84.14 416,86.21 417,88.26 418,90.27 419,92.24 420,94.16 421,96.03 422,97.86 423,99.62 424,101.32 425,102.96 426,104.53 427,106.02 428,107.44 429,108.79 430,110.05 431,111.22 432,112.31 433,113.31 434,114.22 435,115.03 436,115.75 437,116.37 438,116.89 439,117.32 440,117.64 441,117.86 442,117.98 443,117.99 444,117.91 445,117.72 446,117.43 447,117.04 448,116.55 449,115.97 450,115.28 451,114.50 452,113.62 453,112.65 454,111.59 455,110.45 456,109.21 457,107.90 458,106.51 459,105.03 460,103.49 461,101.87 462,100.19 463,98.45 464,96.65 465,94.79 466,92.88 467,90.93 468,88.93 469,86.90 470,84.83 471,82.74 472,80.62 473,78.48 474,76.33 475,74.17 476,72.00" stroke="#175cd3" stroke-width="3" fill="none"/><text x="10" y="194" fill="#c2410c">4 Hz</text><polyline points="76,188.00 77,185.11 78,182.23 79,179.38 80,176.56 81,173.79 82,171.07 83,168.41 84,165.84 85,163.35 86,160.96 87,158.68 88,156.51 89,154.47 90,152.56 91,150.79 92,149.16 93,147.69 94,146.38 95,145.23 96,144.25 97,143.45 98,142.81 99,142.36 100,142.09 101,142.00 102,142.09 103,142.36 104,142.81 105,143.45 106,144.25 107,145.23 108,146.38 109,147.69 110,149.16 111,150.79 112,152.56 113,154.47 114,156.51 115,158.68 116,160.96 117,163.35 118,165.84 119,168.41 120,171.07 121,173.79 122,176.56 123,179.38 124,182.23 125,185.11 126,188.00 127,190.89 128,193.77 129,196.62 130,199.44 131,202.21 132,204.93 133,207.59 134,210.16 135,212.65 136,215.04 137,217.32 138,219.49 139,221.53 140,223.44 141,225.21 142,226.84 143,228.31 144,229.62 145,230.77 146,231.75 147,232.55 148,233.19 149,233.64 150,233.91 151,234.00 152,233.91 153,233.64 154,233.19 155,232.55 156,231.75 157,230.77 158,229.62 159,228.31 160,226.84 161,225.21 162,223.44 163,221.53 164,219.49 165,217.32 166,215.04 167,212.65 168,210.16 169,207.59 170,204.93 171,202.21 172,199.44 173,196.62 174,193.77 175,190.89 176,188.00 177,185.11 178,182.23 179,179.38 180,176.56 181,173.79 182,171.07 183,168.41 184,165.84 185,163.35 186,160.96 187,158.68 188,156.51 189,154.47 190,152.56 191,150.79 192,149.16 193,147.69 194,146.38 195,145.23 196,144.25 197,143.45 198,142.81 199,142.36 200,142.09 201,142.00 202,142.09 203,142.36 204,142.81 205,143.45 206,144.25 207,145.23 208,146.38 209,147.69 210,149.16 211,150.79 212,152.56 213,154.47 214,156.51 215,158.68 216,160.96 217,163.35 218,165.84 219,168.41 220,171.07 221,173.79 222,176.56 223,179.38 224,182.23 225,185.11 226,188.00 227,190.89 228,193.77 229,196.62 230,199.44 231,202.21 232,204.93 233,207.59 234,210.16 235,212.65 236,215.04 237,217.32 238,219.49 239,221.53 240,223.44 241,225.21 242,226.84 243,228.31 244,229.62 245,230.77 246,231.75 247,232.55 248,233.19 249,233.64 250,233.91 251,234.00 252,233.91 253,233.64 254,233.19 255,232.55 256,231.75 257,230.77 258,229.62 259,228.31 260,226.84 261,225.21 262,223.44 263,221.53 264,219.49 265,217.32 266,215.04 267,212.65 268,210.16 269,207.59 270,204.93 271,202.21 272,199.44 273,196.62 274,193.77 275,190.89 276,188.00 277,185.11 278,182.23 279,179.38 280,176.56 281,173.79 282,171.07 283,168.41 284,165.84 285,163.35 286,160.96 287,158.68 288,156.51 289,154.47 290,152.56 291,150.79 292,149.16 293,147.69 294,146.38 295,145.23 296,144.25 297,143.45 298,142.81 299,142.36 300,142.09 301,142.00 302,142.09 303,142.36 304,142.81 305,143.45 306,144.25 307,145.23 308,146.38 309,147.69 310,149.16 311,150.79 312,152.56 313,154.47 314,156.51 315,158.68 316,160.96 317,163.35 318,165.84 319,168.41 320,171.07 321,173.79 322,176.56 323,179.38 324,182.23 325,185.11 326,188.00 327,190.89 328,193.77 329,196.62 330,199.44 331,202.21 332,204.93 333,207.59 334,210.16 335,212.65 336,215.04 337,217.32 338,219.49 339,221.53 340,223.44 341,225.21 342,226.84 343,228.31 344,229.62 345,230.77 346,231.75 347,232.55 348,233.19 349,233.64 350,233.91 351,234.00 352,233.91 353,233.64 354,233.19 355,232.55 356,231.75 357,230.77 358,229.62 359,228.31 360,226.84 361,225.21 362,223.44 363,221.53 364,219.49 365,217.32 366,215.04 367,212.65 368,210.16 369,207.59 370,204.93 371,202.21 372,199.44 373,196.62 374,193.77 375,190.89 376,188.00 377,185.11 378,182.23 379,179.38 380,176.56 381,173.79 382,171.07 383,168.41 384,165.84 385,163.35 386,160.96 387,158.68 388,156.51 389,154.47 390,152.56 391,150.79 392,149.16 393,147.69 394,146.38 395,145.23 396,144.25 397,143.45 398,142.81 399,142.36 400,142.09 401,142.00 402,142.09 403,142.36 404,142.81 405,143.45 406,144.25 407,145.23 408,146.38 409,147.69 410,149.16 411,150.79 412,152.56 413,154.47 414,156.51 415,158.68 416,160.96 417,163.35 418,165.84 419,168.41 420,171.07 421,173.79 422,176.56 423,179.38 424,182.23 425,185.11 426,188.00 427,190.89 428,193.77 429,196.62 430,199.44 431,202.21 432,204.93 433,207.59 434,210.16 435,212.65 436,215.04 437,217.32 438,219.49 439,221.53 440,223.44 441,225.21 442,226.84 443,228.31 444,229.62 445,230.77 446,231.75 447,232.55 448,233.19 449,233.64 450,233.91 451,234.00 452,233.91 453,233.64 454,233.19 455,232.55 456,231.75 457,230.77 458,229.62 459,228.31 460,226.84 461,225.21 462,223.44 463,221.53 464,219.49 465,217.32 466,215.04 467,212.65 468,210.16 469,207.59 470,204.93 471,202.21 472,199.44 473,196.62 474,193.77 475,190.89 476,188.00" stroke="#c2410c" stroke-width="3" fill="none"/></svg><figcaption>一秒内，蓝线振荡三次，橙线振荡四次。对齐同一时刻看正负。</figcaption></figure><div class="choices" data-topic="fourier"><h2>两个不同正整数频率的正弦波，在一秒窗内的内积呢？</h2><button data-correct="false" data-feedback="试把乘积拆成两个余弦。它们的均值分别是多少？">必定为正</button><button data-correct="true" data-feedback="对，和频与差频都恰好走完整周期。">为零</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="fourier-proof"><article><div class="phase">02　分步推导</div><h1>两个正弦波相乘后，哪些项会抵消？</h1><div class="grid proof"><div><details data-build><summary>1　构造投影</summary><div class="eq"><math display="block"><mi>b</mi><mo>(</mo><mi>f</mi><mo>)</mo><mo>=</mo><mn>2</mn><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>sin</mi><mo>(</mo><mn>2</mn><mi>π</mi><mi>k</mi><mi>t</mi><mo>)</mo><mspace width="0.2em"/><mi>sin</mi><mo>(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo>)</mo><mspace width="0.2em"/><mi mathvariant="normal">d</mi><mi>t</mi></math></div><p>时间用秒，频率用 Hz。单位正整数频率正弦的平方积分为 1/2，故乘 2。</p></details><details data-build><summary>2　用积化和差</summary><div class="eq"><math display="block"><mn>2</mn><mi>sin</mi><mi>A</mi><mi>sin</mi><mi>B</mi><mo>=</mo><mi>cos</mi><mo>(</mo><mi>A</mi><mo>−</mo><mi>B</mi><mo>)</mo><mo>−</mo><mi>cos</mi><mo>(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo>)</mo></math></div><p>分别积分。定义 S(x) = sin(2πx)/(2πx)，连续延拓 S(0)=1。</p></details><details data-build><summary>3　得到响应</summary><div class="eq"><math display="block"><mi>b</mi><mo>(</mo><mi>f</mi><mo>)</mo><mo>=</mo><mi>S</mi><mo>(</mo><mi>k</mi><mo>−</mo><mi>f</mi><mo>)</mo><mo>−</mo><mi>S</mi><mo>(</mo><mi>k</mi><mo>+</mo><mi>f</mi><mo>)</mo></math></div><p>若正整数 k=f，第一项为 1，第二项为 0。完整复频谱还需要余弦分量。</p></details></div><figure><svg viewBox="0 0 500 260" role="img" aria-label="一秒内，蓝线振荡三次，橙线振荡四次。对齐同一时刻看正负。" font-size="20"><path d="M76 72H476M76 188H476M226 14V246" stroke="#96a8be" stroke-dasharray="5 4"/><text x="10" y="78" fill="#175cd3">3 Hz</text><polyline points="76,72.00 77,69.83 78,67.67 79,65.52 80,63.38 81,61.26 82,59.17 83,57.10 84,55.07 85,53.07 86,51.12 87,49.21 88,47.35 89,45.55 90,43.81 91,42.13 92,40.51 93,38.97 94,37.49 95,36.10 96,34.79 97,33.55 98,32.41 99,31.35 100,30.38 101,29.50 102,28.72 103,28.03 104,27.45 105,26.96 106,26.57 107,26.28 108,26.09 109,26.01 110,26.02 111,26.14 112,26.36 113,26.68 114,27.11 115,27.63 116,28.25 117,28.97 118,29.78 119,30.69 120,31.69 121,32.78 122,33.95 123,35.21 124,36.56 125,37.98 126,39.47 127,41.04 128,42.68 129,44.38 130,46.14 131,47.97 132,49.84 133,51.76 134,53.73 135,55.74 136,57.79 137,59.86 138,61.97 139,64.09 140,66.23 141,68.39 142,70.56 143,72.72 144,74.89 145,77.05 146,79.20 147,81.33 148,83.44 149,85.53 150,87.58 151,89.60 152,91.59 153,93.52 154,95.42 155,97.26 156,99.04 157,100.76 158,102.42 159,104.01 160,105.53 161,106.98 162,108.35 163,109.63 164,110.84 165,111.96 166,112.99 167,113.92 168,114.77 169,115.52 170,116.17 171,116.73 172,117.19 173,117.54 174,117.80 175,117.95 176,118.00 177,117.95 178,117.80 179,117.54 180,117.19 181,116.73 182,116.17 183,115.52 184,114.77 185,113.92 186,112.99 187,111.96 188,110.84 189,109.63 190,108.35 191,106.98 192,105.53 193,104.01 194,102.42 195,100.76 196,99.04 197,97.26 198,95.42 199,93.52 200,91.59 201,89.60 202,87.58 203,85.53 204,83.44 205,81.33 206,79.20 207,77.05 208,74.89 209,72.72 210,70.56 211,68.39 212,66.23 213,64.09 214,61.97 215,59.86 216,57.79 217,55.74 218,53.73 219,51.76 220,49.84 221,47.97 222,46.14 223,44.38 224,42.68 225,41.04 226,39.47 227,37.98 228,36.56 229,35.21 230,33.95 231,32.78 232,31.69 233,30.69 234,29.78 235,28.97 236,28.25 237,27.63 238,27.11 239,26.68 240,26.36 241,26.14 242,26.02 243,26.01 244,26.09 245,26.28 246,26.57 247,26.96 248,27.45 249,28.03 250,28.72 251,29.50 252,30.38 253,31.35 254,32.41 255,33.55 256,34.79 257,36.10 258,37.49 259,38.97 260,40.51 261,42.13 262,43.81 263,45.55 264,47.35 265,49.21 266,51.12 267,53.07 268,55.07 269,57.10 270,59.17 271,61.26 272,63.38 273,65.52 274,67.67 275,69.83 276,72.00 277,74.17 278,76.33 279,78.48 280,80.62 281,82.74 282,84.83 283,86.90 284,88.93 285,90.93 286,92.88 287,94.79 288,96.65 289,98.45 290,100.19 291,101.87 292,103.49 293,105.03 294,106.51 295,107.90 296,109.21 297,110.45 298,111.59 299,112.65 300,113.62 301,114.50 302,115.28 303,115.97 304,116.55 305,117.04 306,117.43 307,117.72 308,117.91 309,117.99 310,117.98 311,117.86 312,117.64 313,117.32 314,116.89 315,116.37 316,115.75 317,115.03 318,114.22 319,113.31 320,112.31 321,111.22 322,110.05 323,108.79 324,107.44 325,106.02 326,104.53 327,102.96 328,101.32 329,99.62 330,97.86 331,96.03 332,94.16 333,92.24 334,90.27 335,88.26 336,86.21 337,84.14 338,82.03 339,79.91 340,77.77 341,75.61 342,73.44 343,71.28 344,69.11 345,66.95 346,64.80 347,62.67 348,60.56 349,58.47 350,56.42 351,54.40 352,52.41 353,50.48 354,48.58 355,46.74 356,44.96 357,43.24 358,41.58 359,39.99 360,38.47 361,37.02 362,35.65 363,34.37 364,33.16 365,32.04 366,31.01 367,30.08 368,29.23 369,28.48 370,27.83 371,27.27 372,26.81 373,26.46 374,26.20 375,26.05 376,26.00 377,26.05 378,26.20 379,26.46 380,26.81 381,27.27 382,27.83 383,28.48 384,29.23 385,30.08 386,31.01 387,32.04 388,33.16 389,34.37 390,35.65 391,37.02 392,38.47 393,39.99 394,41.58 395,43.24 396,44.96 397,46.74 398,48.58 399,50.48 400,52.41 401,54.40 402,56.42 403,58.47 404,60.56 405,62.67 406,64.80 407,66.95 408,69.11 409,71.28 410,73.44 411,75.61 412,77.77 413,79.91 414,82.03 415,84.14 416,86.21 417,88.26 418,90.27 419,92.24 420,94.16 421,96.03 422,97.86 423,99.62 424,101.32 425,102.96 426,104.53 427,106.02 428,107.44 429,108.79 430,110.05 431,111.22 432,112.31 433,113.31 434,114.22 435,115.03 436,115.75 437,116.37 438,116.89 439,117.32 440,117.64 441,117.86 442,117.98 443,117.99 444,117.91 445,117.72 446,117.43 447,117.04 448,116.55 449,115.97 450,115.28 451,114.50 452,113.62 453,112.65 454,111.59 455,110.45 456,109.21 457,107.90 458,106.51 459,105.03 460,103.49 461,101.87 462,100.19 463,98.45 464,96.65 465,94.79 466,92.88 467,90.93 468,88.93 469,86.90 470,84.83 471,82.74 472,80.62 473,78.48 474,76.33 475,74.17 476,72.00" stroke="#175cd3" stroke-width="3" fill="none"/><text x="10" y="194" fill="#c2410c">4 Hz</text><polyline points="76,188.00 77,185.11 78,182.23 79,179.38 80,176.56 81,173.79 82,171.07 83,168.41 84,165.84 85,163.35 86,160.96 87,158.68 88,156.51 89,154.47 90,152.56 91,150.79 92,149.16 93,147.69 94,146.38 95,145.23 96,144.25 97,143.45 98,142.81 99,142.36 100,142.09 101,142.00 102,142.09 103,142.36 104,142.81 105,143.45 106,144.25 107,145.23 108,146.38 109,147.69 110,149.16 111,150.79 112,152.56 113,154.47 114,156.51 115,158.68 116,160.96 117,163.35 118,165.84 119,168.41 120,171.07 121,173.79 122,176.56 123,179.38 124,182.23 125,185.11 126,188.00 127,190.89 128,193.77 129,196.62 130,199.44 131,202.21 132,204.93 133,207.59 134,210.16 135,212.65 136,215.04 137,217.32 138,219.49 139,221.53 140,223.44 141,225.21 142,226.84 143,228.31 144,229.62 145,230.77 146,231.75 147,232.55 148,233.19 149,233.64 150,233.91 151,234.00 152,233.91 153,233.64 154,233.19 155,232.55 156,231.75 157,230.77 158,229.62 159,228.31 160,226.84 161,225.21 162,223.44 163,221.53 164,219.49 165,217.32 166,215.04 167,212.65 168,210.16 169,207.59 170,204.93 171,202.21 172,199.44 173,196.62 174,193.77 175,190.89 176,188.00 177,185.11 178,182.23 179,179.38 180,176.56 181,173.79 182,171.07 183,168.41 184,165.84 185,163.35 186,160.96 187,158.68 188,156.51 189,154.47 190,152.56 191,150.79 192,149.16 193,147.69 194,146.38 195,145.23 196,144.25 197,143.45 198,142.81 199,142.36 200,142.09 201,142.00 202,142.09 203,142.36 204,142.81 205,143.45 206,144.25 207,145.23 208,146.38 209,147.69 210,149.16 211,150.79 212,152.56 213,154.47 214,156.51 215,158.68 216,160.96 217,163.35 218,165.84 219,168.41 220,171.07 221,173.79 222,176.56 223,179.38 224,182.23 225,185.11 226,188.00 227,190.89 228,193.77 229,196.62 230,199.44 231,202.21 232,204.93 233,207.59 234,210.16 235,212.65 236,215.04 237,217.32 238,219.49 239,221.53 240,223.44 241,225.21 242,226.84 243,228.31 244,229.62 245,230.77 246,231.75 247,232.55 248,233.19 249,233.64 250,233.91 251,234.00 252,233.91 253,233.64 254,233.19 255,232.55 256,231.75 257,230.77 258,229.62 259,228.31 260,226.84 261,225.21 262,223.44 263,221.53 264,219.49 265,217.32 266,215.04 267,212.65 268,210.16 269,207.59 270,204.93 271,202.21 272,199.44 273,196.62 274,193.77 275,190.89 276,188.00 277,185.11 278,182.23 279,179.38 280,176.56 281,173.79 282,171.07 283,168.41 284,165.84 285,163.35 286,160.96 287,158.68 288,156.51 289,154.47 290,152.56 291,150.79 292,149.16 293,147.69 294,146.38 295,145.23 296,144.25 297,143.45 298,142.81 299,142.36 300,142.09 301,142.00 302,142.09 303,142.36 304,142.81 305,143.45 306,144.25 307,145.23 308,146.38 309,147.69 310,149.16 311,150.79 312,152.56 313,154.47 314,156.51 315,158.68 316,160.96 317,163.35 318,165.84 319,168.41 320,171.07 321,173.79 322,176.56 323,179.38 324,182.23 325,185.11 326,188.00 327,190.89 328,193.77 329,196.62 330,199.44 331,202.21 332,204.93 333,207.59 334,210.16 335,212.65 336,215.04 337,217.32 338,219.49 339,221.53 340,223.44 341,225.21 342,226.84 343,228.31 344,229.62 345,230.77 346,231.75 347,232.55 348,233.19 349,233.64 350,233.91 351,234.00 352,233.91 353,233.64 354,233.19 355,232.55 356,231.75 357,230.77 358,229.62 359,228.31 360,226.84 361,225.21 362,223.44 363,221.53 364,219.49 365,217.32 366,215.04 367,212.65 368,210.16 369,207.59 370,204.93 371,202.21 372,199.44 373,196.62 374,193.77 375,190.89 376,188.00 377,185.11 378,182.23 379,179.38 380,176.56 381,173.79 382,171.07 383,168.41 384,165.84 385,163.35 386,160.96 387,158.68 388,156.51 389,154.47 390,152.56 391,150.79 392,149.16 393,147.69 394,146.38 395,145.23 396,144.25 397,143.45 398,142.81 399,142.36 400,142.09 401,142.00 402,142.09 403,142.36 404,142.81 405,143.45 406,144.25 407,145.23 408,146.38 409,147.69 410,149.16 411,150.79 412,152.56 413,154.47 414,156.51 415,158.68 416,160.96 417,163.35 418,165.84 419,168.41 420,171.07 421,173.79 422,176.56 423,179.38 424,182.23 425,185.11 426,188.00 427,190.89 428,193.77 429,196.62 430,199.44 431,202.21 432,204.93 433,207.59 434,210.16 435,212.65 436,215.04 437,217.32 438,219.49 439,221.53 440,223.44 441,225.21 442,226.84 443,228.31 444,229.62 445,230.77 446,231.75 447,232.55 448,233.19 449,233.64 450,233.91 451,234.00 452,233.91 453,233.64 454,233.19 455,232.55 456,231.75 457,230.77 458,229.62 459,228.31 460,226.84 461,225.21 462,223.44 463,221.53 464,219.49 465,217.32 466,215.04 467,212.65 468,210.16 469,207.59 470,204.93 471,202.21 472,199.44 473,196.62 474,193.77 475,190.89 476,188.00" stroke="#c2410c" stroke-width="3" fill="none"/></svg><figcaption>一秒内，蓝线振荡三次，橙线振荡四次。对齐同一时刻看正负。</figcaption></figure></div></article></section><section id="fourier-lab"><article><div class="phase">03　动手验证</div><h1>把试探频率从 3 Hz 调到 4 Hz</h1><div class="grid" data-lab><p>拖动竖线，跟踪同一时刻。蓝色信号与橙色试探波同号时，乘积在横轴上方。改为 4 Hz，看看哪些面积抵消了。</p>
+    <p class="prediction-echo note" data-echo="fourier" hidden></p>
     <div class="chart"><svg viewBox="0 0 500 260" role="img" aria-label="怎样从波形中找出一个频率？参数关系图"></svg><output></output>
     <p class="saved note"></p></div>
     <div class="transport"><button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select></div>
-    <small>上图同频时两线重合。下图有符号面积的两倍就是 b(f)。使用一秒窗，非整数频率时未重新归一化。</small></div></article></section><section id="fourier-test"><article><div class="phase">04　独立练习</div><h1>投影为零，信号就不存在吗？</h1><div class="grid practice"><div><h2>算一算</h2><form data-answer="2" data-tolerance="0.001" data-hint="振幅加倍，积分也加倍。">
+    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <small>上图同频时两线重合。下图有符号面积的两倍就是 b(f)。使用一秒窗，非整数频率时未重新归一化。</small></div></article></section><section id="fourier-test"><article><div class="phase">04　独立练习</div><h1>投影为零，信号就不存在吗？</h1><div class="grid practice"><div><h2>算一算</h2><form data-answer="2" data-tolerance="0.001" data-low="偏小了，确认公式前面有归一化系数 2。" data-high="偏大了，sin² 在整周期的平均值为 1/2，不是 1。" data-hint="振幅加倍，积分也加倍。" data-hint2="b(3) = 2 × ∫₀¹ 2 sin²(6πt) dt = 4 × (1/2) = 2。">
     <label>信号是 2 sin(2π·3t)，试探频率 3 Hz。求 b(3)。<br><input required type="number" step="any" aria-label="数值答案"></label>
     <button class="primary">核对结果</button><p role="status"></p></form>
-    <details><summary>一点提示</summary>振幅加倍，积分也加倍。</details><details><summary>参考解答</summary>2 × 2 × 1/2 = 2。</details></div>
-    <div><h2>换个条件</h2><p>若换成同频余弦，b(3) = 0 能否排除信号？</p><details><summary>对照自己的解释</summary>不能。余弦和正弦在此窗口正交，需同时检测另一个正交分量。</details>
-    <p><a href="#fourier-lab">返回实验验证</a></p></div></div></article></section><section id="fiber-start"><article><div class="phase">01　先做预测</div><h1>纤芯变粗会多出哪些模式？</h1><div class="grid opening"><p>先研究圆对称弱导阶跃光纤。比较横向尺寸和波长，可以预判下一组模式能否被导引。</p><figure><svg viewBox="0 0 500 260" role="img" aria-label="浅色为包层。只把纤芯半径从 a 增大到 2a。" font-size="20"><circle cx="128" cy="130" r="105" fill="#f1f5fa" stroke="#acbed1"/><circle cx="128" cy="130" r="36" fill="#c6defe" stroke="#1551bd" stroke-width="2"/><circle cx="128" cy="130" r="4"/><path d="M128 130h36m-9 -5 9 5-9 5" stroke="#172d47" fill="none" stroke-width="2"/><text x="146.0" text-anchor="middle" y="116">a</text><circle cx="372" cy="130" r="105" fill="#f1f5fa" stroke="#acbed1"/><circle cx="372" cy="130" r="72" fill="#c6defe" stroke="#1551bd" stroke-width="2"/><circle cx="372" cy="130" r="4"/><path d="M372 130h72m-9 -5 9 5-9 5" stroke="#172d47" fill="none" stroke-width="2"/><text x="408.0" text-anchor="middle" y="116">2a</text></svg><figcaption>浅色为包层。只把纤芯半径从 a 增大到 2a。</figcaption></figure><div class="choices"><h2>NA 和波长不变，半径翻倍时 V 数怎样变？</h2><button data-feedback="对，V 与半径成正比。">翻倍</button><button data-feedback="这里比较的是长度尺度，不是截面积。">变成四倍</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="fiber-proof"><article><div class="phase">02　分步推导</div><h1>从折射率差推到单模条件</h1><div class="grid proof"><div><details data-build><summary>1　确定横向波数尺度</summary><p class="eq">NA = √(n₁² − n₂²)</p><p>n₁ 和 n₂ 分别为纤芯和包层折射率，取 n₁ > n₂。</p></details><details data-build><summary>2　长度无量纲化</summary><p class="eq">V = (2π/λ) a NA</p><p>λ 为真空波长，a 为半径，使用相同长度单位。</p></details><details data-build><summary>3　与下一模组的截止条件比较</summary><p class="eq">V < 2.405</p><p>弱导标量模型中 LP₁₁ 截止值取自 J₀ 的首个正零点，约为 2.405。该常数需要边界条件，单凭量纲无法得出。</p></details></div><figure><svg viewBox="0 0 500 260" role="img" aria-label="浅色为包层。只把纤芯半径从 a 增大到 2a。" font-size="20"><circle cx="128" cy="130" r="105" fill="#f1f5fa" stroke="#acbed1"/><circle cx="128" cy="130" r="36" fill="#c6defe" stroke="#1551bd" stroke-width="2"/><circle cx="128" cy="130" r="4"/><path d="M128 130h36m-9 -5 9 5-9 5" stroke="#172d47" fill="none" stroke-width="2"/><text x="146.0" text-anchor="middle" y="116">a</text><circle cx="372" cy="130" r="105" fill="#f1f5fa" stroke="#acbed1"/><circle cx="372" cy="130" r="72" fill="#c6defe" stroke="#1551bd" stroke-width="2"/><circle cx="372" cy="130" r="4"/><path d="M372 130h72m-9 -5 9 5-9 5" stroke="#172d47" fill="none" stroke-width="2"/><text x="408.0" text-anchor="middle" y="116">2a</text></svg><figcaption>浅色为包层。只把纤芯半径从 a 增大到 2a。</figcaption></figure></div></article></section><section id="fiber-lab"><article><div class="phase">03　动手验证</div><h1>多粗的纤芯能导引下一组模式？</h1><div class="grid" data-lab><p>固定波长 1.55 μm 和 NA = 0.12，找蓝线与橙色截止线的交点。</p>
-    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <details><summary>一点提示</summary><p>根据投影公式的线性性，比较信号振幅为 1 时的结果与振幅为 2 时的结果。</p></details><details><summary>参考解答</summary><p>2 × 2 × 1/2 = 2。</p></details></div>
+    <div><h2>换个条件</h2><p>若换成同频余弦，b(3) = 0 能否排除信号？</p><details><summary>对照自己的解释</summary><p>不能。余弦和正弦在此窗口正交，需同时检测另一个正交分量。</p></details>
+    <p><a href="#fourier-lab">返回实验验证</a></p></div></div></article></section><section id="fiber-start"><article><div class="phase">01　先做预测</div><h1>纤芯变粗会多出哪些模式？</h1><div class="grid opening"><p>先研究圆对称弱导阶跃光纤。比较横向尺寸和波长，可以预判下一组模式能否被导引。</p><figure><svg viewBox="0 0 500 260" role="img" aria-label="浅色为包层。只把纤芯半径从 a 增大到 2a。" font-size="20"><circle cx="128" cy="130" r="105" fill="#f1f5fa" stroke="#acbed1"/><circle cx="128" cy="130" r="36" fill="#c6defe" stroke="#175cd3" stroke-width="2"/><circle cx="128" cy="130" r="4"/><path d="M128 130h36m-9 -5 9 5-9 5" stroke="#172d47" fill="none" stroke-width="2"/><text x="146.0" text-anchor="middle" y="116">a</text><circle cx="372" cy="130" r="105" fill="#f1f5fa" stroke="#acbed1"/><circle cx="372" cy="130" r="72" fill="#c6defe" stroke="#175cd3" stroke-width="2"/><circle cx="372" cy="130" r="4"/><path d="M372 130h72m-9 -5 9 5-9 5" stroke="#172d47" fill="none" stroke-width="2"/><text x="408.0" text-anchor="middle" y="116">2a</text></svg><figcaption>浅色为包层。只把纤芯半径从 a 增大到 2a。</figcaption></figure><div class="choices" data-topic="fiber"><h2>NA 和波长不变，半径翻倍时 V 数怎样变？</h2><button data-correct="false" data-feedback="这里比较的是长度尺度，不是截面积。">变成四倍</button><button data-correct="true" data-feedback="对，V 与半径成正比。">翻倍</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="fiber-proof"><article><div class="phase">02　分步推导</div><h1>从折射率差推到单模条件</h1><div class="grid proof"><div><details data-build><summary>1　确定横向波数尺度</summary><div class="eq"><math display="block"><mi mathvariant="normal">NA</mi><mo>=</mo><msqrt><msubsup><mi>n</mi><mn>1</mn><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>n</mi><mn>2</mn><mn>2</mn></msubsup></msqrt></math></div><p>n₁ 和 n₂ 分别为纤芯和包层折射率，取 n₁ > n₂。</p></details><details data-build><summary>2　长度无量纲化</summary><div class="eq"><math display="block"><mi>V</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>λ</mi></mfrac><mspace width="0.15em"/><mi>a</mi><mspace width="0.15em"/><mi mathvariant="normal">NA</mi></math></div><p>λ 为真空波长，a 为半径，使用相同长度单位。</p></details><details data-build><summary>3　与下一模组的截止条件比较</summary><div class="eq"><math display="block"><mi>V</mi><mo>&lt;</mo><mn>2.405</mn></math></div><p>弱导标量模型中 LP₁₁ 截止值取自 J₀ 的首个正零点，约为 2.405。该常数需要边界条件，单凭量纲无法得出。</p></details></div><figure><svg viewBox="0 0 500 260" role="img" aria-label="浅色为包层。只把纤芯半径从 a 增大到 2a。" font-size="20"><circle cx="128" cy="130" r="105" fill="#f1f5fa" stroke="#acbed1"/><circle cx="128" cy="130" r="36" fill="#c6defe" stroke="#175cd3" stroke-width="2"/><circle cx="128" cy="130" r="4"/><path d="M128 130h36m-9 -5 9 5-9 5" stroke="#172d47" fill="none" stroke-width="2"/><text x="146.0" text-anchor="middle" y="116">a</text><circle cx="372" cy="130" r="105" fill="#f1f5fa" stroke="#acbed1"/><circle cx="372" cy="130" r="72" fill="#c6defe" stroke="#175cd3" stroke-width="2"/><circle cx="372" cy="130" r="4"/><path d="M372 130h72m-9 -5 9 5-9 5" stroke="#172d47" fill="none" stroke-width="2"/><text x="408.0" text-anchor="middle" y="116">2a</text></svg><figcaption>浅色为包层。只把纤芯半径从 a 增大到 2a。</figcaption></figure></div></article></section><section id="fiber-lab"><article><div class="phase">03　动手验证</div><h1>多粗的纤芯能导引下一组模式？</h1><div class="grid" data-lab><p>固定波长 1.55 μm 和 NA = 0.12，找蓝线与橙色截止线的交点。</p>
+    <p class="prediction-echo note" data-echo="fiber" hidden></p>
     <div class="chart"><svg viewBox="0 0 500 260" role="img" aria-label="纤芯变粗会多出哪些模式？参数关系图"></svg><output></output>
     <p class="saved note"></p></div>
     <div class="transport"><button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select></div>
-    <small>仅作截止判据，不计算模场或有效折射率。假定 NA 不随波长变化。</small></div></article></section><section id="fiber-test"><article><div class="phase">04　独立练习</div><h1>缩短波长，还能保持单模吗？</h1><div class="grid practice"><div><h2>算一算</h2><form data-answer="1.95" data-tolerance="0.005" data-hint="注意半径与直径的区别。">
+    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <small>仅作截止判据，不计算模场或有效折射率。假定 NA 不随波长变化。</small></div></article></section><section id="fiber-test"><article><div class="phase">04　独立练习</div><h1>缩短波长，还能保持单模吗？</h1><div class="grid practice"><div><h2>算一算</h2><form data-answer="1.95" data-tolerance="0.005" data-low="结果偏小了，确认分子中有 2π 因子，不要漏掉 2。" data-high="结果偏大了，检查是否误把半径当作直径又乘了一次 2。" data-hint="注意半径与直径的区别。" data-hint2="V = (2π × 4 × 0.12) / 1.55 ≈ 1.946，保留两位小数为 1.95。">
     <label>a = 4 μm，NA = 0.12，λ = 1.55 μm。求 V，保留两位小数。<br><input required type="number" step="any" aria-label="数值答案"></label>
     <button class="primary">核对结果</button><p role="status"></p></form>
-    <details><summary>一点提示</summary>注意半径与直径的区别。</details><details><summary>参考解答</summary>2π × 4 × 0.12 / 1.55 ≈ 1.946。</details></div>
-    <div><h2>换个条件</h2><p>相同光纤改用 1.2 μm 波长，还满足该单模判据吗？</p><details><summary>对照自己的解释</summary>V ≈ 2.51，超过 LP₁₁ 截止值。可支持高阶模并不保证实际激励出高阶模。</details>
-    <p><a href="#fiber-lab">返回实验验证</a></p></div></div></article></section><section id="tdlas-start"><article><div class="phase">01　先做预测</div><h1>为什么在谱线中心仍能测到 2f？</h1><div class="grid opening"><p>激光在对称吸收峰两侧往复扫描。一个调制周期内，两次经过同一吸收峰。</p><figure><svg viewBox="0 0 500 260" role="img" aria-label="两点到中心等距。比较它们在吸收曲线上的高度。" font-size="20"><path d="M35 24V218H470" fill="none" stroke="#8392a3"/><text x="49" y="45">吸收</text><text x="392" y="246">失谐量</text><path d="M250 22V218M195 218V126H305V218" fill="none" stroke="#8a9db1" stroke-dasharray="4 4"/><polyline points="35,206.70 36,206.60 37,206.50 38,206.40 39,206.29 40,206.19 41,206.08 42,205.98 43,205.87 44,205.76 45,205.64 46,205.53 47,205.42 48,205.30 49,205.18 50,205.06 51,204.94 52,204.82 53,204.70 54,204.57 55,204.44 56,204.31 57,204.18 58,204.05 59,203.91 60,203.77 61,203.63 62,203.49 63,203.35 64,203.21 65,203.06 66,202.91 67,202.76 68,202.60 69,202.45 70,202.29 71,202.13 72,201.96 73,201.80 74,201.63 75,201.46 76,201.29 77,201.11 78,200.93 79,200.75 80,200.57 81,200.38 82,200.19 83,200.00 84,199.80 85,199.60 86,199.40 87,199.19 88,198.98 89,198.77 90,198.56 91,198.34 92,198.11 93,197.89 94,197.66 95,197.42 96,197.19 97,196.94 98,196.70 99,196.45 100,196.19 101,195.94 102,195.67 103,195.41 104,195.13 105,194.86 106,194.58 107,194.29 108,194.00 109,193.70 110,193.40 111,193.09 112,192.78 113,192.46 114,192.14 115,191.81 116,191.47 117,191.13 118,190.78 119,190.43 120,190.07 121,189.70 122,189.32 123,188.94 124,188.55 125,188.16 126,187.75 127,187.34 128,186.92 129,186.49 130,186.06 131,185.61 132,185.16 133,184.70 134,184.23 135,183.75 136,183.26 137,182.76 138,182.25 139,181.73 140,181.20 141,180.66 142,180.11 143,179.54 144,178.97 145,178.38 146,177.79 147,177.18 148,176.55 149,175.92 150,175.27 151,174.60 152,173.93 153,173.24 154,172.53 155,171.81 156,171.07 157,170.32 158,169.55 159,168.77 160,167.97 161,167.15 162,166.31 163,165.46 164,164.59 165,163.70 166,162.79 167,161.86 168,160.91 169,159.94 170,158.94 171,157.93 172,156.90 173,155.84 174,154.76 175,153.65 176,152.53 177,151.37 178,150.20 179,148.99 180,147.77 181,146.51 182,145.23 183,143.92 184,142.59 185,141.23 186,139.84 187,138.42 188,136.97 189,135.49 190,133.98 191,132.45 192,130.88 193,129.28 194,127.66 195,126.00 196,124.31 197,122.59 198,120.85 199,119.07 200,117.26 201,115.42 202,113.55 203,111.66 204,109.73 205,107.78 206,105.80 207,103.80 208,101.78 209,99.73 210,97.65 211,95.56 212,93.45 213,91.33 214,89.19 215,87.04 216,84.87 217,82.71 218,80.53 219,78.36 220,76.19 221,74.03 222,71.87 223,69.73 224,67.61 225,65.51 226,63.43 227,61.39 228,59.38 229,57.41 230,55.49 231,53.62 232,51.80 233,50.05 234,48.36 235,46.74 236,45.20 237,43.74 238,42.36 239,41.08 240,39.89 241,38.80 242,37.81 243,36.93 244,36.16 245,35.51 246,34.97 247,34.55 248,34.24 249,34.06 250,34.00 251,34.06 252,34.24 253,34.55 254,34.97 255,35.51 256,36.16 257,36.93 258,37.81 259,38.80 260,39.89 261,41.08 262,42.36 263,43.74 264,45.20 265,46.74 266,48.36 267,50.05 268,51.80 269,53.62 270,55.49 271,57.41 272,59.38 273,61.39 274,63.43 275,65.51 276,67.61 277,69.73 278,71.87 279,74.03 280,76.19 281,78.36 282,80.53 283,82.71 284,84.87 285,87.04 286,89.19 287,91.33 288,93.45 289,95.56 290,97.65 291,99.73 292,101.78 293,103.80 294,105.80 295,107.78 296,109.73 297,111.66 298,113.55 299,115.42 300,117.26 301,119.07 302,120.85 303,122.59 304,124.31 305,126.00 306,127.66 307,129.28 308,130.88 309,132.45 310,133.98 311,135.49 312,136.97 313,138.42 314,139.84 315,141.23 316,142.59 317,143.92 318,145.23 319,146.51 320,147.77 321,148.99 322,150.20 323,151.37 324,152.53 325,153.65 326,154.76 327,155.84 328,156.90 329,157.93 330,158.94 331,159.94 332,160.91 333,161.86 334,162.79 335,163.70 336,164.59 337,165.46 338,166.31 339,167.15 340,167.97 341,168.77 342,169.55 343,170.32 344,171.07 345,171.81 346,172.53 347,173.24 348,173.93 349,174.60 350,175.27 351,175.92 352,176.55 353,177.18 354,177.79 355,178.38 356,178.97 357,179.54 358,180.11 359,180.66 360,181.20 361,181.73 362,182.25 363,182.76 364,183.26 365,183.75 366,184.23 367,184.70 368,185.16 369,185.61 370,186.06 371,186.49 372,186.92 373,187.34 374,187.75 375,188.16 376,188.55 377,188.94 378,189.32 379,189.70 380,190.07 381,190.43 382,190.78 383,191.13 384,191.47 385,191.81 386,192.14 387,192.46 388,192.78 389,193.09 390,193.40 391,193.70 392,194.00 393,194.29 394,194.58 395,194.86 396,195.13 397,195.41 398,195.67 399,195.94 400,196.19 401,196.45 402,196.70 403,196.94 404,197.19 405,197.42 406,197.66 407,197.89 408,198.11 409,198.34 410,198.56 411,198.77 412,198.98 413,199.19 414,199.40 415,199.60 416,199.80 417,200.00 418,200.19 419,200.38 420,200.57 421,200.75 422,200.93 423,201.11 424,201.29 425,201.46 426,201.63 427,201.80 428,201.96 429,202.13 430,202.29 431,202.45 432,202.60 433,202.76 434,202.91 435,203.06 436,203.21 437,203.35 438,203.49 439,203.63 440,203.77 441,203.91 442,204.05 443,204.18 444,204.31 445,204.44 446,204.57 447,204.70 448,204.82 449,204.94 450,205.06 451,205.18 452,205.30 453,205.42 454,205.53 455,205.64 456,205.76 457,205.87 458,205.98 459,206.08 460,206.19 461,206.29 462,206.40 463,206.50 464,206.60 465,206.70" stroke="#1551bd" stroke-width="3" fill="none"/><circle cx="195" cy="126" r="7" fill="#b3420b"/><text x="195" y="246" text-anchor="middle">−m</text><circle cx="305" cy="126" r="7" fill="#b3420b"/><text x="305" y="246" text-anchor="middle">+m</text></svg><figcaption>两点到中心等距。比较它们在吸收曲线上的高度。</figcaption></figure><div class="choices"><h2>锁定中心且忽略强度调制，半个周期后透射光强如何变化？</h2><button data-feedback="对，失谐变号，对称吸收保持不变。">重复原值</button><button data-feedback="频率偏移可以变号，光强取决于失谐的平方。">也跟着变号</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="tdlas-proof"><article><div class="phase">02　分步推导</div><h1>从吸收线形推到二次谐波</h1><div class="grid proof"><div><details data-build><summary>1　把频率换成无量纲失谐</summary><p class="eq">z = d + m cos θ</p><p>d 是中心失谐，m 是调制深度，均以半高半宽为单位。θ 为调制相位。</p></details><details data-build><summary>2　由吸收计算透射</summary><p class="eq">I/I₀ = exp[−A/(1+z²)]</p><p>A 是峰值吸光度。d = 0 时，θ 加 π 使 z 反号，光强不变。</p></details><details data-build><summary>3　与二倍频参考相关</summary><p class="eq">X₂ = (2/N) Σ (Iⱼ/I₀) cos(2θⱼ)</p><p>在一周期取 N = 512 个等间隔点，不重复终点。乘 2 对应余弦级数系数，直接相乘取均值只有其一半。</p></details></div><figure><svg viewBox="0 0 500 260" role="img" aria-label="两点到中心等距。比较它们在吸收曲线上的高度。" font-size="20"><path d="M35 24V218H470" fill="none" stroke="#8392a3"/><text x="49" y="45">吸收</text><text x="392" y="246">失谐量</text><path d="M250 22V218M195 218V126H305V218" fill="none" stroke="#8a9db1" stroke-dasharray="4 4"/><polyline points="35,206.70 36,206.60 37,206.50 38,206.40 39,206.29 40,206.19 41,206.08 42,205.98 43,205.87 44,205.76 45,205.64 46,205.53 47,205.42 48,205.30 49,205.18 50,205.06 51,204.94 52,204.82 53,204.70 54,204.57 55,204.44 56,204.31 57,204.18 58,204.05 59,203.91 60,203.77 61,203.63 62,203.49 63,203.35 64,203.21 65,203.06 66,202.91 67,202.76 68,202.60 69,202.45 70,202.29 71,202.13 72,201.96 73,201.80 74,201.63 75,201.46 76,201.29 77,201.11 78,200.93 79,200.75 80,200.57 81,200.38 82,200.19 83,200.00 84,199.80 85,199.60 86,199.40 87,199.19 88,198.98 89,198.77 90,198.56 91,198.34 92,198.11 93,197.89 94,197.66 95,197.42 96,197.19 97,196.94 98,196.70 99,196.45 100,196.19 101,195.94 102,195.67 103,195.41 104,195.13 105,194.86 106,194.58 107,194.29 108,194.00 109,193.70 110,193.40 111,193.09 112,192.78 113,192.46 114,192.14 115,191.81 116,191.47 117,191.13 118,190.78 119,190.43 120,190.07 121,189.70 122,189.32 123,188.94 124,188.55 125,188.16 126,187.75 127,187.34 128,186.92 129,186.49 130,186.06 131,185.61 132,185.16 133,184.70 134,184.23 135,183.75 136,183.26 137,182.76 138,182.25 139,181.73 140,181.20 141,180.66 142,180.11 143,179.54 144,178.97 145,178.38 146,177.79 147,177.18 148,176.55 149,175.92 150,175.27 151,174.60 152,173.93 153,173.24 154,172.53 155,171.81 156,171.07 157,170.32 158,169.55 159,168.77 160,167.97 161,167.15 162,166.31 163,165.46 164,164.59 165,163.70 166,162.79 167,161.86 168,160.91 169,159.94 170,158.94 171,157.93 172,156.90 173,155.84 174,154.76 175,153.65 176,152.53 177,151.37 178,150.20 179,148.99 180,147.77 181,146.51 182,145.23 183,143.92 184,142.59 185,141.23 186,139.84 187,138.42 188,136.97 189,135.49 190,133.98 191,132.45 192,130.88 193,129.28 194,127.66 195,126.00 196,124.31 197,122.59 198,120.85 199,119.07 200,117.26 201,115.42 202,113.55 203,111.66 204,109.73 205,107.78 206,105.80 207,103.80 208,101.78 209,99.73 210,97.65 211,95.56 212,93.45 213,91.33 214,89.19 215,87.04 216,84.87 217,82.71 218,80.53 219,78.36 220,76.19 221,74.03 222,71.87 223,69.73 224,67.61 225,65.51 226,63.43 227,61.39 228,59.38 229,57.41 230,55.49 231,53.62 232,51.80 233,50.05 234,48.36 235,46.74 236,45.20 237,43.74 238,42.36 239,41.08 240,39.89 241,38.80 242,37.81 243,36.93 244,36.16 245,35.51 246,34.97 247,34.55 248,34.24 249,34.06 250,34.00 251,34.06 252,34.24 253,34.55 254,34.97 255,35.51 256,36.16 257,36.93 258,37.81 259,38.80 260,39.89 261,41.08 262,42.36 263,43.74 264,45.20 265,46.74 266,48.36 267,50.05 268,51.80 269,53.62 270,55.49 271,57.41 272,59.38 273,61.39 274,63.43 275,65.51 276,67.61 277,69.73 278,71.87 279,74.03 280,76.19 281,78.36 282,80.53 283,82.71 284,84.87 285,87.04 286,89.19 287,91.33 288,93.45 289,95.56 290,97.65 291,99.73 292,101.78 293,103.80 294,105.80 295,107.78 296,109.73 297,111.66 298,113.55 299,115.42 300,117.26 301,119.07 302,120.85 303,122.59 304,124.31 305,126.00 306,127.66 307,129.28 308,130.88 309,132.45 310,133.98 311,135.49 312,136.97 313,138.42 314,139.84 315,141.23 316,142.59 317,143.92 318,145.23 319,146.51 320,147.77 321,148.99 322,150.20 323,151.37 324,152.53 325,153.65 326,154.76 327,155.84 328,156.90 329,157.93 330,158.94 331,159.94 332,160.91 333,161.86 334,162.79 335,163.70 336,164.59 337,165.46 338,166.31 339,167.15 340,167.97 341,168.77 342,169.55 343,170.32 344,171.07 345,171.81 346,172.53 347,173.24 348,173.93 349,174.60 350,175.27 351,175.92 352,176.55 353,177.18 354,177.79 355,178.38 356,178.97 357,179.54 358,180.11 359,180.66 360,181.20 361,181.73 362,182.25 363,182.76 364,183.26 365,183.75 366,184.23 367,184.70 368,185.16 369,185.61 370,186.06 371,186.49 372,186.92 373,187.34 374,187.75 375,188.16 376,188.55 377,188.94 378,189.32 379,189.70 380,190.07 381,190.43 382,190.78 383,191.13 384,191.47 385,191.81 386,192.14 387,192.46 388,192.78 389,193.09 390,193.40 391,193.70 392,194.00 393,194.29 394,194.58 395,194.86 396,195.13 397,195.41 398,195.67 399,195.94 400,196.19 401,196.45 402,196.70 403,196.94 404,197.19 405,197.42 406,197.66 407,197.89 408,198.11 409,198.34 410,198.56 411,198.77 412,198.98 413,199.19 414,199.40 415,199.60 416,199.80 417,200.00 418,200.19 419,200.38 420,200.57 421,200.75 422,200.93 423,201.11 424,201.29 425,201.46 426,201.63 427,201.80 428,201.96 429,202.13 430,202.29 431,202.45 432,202.60 433,202.76 434,202.91 435,203.06 436,203.21 437,203.35 438,203.49 439,203.63 440,203.77 441,203.91 442,204.05 443,204.18 444,204.31 445,204.44 446,204.57 447,204.70 448,204.82 449,204.94 450,205.06 451,205.18 452,205.30 453,205.42 454,205.53 455,205.64 456,205.76 457,205.87 458,205.98 459,206.08 460,206.19 461,206.29 462,206.40 463,206.50 464,206.60 465,206.70" stroke="#1551bd" stroke-width="3" fill="none"/><circle cx="195" cy="126" r="7" fill="#b3420b"/><text x="195" y="246" text-anchor="middle">−m</text><circle cx="305" cy="126" r="7" fill="#b3420b"/><text x="305" y="246" text-anchor="middle">+m</text></svg><figcaption>两点到中心等距。比较它们在吸收曲线上的高度。</figcaption></figure></div></article></section><section id="tdlas-lab"><article><div class="phase">03　动手验证</div><h1>改变调制深度，跟踪同相分量</h1><div class="grid" data-lab><p>保持 d = 0，比较 m = 1 和 0。恢复后把 d 调离中心，观察系数符号。</p>
-    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <details><summary>一点提示</summary><p>检查公式中使用的是纤芯半径 a 还是直径，并确保 a 与 λ 单位相同。</p></details><details><summary>参考解答</summary><p>2π × 4 × 0.12 / 1.55 ≈ 1.946。</p></details></div>
+    <div><h2>换个条件</h2><p>相同光纤改用 1.2 μm 波长，还满足该单模判据吗？</p><details><summary>对照自己的解释</summary><p>V ≈ 2.51，超过 LP₁₁ 截止值。可支持高阶模并不保证实际激励出高阶模。</p></details>
+    <p><a href="#fiber-lab">返回实验验证</a></p></div></div></article></section><section id="tdlas-start"><article><div class="phase">01　先做预测</div><h1>为什么在谱线中心仍能测到 2f？</h1><div class="grid opening"><p>激光在对称吸收峰两侧往复扫描。一个调制周期内，两次经过同一吸收峰。</p><figure><svg viewBox="0 0 500 260" role="img" aria-label="两点到中心等距。比较它们在吸收曲线上的高度。" font-size="20"><path d="M35 24V218H470" fill="none" stroke="#8392a3"/><text x="49" y="45">吸收</text><text x="392" y="246">失谐量</text><path d="M250 22V218M195 218V126H305V218" fill="none" stroke="#8a9db1" stroke-dasharray="4 4"/><polyline points="35,206.70 36,206.60 37,206.50 38,206.40 39,206.29 40,206.19 41,206.08 42,205.98 43,205.87 44,205.76 45,205.64 46,205.53 47,205.42 48,205.30 49,205.18 50,205.06 51,204.94 52,204.82 53,204.70 54,204.57 55,204.44 56,204.31 57,204.18 58,204.05 59,203.91 60,203.77 61,203.63 62,203.49 63,203.35 64,203.21 65,203.06 66,202.91 67,202.76 68,202.60 69,202.45 70,202.29 71,202.13 72,201.96 73,201.80 74,201.63 75,201.46 76,201.29 77,201.11 78,200.93 79,200.75 80,200.57 81,200.38 82,200.19 83,200.00 84,199.80 85,199.60 86,199.40 87,199.19 88,198.98 89,198.77 90,198.56 91,198.34 92,198.11 93,197.89 94,197.66 95,197.42 96,197.19 97,196.94 98,196.70 99,196.45 100,196.19 101,195.94 102,195.67 103,195.41 104,195.13 105,194.86 106,194.58 107,194.29 108,194.00 109,193.70 110,193.40 111,193.09 112,192.78 113,192.46 114,192.14 115,191.81 116,191.47 117,191.13 118,190.78 119,190.43 120,190.07 121,189.70 122,189.32 123,188.94 124,188.55 125,188.16 126,187.75 127,187.34 128,186.92 129,186.49 130,186.06 131,185.61 132,185.16 133,184.70 134,184.23 135,183.75 136,183.26 137,182.76 138,182.25 139,181.73 140,181.20 141,180.66 142,180.11 143,179.54 144,178.97 145,178.38 146,177.79 147,177.18 148,176.55 149,175.92 150,175.27 151,174.60 152,173.93 153,173.24 154,172.53 155,171.81 156,171.07 157,170.32 158,169.55 159,168.77 160,167.97 161,167.15 162,166.31 163,165.46 164,164.59 165,163.70 166,162.79 167,161.86 168,160.91 169,159.94 170,158.94 171,157.93 172,156.90 173,155.84 174,154.76 175,153.65 176,152.53 177,151.37 178,150.20 179,148.99 180,147.77 181,146.51 182,145.23 183,143.92 184,142.59 185,141.23 186,139.84 187,138.42 188,136.97 189,135.49 190,133.98 191,132.45 192,130.88 193,129.28 194,127.66 195,126.00 196,124.31 197,122.59 198,120.85 199,119.07 200,117.26 201,115.42 202,113.55 203,111.66 204,109.73 205,107.78 206,105.80 207,103.80 208,101.78 209,99.73 210,97.65 211,95.56 212,93.45 213,91.33 214,89.19 215,87.04 216,84.87 217,82.71 218,80.53 219,78.36 220,76.19 221,74.03 222,71.87 223,69.73 224,67.61 225,65.51 226,63.43 227,61.39 228,59.38 229,57.41 230,55.49 231,53.62 232,51.80 233,50.05 234,48.36 235,46.74 236,45.20 237,43.74 238,42.36 239,41.08 240,39.89 241,38.80 242,37.81 243,36.93 244,36.16 245,35.51 246,34.97 247,34.55 248,34.24 249,34.06 250,34.00 251,34.06 252,34.24 253,34.55 254,34.97 255,35.51 256,36.16 257,36.93 258,37.81 259,38.80 260,39.89 261,41.08 262,42.36 263,43.74 264,45.20 265,46.74 266,48.36 267,50.05 268,51.80 269,53.62 270,55.49 271,57.41 272,59.38 273,61.39 274,63.43 275,65.51 276,67.61 277,69.73 278,71.87 279,74.03 280,76.19 281,78.36 282,80.53 283,82.71 284,84.87 285,87.04 286,89.19 287,91.33 288,93.45 289,95.56 290,97.65 291,99.73 292,101.78 293,103.80 294,105.80 295,107.78 296,109.73 297,111.66 298,113.55 299,115.42 300,117.26 301,119.07 302,120.85 303,122.59 304,124.31 305,126.00 306,127.66 307,129.28 308,130.88 309,132.45 310,133.98 311,135.49 312,136.97 313,138.42 314,139.84 315,141.23 316,142.59 317,143.92 318,145.23 319,146.51 320,147.77 321,148.99 322,150.20 323,151.37 324,152.53 325,153.65 326,154.76 327,155.84 328,156.90 329,157.93 330,158.94 331,159.94 332,160.91 333,161.86 334,162.79 335,163.70 336,164.59 337,165.46 338,166.31 339,167.15 340,167.97 341,168.77 342,169.55 343,170.32 344,171.07 345,171.81 346,172.53 347,173.24 348,173.93 349,174.60 350,175.27 351,175.92 352,176.55 353,177.18 354,177.79 355,178.38 356,178.97 357,179.54 358,180.11 359,180.66 360,181.20 361,181.73 362,182.25 363,182.76 364,183.26 365,183.75 366,184.23 367,184.70 368,185.16 369,185.61 370,186.06 371,186.49 372,186.92 373,187.34 374,187.75 375,188.16 376,188.55 377,188.94 378,189.32 379,189.70 380,190.07 381,190.43 382,190.78 383,191.13 384,191.47 385,191.81 386,192.14 387,192.46 388,192.78 389,193.09 390,193.40 391,193.70 392,194.00 393,194.29 394,194.58 395,194.86 396,195.13 397,195.41 398,195.67 399,195.94 400,196.19 401,196.45 402,196.70 403,196.94 404,197.19 405,197.42 406,197.66 407,197.89 408,198.11 409,198.34 410,198.56 411,198.77 412,198.98 413,199.19 414,199.40 415,199.60 416,199.80 417,200.00 418,200.19 419,200.38 420,200.57 421,200.75 422,200.93 423,201.11 424,201.29 425,201.46 426,201.63 427,201.80 428,201.96 429,202.13 430,202.29 431,202.45 432,202.60 433,202.76 434,202.91 435,203.06 436,203.21 437,203.35 438,203.49 439,203.63 440,203.77 441,203.91 442,204.05 443,204.18 444,204.31 445,204.44 446,204.57 447,204.70 448,204.82 449,204.94 450,205.06 451,205.18 452,205.30 453,205.42 454,205.53 455,205.64 456,205.76 457,205.87 458,205.98 459,206.08 460,206.19 461,206.29 462,206.40 463,206.50 464,206.60 465,206.70" stroke="#175cd3" stroke-width="3" fill="none"/><circle cx="195" cy="126" r="7" fill="#c2410c"/><text x="195" y="246" text-anchor="middle">−m</text><circle cx="305" cy="126" r="7" fill="#c2410c"/><text x="305" y="246" text-anchor="middle">+m</text></svg><figcaption>两点到中心等距。比较它们在吸收曲线上的高度。</figcaption></figure><div class="choices" data-topic="tdlas"><h2>锁定中心且忽略强度调制，半个周期后透射光强如何变化？</h2><button data-correct="true" data-feedback="对，失谐变号，对称吸收保持不变。">重复原值</button><button data-correct="false" data-feedback="频率偏移可以变号，光强取决于失谐的平方。">也跟着变号</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="tdlas-proof"><article><div class="phase">02　分步推导</div><h1>从吸收线形推到二次谐波</h1><div class="grid proof"><div><details data-build><summary>1　把频率换成无量纲失谐</summary><div class="eq"><math display="block"><mi>z</mi><mo>=</mo><mi>d</mi><mo>+</mo><mi>m</mi><mi>cos</mi><mi>θ</mi></math></div><p>d 是中心失谐，m 是调制深度，均以半高半宽为单位。θ 为调制相位。</p></details><details data-build><summary>2　由吸收计算透射</summary><div class="eq"><math display="block"><mfrac><mi>I</mi><msub><mi>I</mi><mn>0</mn></msub></mfrac><mo>=</mo><mi>exp</mi><mrow><mo>(</mo><mo>−</mo><mfrac><mi>A</mi><mrow><mn>1</mn><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></mfrac><mo>)</mo></mrow></math></div><p>A 是峰值吸光度。d = 0 时，θ 加 π 使 z 反号，光强不变。</p></details><details data-build><summary>3　与二倍频参考相关</summary><div class="eq"><math display="block"><msub><mi>X</mi><mn>2</mn></msub><mo>=</mo><mfrac><mn>2</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><mfrac><msub><mi>I</mi><mi>j</mi></msub><msub><mi>I</mi><mn>0</mn></msub></mfrac><mi>cos</mi><mo>(</mo><mn>2</mn><msub><mi>θ</mi><mi>j</mi></msub><mo>)</mo></math></div><p>在一周期取 N = 512 个等间隔点，不重复终点。乘 2 对应余弦级数系数，直接相乘取均值只有其一半。</p></details></div><figure><svg viewBox="0 0 500 260" role="img" aria-label="两点到中心等距。比较它们在吸收曲线上的高度。" font-size="20"><path d="M35 24V218H470" fill="none" stroke="#8392a3"/><text x="49" y="45">吸收</text><text x="392" y="246">失谐量</text><path d="M250 22V218M195 218V126H305V218" fill="none" stroke="#8a9db1" stroke-dasharray="4 4"/><polyline points="35,206.70 36,206.60 37,206.50 38,206.40 39,206.29 40,206.19 41,206.08 42,205.98 43,205.87 44,205.76 45,205.64 46,205.53 47,205.42 48,205.30 49,205.18 50,205.06 51,204.94 52,204.82 53,204.70 54,204.57 55,204.44 56,204.31 57,204.18 58,204.05 59,203.91 60,203.77 61,203.63 62,203.49 63,203.35 64,203.21 65,203.06 66,202.91 67,202.76 68,202.60 69,202.45 70,202.29 71,202.13 72,201.96 73,201.80 74,201.63 75,201.46 76,201.29 77,201.11 78,200.93 79,200.75 80,200.57 81,200.38 82,200.19 83,200.00 84,199.80 85,199.60 86,199.40 87,199.19 88,198.98 89,198.77 90,198.56 91,198.34 92,198.11 93,197.89 94,197.66 95,197.42 96,197.19 97,196.94 98,196.70 99,196.45 100,196.19 101,195.94 102,195.67 103,195.41 104,195.13 105,194.86 106,194.58 107,194.29 108,194.00 109,193.70 110,193.40 111,193.09 112,192.78 113,192.46 114,192.14 115,191.81 116,191.47 117,191.13 118,190.78 119,190.43 120,190.07 121,189.70 122,189.32 123,188.94 124,188.55 125,188.16 126,187.75 127,187.34 128,186.92 129,186.49 130,186.06 131,185.61 132,185.16 133,184.70 134,184.23 135,183.75 136,183.26 137,182.76 138,182.25 139,181.73 140,181.20 141,180.66 142,180.11 143,179.54 144,178.97 145,178.38 146,177.79 147,177.18 148,176.55 149,175.92 150,175.27 151,174.60 152,173.93 153,173.24 154,172.53 155,171.81 156,171.07 157,170.32 158,169.55 159,168.77 160,167.97 161,167.15 162,166.31 163,165.46 164,164.59 165,163.70 166,162.79 167,161.86 168,160.91 169,159.94 170,158.94 171,157.93 172,156.90 173,155.84 174,154.76 175,153.65 176,152.53 177,151.37 178,150.20 179,148.99 180,147.77 181,146.51 182,145.23 183,143.92 184,142.59 185,141.23 186,139.84 187,138.42 188,136.97 189,135.49 190,133.98 191,132.45 192,130.88 193,129.28 194,127.66 195,126.00 196,124.31 197,122.59 198,120.85 199,119.07 200,117.26 201,115.42 202,113.55 203,111.66 204,109.73 205,107.78 206,105.80 207,103.80 208,101.78 209,99.73 210,97.65 211,95.56 212,93.45 213,91.33 214,89.19 215,87.04 216,84.87 217,82.71 218,80.53 219,78.36 220,76.19 221,74.03 222,71.87 223,69.73 224,67.61 225,65.51 226,63.43 227,61.39 228,59.38 229,57.41 230,55.49 231,53.62 232,51.80 233,50.05 234,48.36 235,46.74 236,45.20 237,43.74 238,42.36 239,41.08 240,39.89 241,38.80 242,37.81 243,36.93 244,36.16 245,35.51 246,34.97 247,34.55 248,34.24 249,34.06 250,34.00 251,34.06 252,34.24 253,34.55 254,34.97 255,35.51 256,36.16 257,36.93 258,37.81 259,38.80 260,39.89 261,41.08 262,42.36 263,43.74 264,45.20 265,46.74 266,48.36 267,50.05 268,51.80 269,53.62 270,55.49 271,57.41 272,59.38 273,61.39 274,63.43 275,65.51 276,67.61 277,69.73 278,71.87 279,74.03 280,76.19 281,78.36 282,80.53 283,82.71 284,84.87 285,87.04 286,89.19 287,91.33 288,93.45 289,95.56 290,97.65 291,99.73 292,101.78 293,103.80 294,105.80 295,107.78 296,109.73 297,111.66 298,113.55 299,115.42 300,117.26 301,119.07 302,120.85 303,122.59 304,124.31 305,126.00 306,127.66 307,129.28 308,130.88 309,132.45 310,133.98 311,135.49 312,136.97 313,138.42 314,139.84 315,141.23 316,142.59 317,143.92 318,145.23 319,146.51 320,147.77 321,148.99 322,150.20 323,151.37 324,152.53 325,153.65 326,154.76 327,155.84 328,156.90 329,157.93 330,158.94 331,159.94 332,160.91 333,161.86 334,162.79 335,163.70 336,164.59 337,165.46 338,166.31 339,167.15 340,167.97 341,168.77 342,169.55 343,170.32 344,171.07 345,171.81 346,172.53 347,173.24 348,173.93 349,174.60 350,175.27 351,175.92 352,176.55 353,177.18 354,177.79 355,178.38 356,178.97 357,179.54 358,180.11 359,180.66 360,181.20 361,181.73 362,182.25 363,182.76 364,183.26 365,183.75 366,184.23 367,184.70 368,185.16 369,185.61 370,186.06 371,186.49 372,186.92 373,187.34 374,187.75 375,188.16 376,188.55 377,188.94 378,189.32 379,189.70 380,190.07 381,190.43 382,190.78 383,191.13 384,191.47 385,191.81 386,192.14 387,192.46 388,192.78 389,193.09 390,193.40 391,193.70 392,194.00 393,194.29 394,194.58 395,194.86 396,195.13 397,195.41 398,195.67 399,195.94 400,196.19 401,196.45 402,196.70 403,196.94 404,197.19 405,197.42 406,197.66 407,197.89 408,198.11 409,198.34 410,198.56 411,198.77 412,198.98 413,199.19 414,199.40 415,199.60 416,199.80 417,200.00 418,200.19 419,200.38 420,200.57 421,200.75 422,200.93 423,201.11 424,201.29 425,201.46 426,201.63 427,201.80 428,201.96 429,202.13 430,202.29 431,202.45 432,202.60 433,202.76 434,202.91 435,203.06 436,203.21 437,203.35 438,203.49 439,203.63 440,203.77 441,203.91 442,204.05 443,204.18 444,204.31 445,204.44 446,204.57 447,204.70 448,204.82 449,204.94 450,205.06 451,205.18 452,205.30 453,205.42 454,205.53 455,205.64 456,205.76 457,205.87 458,205.98 459,206.08 460,206.19 461,206.29 462,206.40 463,206.50 464,206.60 465,206.70" stroke="#175cd3" stroke-width="3" fill="none"/><circle cx="195" cy="126" r="7" fill="#c2410c"/><text x="195" y="246" text-anchor="middle">−m</text><circle cx="305" cy="126" r="7" fill="#c2410c"/><text x="305" y="246" text-anchor="middle">+m</text></svg><figcaption>两点到中心等距。比较它们在吸收曲线上的高度。</figcaption></figure></div></article></section><section id="tdlas-lab"><article><div class="phase">03　动手验证</div><h1>改变调制深度，跟踪同相分量</h1><div class="grid" data-lab><p>保持 d = 0，比较 m = 1 和 0。恢复后把 d 调离中心，观察系数符号。</p>
+    <p class="prediction-echo note" data-echo="tdlas" hidden></p>
     <div class="chart"><svg viewBox="0 0 500 260" role="img" aria-label="为什么在谱线中心仍能测到 2f？参数关系图"></svg><output></output>
     <p class="saved note"></p></div>
     <div class="transport"><button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select></div>
-    <small>孤立洛伦兹线，无残余强度调制和滤波延迟。显示带符号的同相量，非锁相幅值 R 或实验标定数据。</small></div></article></section><section id="tdlas-test"><article><div class="phase">04　独立练习</div><h1>用参考相位解释读数变化</h1><div class="grid practice"><div><h2>算一算</h2><form data-answer="0.04" data-tolerance="1e-05" data-hint="常数项乘余弦后均值为零。">
+    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <small>孤立洛伦兹线，无残余强度调制和滤波延迟。显示带符号的同相量，非锁相幅值 R 或实验标定数据。</small></div></article></section><section id="tdlas-test"><article><div class="phase">04　独立练习</div><h1>用参考相位解释读数变化</h1><div class="grid practice"><div><h2>算一算</h2><form data-answer="0.04" data-tolerance="1e-05" data-low="结果偏小了，确认本页 X₂ 定义中包含乘 2 的余弦级数系数。" data-high="结果偏大了，cos²(2θ) 的整周期平均值为 1/2，会抵消外层的 2。" data-hint="常数项乘余弦后均值为零。" data-hint2="X₂ = 2 × ⟨0.04 cos²(2θ)⟩ = 2 × 0.04 × (1/2) = 0.04。">
     <label>若归一化光强为 0.9 + 0.04 cos(2θ)，按本页定义求 X₂。<br><input required type="number" step="any" aria-label="数值答案"></label>
     <button class="primary">核对结果</button><p role="status"></p></form>
-    <details><summary>一点提示</summary>常数项乘余弦后均值为零。</details><details><summary>参考解答</summary>余弦平方均值为 1/2，乘 2 后得 0.04。</details></div>
-    <div><h2>换个条件</h2><p>若参考相位旋转 90°，单看同相量足够吗？</p><details><summary>对照自己的解释</summary>不够。理想情况下信号会转移到正交分量，需联合观察 X 与 Y。</details>
+    <details><summary>一点提示</summary><p>把表达式拆成常数项和 cos(2θ) 项，分别与 cos(2θ) 相乘后求一周期平均。</p></details><details><summary>参考解答</summary><p>余弦平方均值为 1/2，乘 2 后得 0.04。</p></details></div>
+    <div><h2>换个条件</h2><p>若参考相位旋转 90°，单看同相量足够吗？</p><details><summary>对照自己的解释</summary><p>不够。理想情况下信号会转移到正交分量，需联合观察 X 与 Y。</p></details>
     <p><a href="#tdlas-lab">返回实验验证</a></p></div></div></article></section></div></div></main>
 <footer><span id="tip">单击正文推进 · ← 回退</span><span id="count" aria-live="polite"></span><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></footer>
 <script></script><script>// Shared by standalone and generated decks. The lesson owns the steps and state.
@@ -827,6 +931,8 @@ const Presentation = (() => {
   }
   function bind({ area, enabled, move }) {
     let down = null;
+    const editingSelector =
+      "input:not([type=button]):not([type=submit]):not([type=reset]):not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,[contenteditable]";
     const selected = () => !window.getSelection()?.isCollapsed;
     const blocked = (e) =>
       e.defaultPrevented ||
@@ -838,9 +944,15 @@ const Presentation = (() => {
     document.addEventListener(
       "pointerdown",
       (e) => {
+        const active = document.activeElement;
+        const blurringField =
+          active &&
+          active.closest(editingSelector) &&
+          !active.contains(e.target);
         down =
           e.isPrimary &&
           e.button === 0 &&
+          !blurringField &&
           !blocked(e) &&
           !selected() &&
           area.contains(e.target)
@@ -1019,7 +1131,8 @@ function advance(direction) {
       : blocks.reverse().find((d) => d.open);
   if (next) {
     next.open = direction > 0;
-    if (direction > 0) Presentation.ease(next.querySelector("p"), 1, 9, 230);
+    if (direction > 0)
+      Presentation.ease(next.querySelector(".eq, p"), 1, 9, 230);
     next.scrollIntoView({
       block: "nearest",
       behavior: Presentation.reduced.matches ? "instant" : "smooth",
@@ -1028,6 +1141,22 @@ function advance(direction) {
   }
   go(index + direction);
 }
+const printClosed = new Set();
+window.addEventListener("beforeprint", () => {
+  printClosed.clear();
+  document.documentElement.dataset.printExpanded = "1";
+  for (const d of all("details")) {
+    if (!d.open) {
+      printClosed.add(d);
+      d.open = true;
+    }
+  }
+});
+window.addEventListener("afterprint", () => {
+  for (const d of printClosed) d.open = false;
+  printClosed.clear();
+  delete document.documentElement.dataset.printExpanded;
+});
 Presentation.bind({
   area: main,
   enabled: () => !reading && toc.hidden,
@@ -1050,24 +1179,67 @@ if (window.Reveal) {
   });
   deck.initialize().then(route);
 }
-for (const b of all("[data-feedback]"))
+for (const b of all("[data-feedback]")) {
+  if (!b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", "false");
   b.onclick = () => {
-    for (const option of b.parentElement.querySelectorAll("[data-feedback]"))
+    const group = b.parentElement;
+    for (const option of group.querySelectorAll("[data-feedback]"))
       option.setAttribute("aria-pressed", String(option === b));
-    b.parentElement.querySelector("[role=status]").textContent =
-      b.dataset.feedback;
+    const status = group.querySelector("[role=status]");
+    status.textContent = b.dataset.feedback;
+    status.classList.toggle("ok", b.dataset.correct === "true");
+    status.classList.toggle("warn", b.dataset.correct === "false");
+    const topic = group.dataset.topic;
+    if (topic) {
+      const echo = document.querySelector(`[data-echo="${topic}"]`);
+      if (echo) {
+        echo.textContent =
+          "你在第 1 页的预测：「" +
+          b.textContent.trim() +
+          "」— 现在用下方实验验证这一判断。";
+        echo.hidden = false;
+      }
+    }
   };
-for (const f of all("form[data-answer]"))
+}
+for (const f of all("form[data-answer]")) {
+  let tries = 0;
   f.onsubmit = (e) => {
     e.preventDefault();
     const x = f.querySelector("input").valueAsNumber;
-    const ok =
-      Math.abs(x - Number(f.dataset.answer)) <=
-      Number(f.dataset.tolerance || 0) + 1e-10;
-    f.querySelector("[role=status]").textContent = ok
-      ? "正确。再解释一下计算中哪些量保持不变。"
-      : f.dataset.hint;
+    const target = Number(f.dataset.answer);
+    const tol = Number(f.dataset.tolerance || 0);
+    const ok = Math.abs(x - target) <= tol + 1e-10;
+    const status = f.querySelector("[role=status]");
+    status.classList.toggle("ok", ok);
+    status.classList.toggle("warn", !ok);
+    if (ok) {
+      tries = 0;
+      const msg = f.dataset.ok || "正确。再解释一下计算中哪些量保持不变。";
+      status.textContent = msg.startsWith("正确") ? msg : "正确。" + msg;
+      return;
+    }
+    tries += 1;
+    let msg = "";
+    if (
+      f.dataset.sign &&
+      target !== 0 &&
+      Math.abs(x + target) <= Math.max(tol, 1e-6) + 1e-6
+    ) {
+      msg = f.dataset.sign;
+    } else if (x < target && f.dataset.low) {
+      msg = f.dataset.low;
+    } else if (x > target && f.dataset.high) {
+      msg = f.dataset.high;
+    } else {
+      msg = f.dataset.hint || "请核对公式与单位后重试。";
+    }
+    if (tries >= 2 && f.dataset.hint2) {
+      msg = msg + " 进一步提示：" + f.dataset.hint2;
+    }
+    status.textContent = msg;
   };
+}
 
 // Optional two-step linear dependency y = kx. Preserve the original verdict on x.
 for (const form of all("form[data-follow]")) {
@@ -1077,17 +1249,28 @@ for (const form of all("form[data-follow]")) {
       form.querySelectorAll("input"),
       (i) => i.valueAsNumber,
     );
-    const { follow, factor, tol = "0.000001" } = form.dataset;
+    const {
+      follow,
+      factor,
+      tol = "0.000001",
+      msgBoth = "两步都正确。换个输入幅度，预测输出如何变化。",
+      msgFirst = "第一步正确。检查第二步的增益符号和输入幅值。",
+      msgFollow = "第一步有误，第二步与所填增益一致。请先复查并联电阻。",
+      msgNeither = "先检查第一步的并联电阻和反相符号，再用自己的增益乘输入值。",
+    } = form.dataset;
     const close = (a, b) => Math.abs(a - b) <= Number(tol);
     const first = close(x, Number(follow)),
       method = close(y, x * Number(factor));
-    form.querySelector("[role=status]").textContent = first
+    const status = form.querySelector("[role=status]");
+    status.classList.toggle("ok", first && method);
+    status.classList.toggle("warn", !(first && method));
+    status.textContent = first
       ? method
-        ? "两步都正确。换个输入幅度，预测输出如何变化。"
-        : "第一步正确。检查第二步的增益符号和输入幅值。"
+        ? msgBoth
+        : msgFirst
       : method
-        ? "第一步有误，第二步与所填增益一致。请先复查并联电阻。"
-        : "先检查第一步的并联电阻和反相符号，再用自己的增益乘输入值。";
+        ? msgFollow
+        : msgNeither;
   };
 }
 
@@ -1104,7 +1287,8 @@ function lab({
     fields = box.querySelector(".fields"),
     svg = box.querySelector("svg");
   let timer = null,
-    baseline = null;
+    baseline = null,
+    baselineState = null;
   const state = controls.map((c) => c[4]);
   const inputs = controls.map(([name, min, max, step, value], i) => {
     const label = document.createElement("label"),
@@ -1132,13 +1316,14 @@ function lab({
       input.value = state[i];
       valueLabel.textContent = Number(state[i].toFixed(3));
     });
-    const result = render(...state);
+    const result = render(...state, baselineState);
     svg.innerHTML = result.scene;
     box.querySelector("output").textContent = result.readout;
     box.querySelector(".saved").textContent = baseline
       ? "对照组 · " + baseline
       : "";
     box.dataset.values = JSON.stringify(result.values);
+    box.dataset.hasBaseline = baselineState ? "1" : "";
   }
   const play = box.querySelector(".play");
   function stop() {
@@ -1207,6 +1392,7 @@ function lab({
     move(1);
   };
   box.querySelector(".save").onclick = () => {
+    baselineState = [...state];
     baseline =
       inputs.map((o) => o.name + " " + o.valueLabel.textContent).join("，") +
       " → " +
@@ -1217,6 +1403,7 @@ function lab({
     stop();
     controls.forEach((c, i) => (state[i] = c[4]));
     baseline = null;
+    baselineState = null;
     draw();
   };
   // Controls and SVG gestures share the same clamping and redraw path.
@@ -1259,43 +1446,114 @@ function lab({
   document.addEventListener("visibilitychange", stop);
   draw();
 }
-function plot(fn, xmax, ymin, ymax, label, marker, second) {
+function plot(fn, xmax, ymin, ymax, label, marker, second, opts = {}) {
   const X = (x) => 54 + (420 * x) / xmax,
-    Y = (y) => 226 - (194 * (y - ymin)) / (ymax - ymin);
-  function curve(f, color) {
+    Y = (y) => 218 - (184 * (y - ymin)) / (ymax - ymin),
+    fmtTick = (v) => String(Number(v.toFixed(2)));
+  function curve(f, color, width = 3, dash = "") {
     const pts = Array.from({ length: 401 }, (_, i) =>
       [X((xmax * i) / 400), Y(f((xmax * i) / 400))].join(","),
     );
     return (
       '<polyline fill="none" stroke="' +
       color +
-      '" stroke-width="3" points="' +
+      '" stroke-width="' +
+      width +
+      '"' +
+      (dash ? ' stroke-dasharray="' + dash + '"' : "") +
+      ' points="' +
       pts.join(" ") +
       '"/>'
     );
   }
+  const parts = label.split("·").map((s) => s.trim());
+  const yLabel = parts[0] || "";
+  const xLabel = parts.slice(1).join(" · ");
+  let grid = "";
+  let ticks = "";
+  for (let j = 0; j <= 4; j++) {
+    const yVal = ymin + ((ymax - ymin) * j) / 4;
+    const py = Y(yVal);
+    grid += '<path d="M54 ' + py.toFixed(1) + 'H474" stroke="#dde3ea" fill="none"/>';
+    ticks +=
+      '<text x="46" y="' +
+      (py + 4).toFixed(1) +
+      '" text-anchor="end">' +
+      fmtTick(yVal) +
+      "</text>";
+  }
+  for (let j = 0; j <= 4; j++) {
+    const xVal = (xmax * j) / 4;
+    const px = X(xVal);
+    if (j > 0)
+      grid += '<path d="M' + px.toFixed(1) + ' 34V218" stroke="#eef2f6" fill="none"/>';
+    ticks +=
+      '<text x="' +
+      px.toFixed(1) +
+      '" y="236" text-anchor="middle">' +
+      fmtTick(xVal) +
+      "</text>";
+  }
+  const zeroAxis =
+    ymin <= 0 && ymax >= 0
+      ? '<path d="M54 ' + Y(0).toFixed(1) + 'H474" stroke="#64748b" fill="none"/>'
+      : "";
+  let ref = "";
+  if (opts.refY && opts.refY.y >= ymin && opts.refY.y <= ymax) {
+    const ry = Y(opts.refY.y);
+    const rc = opts.refY.color || "#525866";
+    const textY = ry - 6 < 44 ? ry + 15 : ry - 6;
+    ref =
+      '<path d="M54 ' +
+      ry.toFixed(1) +
+      'H474" stroke="' +
+      rc +
+      '" stroke-width="1.3" stroke-dasharray="5 4" fill="none"/>' +
+      (opts.refY.text
+        ? '<text x="470" y="' +
+          textY.toFixed(1) +
+          '" text-anchor="end" font-size="12" fill="' +
+          rc +
+          '">' +
+          opts.refY.text +
+          "</text>"
+        : "");
+  }
+  const ghost = opts.ghost ? curve(opts.ghost, "#64748b", 2.2, "6 4") : "";
+  const ghostPin =
+    opts.ghost && opts.ghostMarker != null
+      ? '<circle r="5" fill="white" stroke="#64748b" stroke-width="2" cx="' +
+        X(opts.ghostMarker).toFixed(1) +
+        '" cy="' +
+        Y(opts.ghost(opts.ghostMarker)).toFixed(1) +
+        '"/>'
+      : "";
   return (
-    '<path d="M54 32H474M54 80.5H474M54 129H474M54 177.5H474" stroke="#e2e8ef" fill="none"/>' +
-    '<g font-size="16" fill="#344357"><path d="M54 25V226H474 M54 ' +
-    Y(0) +
-    'H474" stroke="#758092" fill="none"/>' +
-    '<text x="8" y="40">' +
-    ymax +
-    '</text><text x="6" y="229">' +
-    ymin +
-    '</text><text x="50" y="250">0</text><text x="440" y="250">' +
-    xmax +
-    '</text><text x="64" y="19">' +
-    label +
-    "</text></g>" +
-    (second ? curve(second, "#b3420b") : "") +
-    curve(fn, "#1551bd") +
+    grid +
+    '<path d="M54 28V218H474" stroke="#64748b" fill="none"/>' +
+    zeroAxis +
+    ref +
+    '<g font-size="12.5" fill="#525866">' +
+    ticks +
+    '<text x="54" y="18" font-size="13.5" fill="#111827">' +
+    yLabel +
+    "</text>" +
+    (xLabel
+      ? '<text x="264" y="254" text-anchor="middle" font-size="13" fill="#525866">' +
+        xLabel +
+        "</text>"
+      : "") +
+    "</g>" +
+    ghost +
+    (second ? curve(second, "#c2410c", 2.4, "7 4") : "") +
+    curve(fn, "#175cd3", 3) +
+    ghostPin +
     (marker == null
       ? ""
-      : '<circle r="6" fill="#b3420b" cx="' +
-        X(marker) +
+      : '<circle r="6" fill="#c2410c" stroke="white" stroke-width="2" cx="' +
+        X(marker).toFixed(1) +
         '" cy="' +
-        Y(fn(marker)) +
+        Y(fn(marker)).toFixed(1) +
         '"/>')
   );
 }
@@ -1308,12 +1566,21 @@ lab({target:'#rc-lab [data-lab]',
     ["电阻 R / kΩ", 1, 5, 1, 1],
     ["电容 C / μF", 1, 4, 1, 1],
   ],
-  render(t, r, c) {
+  render(t, r, c, base) {
     const tau = r * c,
       u = (x) => 5 * (1 - Math.exp(-x / tau)),
       i = (5 - u(t)) / r;
+    const opts = {
+      refY: { y: 5 * (1 - Math.exp(-1)), text: "63.2% (3.16 V)" },
+    };
+    if (base) {
+      const [bt, br, bc] = base,
+        btau = br * bc;
+      opts.ghost = (x) => 5 * (1 - Math.exp(-x / btau));
+      opts.ghostMarker = bt;
+    }
     return {
-      scene: plot(u, 10, 0, 5, "电压 / V　·　时间 / ms", t),
+      scene: plot(u, 10, 0, 5, "电压 / V　·　时间 / ms", t, null, opts),
       readout:
         "τ = " +
         tau +
@@ -1334,11 +1601,18 @@ lab({target:'#bjt-lab [data-lab]',
     ["基极交流峰值 / mV", 1, 5, 0.5, 2],
     ["负载 / kΩ", 1, 10, 0.5, 2],
   ],
-  render(angle, a, rl) {
+  render(angle, a, rl, base) {
     const gain = (-40 * 2 * rl) / (2 + rl),
       u = (x) => a * gain * Math.sin((x * Math.PI) / 180);
+    const opts = {};
+    if (base) {
+      const [bangle, ba, brl] = base,
+        bgain = (-40 * 2 * brl) / (2 + brl);
+      opts.ghost = (x) => ba * bgain * Math.sin((x * Math.PI) / 180);
+      opts.ghostMarker = bangle;
+    }
     return {
-      scene: plot(u, 360, -350, 350, "输出 / mV　·　相位 / °", angle),
+      scene: plot(u, 360, -350, 350, "输出 / mV　·　相位 / °", angle, null, opts),
       readout:
         "增益 " + gain.toFixed(2) + "，瞬时输出 " + u(angle).toFixed(1) + " mV",
       values: [gain, u(angle)],
@@ -1374,11 +1648,11 @@ lab({target:'#eigen-lab [data-lab]',
     }
     box.querySelector(".fields").after(group);
   },
-  render(angle, a) {
+  render(angle, a, base) {
     const x = Math.cos((angle * Math.PI) / 180),
       y = Math.sin((angle * Math.PI) / 180),
       d = (1 - a) * x * y;
-    function arrow(x, y, c) {
+    function arrow(x, y, c, dash = "") {
       const n = Math.hypot(x, y);
       if (n < 1e-8) return '<circle r="5" fill="' + c + '"/>';
       return (
@@ -1388,12 +1662,27 @@ lab({target:'#eigen-lab [data-lab]',
         n * 55 +
         '" stroke="' +
         c +
-        '" stroke-width="4"/><path d="M' +
+        '" stroke-width="' +
+        (dash ? 2 : 4) +
+        '"' +
+        (dash ? ' stroke-dasharray="' + dash + '"' : "") +
+        '/><path d="M' +
         n * 55 +
         ' 0l-10 -6v12z" fill="' +
         c +
         '"/></g>'
       );
+    }
+    let ghost = "";
+    if (base) {
+      const [bdeg, ba] = base,
+        bx = Math.cos((bdeg * Math.PI) / 180),
+        by = Math.sin((bdeg * Math.PI) / 180);
+      ghost =
+        '<g opacity=".55">' +
+        arrow(ba * bx, by, "#64748b", "5 4") +
+        arrow(bx, by, "#94a3b8", "5 4") +
+        "</g>";
     }
     const vx = a * x,
       vy = y,
@@ -1417,8 +1706,8 @@ lab({target:'#eigen-lab [data-lab]',
         116 * x +
         " " +
         -116 * y +
-        '" stroke="#506277" stroke-dasharray="4 5"/>' +
-        '<polygon fill="#db8644" fill-opacity=".22" stroke="#a64b16" stroke-dasharray="4 4" points="0,0 ' +
+        '" stroke="#525866" stroke-dasharray="4 5"/>' +
+        '<polygon fill="#c2410c" fill-opacity=".18" stroke="#c2410c" stroke-dasharray="4 4" points="0,0 ' +
         55 * x +
         "," +
         -55 * y +
@@ -1431,13 +1720,14 @@ lab({target:'#eigen-lab [data-lab]',
         "," +
         -55 * y +
         '"/>' +
-        arrow(vx, vy, "#b3420b") +
-        arrow(x, y, "#1551bd") +
+        ghost +
+        arrow(vx, vy, "#c2410c") +
+        arrow(x, y, "#175cd3") +
         '<circle cx="' +
         x * 55 +
         '" cy="' +
         -y * 55 +
-        '" r="6" fill="white" stroke="#1551bd" stroke-width="3"/></g>',
+        '" r="6" fill="white" stroke="#175cd3" stroke-width="3"/></g>',
       readout:
         "Ax = (" +
         (a * x).toFixed(2) +
@@ -1471,8 +1761,8 @@ lab({target:'#fourier-lab [data-lab]',
       product = (t) => signal(t) * test(t);
     const b = sinc(k - f) - sinc(k + f),
       X = (t) => 42 + t * 440,
-      blue = "#1551bd",
-      red = "#ad410c";
+      blue = "#175cd3",
+      red = "#c2410c";
     function path(y, fn) {
       return Array.from({ length: 441 }, (_, j) =>
         [42 + j, y - 40 * fn(j / 440)].join(","),
@@ -1553,10 +1843,18 @@ lab({target:'#fiber-lab [data-lab]',
     ["数值孔径 NA", 0.08, 0.16, 0.01, 0.12],
     ["真空波长 / μm", 1, 1.6, 0.01, 1.55],
   ],
-  render(a, na, l) {
+  render(a, na, l, base) {
     const v = (x) => (2 * Math.PI * x * na) / l;
+    const opts = {
+      refY: { y: 2.405, text: "截止 2.405", color: "#c2410c" },
+    };
+    if (base) {
+      const [ba, bna, bl] = base;
+      opts.ghost = (x) => (2 * Math.PI * x * bna) / bl;
+      opts.ghostMarker = ba;
+    }
     return {
-      scene: plot(v, 8, 0, 9, "V 数　·　半径 / μm", a, () => 2.405),
+      scene: plot(v, 8, 0, 9, "V 数　·　半径 / μm", a, null, opts),
       readout:
         "V = " +
         v(a).toFixed(4) +
@@ -1577,12 +1875,18 @@ lab({target:'#tdlas-lab [data-lab]',
     ["调制深度 / 半高半宽", 0, 3, 0.1, 1],
     ["峰值吸光度", 0, 0.2, 0.01, 0.05],
   ],
-  render(d, m, a) {
+  render(d, m, a, base) {
     const I = (t) => Math.exp(-a / (1 + (d + m * Math.cos(t)) ** 2));
     let x = 0;
     for (let j = 0; j < 512; j++) {
       const t = (2 * Math.PI * j) / 512;
       x += (I(t) * Math.cos(2 * t)) / 256;
+    }
+    const opts = {};
+    if (base) {
+      const [bd, bm, ba] = base;
+      opts.ghost = (t) =>
+        Math.exp(-ba / (1 + (bd + bm * Math.cos((t * Math.PI) / 180)) ** 2));
     }
     return {
       scene: plot(
@@ -1591,6 +1895,9 @@ lab({target:'#tdlas-lab [data-lab]',
         0.8,
         1,
         "归一化透射光强　·　调制相位 / °",
+        null,
+        null,
+        opts,
       ),
       readout: "同相二次谐波系数 " + x.toFixed(6),
       values: [x],

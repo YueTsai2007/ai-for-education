@@ -26,11 +26,11 @@ lab({
     }
     box.querySelector(".fields").after(group);
   },
-  render(angle, a) {
+  render(angle, a, base) {
     const x = Math.cos((angle * Math.PI) / 180),
       y = Math.sin((angle * Math.PI) / 180),
       d = (1 - a) * x * y;
-    function arrow(x, y, c) {
+    function arrow(x, y, c, dash = "") {
       const n = Math.hypot(x, y);
       if (n < 1e-8) return '<circle r="5" fill="' + c + '"/>';
       return (
@@ -40,12 +40,27 @@ lab({
         n * 55 +
         '" stroke="' +
         c +
-        '" stroke-width="4"/><path d="M' +
+        '" stroke-width="' +
+        (dash ? 2 : 4) +
+        '"' +
+        (dash ? ' stroke-dasharray="' + dash + '"' : "") +
+        '/><path d="M' +
         n * 55 +
         ' 0l-10 -6v12z" fill="' +
         c +
         '"/></g>'
       );
+    }
+    let ghost = "";
+    if (base) {
+      const [bdeg, ba] = base,
+        bx = Math.cos((bdeg * Math.PI) / 180),
+        by = Math.sin((bdeg * Math.PI) / 180);
+      ghost =
+        '<g opacity=".55">' +
+        arrow(ba * bx, by, "#64748b", "5 4") +
+        arrow(bx, by, "#94a3b8", "5 4") +
+        "</g>";
     }
     const vx = a * x,
       vy = y,
@@ -69,8 +84,8 @@ lab({
         116 * x +
         " " +
         -116 * y +
-        '" stroke="#506277" stroke-dasharray="4 5"/>' +
-        '<polygon fill="#db8644" fill-opacity=".22" stroke="#a64b16" stroke-dasharray="4 4" points="0,0 ' +
+        '" stroke="#525866" stroke-dasharray="4 5"/>' +
+        '<polygon fill="#c2410c" fill-opacity=".18" stroke="#c2410c" stroke-dasharray="4 4" points="0,0 ' +
         55 * x +
         "," +
         -55 * y +
@@ -83,13 +98,14 @@ lab({
         "," +
         -55 * y +
         '"/>' +
-        arrow(vx, vy, "#b3420b") +
-        arrow(x, y, "#1551bd") +
+        ghost +
+        arrow(vx, vy, "#c2410c") +
+        arrow(x, y, "#175cd3") +
         '<circle cx="' +
         x * 55 +
         '" cy="' +
         -y * 55 +
-        '" r="6" fill="white" stroke="#1551bd" stroke-width="3"/></g>',
+        '" r="6" fill="white" stroke="#175cd3" stroke-width="3"/></g>',
       readout:
         "Ax = (" +
         (a * x).toFixed(2) +

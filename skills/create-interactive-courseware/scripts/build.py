@@ -32,10 +32,17 @@ def build(source, output, reveal=None):
             if target not in ids:
                 raise ValueError("broken target " + target)
     title = html.escape(data["title"])
-    nav = "".join(
-        f'<a href="#{p["id"]}">{i:02d}　{html.escape(p["title"])}</a>'
-        for i, p in enumerate(pages, 1)
-    )
+    nav_parts = []
+    last_chapter = None
+    for i, p in enumerate(pages, 1):
+        chapter = p.get("chapter")
+        if chapter and chapter != last_chapter:
+            if last_chapter is not None:
+                nav_parts.append('<div class="toc-group"></div>')
+            nav_parts.append(f'<div class="toc-title">{html.escape(chapter)}</div>')
+            last_chapter = chapter
+        nav_parts.append(f'<a href="#{p["id"]}">{i:02d}　{html.escape(p["title"])}</a>')
+    nav = "".join(nav_parts)
 
     def heading(p):
         phase = html.escape(p.get("phase", ""))

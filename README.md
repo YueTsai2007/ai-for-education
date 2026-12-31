@@ -72,6 +72,6 @@ python scripts/build.py out/rc.json out/lesson.html
 
 ## 验证与限制
 
-本版在 Chromium 138 离线环境执行默认与 Reveal.js 两种构建的合辑回归，视口为 1366×768、390×844、320×640、844×390。默认版另有 10 项模型数值检查、4 种分步判分检查、4 种故障注入和 704 个轻量页面的导航测试。后者不代表复杂大课件性能。没有进行真实学生学习效果试验、跨浏览器测试或 WCAG 合规认证。
+本版在离线环境执行默认合辑与 RC 实验课回归（`audit.py`、`check_models.py`、`stress.py` 运行于 Chrome 158.0.8127.36；`layout.py`、`teaching_interactions.py`、`rc_studio.py` 运行于 Playwright Chromium 159.0.8154.6），视口为 1366×768、390×844、320×640、844×390（首屏检查另覆盖 1280×720）。本轮已统一 Design Tokens、将六课 18 条推导公式升级为原生 MathML、补齐曲线刻度/参考线/对照虚线叠图、打散预测题正确选项并支持跨页预测留痕、新增符号/方向/二次分级数值提示、增加章节目录分组与打印自动展开 `<details>`、修复表单失焦误翻页与窄屏 DOM 焦点倒序，并消除 RC 实验课 3D 极板语义色冲突、补齐深度排序与分叉区位置优化。`audit.py` 另增 SVG 退化尺寸、SVG 文本互重叠与打印展开检查。未重新执行 Reveal.js 可选构建回归，也未进行真实学生学习效果试验、跨浏览器测试或 WCAG 合规认证。
 
 [教学设计](skills/create-interactive-courseware/references/activities.md) · [研究与项目来源](skills/create-interactive-courseware/references/sources.md) · [许可](LICENSE)

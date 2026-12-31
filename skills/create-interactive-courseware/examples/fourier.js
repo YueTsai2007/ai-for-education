@@ -17,8 +17,8 @@ lab({
       product = (t) => signal(t) * test(t);
     const b = sinc(k - f) - sinc(k + f),
       X = (t) => 42 + t * 440,
-      blue = "#1551bd",
-      red = "#ad410c";
+      blue = "#175cd3",
+      red = "#c2410c";
     function path(y, fn) {
       return Array.from({ length: 441 }, (_, j) =>
         [42 + j, y - 40 * fn(j / 440)].join(","),

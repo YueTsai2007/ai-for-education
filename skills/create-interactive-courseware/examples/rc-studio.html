@@ -5,12 +5,15 @@
   <title>电容充电 · 五伏去了哪里？</title>
   <style>
     :root {
-      --blue: #075ab1;
-      --red: #bc4818;
-      --ink: #17212a;
-      --muted: #526577;
-      --rule: #dce4eb;
-      --paper: #f1f6fb;
+      --blue: #175cd3;
+      --red: #c2410c;
+      --ok: #087f5b;
+      --pos: #b42318;
+      --neg: #0f766e;
+      --ink: #111827;
+      --muted: #525866;
+      --rule: #dde3ea;
+      --paper: #eff5ff;
     }
     * {
       box-sizing: border-box;
@@ -765,6 +768,18 @@
     #next:enabled {color:white;background:var(--blue)}
     #observation {color:var(--ink);font-weight:500;line-height:1.75;max-width:44em}
     .tile {border-radius:5px}
+    .ok-msg {color:var(--ok) !important;font-weight:600}
+    svg .hot-read {font-weight:700;text-decoration:underline;text-underline-offset:3px}
+    #lesson[data-mode="1"] #rText,
+    #lesson[data-mode="1"] #cText,
+    #lesson[data-mode="1"] #contact .fine {fill:var(--blue);font-weight:650}
+    #lesson[data-mode="1"] #resistor rect[fill="white"] {fill:#f3f7ff;stroke:var(--blue)}
+    #lesson[data-mode="1"] #resistor:hover rect[fill="white"],
+    #lesson[data-mode="1"] #resistor:focus-visible rect[fill="white"] {fill:#ddeeff}
+    #lesson[data-mode="1"] #capacitor:hover path,
+    #lesson[data-mode="1"] #capacitor:focus-visible path {stroke:var(--blue);stroke-width:3.2}
+    #lesson[data-mode="1"] #contact:hover circle,
+    #lesson[data-mode="1"] #contact:focus-visible circle {stroke:var(--blue)}
     @media(min-width:901px) {
       #lesson[data-mode="1"] #stage {grid-template-columns:1fr .83fr 1.17fr}
       #lesson[data-mode="1"] #lensText {margin:.5em 0}
@@ -778,18 +793,21 @@
       #lesson[data-mode="1"] {display:flex;flex-direction:column}
       #lesson[data-mode="1"] #stage {display:contents}
       #lesson[data-mode="1"] figure {width:100%}
-      #lesson[data-mode="1"] #fieldFig {order:2}
-      #lesson[data-mode="1"] #lensText {order:3}
-      #lesson[data-mode="1"] #labNote {order:4}
       #lesson[data-mode="1"] #graphFig {order:1}
+      #lesson[data-mode="1"] #readings {order:2}
+      #lesson[data-mode="1"] #controls {order:3}
+      #lesson[data-mode="1"] #caption {order:4}
+      #lesson[data-mode="1"] #fork {order:5}
+      #lesson[data-mode="1"] #fieldFig {order:6}
+      #lesson[data-mode="1"] #lensText {order:7}
+      #lesson[data-mode="1"] #observation {order:8;margin-bottom:1em}
+      #lesson[data-mode="1"] #labNote {order:9}
       #lesson[data-mode="1"] #guide {margin-bottom:1em}
-      #lesson[data-mode="1"] #fork {order:1}
       #lesson #title {font-size:clamp(24px,6vw,32px)}
       #lesson header {margin-bottom:.9em}
       #controls {width:100%;padding:.25em}
       #controls button {padding-inline:6px}
       #readings {font-size:.98em}
-      #lesson #observation {margin-bottom:1em}
     }
   </style>
   <main>
@@ -900,7 +918,7 @@
               pointer-events="none"
               id="flow"
               fill="none"
-              stroke="#075ab1"
+              stroke="#175cd3"
               stroke-width="4"
               stroke-linecap="round"
               stroke-dasharray="2 19"
@@ -916,7 +934,7 @@
               id="direction"
               d="M168 202H134l9 -5M134 202l9 5"
               fill="none"
-              stroke="#075ab1"
+              stroke="#175cd3"
               stroke-width="2.5"
             />
           </svg>
@@ -1039,6 +1057,17 @@
           斜视角</button
         >，看板上相反的电荷；板间箭头表示电场方向。
       </p>
+      <div id="budget" hidden>
+        <div id="strip" aria-hidden="true"><span id="partC"></span><span id="partR"></span></div>
+        <p id="share"></p>
+      </div>
+      <div id="readings"></div>
+      <div id="controls" class="row">
+        <button id="play" class="primary">播放</button><button id="restart">归零</button>
+        <input type="range" min="0" max="1000" step="1" value="0" id="time" aria-label="闭合累计时间" />
+        <strong id="clock"></strong><button id="tauBtn">跳到 τ</button><button id="late">5τ</button>
+      </div>
+      <small id="caption"></small>
       <div id="fork" hidden>
         <strong>同一瞬间，试两种选择</strong>
         <p id="forkQuestion"></p>
@@ -1055,17 +1084,6 @@
           <button id="branch" class="primary">沿另一条轨迹走到终点</button>
         </div>
       </div>
-      <div id="budget" hidden>
-        <div id="strip" aria-hidden="true"><span id="partC"></span><span id="partR"></span></div>
-        <p id="share"></p>
-      </div>
-      <div id="readings"></div>
-      <div id="controls" class="row">
-        <button id="play" class="primary">播放</button><button id="restart">归零</button>
-        <input type="range" min="0" max="1000" step="1" value="0" id="time" aria-label="闭合累计时间" />
-        <strong id="clock"></strong><button id="tauBtn">跳到 τ</button><button id="late">5τ</button>
-      </div>
-      <small id="caption"></small>
       <div id="trial" hidden>
         <label
           >20 kΩ 时，达到 3.16 V 需要
@@ -1145,6 +1163,8 @@ const Presentation = (() => {
   }
   function bind({ area, enabled, move }) {
     let down = null;
+    const editingSelector =
+      "input:not([type=button]):not([type=submit]):not([type=reset]):not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,[contenteditable]";
     const selected = () => !window.getSelection()?.isCollapsed;
     const blocked = (e) =>
       e.defaultPrevented ||
@@ -1156,9 +1176,15 @@ const Presentation = (() => {
     document.addEventListener(
       "pointerdown",
       (e) => {
+        const active = document.activeElement;
+        const blurringField =
+          active &&
+          active.closest(editingSelector) &&
+          !active.contains(e.target);
         down =
           e.isPrimary &&
           e.button === 0 &&
+          !blurringField &&
           !blocked(e) &&
           !selected() &&
           area.contains(e.target)
@@ -1250,10 +1276,14 @@ const Presentation = (() => {
     "use strict";
     const $ = (id) => document.getElementById(id),
       show = (id, v) => $(id).toggleAttribute("hidden", !v);
-    const blue = "#075ab1",
-      red = "#bc4818",
-      dark = "#17212a",
-      muted = "#526577";
+    const blue = "#175cd3",
+      red = "#c2410c",
+      ok = "#087f5b",
+      pos = "#b42318",
+      neg = "#0f766e",
+      slate = "#334155",
+      dark = "#111827",
+      muted = "#525866";
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let stopView = () => {},
       stopScale = () => {},
@@ -1374,6 +1404,7 @@ const Presentation = (() => {
         " 这段时间两种选择相差 " +
         fmt(higher - start, 3) +
         " V。";
+      $("forkExplain").classList.toggle("ok-msg", which === "keep");
       show("forkResult", true);
       show("branch", hold + tau() <= end() + 1e-6);
       animate($("forkResult"));
@@ -1525,19 +1556,19 @@ const Presentation = (() => {
       const point = (x, y, z) => project(x, y, z).join(",");
       function board(s) {
         const x = s * 84,
-          col = s === -1 ? red : blue;
+          col = s === -1 ? pos : neg;
         let result =
           '<polygon points="' +
-          [point(x, -72, -61), point(x, -72, 61), point(x, 72, 61), point(x, 72, -61)].join(" ") +
+          [point(x, -68, -61), point(x, -68, 61), point(x, 68, 61), point(x, 68, -61)].join(" ") +
           '" fill="' +
-          col +
-          '" fill-opacity=".085" stroke="' +
-          col +
+          slate +
+          '" fill-opacity=".08" stroke="' +
+          slate +
           '" stroke-width="1.6"/>';
         for (let j = 0; j < 15; j++) {
           const index = (j * 7) % 15,
             alpha = Math.min(1, Math.max(0, u * 3 - index));
-          const [a, b] = project(x, Math.floor(j / 3) * 28 - 56, ((j % 3) - 1) * 38);
+          const [a, b] = project(x, Math.floor(j / 3) * 26 - 52, ((j % 3) - 1) * 38);
           result +=
             '<g opacity="' +
             alpha +
@@ -1548,12 +1579,12 @@ const Presentation = (() => {
         return result;
       }
       let arrows = "";
-      for (const y of [-47, 0, 47])
+      for (const y of [-44, 0, 44])
         for (const z of [-31, 31]) {
           const [x0, y0] = project(-76, y, z),
             [x1, y1] = project(76, y, z);
           arrows +=
-            line(x0, y0, x1, y1, dark, 1.6) +
+            line(x0, y0, x1, y1, dark, 1.5) +
             '<path transform="translate(' +
             x1 +
             " " +
@@ -1564,15 +1595,40 @@ const Presentation = (() => {
             dark +
             '"/>';
         }
+      const pL = project(-84, -68, 0),
+        pR = project(84, -68, 0);
+      const topL = Math.min(project(-84, -68, -61)[1], project(-84, -68, 61)[1]);
+      const topR = Math.min(project(84, -68, -61)[1], project(84, -68, 61)[1]);
+      const tight = Math.abs(pR[0] - pL[0]) < 84;
+      const tags =
+        label(
+          tight ? pL[0] - 6 : pL[0],
+          Math.max(15, topL - 10),
+          "正极板 (+)",
+          pos,
+          tight ? "end" : "middle",
+          12.5,
+        ) +
+        label(
+          tight ? pR[0] + 6 : pR[0],
+          Math.max(15, topR - 10),
+          "负极板 (−)",
+          neg,
+          tight ? "start" : "middle",
+          12.5,
+        );
+      const back = Math.sin(angle) >= 0 ? 1 : -1,
+        front = -back;
       $("plates").innerHTML =
-        board(1) +
+        board(back) +
         '<g opacity="' +
         u / 5 +
         '">' +
         arrows +
         "</g>" +
-        board(-1) +
-        label(160, 234, u < 0.001 ? "两块极板都未带电" : "电场从正极板指向负极板", dark);
+        board(front) +
+        tags +
+        label(160, 232, u < 0.001 ? "两块极板都未带电" : "电场从正极板指向负极板", dark, "middle", 13.5);
     }
     function wire(m) {
       $("blade").style.transform = on ? "rotate(0deg)" : "rotate(-32deg)";
@@ -1588,6 +1644,8 @@ const Presentation = (() => {
       $("direction").style.opacity = m.i > 0 ? 1 : 0;
       $("resistor").classList.toggle("hot", mode === 2 && step < 2);
       $("capacitor").classList.toggle("hot", mode === 2 && step >= 2);
+      $("ur").classList.toggle("hot-read", mode === 2 && step < 2);
+      $("uc").classList.toggle("hot-read", mode === 2 && step >= 2);
     }
     const X = (s, max) => 37 + (342 * s) / max,
       Y = (u) => 199 - 34 * u;
@@ -2059,6 +2117,7 @@ const Presentation = (() => {
             " 你的标记为 " +
             fmt(guess) +
             " s，实际约 2.00 s。";
+          $("trialMsg").classList.toggle("ok-msg", j === 1);
           show("normalize", true);
           show("controls", true);
           $("time").max = normalized ? 500 : 1000;
@@ -2105,6 +2164,7 @@ const Presentation = (() => {
           : error > 0
             ? "偏晚了。试着减小电阻，让电容更快充电。"
             : "偏早了。试着增大电阻，让电压上升得慢些。");
+      $("feedback").classList.toggle("ok-msg", Math.abs(error) <= 0.01);
       draw();
       animate($("graphFig"));
     };

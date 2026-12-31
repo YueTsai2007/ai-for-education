@@ -3,8 +3,8 @@
 <path d="M82 92V54H176M264 54H348V111M316 111H380M316 125H380M348 125V182H82V144"/>
 <circle cx="82" cy="118" r="26"/><path d="M74 108H90M82 100V116M74 130H90"/>
 <rect x="176" y="42" width="88" height="24"/>
-<path stroke="#1551bd" d="M104 54H151l-10 -6M151 54l-10 6"/>
+<path stroke="#175cd3" d="M104 54H151l-10 -6M151 54l-10 6"/>
 <path d="M82 182v12m-15 0h30m-25 6h20m-15 6h10"/>
 </g>
 <g font-size="20"><text x="12" y="125">5 V</text><text x="213" y="30">R</text><text x="390" y="125">C</text>
-<text x="123" y="40" fill="#1551bd">i</text><text x="285" y="101">+</text><text x="285" y="126">u</text><text x="285" y="152">−</text></g></svg>
+<text x="123" y="40" fill="#175cd3">i</text><text x="285" y="101">+</text><text x="285" y="126">u</text><text x="285" y="152">−</text></g></svg>
