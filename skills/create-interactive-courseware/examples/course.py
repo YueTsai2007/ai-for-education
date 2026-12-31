@@ -10,6 +10,22 @@ from build import build, read
 lessons = []
 
 
+def wave_plate():
+    """One common time axis. HTML handles type, SVG handles only geometry."""
+    rows = []
+    for label, role in [("信号 · 3 Hz", "signal"), ("试探 · 4 Hz", "probe"), ("乘积", "product")]:
+        rows.append(f"""<div class="trace-row {role}">
+          <span>{label}</span>
+          <svg viewBox="0 0 800 100" preserveAspectRatio="none" role="img" aria-label="{label}">
+            <path class="guides" d="M0 50H800 M200 0V100 M400 0V100 M600 0V100"/>
+            <path class="above"/><path class="below"/><path class="wave"/>
+          </svg><b></b></div>""")
+    return f"""<figure class="wave-plate" data-no-advance>
+        <div class="traces">{''.join(rows)}<i aria-hidden="true"></i></div>
+        <figcaption><label>取样时刻 <input type="range" min="0" max="1000" step="1" value="200" aria-label="取样时刻，毫秒"></label>
+        <output></output></figcaption></figure>"""
+
+
 def figure(slug):
     # Each drawing illustrates one condition used in the argument.
     captions = {
@@ -34,11 +50,11 @@ def figure(slug):
             )
             art += """
             <path d="M30 200H470M130 18V242" stroke="#77869a"/>
-            <path d="M90 240L307 23" stroke="#67798c" stroke-width="2" stroke-dasharray="5 5"/>
+            <g data-vectors><path d="M90 240L307 23" stroke="#67798c" stroke-width="2" stroke-dasharray="5 5"/>
             <path d="M250 80H370" stroke="#77869a" stroke-dasharray="4 4"/>
             <path d="M130 200L370 80m-10 14 10-14-17 0" stroke="#c2410c" stroke-width="4" fill="none"/>
             <path d="M130 200L250 80m-4 17 4-17-17 4" stroke="#175cd3" stroke-width="4" fill="none"/>
-            <text x="208" y="76" fill="#175cd3">x</text><text x="379" y="76" fill="#c2410c">Ax</text>"""
+            <text x="208" y="76" fill="#175cd3">x</text><text x="379" y="76" fill="#c2410c">Ax</text></g>"""
         elif slug == "fiber":
             art = ""
             for x, r, name in [(128, 36, "a"), (372, 72, "2a")]:
@@ -90,6 +106,12 @@ def lesson(
     )
     drawing = figure(slug)
     intro = f'<div class="grid opening"><p>{question}</p>{drawing}<div class="choices" data-topic="{slug}"><h2>{prediction}</h2>{choices}<p role="status">选一个判断，看看理由。</p></div></div>'
+    if slug == "fourier":
+        intro = intro.replace("grid opening", "opening panorama").replace(drawing, wave_plate())
+    if slug == "eigen":
+        intro = intro.replace("</figure>", """<div class="directions" role="group" aria-label="比较横向变换">
+            <button aria-pressed="true">斜向</button><button aria-pressed="false">沿轴反向</button><button aria-pressed="false">压到原点</button>
+            </div></figure>""")
     proof = f'<div class="grid proof"><div>{proof}</div>{drawing}</div>'
     lab = f"""<div class="grid" data-lab><p>{task}</p>
     <p class="prediction-echo note" data-echo="{slug}" hidden></p>
@@ -100,7 +122,7 @@ def lesson(
     <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
     <small>{scope}</small></div>"""
     extra = " ".join(f'{k}="{v}"' for k, v in hint_attrs.items())
-    practice = f"""<div class="grid practice"><div><h2>算一算</h2><form data-answer="{answer}" data-tolerance="{tol}" {extra}>
+    practice = f"""<div class="rhythm practice"><div><h2>算一算</h2><form data-answer="{answer}" data-tolerance="{tol}" {extra}>
     <label>{exercise}<br><input required type="number" step="any" aria-label="数值答案"></label>
     <button class="primary">核对结果</button><p role="status"></p></form>
     <details><summary>一点提示</summary><p>{hint}</p></details><details><summary>参考解答</summary><p>{solution}</p></details></div>
@@ -263,7 +285,7 @@ lesson(
     "eigen",
     "第 3 章 · 特征值与特征方向",
     "哪些向量留在原来的直线上？",
-    "把平面中每个点的横坐标乘 a，纵坐标不变。看蓝色单位向量和橙色变换结果。",
+    "把横坐标乘以 a，纵坐标不变。切换图下的三个例子，比较蓝色向量 x 和变换结果 Ax。",
     "向量恰好反向，算特征方向吗？",
     [
         ("算", "对，负特征值对应反向。", True),
@@ -306,12 +328,12 @@ lesson(
 lesson(
     "fourier",
     "第 4 章 · 傅里叶正弦投影",
-    "怎样从波形中找出一个频率？",
-    "把信号和一个试探正弦波逐点相乘，再对一秒内的乘积求和积分。正负抵消的程度告诉我们两者有多相似。",
-    "两个不同正整数频率的正弦波，在一秒窗内的内积呢？",
+    "如何识别波形中的频率？",
+    "拖动竖线，看同一时刻的两个数相乘。对一秒内的乘积积分，正负面积会怎样？",
+    "这两条正弦波在一秒内的内积是多少？",
     [
         ("必定为正", "试把乘积拆成两个余弦。它们的均值分别是多少？", False),
-        ("为零", "对，和频与差频都恰好走完整周期。", True),
+        ("为零", "对。3 Hz 和 4 Hz 的差频与和频都在一秒内走完整周期。", True),
     ],
     [
         (
@@ -321,7 +343,7 @@ lesson(
         ),
         (
             "用积化和差",
-            "<math display=\"block\"><mn>2</mn><mi>sin</mi><mi>A</mi><mi>sin</mi><mi>B</mi><mo>=</mo><mi>cos</mi><mo>(</mo><mi>A</mi><mo>−</mo><mi>B</mi><mo>)</mo><mo>−</mo><mi>cos</mi><mo>(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo>)</mo></math>",
+            "<math display=\"block\"><mtable><mtr><mtd><mn>2</mn><mi>sin</mi><mi>A</mi><mi>sin</mi><mi>B</mi></mtd></mtr><mtr><mtd><mo>=</mo><mi>cos</mi><mo>(</mo><mi>A</mi><mo>−</mo><mi>B</mi><mo>)</mo><mo>−</mo><mi>cos</mi><mo>(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo>)</mo></mtd></mtr></mtable></math>",
             "分别积分。定义 S(x) = sin(2πx)/(2πx)，连续延拓 S(0)=1。",
         ),
         (

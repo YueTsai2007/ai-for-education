@@ -152,7 +152,7 @@ for (const b of all("[data-feedback]")) {
       const echo = document.querySelector(`[data-echo="${topic}"]`);
       if (echo) {
         echo.textContent =
-          "你在第 1 页的预测：「" +
+          "你在本章开头的预测：「" +
           b.textContent.trim() +
           "」— 现在用下方实验验证这一判断。";
         echo.hidden = false;

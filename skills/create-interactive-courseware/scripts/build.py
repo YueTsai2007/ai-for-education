@@ -65,7 +65,7 @@ def build(source, output, reveal=None):
     page = f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; media-src data: blob:">
-<title>{title}</title><style>{inline(css+read(LIB/'course.css'),'style')}</style>
+<title>{title}</title><style>{inline(css+read(LIB/'course.css')+read(LIB/'design.css'),'style')}</style>
 <body><header><button id="menu" aria-expanded="false" aria-controls="toc">目录</button><strong>{title}</strong><button id="mode">连续阅读</button></header>
 <nav id="toc" hidden>{nav}</nav>
 <main><div class="reveal"><div class="slides">{body}</div></div></main>

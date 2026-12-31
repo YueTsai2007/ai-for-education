@@ -119,3 +119,38 @@ lab({
     };
   },
 });
+
+(() => {
+  const fig = document.querySelector("#eigen-start figure");
+  if (!fig) return;
+  const arrows = fig.querySelector("[data-vectors]"),
+    caption = fig.querySelector("figcaption");
+  const original = arrows.innerHTML,
+    initial = caption.textContent;
+  const buttons = Array.from(fig.querySelectorAll(".directions button"));
+  buttons.forEach(
+    (button, i) =>
+      (button.onclick = () => {
+        buttons.forEach((b) =>
+          b.setAttribute("aria-pressed", String(b === button)),
+        );
+        arrows.innerHTML =
+          i === 0
+            ? original
+            : '<path d="M30 200H470" stroke="#65738a" stroke-dasharray="6 6" stroke-width="2"/>' +
+              '<path d="M130 200H298l-13 -7m13 7-13 7" stroke="#175cd3" fill="none" stroke-width="4"/><text x="290" y="177" fill="#175cd3">x</text>' +
+              (i === 1
+                ? '<path d="M130 200H46l13 -7m-13 7 13 7" stroke="#c2410c" fill="none" stroke-width="4"/><text x="36" y="177" fill="#c2410c">Ax</text>'
+                : '<circle cx="130" cy="200" r="7" fill="#c2410c"/><text x="90" y="166" fill="#c2410c">Ax = 0</text>');
+        caption.textContent = [
+          initial,
+          "a = −½。长度减半、方向反转，仍在同一条直线上。",
+          "a = 0。横轴上的向量变到原点，原向量仍然非零。",
+        ][i];
+        fig
+          .querySelector("svg")
+          .setAttribute("aria-label", caption.textContent);
+        Presentation.ease(arrows, 1, 6, 210);
+      }),
+  );
+})();

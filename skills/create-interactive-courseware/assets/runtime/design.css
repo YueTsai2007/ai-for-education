@@ -1,0 +1,253 @@
+:root {
+  --bg: #ffffff;
+  --ink: #111827;
+  --muted: #525866;
+  --blue: #175cd3;
+  --warm: #c2410c;
+  --ok: #087f5b;
+  --bad: #b42318;
+  --rule: #dde3ea;
+  --paper: #eff5ff;
+  --font-sans:
+    system-ui, "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --font-serif: "Source Han Serif SC", "Noto Serif CJK SC", Georgia, serif;
+  --font-mono:
+    ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
+  --font-math:
+    "STIX Two Math", "Cambria Math", "Latin Modern Math", Georgia, serif;
+}
+/* Shared scales. Use the same variables in custom chapters. */
+:root {
+  --unit: 4px;
+  --space-2: calc(2 * var(--unit));
+  --space-3: calc(3 * var(--unit));
+  --space-4: calc(4 * var(--unit));
+  --space-6: calc(6 * var(--unit));
+  --body-size: clamp(17px, 1.33vw, 20px);
+  --headline: clamp(27px, 3.1vw, 48px);
+  --caption-size: clamp(14px, 1.12vw, 17px);
+  --measure: 36em;
+  --page-width: 1260px;
+  --gutter: clamp(20px, 3.3vw, 52px);
+}
+@media (max-width: 900px) {
+  :root {
+    --body-size: 16px;
+    --gutter: 16px;
+  }
+}
+.rhythm.practice > div {
+  --span: 6;
+}
+.rhythm {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4) var(--gutter);
+}
+.rhythm > * {
+  grid-column: span var(--span, 12);
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .rhythm > * {
+    grid-column: 1/-1;
+  }
+}
+/* A wide comparison with its own reading order. */
+.panorama {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  grid-template-rows: auto;
+}
+.panorama figure {
+  grid-area: auto;
+}
+.panorama .choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  margin: 0;
+  gap: 0 var(--space-3);
+  padding-top: var(--space-3);
+}
+.panorama .choices h2 {
+  margin: 0;
+}
+.panorama .choices p {
+  grid-column: 1/-1;
+  min-height: 1.8em;
+  margin: 0;
+}
+body:not(.reading) article:has(.panorama) {
+  padding-block: clamp(20px, calc(18vh - 100px), 100px) var(--space-4);
+}
+article:has(.panorama) h1 {
+  margin-bottom: var(--space-3);
+}
+.directions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  flex-wrap: wrap;
+}
+.directions button {
+  font-size: var(--caption-size);
+  margin: 0;
+}
+.wave-plate {
+  --left: 6.8em;
+  --right: 4.4em;
+  font-variant-numeric: tabular-nums;
+}
+.traces {
+  position: relative;
+  padding-block: var(--space-2);
+}
+.trace-row {
+  display: grid;
+  grid-template-columns: var(--left) 1fr var(--right);
+  align-items: center;
+  position: relative;
+}
+.trace-row span {
+  font-weight: 600;
+}
+.trace-row svg {
+  height: clamp(60px, 10.8vh, 120px);
+  width: 100%;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  overflow: visible;
+}
+.trace-row b {
+  font: 600 1em var(--font-mono);
+  text-align: right;
+}
+.signal {
+  color: var(--blue);
+}
+.probe {
+  color: var(--warm);
+}
+.trace-row path {
+  vector-effect: non-scaling-stroke;
+}
+.guides {
+  stroke: var(--rule);
+  fill: none;
+}
+.wave {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+.probe .wave {
+  stroke-dasharray: 8 4;
+}
+.above {
+  fill: var(--blue);
+  opacity: 0.23;
+}
+.below {
+  fill: var(--warm);
+  opacity: 0.28;
+}
+.traces i {
+  position: absolute;
+  inset: 0 var(--right) 0 var(--left);
+  pointer-events: none;
+}
+.traces i:before,
+.trace-row:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.traces i:before {
+  top: 0;
+  bottom: 0;
+  left: var(--cursor);
+  border-left: 1.5px dashed #465267;
+}
+.trace-row:after {
+  top: var(--level);
+  left: calc(
+    var(--left) + (100% - var(--left) - var(--right)) * var(--fraction)
+  );
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  background: currentColor;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.wave-plate figcaption,
+.wave-plate label {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: var(--space-4);
+}
+.wave-plate label {
+  flex: 1;
+  white-space: nowrap;
+}
+.wave-plate input {
+  min-width: 0;
+  flex: 1;
+}
+.wave-plate output {
+  color: var(--ink);
+  min-width: 14em;
+  margin: 0;
+  text-align: right;
+}
+@media (max-width: 900px) {
+  .panorama .choices {
+    display: block;
+  }
+  .panorama .choices h2 {
+    margin-bottom: var(--space-2);
+  }
+  .wave-plate {
+    --left: 5.9em;
+    --right: 3.9em;
+    font-size: 14px;
+  }
+  .trace-row svg {
+    height: clamp(52px, 9vh, 84px);
+  }
+  .trace-row .wave {
+    stroke-width: 2;
+  }
+  .wave-plate figcaption {
+    flex-direction: column;
+    gap: 0;
+  }
+  .wave-plate label {
+    width: 100%;
+  }
+  .wave-plate output {
+    text-align: center;
+  }
+  .directions {
+    gap: 4px;
+  }
+  .directions button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 360px) {
+  .wave-plate {
+    font-size: 13px;
+  }
+}
+@media screen and (min-width: 901px) {
+  body:not(.reading) article:has(.directions) {
+    padding-block: clamp(24px, calc(20vh - 108px), 150px) var(--space-4);
+  }
+}

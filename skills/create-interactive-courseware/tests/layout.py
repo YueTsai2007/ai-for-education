@@ -27,7 +27,10 @@ with sync_playwright() as p:
                     const rect=sel=>s.querySelector(sel).getBoundingClientRect();
                     if(innerWidth>=1200)check(main.scrollHeight<=main.clientHeight+1,'scroll');
                     if(s.querySelector('.opening')){
-                        check(rect('figure svg').height>100,'missing figure');
+                        if(s.querySelector('.wave-plate')){
+                            const rows=Array.from(s.querySelectorAll('.trace-row svg'),e=>e.getBoundingClientRect());
+                            check(rows.length===3&&rows.every(r=>r.height>=50&&r.width>=160&&r.x===rows[0].x&&r.width===rows[0].width),'misaligned time axis');
+                        } else check(rect('figure svg').height>100,'missing figure');
                         check(rect('.choices button').bottom<=bottom,'prediction below fold');
                     }
                     if(s.querySelector('.chart')){

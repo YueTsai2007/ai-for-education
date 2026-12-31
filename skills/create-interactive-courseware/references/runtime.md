@@ -82,6 +82,6 @@ python tests/rc_studio.py
 
 ## 版式与标题
 
-页面的 `title` 用于目录，`heading` 可单独写屏幕上的问题，`phase` 可写短小的阶段提示，`chapter` 可选用于目录分组。省略后三项时保留原有行为。参考 [排版方法](layout.md) 和 `examples/course.py`。内置的 `opening`、`proof`、`practice`、`[data-lab]` 及 `.layout-*` 骨架只服务于对应任务，窄屏实验页依靠真实 DOM 顺序保证阅读与键盘焦点一致。
+页面的 `title` 用于目录，`heading` 可单独写屏幕上的问题，`phase` 可写短小的阶段提示，`chapter` 可选用于目录分组。省略后三项时保留原有行为。参考 [排版方法](layout.md) 和 `examples/course.py`。内置的 `opening`、`proof`、`rhythm practice`、`[data-lab]` 及 `.layout-*` 骨架只服务于对应任务，窄屏实验页依靠真实 DOM 顺序保证阅读与键盘焦点一致。
 
 运行 `python tests/layout.py out/all.html` 验证示例首屏与窄屏 DOM 顺序，也可以同时传入多个构建版本。

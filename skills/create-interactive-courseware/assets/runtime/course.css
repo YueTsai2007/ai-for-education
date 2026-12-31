@@ -1,29 +1,12 @@
 * {
   box-sizing: border-box;
 }
-:root {
-  --bg: #ffffff;
-  --ink: #111827;
-  --muted: #525866;
-  --blue: #175cd3;
-  --warm: #c2410c;
-  --ok: #087f5b;
-  --bad: #b42318;
-  --rule: #dde3ea;
-  --paper: #eff5ff;
-  --font-sans:
-    system-ui, "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC",
-    "Microsoft YaHei", sans-serif;
-  --font-serif: "Source Han Serif SC", "Noto Serif CJK SC", Georgia, serif;
-  --font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
-  --font-math: "STIX Two Math", "Cambria Math", "Latin Modern Math", Georgia, serif;
-}
 body,
 html {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 17px/1.72 var(--font-sans);
+  font: var(--body-size)/1.72 var(--font-sans);
   overflow: hidden;
 }
 body {
@@ -277,7 +260,7 @@ output {
 }
 /* Shared reading measure and page-specific composition */
 article {
-  max-width: 1240px;
+  max-width: var(--page-width);
   padding: clamp(24px, 5vh, 66px) clamp(24px, 5vw, 72px);
   line-break: strict;
   text-wrap: pretty;
@@ -289,8 +272,8 @@ article {
   letter-spacing: 0.09em;
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 .phase:before {
   content: "";
@@ -303,7 +286,7 @@ h2 {
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(27px, 3.1vw, 48px);
+  font-size: var(--headline);
   margin-bottom: clamp(24px, 4vh, 48px);
   letter-spacing: 0;
 }
@@ -311,7 +294,7 @@ h2 {
   line-height: 1.5;
 }
 article > p {
-  max-width: 38em;
+  max-width: var(--measure);
 }
 figure {
   margin: 0;
@@ -320,11 +303,11 @@ figure {
 figcaption {
   margin-top: 1em;
   color: var(--muted);
-  font-size: 0.88em;
+  font-size: var(--caption-size);
   text-align: center;
 }
 .grid {
-  column-gap: 6%;
+  column-gap: var(--gutter);
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.26fr);
 }
 .grid > * {
@@ -346,7 +329,7 @@ figcaption {
   align-items: start;
 }
 .layout-prose {
-  max-width: 38em;
+  max-width: var(--measure);
   line-height: 1.82;
 }
 .opening {
@@ -448,7 +431,7 @@ details p {
 .eq {
   margin: 0 0 0.45em;
 }
-.practice {
+.grid.practice {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .practice > div + div {
@@ -567,7 +550,7 @@ header strong {
 }
 @media screen and (min-width: 901px) and (max-height: 800px) {
   body:not(.reading) article:has(.grid[data-lab], .practice) {
-    padding-block: clamp(20px, calc(10vh - 48px), 32px) 16px;
+    padding-block: 20px 12px;
   }
   .grid[data-lab] {
     row-gap: 6px;

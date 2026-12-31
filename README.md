@@ -4,11 +4,13 @@
 
 ## 图文排版
 
-[排版方法和参考作品](skills/create-interactive-courseware/references/layout.md) 介绍如何安排中文题干、数学推导、主图、读数和练习反馈。下图是[六课合辑](examples/all.html)第 13 页，先比较同一时刻两条波形的符号，再到第 15 页拖动游标检验预测。
+[作品拆解](skills/create-interactive-courseware/references/visual-research.md) · [基础设计系统](skills/create-interactive-courseware/references/design-system.md) · [排版验收](skills/create-interactive-courseware/references/layout.md)
 
-![傅里叶正弦投影预测页](examples/layout-preview.jpg)
+打开[六课合辑](examples/all.html)第 13 页。拖动竖线从 200 ms 到 150 ms，观察两个波形和乘积怎样同时变化。想一想，某一刻的乘积为正，能说明整秒的内积也为正吗？
 
-[手机实验页预览](examples/mobile-preview.jpg) · [桌面实验页预览](examples/lab-preview.jpg) · [改版前的预测页](examples/layout-before.jpg)
+![共用时间轴的信号、试探波和乘积](examples/layout-preview.jpg)
+
+[手机预测页](examples/mobile-preview.jpg) · [改版前同一页](examples/layout-before.jpg) · [第 9 页特征方向对照](examples/eigen-preview.jpg) · [桌面 RC 实验](examples/lab-preview.jpg)
 
 ## 从学习困难选择讲法
 
