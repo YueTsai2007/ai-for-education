@@ -39,7 +39,7 @@ with sync_playwright() as p:
         click(".tile")
         layout()
         click("#contact")
-        q.wait_for_function("t>0.04")
+        q.wait_for_function("() => t>0.04")
         click("#contact")
         assert q.evaluate("!on && !playing && model().i===0 && model().q>0")
         before = q.evaluate("model().u")

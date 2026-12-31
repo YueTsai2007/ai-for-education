@@ -62,9 +62,33 @@ const dom = new JSDOM(fs.readFileSync(process.argv[2],"utf8"), {
   q("#to-eq").click();assert.equal(active(),"circle");assert.equal(w.location.hash,"#eq-area");
   await new Promise(r=>{w.addEventListener("popstate",r,{once:true});w.history.back()});assert.equal(active(),"start");
   await new Promise(r=>{w.addEventListener("popstate",r,{once:true});w.history.forward()});assert.equal(w.location.hash,"#eq-area");assert.equal(active(),"circle");
+  // Model a short last slide: 420px into a 700px document with a 500px
+  // viewport. The browser clamps its requested scrollTop of 420 to 200.
+  // jsdom has no layout, so explicitly model viewport-relative page tops
+  // and dispatch the asynchronous scroll notifications that used to be lost.
+  const view=q("main");
+  let top=0;
+  Object.defineProperties(view,{
+    scrollTop:{get:()=>top,set:y=>{top=Math.max(0,Math.min(200,y))}},
+    clientHeight:{get:()=>500},scrollHeight:{get:()=>700}
+  });
+  view.getBoundingClientRect=()=>({top:40});
+  for(const [id,y] of [["start",0],["circle",420]]){
+    const p=d.getElementById(id);
+    p.getBoundingClientRect=()=>({top:40+y-top});
+    Object.defineProperty(p,"offsetTop",{get:()=>y});
+  }
+  const scrolled=()=>view.dispatchEvent(new w.Event("scroll"));
   q("#mode").click();assert(d.body.classList.contains("reading"));
   q('a[href="#radius"]').click();assert.equal(w.location.hash,"#radius");assert.equal(d.activeElement.id,"radius");
+  assert.equal(top,200);scrolled();assert.equal(active(),"circle","clamped explicit link keeps its owner");
   q("#mode").click();assert(!d.body.classList.contains("reading"));
+  assert.equal(active(),"circle","return to presentation keeps the target slide");
+  q("#mode").click();
+  view.scrollTop=0;scrolled();assert.equal(active(),"start","free scroll away supersedes routed position");
+  view.scrollTop=200;scrolled();assert.equal(active(),"circle","last page is reachable by free scrolling");
+  view.scrollTop=0;scrolled();q("#mode").click();
+  assert.equal(active(),"start","return to presentation follows manual scroll, not a stale hash");
   const old=q("use").getAttribute("href");assert.equal(old,"#circle-shape");
   assert.deepEqual(errors,[]);dom.window.close();console.log("Object links, history, reading and semantic terms: PASS (DOM).");
 })().catch(e=>{console.error(e);dom.window.close();process.exitCode=1;});

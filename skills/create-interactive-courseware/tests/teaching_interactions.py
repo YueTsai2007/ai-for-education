@@ -36,10 +36,10 @@ def studio(q, reduced):
         assert q.evaluate("document.getAnimations().length>0")
     q.click("#tauBtn")
     q.click("#sideView")
-    q.wait_for_function("Math.abs(angle-.045)<.00001")
+    q.wait_for_function("() => Math.abs(angle-.045)<.00001")
     assert q.evaluate("mode===1&&t===tau()")
     q.click("#spaceView")
-    q.wait_for_function("Math.abs(angle-.81)<.00001")
+    q.wait_for_function("() => Math.abs(angle-.81)<.00001")
     q.click("#toggle")
     q.click("[data-case=keep]")
     q.click("#guide")
@@ -78,7 +78,7 @@ def studio(q, reduced):
 
 def deck(q, file):
     q.goto(Path(file).resolve().as_uri())
-    q.wait_for_function("!window.Reveal || deck.isReady()")
+    q.wait_for_function("() => !window.Reveal || deck.isReady()")
     q.locator("section.active [data-feedback]").first.click()
     assert q.evaluate("index===0")
     mouse_drag(q, "section.active h1", (0.05, 0.5), (0.29, 0.5))

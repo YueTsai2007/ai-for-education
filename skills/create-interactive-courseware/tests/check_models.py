@@ -99,13 +99,15 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     bad.write_text(
         path.read_text(encoding="utf-8").replace(
             "<article>",
-            '<article><a id="menu" href="#missing">link</a><p style="width:5px;white-space:nowrap">overflow</p><merror>?</merror>',
+            '<article><a id="menu" href="#missing">link</a><p style="width:5px;white-space:nowrap">overflow</p><merror>?</merror>'
+            '<svg viewBox="0 0 100 60" width="100" height="60"><text x="20" y="32" font-size="18">ABC</text>'
+            '<text x="20" y="32" font-size="18">XYZ</text></svg>',
             1,
         ),
         encoding="utf-8",
     )
     result = audit(browser, bad, 390, 844)
-    for message in ["duplicate ID", "broken #missing", "width P", "math error"]:
+    for message in ["duplicate ID", "missing-anchor: #missing", "width P", "math error", "SVG text overlap"]:
         assert any(message in x for x in result), result
-    print("4 injected failures detected")
+    print("5 injected failures detected")
     browser.close()

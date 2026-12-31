@@ -6,7 +6,14 @@ const pages = all("main .slides>section"),
   toc = $("#toc");
 let index = 0,
   deck,
-  reading = false;
+  reading = false,
+  // A short page or an object near the end need not reach the viewport top.
+  // Preserve an explicit destination at the position the browser *actually*
+  // reached; free scrolling to another position resumes viewport tracking.
+  routedScrollTop = null;
+function readingPageTop(p) {
+  return p.getBoundingClientRect().top - main.getBoundingClientRect().top - main.clientTop;
+}
 function menu(open) {
   toc.hidden = !open;
   $("#menu").setAttribute("aria-expanded", String(open));
@@ -50,7 +57,8 @@ function go(i, record = true) {
   }
   if (record && location.hash !== "#" + pages[i].id)
     history.pushState(null, "", "#" + pages[i].id);
-  main.scrollTop = reading ? pages[i].offsetTop : 0;
+  main.scrollTop = reading ? main.scrollTop + readingPageTop(pages[i]) : 0;
+  routedScrollTop = reading ? main.scrollTop : null;
 }
 // A page hash changes the slide; an object hash opens its owner slide and
 // then reveals the object. A same-document SVG <use> is not a navigation link.
@@ -77,6 +85,7 @@ function openDestination(hash, record = false) {
       t.setAttribute("tabindex", "-1");
     t.focus?.({preventScroll: true});
     t.scrollIntoView({block: "nearest", inline: "nearest", behavior: "instant"});
+    if (reading) routedScrollTop = main.scrollTop;
   }
   return true;
 }
@@ -108,10 +117,14 @@ $("#mode").onclick = () => {
 };
 main.addEventListener("scroll", () => {
   if (!reading) return;
-  const i = pages.reduce(
-    (n, p, j) => (p.offsetTop <= main.scrollTop + 60 ? j : n),
-    0,
-  );
+  // A scroll event from go()/scrollIntoView() arrives later; it must not
+  // overwrite the owner just selected by a link, TOC entry or history route.
+  if (routedScrollTop !== null && Math.abs(main.scrollTop - routedScrollTop) < 0.5) return;
+  routedScrollTop = null;
+  const limit = main.scrollHeight - main.clientHeight;
+  const i = limit > 1 && main.scrollTop >= limit - 1
+    ? pages.length - 1
+    : pages.reduce((n, p, j) => readingPageTop(p) <= 60 ? j : n, 0);
   if (i !== index) mark(i);
 });
 document.addEventListener("keydown", (e) => {

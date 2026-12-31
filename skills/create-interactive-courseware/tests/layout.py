@@ -16,7 +16,7 @@ with sync_playwright() as p:
                 reduced_motion="reduce",
             )
             page.goto(Path(file).resolve().as_uri())
-            page.wait_for_function("!window.Reveal || deck.isReady()")
+            page.wait_for_function("() => !window.Reveal || deck.isReady()")
             page.evaluate("document.fonts.ready")
             issues = page.evaluate("""()=>{
                 const issues=[];

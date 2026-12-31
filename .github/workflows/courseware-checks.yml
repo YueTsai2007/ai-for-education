@@ -48,35 +48,63 @@ jobs:
           ln -s "$BINARY" "$RUNNER_TEMP/course-bin/chromium"
           printf '%s\n' "$RUNNER_TEMP/course-venv/bin" "$RUNNER_TEMP/course-bin" >> "$GITHUB_PATH"
           printf '%s\n' "NODE_PATH=$RUNNER_TEMP/course-node/node_modules" "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH" >> "$GITHUB_ENV"
+          printf '%s\n' "COURSEWARE_QA_EVIDENCE=$RUNNER_TEMP/course-evidence" >> "$GITHUB_ENV"
       - name: Build trusted local fixtures and optional math integration
         run: |
           python examples/course.py "$RUNNER_TEMP/course-build"
           python tests/math_navigation.py --katex "$NODE_PATH/katex" --reveal "$NODE_PATH/reveal.js" --dom
-      - name: Real browser math links and presentation navigation
+      - name: Browser math navigation (default engine)
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python tests/math_navigation.py --katex "$NODE_PATH/katex" --browser
+      - name: Browser math navigation (Reveal.js)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           python tests/math_navigation.py --katex "$NODE_PATH/katex" --reveal "$NODE_PATH/reveal.js" --browser
       - name: Named-state evidence for an actual generated course
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python scripts/audit.py "$RUNNER_TEMP/course-build/rc.html" \
             --state-plan tests/state_audit/rc.plan.json --evidence "$RUNNER_TEMP/course-evidence"
-      - name: Verify known failing fixtures, teaching interactions, scene and compositions
+      - name: Browser geometry and deliberate fault fixtures
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python tests/visual_audit.py --browser
+      - name: Browser responsive composition fixtures
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           python tests/compositions.py --browser
+      - name: Browser inquiry and learning interactions
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           python tests/inquiry.py --chromium "$(command -v chromium)"
-          python tests/scene_runtime.py --chromium "$(command -v chromium)"
-      - name: Legacy browser regression
+      - name: Browser stable scene and legacy scene API
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python tests/scene_runtime.py --chromium "$(command -v chromium)" --evidence "$COURSEWARE_QA_EVIDENCE"
+      - name: Legacy full-course browser sweep
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python scripts/audit.py "$RUNNER_TEMP/course-build/all.html"
+      - name: Legacy numerical oracle and fault injection
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           python tests/check_models.py "$RUNNER_TEMP/course-build/all.html"
+      - name: Legacy first-screen geometry
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           python tests/layout.py "$RUNNER_TEMP/course-build/all.html"
+      - name: Legacy teaching behavior
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           python tests/teaching_interactions.py "$RUNNER_TEMP/course-build/all.html"
+      - name: Legacy standalone RC lab
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           python tests/rc_studio.py
+      - name: Legacy long-course stress
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           python tests/stress.py
       - name: Retain generated reports, PNGs, and print PDFs
         if: ${{ !cancelled() }}

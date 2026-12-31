@@ -22,7 +22,7 @@ def audit(browser, path, width, height, shots=None):
     page.set_default_timeout(2500)
     try:
         page.goto(path.resolve().as_uri())
-        page.wait_for_function("!window.Reveal || deck.isReady()")
+        page.wait_for_function("() => !window.Reveal || deck.isReady()")
         page.evaluate("document.fonts.ready")
         errors.extend(page.evaluate("""()=>{
           let ids=Array.from(document.querySelectorAll('[id]'),e=>e.id),bad=[];
@@ -132,7 +132,7 @@ def audit(browser, path, width, height, shots=None):
         page.locator("#menu").click()
         page.locator("#toc a").first.click()
         page.wait_for_function(
-            "document.querySelector('.active')===document.querySelector('.slides>section')"
+            "() => document.querySelector('.active')===document.querySelector('.slides>section')"
         )
         page.locator("#mode").click()
         assert page.locator(".slides>section:visible").count() == n, "reading"
@@ -141,7 +141,7 @@ def audit(browser, path, width, height, shots=None):
             page.locator("#next").click()
             page.reload()
             page.wait_for_function(
-                "document.querySelectorAll('.slides>section')[1].classList.contains('active')"
+                "() => document.querySelectorAll('.slides>section')[1].classList.contains('active')"
             )
             page.locator("#prev").click()
     except Exception as exc:

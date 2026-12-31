@@ -79,7 +79,8 @@ def browser_regression(out):
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.on('request', lambda req: requests.append(req.url) if req.url.startswith(('http:', 'https:')) else None)
             page.goto(out.as_uri()+'#eq-area')
-            page.wait_for_function('!window.Reveal || (deck && deck.isReady())')
+            if OPTIONS.reveal:
+                expect(page.locator('main .reveal')).to_have_class(re.compile(r'\bready\b'))
             page.evaluate('document.fonts.ready')
             assert page.evaluate("[...document.fonts].some(f=>f.family.includes('KaTeX') && f.status==='loaded')")
             q = page.locator
@@ -123,8 +124,29 @@ def browser_regression(out):
             q('a[href="#radius"]').click()
             expect(page).to_have_url(re.compile('#radius$'))
             assert page.evaluate("document.activeElement.id === 'radius'")
+            # Let the scroll/paint requested by the object link arrive before
+            # touching the mode control. Its owner must remain current even
+            # if the last slide's top cannot reach the viewport's top edge.
+            settle_scroll = '() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))'
+            page.evaluate(settle_scroll)
+            expect(active).to_have_attribute('id','circle')
             q('#mode').click()
             expect(active).to_have_attribute('id','circle')
+            expect(page).to_have_url(re.compile('#radius$'))
+            # The hash only names the *last link*: subsequent free scrolling
+            # in the reader should still decide which slide to present.
+            q('#mode').click()
+            # Guarantee room to scroll on both viewports, independent of
+            # theme/desktop font metrics; leave page ordering unmodified.
+            page.evaluate("""() => { document.querySelector('#start article').style.minHeight='160vh' }""")
+            q('main').evaluate('m => { m.scrollTop=m.scrollHeight }')
+            page.evaluate(settle_scroll)
+            expect(active).to_have_attribute('id','circle')
+            q('main').evaluate('m => { m.scrollTop=0 }')
+            page.evaluate(settle_scroll)
+            expect(active).to_have_attribute('id','start')
+            q('#mode').click()
+            expect(active).to_have_attribute('id','start')
             assert q('use').get_attribute('href')=='#circle-shape'
             assert not requests, requests
             assert not errors, errors

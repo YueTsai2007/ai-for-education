@@ -182,7 +182,7 @@ def capture(browser, source, state, width, height, destination):
     info=None; active=None
     try:
         page.goto(url+"#"+state["page"],wait_until="load")
-        page.wait_for_function("!window.Reveal || (typeof deck !== 'undefined' && deck && deck.isReady())")
+        page.wait_for_function("() => !window.Reveal || (typeof deck !== 'undefined' && deck && deck.isReady())")
         expect(page.locator("[id="+json.dumps(state["page"])+"].active")).to_be_visible(timeout=3000)
         page.evaluate("document.fonts.ready")
         info=host_signature(browser,page)
