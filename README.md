@@ -2,6 +2,23 @@
 
 首个模块 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 面向交互式自学教材的设计、制作与验收。可以单独用作 Agent Skill，也可以只运行其中的 Python 构建器。当前范围为课件制作。
 
+## 先试一次断电
+
+[rc-studio.html](skills/create-interactive-courseware/examples/rc-studio.html) 是一份独立的离线实验课。点 GitHub 文件页的 Download raw file，保存后用浏览器打开。无需安装任何依赖。
+
+1. 合上开关，看到极板开始带电后再断开。先判断如果再等一个时间常数，电容会怎样，然后看同一初态下两种选择的轨迹。
+2. 点板书里的式子。观察 5 V 如何在电阻和电容之间分配，再用切线读出电压上升的速度。
+3. 预测电阻加倍后充到 3.16 V 所需的时间。把横轴从秒换成 t/τ，解释两条曲线为什么重合。
+4. 选一个电阻，让检测器在第 2 秒触发。根据误差方向调整。
+
+![断开开关后的两种电压轨迹](examples/rc-preview.jpg)
+
+极板图采用三维坐标的 SVG 投影，定性展示电场方向。电路按理想 RC 计算，不包含漏电或介质场求解。参考[直观讲解与原创场景](skills/create-interactive-courseware/references/intuition.md)了解如何从具体误区选择文字、公式、图形和交互。此课只展示一种做法。
+
+在技能目录下运行 `python tests/rc_studio.py` 复测。已在下述四种 Chromium 视口离线验证开关、分支对照、换件、切线、预测、曲线重合和延时反馈。
+
+## 基础组件与回归样例
+
 **快速体验**　下载 [六个实验合辑](examples/all.html)，保存到本地并用浏览器打开。无需服务器、登录或 API 密钥。GitHub 文件页显示 HTML 源码，使用 Download raw file 下载。手机上可切换连续阅读。
 
 ## 直接试一个问题

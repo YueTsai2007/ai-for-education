@@ -1,0 +1,1698 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>电容充电 · 五伏去了哪里？</title>
+  <style>
+    :root {
+      --blue: #075ab1;
+      --red: #bc4818;
+      --ink: #17212a;
+      --muted: #526577;
+      --rule: #dce4eb;
+      --paper: #f1f6fb;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: white;
+      font:
+        clamp(16px, 1.32vw, 23px)/1.6 system-ui,
+        "Noto Sans CJK SC",
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--blue);
+    }
+    button {
+      cursor: pointer;
+      border: 0;
+      padding: 6px 10px;
+      background: none;
+      min-height: 40px;
+    }
+    button:hover {
+      color: var(--blue);
+      background: var(--paper);
+    }
+    button:disabled {
+      color: #94a1ab;
+      cursor: default;
+    }
+    button:focus-visible,
+    [tabindex]:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--red);
+      outline-offset: 2px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    main {
+      max-width: 1760px;
+      width: 88vw;
+      margin: auto;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4vh 0 7vh;
+    }
+    h1,
+    h2,
+    p,
+    figure {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(55px, 7.7vw, 135px);
+      line-height: 1.14;
+      letter-spacing: -0.065em;
+    }
+    h2 {
+      font-size: clamp(31px, 3.2vw, 60px);
+      line-height: 1.25;
+      letter-spacing: -0.03em;
+    }
+    .blue {
+      color: var(--blue);
+    }
+    .red {
+      color: var(--red);
+    }
+    small,
+    .note,
+    figcaption,
+    .eyebrow {
+      color: var(--muted);
+      font-size: 0.83em;
+    }
+    .eyebrow {
+      letter-spacing: 0.13em;
+      font-weight: 650;
+    }
+    .intro {
+      display: flex;
+      align-items: flex-end;
+      gap: 6vw;
+      margin: 1em 0 7vh;
+    }
+    .intro p {
+      font-family: "Noto Serif CJK SC", serif;
+      font-size: 1.22em;
+      max-width: 19em;
+      padding-bottom: 0.3em;
+    }
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2vw;
+    }
+    .tile {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      aspect-ratio: 1.08;
+      background: var(--bg);
+      color: var(--fg);
+      padding: 7%;
+      transition: transform 0.3s;
+    }
+    .tile:hover {
+      transform: translateY(-6px);
+      background: var(--bg);
+      color: var(--fg);
+    }
+    .tile svg {
+      width: 100%;
+      height: 52%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+    .tile b {
+      font-size: 1.3em;
+    }
+    .tile span {
+      display: flex;
+      justify-content: space-between;
+      font: 500 0.9em system-ui;
+    }
+    .homeNote {
+      margin-top: 1.6em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1em;
+      margin-bottom: 0.6em;
+    }
+    #homeBtn {
+      font-size: 0.84em;
+      padding-left: 0;
+      color: var(--muted);
+    }
+    #guide {
+      color: var(--muted);
+      margin: 0.5em 0 1.2em;
+    }
+    #stage {
+      display: grid;
+      grid-template-columns: 1fr 0.88fr 1.1fr;
+      gap: 2.4vw;
+      align-items: start;
+    }
+    figure {
+      min-width: 0;
+    }
+    figcaption {
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 2.6em;
+      gap: 0.4em;
+    }
+    figcaption button {
+      font-size: 0.94em;
+      font-weight: 500;
+      color: var(--blue);
+      padding: 0 4px;
+    }
+    svg {
+      width: 100%;
+      display: block;
+      overflow: visible;
+    }
+    svg text {
+      font: 17px system-ui;
+      fill: var(--ink);
+      stroke: none;
+    }
+    svg .fine {
+      font-size: 14px;
+      fill: var(--muted);
+    }
+    svg .component {
+      cursor: pointer;
+    }
+    .component:hover rect[fill="white"],
+    .component:focus-visible rect[fill="white"] {
+      fill: #ddeeff;
+    }
+    #blade {
+      transition: transform 0.24s;
+      transform-origin: 84px 67px;
+    }
+    #plates,
+    #plot {
+      touch-action: pan-y;
+      cursor: ew-resize;
+    }
+    #plateFocus {
+      transition: opacity 0.3s;
+    }
+    #controls,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55em;
+      flex-wrap: wrap;
+    }
+    #controls {
+      margin: 0.7em 0 0.35em;
+      font-size: 0.9em;
+    }
+    .primary {
+      background: var(--blue);
+      color: white;
+      padding: 7px 18px;
+      font-weight: 600;
+    }
+    .primary:hover {
+      background: #00468e;
+      color: white;
+    }
+    #time {
+      flex: 1;
+      min-width: 100px;
+      max-width: 490px;
+      height: 32px;
+      cursor: ew-resize;
+    }
+    #readings {
+      display: flex;
+      gap: 0.4em 1.6em;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 0.55em 0;
+      font:
+        1.18em/1.4 Georgia,
+        serif;
+    }
+    #readings b {
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+    #observation {
+      color: var(--blue);
+      font-weight: 600;
+      margin-top: 0.7em;
+    }
+    #chapter {
+      font-size: 0.8em;
+      color: var(--muted);
+    }
+    #nav {
+      position: fixed;
+      right: 1.6vw;
+      bottom: 1.6vh;
+      display: flex;
+      align-items: center;
+      background: #fffffff5;
+      z-index: 4;
+    }
+    #nav button {
+      font-size: 1.45em;
+      color: var(--blue);
+      line-height: 1;
+    }
+    #nav button:disabled {
+      color: #b3c3d2;
+    }
+    #lesson {
+      padding-bottom: 1.4em;
+    }
+    #challenge,
+    #work {
+      min-width: 0;
+    }
+    #lesson[data-mode="2"] #stage,
+    #lesson[data-mode="4"] #stage {
+      grid-template-columns: 1fr 1fr;
+      gap: 6vw;
+      align-items: center;
+    }
+    #lesson[data-mode="3"] #stage {
+      display: block;
+    }
+    #lesson[data-mode="3"] #graphFig {
+      margin: auto;
+      width: min(100%, 570px);
+    }
+    #lesson[data-mode="3"] #graphFig {
+      max-width: 64vh;
+    }
+    #lesson[data-mode="4"] #plot {
+      cursor: default;
+    }
+    #lesson[data-mode="2"] #wireFig svg {
+      max-height: 42vh;
+    }
+    #lesson[data-mode="2"] #wireFig {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    #work button {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      gap: 1.2em;
+      align-items: center;
+      border-top: 1px solid var(--rule);
+      padding: 0.55em 0;
+    }
+    #work button[aria-pressed="true"] {
+      color: var(--blue);
+      font-weight: 650;
+    }
+    #work math {
+      font-size: 1.27em;
+      min-width: 9em;
+    }
+    #work small {
+      max-width: 17em;
+      line-height: 1.55;
+    }
+    #work button[aria-pressed="true"] small {
+      color: var(--ink);
+    }
+    details {
+      font-size: 0.92em;
+      margin: 0.7em 0;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--blue);
+    }
+    details p {
+      padding: 0.35em 0;
+    }
+    #challenge input {
+      width: 6em;
+      border: 0;
+      border-bottom: 2px solid var(--blue);
+      padding: 5px;
+    }
+    #challenge p {
+      margin-bottom: 0.7em;
+    }
+    #feedback {
+      margin-top: 1em;
+      color: var(--blue);
+    }
+    #trial {
+      margin: 1em auto;
+      max-width: 50em;
+    }
+    #trial button[aria-pressed="true"] {
+      color: var(--blue);
+      background: var(--paper);
+    }
+    #trial p {
+      margin-top: 0.5em;
+    }
+    #caption {
+      display: block;
+      text-align: center;
+    }
+    #labNote {
+      max-width: 75em;
+    }
+    #graphTag {
+      font-size: 0.9em;
+    }
+    #wireFig .hot {
+      stroke: var(--red);
+      stroke-width: 3.8;
+    }
+    @media (max-width: 900px) {
+      main {
+        width: 91vw;
+      }
+      .intro {
+        display: block;
+        margin: 1em 0 2em;
+      }
+      .intro p {
+        margin-top: 1em;
+      }
+      .tiles {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .tile {
+        aspect-ratio: 1.28;
+      }
+      .tile svg {
+        max-height: 110px;
+      }
+      #stage {
+        grid-template-columns: 1fr 1fr;
+        gap: 1em;
+      }
+      #graphFig {
+        grid-column: 1/-1;
+        max-width: 560px;
+        width: 100%;
+        margin: auto;
+      }
+      #lesson[data-mode="4"] #stage {
+        grid-template-columns: 1fr;
+      }
+      #lesson[data-mode="2"] #stage {
+        display: flex;
+        flex-direction: column;
+      }
+      #wireFig,
+      #fieldFig,
+      #work {
+        width: 100%;
+      }
+      #lesson[data-mode="2"] #wireFig {
+        max-width: 400px;
+      }
+      .homeNote {
+        display: block;
+      }
+      #readings {
+        font-size: 1.08em;
+      }
+      #nav {
+        bottom: 0;
+      }
+    }
+    @media (max-width: 590px) {
+      main {
+        width: 90vw;
+        padding-top: 18px;
+        justify-content: flex-start;
+      }
+      #stage {
+        display: block;
+      }
+      figure {
+        max-width: 420px;
+        margin: 0 auto 0.65em;
+      }
+      h1 {
+        font-size: 14vw;
+      }
+      .intro p {
+        font-size: 1.07em;
+      }
+      .tile {
+        aspect-ratio: 1;
+      }
+      .tile b {
+        font-size: 1.02em;
+      }
+      .tile svg {
+        max-height: 70px;
+      }
+      #work button {
+        flex-wrap: wrap;
+        gap: 0.4em;
+      }
+      #work small {
+        max-width: 100%;
+      }
+      #controls {
+        gap: 3px;
+      }
+      #time {
+        flex-basis: 100%;
+        order: -1;
+      }
+      #readings {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.4em;
+        font-size: 1em;
+      }
+      #chapter {
+        font-size: 0.75em;
+      }
+      #guide {
+        margin-bottom: 0.5em;
+      }
+      #caption {
+        text-align: left;
+      }
+      .eyebrow {
+        margin-top: 7vh;
+      }
+      #lesson {
+        padding-bottom: 3em;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+    #fork {
+      max-width: 770px;
+      margin: 1em auto;
+      border-left: 3px solid var(--blue);
+      padding-left: 1.3em;
+    }
+    #fork button {
+      color: var(--blue);
+      margin-right: 0.55em;
+    }
+    #fork .primary {
+      color: white;
+      margin-top: 0.5em;
+    }
+    #twin {
+      max-width: 620px;
+    }
+    #forkResult p {
+      margin: 0.4em 0;
+    }
+    @media (min-width: 901px) {
+      main {
+        padding: 2vh 0 3vh;
+      }
+      #lesson {
+        padding-bottom: 0;
+      }
+      #lesson[data-mode="3"] {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        column-gap: 4vw;
+        align-items: center;
+      }
+      #lesson[data-mode="3"] header,
+      #lesson[data-mode="3"] h2,
+      #lesson[data-mode="3"] #guide,
+      #lesson[data-mode="3"] #observation {
+        grid-column: 1/-1;
+      }
+      #lesson[data-mode="3"] #trial {
+        grid-column: 2;
+        grid-row: 4/7;
+        margin: auto;
+        align-self: center;
+      }
+      #lesson[data-mode="3"] #trial .row {
+        display: grid;
+        text-align: left;
+        justify-content: normal;
+        margin-top: 1em;
+      }
+      #lesson[data-mode="3"] #trial .row button {
+        text-align: left;
+        border-bottom: 1px solid var(--rule);
+      }
+      #lesson[data-mode="3"] #graphFig {
+        max-width: 100%;
+      }
+      #lesson[data-mode="3"] #controls,
+      #lesson[data-mode="3"] #caption {
+        grid-column: 1;
+      }
+      #lesson[data-mode="3"] #normalize {
+        display: block;
+        margin-top: 0.7em;
+      }
+    }
+    @media (max-width: 900px) {
+      #nav {
+        position: static;
+        justify-content: flex-end;
+        padding: 0 4vw 12px;
+      }
+      #lesson {
+        padding-bottom: 0.5em;
+      }
+      main:has(#lesson:not([hidden])) {
+        min-height: auto;
+        padding-bottom: 0;
+      }
+      #lesson h2 {
+        font-size: clamp(25px, 6.2vw, 36px);
+      }
+    }
+    #budget {
+      max-width: 600px;
+      margin: 0.2em auto 0.55em;
+      text-align: center;
+      font-size: 0.95em;
+    }
+    #strip {
+      display: flex;
+      height: 12px;
+      background: #eef2f6;
+      position: relative;
+    }
+    #strip:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0 calc(20% - 2px),
+        white calc(20% - 2px) 20%
+      );
+    }
+    #partC {
+      background: var(--blue);
+    }
+    #partR {
+      background: var(--red);
+    }
+    #share {
+      margin-top: 0.3em;
+    }
+    #lesson[data-mode="2"] #observation {
+      font-size: 1.06em;
+    }
+    #lesson[data-mode="2"] #readings {
+      display: none;
+    }
+    @media (min-width: 901px) {
+      #lesson[data-mode="2"] #wireFig svg {
+        max-height: 33vh;
+      }
+      #lesson[data-mode="2"] #work button {
+        padding: 0.39em 0;
+      }
+    }
+    @media (max-width: 590px) {
+      #lesson[data-mode="2"] #stage {
+        gap: 0.2em;
+      }
+      #work button {
+        padding: 0.3em 0;
+      }
+      #work button small {
+        display: block;
+        max-width: 100%;
+      }
+      #work button:not([aria-pressed="true"]) small {
+        display: none;
+      }
+    }
+  </style>
+  <main>
+    <section id="home">
+      <div class="eyebrow">电路实验　/　RC 瞬态响应</div>
+      <div class="intro">
+        <h1>电容充电</h1>
+        <p>合上开关，电源始终是 5 V。<br />为什么电流却越来越小？</p>
+      </div>
+      <div class="tiles">
+        <button class="tile" style="--bg: #0859ac; --fg: white">
+          <span>01 <i>↗</i></span
+          ><svg viewBox="0 0 220 104">
+            <path d="M8 52H60M60 52L133 14M143 52H212M190 52V87H22V52" />
+            <g fill="white">
+              <circle cx="60" cy="52" r="4" />
+              <circle cx="143" cy="52" r="4" />
+            </g></svg
+          ><b>合上开关</b>
+        </button>
+        <button class="tile" style="--bg: #e4eef6; --fg: #163c62">
+          <span>02 <i>↗</i></span
+          ><svg viewBox="0 0 220 104">
+            <path d="M6 79H210M6 79V12M6 12Q27 74 110 76T210 79M6 12L62 79" />
+            <path d="M35 79V47H100" stroke-dasharray="4 4" /></svg
+          ><b>看懂斜率</b>
+        </button>
+        <button class="tile" style="--bg: #172631; --fg: white">
+          <span>03 <i>↗</i></span
+          ><svg viewBox="0 0 220 104">
+            <path d="M8 95C40 12 90 10 212 10" />
+            <path d="M8 95Q78 20 212 16" stroke="#f6ac76" />
+            <path d="M8 10H210M50 95V10M94 95V10" stroke-dasharray="3 5" opacity=".5" /></svg
+          ><b>让时间变慢</b>
+        </button>
+        <button class="tile" style="--bg: #ffdeb9; --fg: #5a2b0d">
+          <span>04 <i>↗</i></span
+          ><svg viewBox="0 0 220 104">
+            <circle cx="110" cy="53" r="43" />
+            <circle cx="110" cy="53" r="26" />
+            <circle cx="110" cy="53" r="9" />
+            <path d="M110 53L188 7M183 11L171 9M183 11L181 24" /></svg
+          ><b>设计延时器</b>
+        </button>
+      </div>
+      <div class="homeNote">
+        <small>从一条回路出发，追踪电压、电流和电荷。</small><small>点击任一主题进入　·　← → 翻页</small>
+      </div>
+    </section>
+    <section id="lesson" hidden>
+      <header><button id="homeBtn">↖　电容充电</button><span id="chapter"></span></header>
+      <h2 id="title"></h2>
+      <p id="guide"></p>
+      <div id="stage">
+        <figure id="wireFig">
+          <figcaption><span id="diagramTitle">外部回路</span> <button id="toggle"></button></figcaption>
+          <svg hidden id="tangent" viewBox="0 0 408 236" role="img" aria-label="电容电压曲线与切线"></svg
+          ><svg
+            id="wire"
+            viewBox="0 0 360 238"
+            role="group"
+            aria-label="电源经开关与电阻接电容上板，下板回到电源负端"
+          >
+            <g stroke="#1e2d39" stroke-width="2.4" fill="none" stroke-linejoin="round">
+              <path d="M37 110V67H84M135 67H180M248 67H316V127M316 141V202H37V160" />
+              <g id="contact" class="component" tabindex="0" role="button" aria-label="切换开关">
+                <rect x="74" y="29" width="71" height="51" stroke="none" fill="transparent" />
+                <path id="blade" d="M84 67H135" />
+                <g fill="white">
+                  <circle cx="84" cy="67" r="4" />
+                  <circle cx="135" cy="67" r="4" />
+                </g>
+                <text x="109" y="96" text-anchor="middle" class="fine">S</text>
+              </g>
+              <g
+                id="resistor"
+                class="component"
+                tabindex="0"
+                role="button"
+                aria-label="改变电阻值并重新实验"
+              >
+                <rect x="178" y="22" width="73" height="60" stroke="none" fill="transparent" />
+                <rect x="180" y="56" width="68" height="22" fill="white" />
+                <text x="214" y="40" text-anchor="middle" id="rText"></text>
+              </g>
+              <g
+                id="capacitor"
+                class="component"
+                tabindex="0"
+                role="button"
+                aria-label="改变电容值并重新实验"
+              >
+                <rect x="237" y="108" width="119" height="54" fill="transparent" stroke="none" />
+                <path d="M291 127H341M291 141H341" />
+                <text x="285" y="123" text-anchor="end" id="cText"></text>
+                <text x="344" y="123">+</text>
+                <text x="344" y="161">−</text>
+              </g>
+              <circle cx="37" cy="135" r="25" />
+              <path d="M30 125H44M37 118V132M30 146H44" />
+              <path d="M37 202V214M24 214H50M29 220H45M33 226H41" />
+            </g>
+            <g
+              pointer-events="none"
+              id="flow"
+              fill="none"
+              stroke="#075ab1"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-dasharray="2 19"
+            >
+              <path d="M37 110V67H180M248 67H316V127" />
+              <path d="M316 141V202H37V160" />
+            </g>
+            <text x="3" y="102">5 V</text>
+            <text x="180" y="99" text-anchor="middle" id="ur" style="fill: var(--red)"></text>
+            <text x="276" y="156" text-anchor="end" id="uc" style="fill: var(--blue)"></text>
+            <text x="176" y="188" text-anchor="middle" id="ia"></text>
+            <path
+              id="direction"
+              d="M168 202H134l9 -5M134 202l9 5"
+              fill="none"
+              stroke="#075ab1"
+              stroke-width="2.5"
+            />
+          </svg>
+        </figure>
+        <figure id="fieldFig">
+          <figcaption>
+            极板之间 · 横拖旋转
+            <span
+              ><button id="yawL" aria-label="向左转动极板">↶</button
+              ><button id="yawR" aria-label="向右转动极板">↷</button></span
+            >
+          </figcaption>
+          <svg
+            viewBox="0 0 320 238"
+            id="plates"
+            role="img"
+            aria-label="可横拖旋转的平行板示意图，电场由正板指向负板"
+          ></svg>
+        </figure>
+        <figure id="graphFig">
+          <figcaption>电压随时间的变化 <span id="graphTag"></span></figcaption>
+          <svg id="plot" viewBox="0 0 408 245" role="img" aria-label="可拖动时间游标的充电曲线">
+            <g id="grid"></g>
+            <g id="traces"></g>
+            <g id="cursor"></g>
+          </svg>
+        </figure>
+        <div id="work" hidden>
+          <button>
+            <math
+              ><msub><mi>u</mi><mi>R</mi></msub
+              ><mo>=</mo><mn>5</mn><mo>−</mo><mi>u</mi></math
+            ><small>两段电压加起来始终是 5 V。</small>
+          </button>
+          <button>
+            <math
+              ><mi>i</mi><mo>=</mo
+              ><mfrac
+                ><mrow><mn>5</mn><mo>−</mo><mi>u</mi></mrow
+                ><mi>R</mi></mfrac
+              ></math
+            ><small>电阻不变，压降减半，电流也减半。</small>
+          </button>
+          <button>
+            <math
+              ><mfrac
+                ><mrow><mi>d</mi><mi>u</mi></mrow
+                ><mrow><mi>d</mi><mi>t</mi></mrow></mfrac
+              ><mo>=</mo><mfrac><mi>i</mi><mi>C</mi></mfrac></math
+            ><small>每秒流入的电荷越少，电压升得越慢。</small>
+          </button>
+          <button>
+            <math
+              ><mi>u</mi><mo>=</mo><mn>5</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo
+              ><msup
+                ><mi>e</mi><mrow><mo>−</mo><mi>t</mi><mo>/</mo><mi>τ</mi></mrow></msup
+              ><mo stretchy="false">)</mo></math
+            ><small>时间常数 τ = RC。每过一个 τ，剩余电压差就缩至原来的约 37%。</small>
+          </button>
+          <details>
+            <summary>展开中间的积分步骤</summary>
+            <p>令 u 表示电容电压，单位 V。从 u(0) = 0 开始，将 du/dt = (5 − u)/RC 两边分离变量。</p>
+            <math display="block"
+              ><msubsup><mo>∫</mo><mn>0</mn><mi>u</mi></msubsup
+              ><mfrac
+                ><mrow><mi>d</mi><mi>v</mi></mrow
+                ><mrow><mn>5</mn><mo>−</mo><mi>v</mi></mrow></mfrac
+              ><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup
+              ><mfrac
+                ><mrow><mi>d</mi><mi>s</mi></mrow
+                ><mrow><mi>R</mi><mi>C</mi></mrow></mfrac
+              ><mo>=</mo
+              ><mfrac
+                ><mi>t</mi><mrow><mi>R</mi><mi>C</mi></mrow></mfrac
+              ></math
+            >
+            <p>左边为 ln[5/(5 − u)]。取指数得到 (5 − u)/5 = exp(−t/τ)，移项即为最后一式。</p>
+          </details>
+        </div>
+        <div id="challenge" hidden>
+          <p>
+            一个理想检测器在电容电压达到 <b>4.00 V</b> 时触发。电容选用 100 μF，要求接通后
+            <b>2.00 s</b> 触发。忽略检测器的负载。你会选多大的电阻？
+          </p>
+          <form id="design">
+            <label
+              >R =
+              <input
+                type="number"
+                min="1"
+                max="50"
+                step="any"
+                required
+                inputmode="decimal"
+                id="answer"
+              />
+              kΩ</label
+            >
+            <button class="primary">接入试试</button>
+          </form>
+          <p id="feedback" role="status"></p>
+          <details>
+            <summary>给一点提示</summary>
+            <p>达到 4 V 时，距离 5 V 终值还剩原来的 1/5。代入指数式，用自然对数求时间。</p>
+          </details>
+          <details>
+            <summary>检查推导</summary>
+            <p>
+              t = RC ln 5，因此 R = 2 / (100 × 10⁻⁶ ln 5) Ω ≈ 12.43 kΩ。这里允许触发时间偏差 0.01 s。
+            </p>
+          </details>
+          <details>
+            <summary>如果一开始就有 2 V 呢？</summary>
+            <p>还需消除的电压差从 3 V 缩小至 1 V，触发时间变为 RC ln 3。同一只电阻会更早触发。</p>
+          </details>
+        </div>
+      </div>
+      <div id="fork" hidden>
+        <strong>同一瞬间，试两种选择</strong>
+        <p id="forkQuestion"></p>
+        <button data-case="zero">立刻降到 0 V</button><button data-case="keep">保持不变</button
+        ><button data-case="rise">继续升高</button>
+        <div id="forkResult" hidden>
+          <svg
+            id="twin"
+            viewBox="0 0 540 176"
+            role="img"
+            aria-label="从断开时刻开始分叉的两条电容电压轨迹"
+          ></svg>
+          <p id="forkExplain"></p>
+          <button id="branch" class="primary">沿另一条轨迹走到终点</button>
+        </div>
+      </div>
+      <div id="budget" hidden>
+        <div id="strip" aria-hidden="true"><span id="partC"></span><span id="partR"></span></div>
+        <p id="share"></p>
+      </div>
+      <div id="readings"></div>
+      <div id="controls" class="row">
+        <button id="play" class="primary">播放</button><button id="restart">归零</button>
+        <input type="range" min="0" max="1000" step="1" value="0" id="time" aria-label="闭合累计时间" />
+        <strong id="clock"></strong><button id="tauBtn">跳到 τ</button><button id="late">5τ</button>
+      </div>
+      <small id="caption"></small>
+      <div id="trial" hidden>
+        <label
+          >20 kΩ 时，达到 3.16 V 需要
+          <input id="prediction" type="number" style="width: 5em" min="0" max="10" step="any" required />
+          s</label
+        >
+        <button id="normalize" class="primary" hidden>把横轴换成 t / τ</button>
+        <div class="row">
+          <b>电阻翻倍后，哪一个量会翻倍？</b><button>最终电压</button><button>到达同一电压的时间</button
+          ><button>初始电流</button>
+        </div>
+        <p id="trialMsg" role="status"></p>
+      </div>
+      <p id="observation"></p>
+      <details id="labNote">
+        <summary>读图与模型边界</summary>
+        <p>
+          理想 5 V 电压源、串联电阻、初始未充电的理想电容。t
+          只累计开关闭合的时间；断开后无泄漏，电荷保留。蓝点沿导线表示约定电流，移动快慢定性表示大小，暂停时冻结。电流的约定方向与金属中电子的漂移方向相反。极板上的符号只示意电荷分离，箭头表示板间电场方向，介质中没有传导电流。图中固定几何为示意，未按电容值模拟尺寸。横拖极板可转动视角。
+        </p>
+        <p>
+          曲线是持续闭合时的理论轨迹。点击电阻或电容会更换元件，按零初值另做一次实验。计算使用回路电压定律、欧姆定律和
+          i = C du/dt。1 kΩ × 1 μF = 1 ms。
+        </p>
+      </details>
+    </section>
+  </main>
+  <nav id="nav" hidden>
+    <button id="prev" aria-label="上一幕">←</button><button id="next" aria-label="下一幕">→</button>
+  </nav>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id),
+      show = (id, v) => $(id).toggleAttribute("hidden", !v);
+    const blue = "#075ab1",
+      red = "#bc4818",
+      dark = "#17212a",
+      muted = "#526577";
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let mode = 0,
+      t = 0,
+      r = 10,
+      c = 100,
+      on = false,
+      playing = false,
+      last = 0,
+      raf = 0,
+      angle = 0.58,
+      step = 0,
+      choice = -1,
+      normalized = false,
+      guess = null,
+      attempt = null,
+      hold = null;
+    const ids = ["home", "switch", "slope", "compare", "delay"];
+    const tau = () => (r * c) / 1000;
+    const v = (s, T = tau()) => -5 * Math.expm1(-s / T);
+    const end = () => (mode === 3 ? 10 * tau() : mode === 4 ? Math.max(3, 2 * tau()) : 5 * tau());
+    const fmt = (n, k = 2) => Number(n).toFixed(k);
+    const model = () => {
+      let u = v(t),
+        drop = on ? 5 - u : 0;
+      return { u, drop, i: drop / r, q: c * u, slope: drop / tau() };
+    };
+    function stop() {
+      playing = false;
+      cancelAnimationFrame(raf);
+      $("play").textContent = "播放";
+    }
+    function tick(now) {
+      if (!playing) return;
+      const dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      t = Math.min(normalized ? 5 * tau() : end(), t + dt);
+      if (t >= (normalized ? 5 * tau() : end())) stop();
+      draw();
+      if (playing) raf = requestAnimationFrame(tick);
+    }
+    function run() {
+      if (playing) {
+        stop();
+        draw();
+        return;
+      }
+      if (t >= (normalized ? 5 * tau() : end()) - 1e-8) t = 0;
+      on = true;
+      playing = true;
+      last = performance.now();
+      $("play").textContent = "暂停";
+      draw();
+      raf = requestAnimationFrame(tick);
+    }
+    function seek(x) {
+      stop();
+      on = true;
+      t = Math.max(0, Math.min(end(), x));
+      draw();
+    }
+    function toggle() {
+      if (mode !== 1) return;
+      if (on) {
+        stop();
+        on = false;
+        hold = t;
+        show("forkResult", false);
+        draw();
+      } else if (t >= end() || reduced.matches) {
+        on = true;
+        draw();
+      } else run();
+    }
+    function forkExperiment(which) {
+      const start = v(hold),
+        higher = v(hold + tau());
+      const y = (u) => 143 - 23 * u;
+      const pts = Array.from({ length: 81 }, (_, k) =>
+        [40 + (305 * k) / 80, y(v(hold + (tau() * k) / 80))].join(","),
+      );
+      $("twin").innerHTML =
+        line(40, 28, 345, 28, muted, 1, "3 5") +
+        label(37, 18, "5 V") +
+        line(40, 143, 345, 143) +
+        line(40, 28, 40, 143) +
+        line(40, y(start), 345, y(start), red, 2.8, "6 3") +
+        '<polyline points="' +
+        pts.join(" ") +
+        '" fill="none" stroke="' +
+        blue +
+        '" stroke-width="3"/>' +
+        dot(40, y(start), dark) +
+        dot(345, y(higher), blue) +
+        dot(345, y(start), red) +
+        label(
+          359,
+          Math.min(y(higher) + 4, y(start) - 14),
+          "持续闭合  " + fmt(higher, 3) + " V",
+          blue,
+          "start",
+          16,
+        ) +
+        label(359, y(start) + 8, "保持断开  " + fmt(start, 3) + " V", red, "start", 16) +
+        label(40, 165, "此刻") +
+        label(345, 165, "再过 " + fmt(tau()) + " s");
+      $("forkExplain").textContent =
+        {
+          zero: "开路切断了放电路径，电荷无处流走。",
+          keep: "判断正确。没有漏电，电容两端的电压保持不变。",
+          rise: "没有持续流入的电流，电压就不能继续上升。",
+        }[which] +
+        " 这段时间两种选择相差 " +
+        fmt(higher - start, 3) +
+        " V。";
+      show("forkResult", true);
+      show("branch", hold + tau() <= end() + 1e-6);
+      animate($("forkResult"));
+    }
+    document
+      .querySelectorAll("[data-case]")
+      .forEach((b) => (b.onclick = () => forkExperiment(b.dataset.case)));
+    $("branch").onclick = () => {
+      seek(hold + tau());
+      $("plot").scrollIntoView({ block: "center" });
+    };
+    function cycle(key) {
+      if (mode !== 1) return;
+      stop();
+      on = false;
+      t = 0;
+      hold = null;
+      if (key === "r") r = r === 5 ? 10 : r === 10 ? 20 : 5;
+      else c = c === 50 ? 100 : c === 100 ? 200 : 50;
+      draw();
+    }
+    function button(id, fn) {
+      const el = $(id);
+      el.onclick = fn;
+      el.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fn();
+        }
+      };
+    }
+    button("contact", toggle);
+    button("resistor", () => cycle("r"));
+    button("capacitor", () => cycle("c"));
+    $("toggle").onclick = toggle;
+    $("play").onclick = run;
+    $("restart").onclick = () => {
+      seek(0);
+      hold = null;
+      on = mode !== 1;
+      draw();
+    };
+    $("time").oninput = (e) => seek((end() * Number(e.target.value)) / 1000);
+    $("tauBtn").onclick = () => seek(tau());
+    $("late").onclick = () => seek(5 * tau());
+    function drag(id, move) {
+      const el = $(id);
+      let start;
+      el.onpointerdown = (e) => {
+        el.setPointerCapture(e.pointerId);
+        start = { x: e.clientX, y: e.clientY, a: angle };
+        move(e, start);
+      };
+      el.onpointermove = (e) => {
+        if (el.hasPointerCapture(e.pointerId)) move(e, start);
+      };
+    }
+    drag("plates", (e, s) => {
+      angle = Math.max(0.15, Math.min(1.24, s.a + (e.clientX - s.x) / 150));
+      field(model().u);
+    });
+    $("yawL").onclick = () => {
+      angle = Math.max(0.15, angle - 0.16);
+      field(model().u);
+    };
+    $("yawR").onclick = () => {
+      angle = Math.min(1.24, angle + 0.16);
+      field(model().u);
+    };
+    function line(x, y, a, b, color = muted, w = 1, dash = "") {
+      return (
+        '<path d="M' +
+        x +
+        " " +
+        y +
+        "L" +
+        a +
+        " " +
+        b +
+        '" stroke="' +
+        color +
+        '" stroke-width="' +
+        w +
+        '" stroke-dasharray="' +
+        dash +
+        '"/>'
+      );
+    }
+    function dot(x, y, color, size = 5) {
+      return (
+        '<circle cx="' +
+        x +
+        '" cy="' +
+        y +
+        '" r="' +
+        size +
+        '" fill="' +
+        color +
+        '" stroke="white" stroke-width="1.5"/>'
+      );
+    }
+    function label(x, y, str, color = muted, align = "middle", size = 14) {
+      return (
+        '<text x="' +
+        x +
+        '" y="' +
+        y +
+        '" style="font-size:' +
+        size +
+        "px;fill:" +
+        color +
+        '" text-anchor="' +
+        align +
+        '">' +
+        str +
+        "</text>"
+      );
+    }
+    function field(u) {
+      const cos = Math.cos(angle),
+        sin = Math.sin(angle);
+      function project(x, y, z) {
+        return [160 + x * cos + z * sin, 119 + y + 0.29 * (z * cos - x * sin)];
+      }
+      const point = (x, y, z) => project(x, y, z).join(",");
+      function board(s) {
+        const x = s * 84,
+          col = s === -1 ? red : blue;
+        let result =
+          '<polygon points="' +
+          [point(x, -72, -61), point(x, -72, 61), point(x, 72, 61), point(x, 72, -61)].join(" ") +
+          '" fill="' +
+          col +
+          '" fill-opacity=".085" stroke="' +
+          col +
+          '" stroke-width="1.6"/>';
+        for (let j = 0; j < 15; j++) {
+          const index = (j * 7) % 15,
+            alpha = Math.min(1, Math.max(0, u * 3 - index));
+          const [a, b] = project(x, Math.floor(j / 3) * 28 - 56, ((j % 3) - 1) * 38);
+          result +=
+            '<g opacity="' +
+            alpha +
+            '">' +
+            label(a, b + 5, s === -1 ? "+" : "−", col, "middle", 15) +
+            "</g>";
+        }
+        return result;
+      }
+      let arrows = "";
+      for (const y of [-47, 0, 47])
+        for (const z of [-31, 31]) {
+          const [x0, y0] = project(-76, y, z),
+            [x1, y1] = project(76, y, z);
+          arrows +=
+            line(x0, y0, x1, y1, dark, 1.6) +
+            '<path transform="translate(' +
+            x1 +
+            " " +
+            y1 +
+            ") rotate(" +
+            (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI +
+            ')" d="M0 0L-9 -3V3Z" fill="' +
+            dark +
+            '"/>';
+        }
+      $("plates").innerHTML =
+        board(1) +
+        '<g opacity="' +
+        u / 5 +
+        '">' +
+        arrows +
+        "</g>" +
+        board(-1) +
+        label(160, 234, u < 0.001 ? "两块极板都未带电" : "电场从正极板指向负极板", dark);
+    }
+    function wire(m) {
+      $("blade").style.transform = on ? "rotate(0deg)" : "rotate(-32deg)";
+      $("toggle").textContent = on ? "断开 S" : "闭合 S";
+      $("contact").setAttribute("aria-pressed", String(on));
+      $("rText").textContent = r + " kΩ";
+      $("cText").textContent = c + " μF";
+      $("ia").textContent = "i = " + fmt(m.i, 3) + " mA";
+      $("uc").textContent = "uC = " + fmt(m.u) + " V";
+      $("ur").textContent = "uR = " + fmt(m.drop) + " V";
+      $("flow").style.opacity = on && !reduced.matches ? Math.min(1, m.i * 8) : 0;
+      $("flow").style.strokeDashoffset = -m.q * 0.36;
+      $("direction").style.opacity = m.i > 0 ? 1 : 0;
+      $("resistor").classList.toggle("hot", mode === 2 && step < 2);
+      $("capacitor").classList.toggle("hot", mode === 2 && step >= 2);
+    }
+    const X = (s, max) => 37 + (342 * s) / max,
+      Y = (u) => 199 - 34 * u;
+    let gridKey = "";
+    function graph(m) {
+      const compare = mode === 3,
+        design = mode === 4,
+        scale = compare && normalized,
+        limit = scale ? 5 : end();
+      const key = [mode, r, c, limit, scale, choice, guess, attempt].join("/");
+      if (gridKey !== key) {
+        gridKey = key;
+        let grid = label(37, 16, "V", muted);
+        for (let j = 0; j <= 5; j++)
+          grid += line(37, Y(j), 379, Y(j), "#dce4eb") + label(23, Y(j) + 5, j);
+        for (let j = 0; j <= 5; j++) grid += label(X(j, 5), 220, +fmt((j * limit) / 5, 2));
+        grid += label(208, 241, scale ? "相对时间  t / τ" : "闭合累计时间  t / s");
+        $("grid").innerHTML = grid;
+        function curve(T, color, dash = "", fall = false) {
+          const pts = Array.from({ length: 181 }, (_, i) =>
+            [X(i, 180), Y(fall ? 5 - v((i * limit) / 180, T) : v((i * limit) / 180, T))].join(","),
+          );
+          return (
+            '<polyline fill="none" stroke="' +
+            color +
+            '" stroke-width="3.3" stroke-dasharray="' +
+            dash +
+            '" points="' +
+            pts.join(" ") +
+            '"/>'
+          );
+        }
+        let traces = curve(scale ? 1 : tau(), blue);
+
+        if (design) {
+          traces =
+            line(37, Y(4), 379, Y(4), red, 1.6, "5 4") +
+            line(X(2, limit), 29, X(2, limit), 199, muted, 1.4, "4 3") +
+            dot(X(2, limit), Y(4), red, 7) +
+            label(X(2, limit), Y(4) - 13, "目标", red) +
+            (attempt === null ? "" : traces);
+        } else if (compare) {
+          if (choice >= 0) traces += curve(scale ? 1 : 2 * tau(), red, "7 5");
+          if (guess !== null && !scale)
+            traces +=
+              line(X(guess, limit), Y(5), X(guess, limit), 199, muted, 1.5, "3 5") +
+              dot(X(guess, limit), Y(v(tau())), dark, 5);
+          traces += line(37, Y(v(tau())), 379, Y(v(tau())), muted, 1, "3 4");
+        } else traces += curve(tau(), red, "7 4", true);
+        $("traces").innerHTML = traces;
+      }
+      if (design) {
+        const actual = tau() * Math.log(5);
+        $("cursor").innerHTML =
+          attempt === null
+            ? ""
+            : line(X(actual, limit), Y(4), X(actual, limit), 199, blue, 2) +
+              dot(X(actual, limit), Y(4), blue);
+        return;
+      }
+      if (compare && choice < 0) {
+        $("cursor").innerHTML = "";
+        return;
+      }
+      const x = X(scale ? t / tau() : t, limit);
+      $("cursor").innerHTML =
+        line(x, 29, x, 199, dark, 1, "4 4") +
+        dot(x, Y(m.u), blue) +
+        (compare
+          ? choice < 0
+            ? ""
+            : dot(x, Y(v(t, scale ? tau() : 2 * tau())), red)
+          : dot(x, Y(m.drop), red));
+    }
+    function plotPosition(e) {
+      const b = $("plot").getBoundingClientRect();
+      return Math.min(1, Math.max(0, (((e.clientX - b.left) * 408) / b.width - 37) / 342));
+    }
+    drag("plot", (e) => {
+      if (mode === 4) return;
+      if (mode === 3 && choice < 0) {
+        guess = plotPosition(e) * end();
+        $("prediction").value = fmt(guess);
+        draw();
+        return;
+      }
+      seek(plotPosition(e) * (normalized ? 5 * tau() : end()));
+    });
+    function draw() {
+      const m = model(),
+        T = tau();
+      show("fork", mode === 1 && !on && hold !== null && t > 0);
+      if (!$("fork").hidden)
+        $("forkQuestion").textContent = "从断开的瞬间算起，再等 " + fmt(T) + " s，电容电压会怎样？";
+      show("budget", mode === 2);
+      if (mode === 2) {
+        $("partC").style.width = 20 * m.u + "%";
+        $("partR").style.width = 20 * m.drop + "%";
+        $("share").innerHTML =
+          '<span class="blue">电容 ' +
+          fmt(m.u) +
+          ' V</span> ＋ <span class="red">电阻 ' +
+          fmt(m.drop) +
+          " V</span> ＝ 5 V";
+      }
+      if (mode === 1 || mode === 2) wire(m);
+      if (mode === 1) field(m.u);
+      if (mode !== 2) graph(m);
+      $("time").value = (t / end()) * 1000;
+      $("clock").textContent = fmt(t) + " s";
+      $("time").setAttribute("aria-valuetext", fmt(t) + " 秒");
+      $("readings").innerHTML =
+        '<span class="blue">u<sub>C</sub> = ' +
+        fmt(m.u) +
+        ' V</span><span class="red">u<sub>R</sub> = ' +
+        fmt(m.drop) +
+        " V</span><span>i = " +
+        fmt(m.i, 3) +
+        " mA</span><span>Q = " +
+        fmt(m.q, 1) +
+        " μC</span>";
+      if (mode === 1) {
+        $("graphTag").innerHTML =
+          '<span class="blue">━ u<sub>C</sub></span>　<span class="red">┄ u<sub>R</sub></span>';
+        $("caption").textContent =
+          "τ（时间常数）= " +
+          fmt(T) +
+          " s　·　点电阻或电容换件重做。导线蓝点表示电流，板间箭头表示电场。";
+        $("observation").textContent = !on
+          ? t === 0
+            ? "先猜一猜，开关闭合的瞬间，5 V 会全部落在哪个元件上？"
+            : "开关断开，电阻上没有电流，压降也归零。红虚线是假设一直闭合时的电阻压降，红点是断开后的实际值。"
+          : t === 0
+            ? "刚接通，电容电压来不及改变，电阻两端就是 5 V。"
+            : t / T <= Math.log(2)
+              ? "板间没有导线。电源从一块板抽走电子，给另一块板补上电子。试着断开开关。"
+              : t / T < 1.01
+                ? "电阻上的电压已不到最初的一半，电流也降到了最初的一半以下。"
+                : "到 " +
+                  fmt(t / T, 1) +
+                  "τ 时，已充到终值的 " +
+                  fmt(m.u * 20, 1) +
+                  "%。越接近 5 V，上升越慢。";
+      }
+      if (mode === 2) {
+        $("caption").textContent = "u 代表电容电压。点公式切换观察重点，拖动时间查看同一瞬间的数值。";
+        $("observation").textContent = [
+          "电阻压降　5 − " + fmt(m.u) + " = " + fmt(m.drop) + " V",
+          "电流　" + fmt(m.drop) + " V ÷ " + r + " kΩ ≈ " + fmt(m.i, 3) + " mA",
+          "此刻斜率　" + fmt(m.slope, 3) + " V/s。电流越小，曲线越平。",
+          "经过 " +
+            fmt(t / T, 2) +
+            " 个时间常数，尚余初始电压差的 " +
+            fmt(Math.exp(-t / T) * 100, 1) +
+            "%。",
+        ][step];
+        const u = m.u;
+        const xx = X(t, 5 * T),
+          yy = Y(u),
+          s = ((-34 * 5 * T) / 342) * m.slope;
+        $("tangent").innerHTML =
+          '<defs><clipPath id="box"><rect x="37" y="23" width="342" height="176"/></clipPath></defs>' +
+          line(37, 199, 380, 199) +
+          line(37, 25, 37, 199) +
+          label(34, 16, "V") +
+          label(378, 220, "5τ") +
+          '<polyline fill="none" stroke="' +
+          blue +
+          '" stroke-width="3" points="' +
+          Array.from({ length: 121 }, (_, i) => [X(i, 120), Y(v((5 * T * i) / 120))].join(",")).join(
+            " ",
+          ) +
+          '"/><g clip-path="url(#box)">' +
+          line(xx - 82, yy - 82 * s, xx + 82, yy + 82 * s, red, 2.6) +
+          "</g>" +
+          dot(xx, yy, blue) +
+          label(202, 175, "切线斜率  " + fmt(m.slope, 2) + " V/s", red);
+      }
+      if (mode === 3) {
+        const second = normalized ? t * 2 : t;
+        $("graphTag").innerHTML = '<span class="blue">━ 10 kΩ</span>　<span class="red">┄ 20 kΩ</span>';
+        $("caption").textContent = normalized
+          ? "同一横坐标代表相同的 t/τ。两条曲线重合，但实际用时不同。"
+          : "同一横坐标代表相同的秒数。虚线水平标记终值的 63.2%。";
+        $("observation").textContent =
+          choice < 0
+            ? "点曲线图标出你的预测，或在框中输入秒数，再选择下方的判断。"
+            : "10 kΩ　" +
+              fmt(t) +
+              " s → " +
+              fmt(m.u) +
+              " V　　 20 kΩ　" +
+              fmt(second) +
+              " s → " +
+              fmt(v(second, 2 * T)) +
+              " V";
+        $("clock").textContent = normalized ? fmt(t / T) + " τ" : fmt(t) + " s";
+      }
+    }
+    const headlines = [
+      "",
+      "断开开关，电容还带电吗？",
+      "为什么曲线越来越平？",
+      "换一把尺子，两条曲线能重合吗？",
+      "让它在第 2 秒触发",
+    ];
+    const guides = [
+      "",
+      "电容的两块金属板隔着绝缘层。点 S 接通电源，看到极板带电后再断开，比较电流和电荷。",
+      "电源提供 5 V。电容两端的电压 u 越高，留给电阻的电压越少。点下面的式子，跟着电流找到曲线变平的原因。",
+      "电容保持 100 μF。蓝线是 10 kΩ 的实验，试预测换成 20 kΩ 的结果。",
+      "反过来选元件。图上的橙点是目标。试一个电阻值，看蓝点落在目标左边还是右边。",
+    ];
+    const board = [...document.querySelectorAll("#work button")];
+    function focusStep(n) {
+      step = n;
+      board.forEach((el, j) => el.setAttribute("aria-pressed", String(n === j)));
+      show("tangent", n >= 2);
+      show("wire", n < 2);
+      $("diagramTitle").textContent = n < 2 ? "电压与电流" : "蓝色曲线与橙色切线";
+      draw();
+    }
+    board.forEach(
+      (el, j) =>
+        (el.onclick = () => {
+          focusStep(j);
+          animate($("wireFig"));
+        }),
+    );
+    function animate(el) {
+      if (!reduced.matches)
+        el.animate(
+          [
+            { opacity: 0.2, transform: "translateY(7px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 320, easing: "ease-out" },
+        );
+    }
+    function enter(n) {
+      if (n === mode && n !== 0) return;
+      stop();
+      mode = n;
+      show("home", !n);
+      show("lesson", n);
+      show("nav", n);
+      window.scrollTo(0, 0);
+      if (!n) {
+        r = 10;
+        c = 100;
+        t = 0;
+        animate($("home"));
+        return;
+      }
+      $("lesson").dataset.mode = n;
+      $("title").textContent = headlines[n];
+      $("guide").textContent = guides[n];
+      $("chapter").textContent = "0" + n + "　/　04";
+      $("prev").disabled = false;
+      $("next").disabled = n === 4;
+      $("plot").setAttribute(
+        "aria-label",
+        n === 4
+          ? "蓝线与橙色延时靶点"
+          : n === 3
+            ? "在图上标记预测时间，比较两条充电曲线"
+            : "可拖动时间游标的充电曲线",
+      );
+      show("wireFig", n === 1 || n === 2);
+      show("fieldFig", n === 1);
+      show("graphFig", n !== 2);
+      show("work", n === 2);
+      show("challenge", n === 4);
+      show("trial", n === 3);
+      show("toggle", n === 1);
+      show("caption", n < 4);
+      show("observation", n < 4);
+      show("readings", n === 1 || n === 2);
+      show("labNote", n === 1);
+      show("late", n !== 3);
+      show("controls", n < 3);
+      show("tangent", false);
+      show("wire", true);
+      $("graphTag").textContent = "";
+      $("diagramTitle").textContent = "外部回路";
+      for (const id of ["contact", "resistor", "capacitor"]) {
+        $(id).setAttribute("role", n === 1 ? "button" : "group");
+        $(id).setAttribute("tabindex", n === 1 ? "0" : "-1");
+        $(id).style.pointerEvents = n === 1 ? "auto" : "none";
+      }
+      $("time").max = 1000;
+      if (n === 2 && t === 0) t = Math.log(2) * tau();
+      if (n > 2) {
+        r = 10;
+        c = 100;
+        t = 1;
+      }
+      if (n <= 2 && attempt !== null) {
+        r = 10;
+        c = 100;
+        t = n === 2 ? 0.55 : 0;
+      }
+      if (n === 3) {
+        $("trialMsg").textContent = "";
+        $("prediction").value = "";
+        show("normalize", false);
+      }
+      t = Math.min(t, end());
+      hold = null;
+      on = n !== 1 || t > 0;
+      normalized = false;
+      guess = null;
+      choice = -1;
+      attempt = null;
+      $("answer").value = "";
+      $("feedback").textContent = "";
+      gridKey = "";
+      if (n === 2) focusStep(0);
+      else {
+        $("resistor").classList.remove("hot");
+        $("capacitor").classList.remove("hot");
+      }
+      if (n === 3) {
+        document
+          .querySelectorAll("#trial .row button")
+          .forEach((b) => b.setAttribute("aria-pressed", "false"));
+        $("normalize").textContent = "把横轴换成 t / τ";
+      }
+      draw();
+      animate($("lesson"));
+    }
+    function go(n) {
+      if (n < 0 || n > 4) return;
+      history.pushState(null, "", "#" + ids[n]);
+      enter(n);
+    }
+    const route = () => enter(Math.max(0, ids.indexOf(location.hash.slice(1))));
+    window.onpopstate = route;
+    window.onhashchange = route;
+    document.querySelectorAll(".tile").forEach((b, j) => (b.onclick = () => go(j + 1)));
+    $("homeBtn").onclick = () => go(0);
+    $("next").onclick = () => go(mode + 1);
+    $("prev").onclick = () => go(mode - 1);
+    window.onkeydown = (e) => {
+      if (
+        e.target.closest("input,select,textarea,[contenteditable]") ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey
+      )
+        return;
+      if (e.key === "ArrowRight") go(mode + 1);
+      if (e.key === "ArrowLeft") go(mode - 1);
+      if (e.key === "Escape" && mode) go(0);
+    };
+    document.onvisibilitychange = () => {
+      if (document.hidden) stop();
+    };
+    $("prediction").oninput = () => {
+      if (choice < 0) {
+        guess =
+          $("prediction").value !== "" && $("prediction").validity.valid
+            ? Number($("prediction").value)
+            : null;
+        draw();
+      }
+    };
+    document.querySelectorAll("#trial .row button").forEach(
+      (button, j) =>
+        (button.onclick = () => {
+          const field = $("prediction");
+          if (!field.reportValidity()) return;
+          guess = Number(field.value);
+          choice = j;
+          document
+            .querySelectorAll("#trial .row button")
+            .forEach((b, k) => b.setAttribute("aria-pressed", String(k === j)));
+          $("trialMsg").textContent =
+            [
+              "终值仍是 5 V。稳态电流趋近零，电阻压降也趋近零。",
+              "对。达到相同比例需要相同的 t/τ，τ 翻倍，用时也翻倍。",
+              "初始电流由 5/R 决定，电阻翻倍，电流减半。",
+            ][j] +
+            " 你的标记为 " +
+            fmt(guess) +
+            " s，实际约 2.00 s。";
+          show("normalize", true);
+          show("controls", true);
+          $("time").max = normalized ? 500 : 1000;
+          seek(normalized ? 1 : 2);
+        }),
+    );
+    $("normalize").onclick = () => {
+      normalized = !normalized;
+      $("normalize").textContent = normalized ? "恢复秒刻度" : "把横轴换成 t / τ";
+      $("time").max = normalized ? 500 : 1000;
+      seek(normalized ? 1 : 2);
+    };
+    $("design").onsubmit = (e) => {
+      e.preventDefault();
+      r = Number($("answer").value);
+      attempt = r;
+      const elapsed = tau() * Math.log(5),
+        error = elapsed - 2;
+      $("feedback").textContent =
+        "实际触发 " +
+        fmt(elapsed, 3) +
+        " s。" +
+        (Math.abs(error) <= 0.01
+          ? "达到要求。想一想，初始电压升高会怎样？"
+          : error > 0
+            ? "偏晚了。试着减小电阻，让电容更快充电。"
+            : "偏早了。试着增大电阻，让电压上升得慢些。");
+      draw();
+      animate($("graphFig"));
+    };
+    route();
+  </script>
+</html>
