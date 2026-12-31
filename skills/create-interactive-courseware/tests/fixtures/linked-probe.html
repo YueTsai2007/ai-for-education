@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>球的截面：移动测量面，还是移动相机？</title>
+<style>
+*{box-sizing:border-box}body{margin:1rem auto;padding:0 1rem;max-width:48rem;font:16px/1.55 system-ui;color:#192d36;background:white}
+h1{font-size:clamp(1.4rem,4vw,2rem)}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.6rem}
+figure{min-width:0;margin:0;padding:.4rem;border:1px solid #87949b}svg{display:block;width:100%;max-height:15rem}
+.controls label{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin:.45rem auto}.controls input{flex:1;min-width:6rem}
+button{font:inherit;min-height:44px}.controls[hidden]{display:none}
+#side{touch-action:none}.ink{stroke:#26404d;fill:none;stroke-width:1.5}.cut{stroke:#0a655e;stroke-width:2;fill:none}.ghost{stroke-dasharray:4 4}
+#evidence{font-size:.9rem}.caption{font-weight:600}output{display:block}
+@media print{.controls,.gesture{display:none!important}.pair{display:flex}figure{flex:1;break-inside:avoid}}
+</style>
+<main><h1>切面变小了，还是只看起来变扁了？</h1>
+<p>同一个球 A，左图从斜上方看，右图始终正对切面。先把切面提到球心上方，再只转动相机：哪一步会改变截圆的真实半径？</p>
+<div class="pair">
+<figure><figcaption class="caption">A · 空间正投影（观察方向示意，不据此量长）</figcaption>
+<svg id="side" viewBox="0 0 200 185" role="img" aria-label="球 A 的空间正投影，虚线方框是取样平面，实线表示截面。"><circle id="body" class="ink" cx="100" cy="90" r="38"/>
+<path id="plane" class="ink ghost" d="M48 64H152V116H48Z"/><ellipse id="edge" class="cut" cx="100" cy="90" rx="38" ry="19"/><circle id="tip" cx="100" cy="90" r="2" fill="#0a655e" visibility="hidden"/>
+<path id="axisZ" d="M14 139.36V40.64m-3 5 3-5 3 5" class="ink"/><text id="labelZ" x="6" y="30.64">z</text><path id="height" d="M10 90h9" class="cut"/>
+<text x="44" y="175" font-size="10">虚线：平行于 xy 的观察面</text></svg></figure>
+<figure><figcaption class="caption">A · 截面正视（单位 mm）</figcaption>
+<svg id="face" viewBox="0 0 200 185" role="img" aria-label="同一球 A 在当前高度的真实截面及比例尺。"><g class="ink"><path d="M28 90h138m-5-3 5 3-5 3M100 153V23m-3 5 3-5 3 5"/></g>
+<text x="169" y="93">x</text><text x="103" y="23">y</text><circle id="section" cx="100" cy="90" r="38" class="cut"/>
+<circle id="touch" cx="100" cy="90" r="2" fill="#0a655e" visibility="hidden"/>
+<g class="ink"><path d="M66 157v5m0-2.5h19m0-2.5v5"/></g><text x="92" y="163" font-size="10">1 mm</text></svg></figure>
+</div>
+<p class="gesture" hidden>可在左图上下拖动或点选切面位置，也可以使用下方滑块或按钮。</p>
+<div class="controls" hidden>
+<label>物体半径 R（mm）<input id="R" type="range" min="0.5" max="2.5" step="0.5" value="2"><span id="valR">2</span></label>
+<label>切面高度 z（mm）<input id="z" type="range" min="-3" max="3" step="0.1" value="0"><span id="valz">0</span></label>
+<label>相机仰角（°）<input id="angle" type="range" min="15" max="65" step="1" value="30"><span id="valA">30</span></label>
+<button id="central">返回中心截面</button> <button id="tangent">切到球顶</button> <button id="outside">移到球外</button>
+</div>
+<output id="reading" aria-live="polite">球 A：R = 2 mm，z = 0 mm。交线是圆，截圆半径 2.000 mm。</output>
+<p id="evidence">来源：解析方程 x²+y²+z²=R²；非实测。坐标原点在球心，z 向上；空间图画出完整交线，未作遮挡消隐。</p>
+<noscript>当前是可离线阅读的中心切面。R=2 mm 时，z=1 mm 切得半径 √3 mm 的圆；z=2 mm 只余一点；z=3 mm 没有交点，不是半径为零的圆。</noscript>
+</main>
+<!--PROBE-RUNTIME--><!--PROBE-MODEL-->
+<script>
+(() => {
+  "use strict";
+  const p=CourseProbe.create(SliceFixture), el=id=>document.getElementById(id);
+  const attr=(id,k,v)=>el(id).setAttribute(k,v);
+  const visible=(id,on)=>attr(id,"visibility",on?"visible":"hidden");
+  const cx=100, cy=90, k=19, span=52;
+  p.subscribe(({model:{R},probe:{z},view:{elevation},reading:{state,radius}})=>{
+    const a=elevation*Math.PI/180, y=cy-z*k*Math.cos(a), h=span*Math.sin(a);
+    attr("body","r",R*k);attr("plane","d",`M${cx-span} ${y-h}h${2*span}v${2*h}h${-2*span}Z`);
+    const half=3*k*Math.cos(a);attr("axisZ","d",`M14 ${cy+half}V${cy-half}m-3 5 3-5 3 5`);
+    attr("labelZ","y",cy-half-10);attr("height","d",`M10 ${y}h9`);
+    for(const id of ["edge","section"])visible(id,state==="circle");
+    for(const id of ["touch","tip"])visible(id,state==="tangent");
+    if(state==="circle"){
+      attr("edge","cy",y);attr("edge","rx",radius*k);attr("edge","ry",radius*k*Math.sin(a));attr("section","r",radius*k);
+    }else if(state==="tangent")attr("tip","cy",y);
+    el("R").value=R;el("z").value=z;el("angle").value=elevation;
+    el("valR").textContent=R;el("valz").textContent=z;el("valA").textContent=elevation;
+    const text=state==="absent"?"无交点；半径不适用。":state==="tangent"?"恰好相切，交集是一个点，半径 0 mm。":
+      "交线是圆，截圆半径 "+radius.toFixed(3)+" mm。";
+    el("reading").textContent=`球 A：R = ${R} mm，z = ${z} mm。${text}`;
+  });
+  el("R").oninput=e=>p.setModel({R:e.target.valueAsNumber});
+  el("z").oninput=e=>p.setProbe({z:e.target.valueAsNumber});
+  el("angle").oninput=e=>p.setView({elevation:e.target.valueAsNumber});
+  el("central").onclick=()=>p.setProbe({z:0});
+  el("tangent").onclick=()=>p.setProbe({z:p.get().model.R});
+  el("outside").onclick=()=>p.setProbe({z:3});
+  // Inverse-map SVG viewBox coordinates to the labelled z ruler (not the tilted plane).
+  const side=el("side");let active=null;
+  function pick(e){const t=side.getScreenCTM();if(!t)return;
+    const v=side.createSVGPoint();v.x=e.clientX;v.y=e.clientY;
+    const y=v.matrixTransform(t.inverse()).y;
+    p.setProbe({z:Math.max(-3,Math.min(3,Math.round((cy-y)/(k*Math.cos(p.get().view.elevation*Math.PI/180))*10)/10))});
+  }
+  side.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;active=e.pointerId;side.setPointerCapture(active);pick(e);};
+  side.onpointermove=e=>{if(e.pointerId===active)pick(e);};
+  side.onlostpointercapture=side.onpointercancel=side.onpointerup=()=>{active=null;};
+  document.querySelector(".controls").hidden=false; document.querySelector(".gesture").hidden=false;
+})();
+</script></html>

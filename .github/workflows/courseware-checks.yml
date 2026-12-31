@@ -3,7 +3,7 @@ name: Courseware regression
 on:
   workflow_dispatch:
   push:
-    branches: [v2.5-education-capabilities]
+    branches: [v2.5-education-capabilities, v2.6-adaptive-teaching]
     paths:
       - "skills/create-interactive-courseware/**"
       - ".github/workflows/courseware-checks.yml"
@@ -106,6 +106,24 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python tests/stress.py
+      - name: v2.6 optional author-side evidence and model checks
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python tests/check_teaching_contrasts.py
+          python tests/evidence_map.py
+          python scripts/check_evidence_map.py tests/fixtures/evidence-map.json --strict
+          node tests/linked_probe.cjs
+          python tests/linked_probe_fixture.py "$RUNNER_TEMP/linked-probe.html"
+          node tests/linked_probe_dom.cjs "$RUNNER_TEMP/linked-probe.html"
+      - name: v2.6 real browser scientific probe
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python tests/linked_probe_browser.py --chromium "$(command -v chromium)"
+      - name: v2.6 editorial evidence packet and browser capture
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python tests/editorial_review.py --browser
+          python scripts/editorial_review.py pack "$COURSEWARE_QA_EVIDENCE" --source "$RUNNER_TEMP/course-build/rc.html" --plan tests/state_audit/rc.plan.json --revision "$GITHUB_SHA"
       - name: Retain generated reports, PNGs, and print PDFs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

@@ -1,0 +1,34 @@
+{
+  "sources": [
+    {
+      "id": "note",
+      "kind": "original_note",
+      "title": "随仓原创演算卡；不是教师资料或教材原题",
+      "status": "checked",
+      "locator": "references/evidence-map.md#rc-note"
+    }
+  ],
+  "claims": [
+    {
+      "id": "rc-gap",
+      "statement": "经过一个时间常数，电容电压与终值的差还剩初始差的 1/e。",
+      "conditions": "恒定理想电压源通过单个正电阻给理想电容充电；开关切换后拓扑不变。",
+      "sources": ["note"],
+      "scope": "supplement",
+      "prerequisites": [{"assumed": "能辨别电容初始电压和最终稳态电压"}]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "rc-precharged",
+      "claims": ["rc-gap"],
+      "origin": "original",
+      "mode": "transfer",
+      "changed": "从初始 0 V 改为 2 V；电源仍为 5 V，R、C 不变。",
+      "why": "套用空电容充电口诀会选错基准；应从距终值的初始电压差出发。",
+      "action": "先独立标出剩余电压差，再求一个时间常数后的电容电压。",
+      "observation": "能分开写出剩余差 3/e V 和端电压 (5−3/e) V，并用初值和终值检查符号。",
+      "limit": "一次无提示正确只支持本题，不能说明已会任意一阶网络。"
+    }
+  ]
+}
