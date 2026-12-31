@@ -1,0 +1,71 @@
+"""Compile a trusted, local lesson into a standalone HTML file."""
+
+import argparse, html, json, re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LIB = ROOT / "assets/runtime"
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def inline(text, tag):
+    return re.sub("</" + tag, lambda m: "<\\/" + m[0][2:], text, flags=re.I)
+
+
+def build(source, output, reveal=None):
+    data = json.loads(read(source))
+    pages = data["pages"]
+    if not pages or not data["title"].strip():
+        raise ValueError("empty title or course")
+    ids = [p["id"] for p in pages]
+    if len(set(ids)) != len(ids) or any(
+        not re.fullmatch("[a-z][a-z0-9-]*", i) for i in ids
+    ):
+        raise ValueError("use distinct lowercase slug IDs")
+    for p in pages:
+        if not p["title"] or not p["body"]:
+            raise ValueError(p["id"])
+        for target in re.findall(r'href=["\']#([\w-]+)', p["body"]):
+            if target not in ids:
+                raise ValueError("broken target " + target)
+    title = html.escape(data["title"])
+    nav = "".join(
+        f'<a href="#{p["id"]}">{i:02d}　{html.escape(p["title"])}</a>'
+        for i, p in enumerate(pages, 1)
+    )
+    body = "".join(
+        f'<section id="{p["id"]}"><article><h1>{html.escape(p["title"])}</h1>{p["body"]}</article></section>'
+        for p in pages
+    )
+    engine = css = ""
+    if reveal:
+        license_text = read(reveal / "LICENSE").replace("*/", "* /")
+        engine = "/*" + license_text + "*/\n" + read(reveal / "dist/reveal.js")
+        css = read(reveal / "dist/reveal.css")
+    js = read(LIB / "course.js") + "\n" + read(LIB / "lab.js")
+    model = source.with_suffix(".js")
+    if model.exists():
+        js += "\n;(()=>{\n" + read(model) + "\n})();"
+    page = f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; media-src data: blob:">
+<title>{title}</title><style>{inline(css+read(LIB/'course.css'),'style')}</style>
+<body><header><button id="menu" aria-expanded="false" aria-controls="toc">目录</button><strong>{title}</strong><button id="mode">连续阅读</button></header>
+<nav id="toc" hidden>{nav}</nav>
+<main class="reveal"><div class="slides">{body}</div></main>
+<footer><span id="count" aria-live="polite"></span><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></footer>
+<script>{inline(engine,'script')}</script><script>{inline(js,'script')}</script></body></html>"""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(page, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("source", type=Path)
+    cli.add_argument("output", type=Path)
+    cli.add_argument("--reveal", type=Path, help="local reveal.js distribution root")
+    args = cli.parse_args()
+    build(args.source, args.output, args.reveal)

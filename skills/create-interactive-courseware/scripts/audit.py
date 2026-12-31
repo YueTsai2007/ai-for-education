@@ -1,0 +1,148 @@
+"""Offline regression checks for trusted pages built with this skill."""
+
+import argparse, json, shutil
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+
+def audit(browser, path, width, height, shots=None):
+    errors = []
+    page = browser.new_page(viewport=dict(width=width, height=height), offline=True)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on(
+        "request",
+        lambda r: (
+            errors.append(r.url) if r.url.startswith(("http:", "https:")) else None
+        ),
+    )
+    page.on(
+        "console", lambda m: errors.append(m.text[:180]) if m.type == "error" else None
+    )
+    page.set_default_timeout(2500)
+    try:
+        page.goto(path.resolve().as_uri())
+        page.wait_for_function("!window.Reveal || deck.isReady()")
+        page.evaluate("document.fonts.ready")
+        errors.extend(page.evaluate("""()=>{
+          let ids=Array.from(document.querySelectorAll('[id]'),e=>e.id),bad=[];
+          if(new Set(ids).size!==ids.length)bad.push('duplicate ID');
+          for(let a of document.querySelectorAll('a[href^="#"]'))if(!document.getElementById(a.hash.slice(1)))bad.push('broken '+a.hash);
+          for(let e of document.querySelectorAll('img'))if(!e.naturalWidth)bad.push('image missing');
+          if(document.querySelector('.katex-error,merror,mjx-merror'))bad.push('math error');
+          return bad
+        }"""))
+        n = page.locator(".slides>section").count()
+        assert n > 0, "missing pages"
+        for i in range(n):
+            section = page.locator(".slides>section").nth(i)
+            assert (
+                section.is_visible()
+                and section.get_attribute("class")
+                and "active" in section.get_attribute("class")
+            ), f"nav {i}"
+            for el in section.locator("details").all():
+                el.evaluate("(e)=>e.open=true")
+            issues = section.evaluate("""s=>{
+              const errors=[];
+              for(const e of [s,...s.querySelectorAll('article,div,form,details,h1,p,output')]){
+                if(e.scrollWidth>e.clientWidth+2 && e.clientWidth)errors.push('width '+e.tagName);
+                if(e.scrollHeight>e.clientHeight+2 && getComputedStyle(e).overflowY==='hidden')errors.push('clipped')
+              }
+              for(const svg of s.querySelectorAll('svg')){
+                if(/NaN|Infinity/.test(svg.outerHTML))errors.push('invalid SVG');
+                let r=svg.getBoundingClientRect();
+                for(let t of svg.querySelectorAll('text')){
+                  let b=t.getBoundingClientRect();
+                  if(b.left<r.left-1||b.right>r.right+1||b.bottom>r.bottom+1||b.top<r.top-1)errors.push('SVG text bounds')
+                }
+              }
+              return errors.map(x=>s.id+' '+x)
+            }""")
+            errors.extend(issues)
+            if shots:
+                shots.mkdir(exist_ok=True, parents=True)
+                section.screenshot(path=str(shots / f"{path.stem}-{width}-{i+1}.png"))
+            for button in section.locator("[data-feedback]").all():
+                button.click()
+                assert button.locator("..").locator(
+                    "[role=status]"
+                ).inner_text() == button.get_attribute("data-feedback"), "feedback"
+            for lab in section.locator("[data-lab]").all():
+                original = lab.get_attribute("data-values")
+                lab.locator(".save").click()
+                assert lab.locator(".saved").inner_text(), "comparison"
+                for slider in lab.locator("input[type=range]").all():
+                    for end in ("min", "max"):
+                        slider.evaluate(
+                            "(s,k)=>{s.value=s[k];s.dispatchEvent(new Event('input'))}",
+                            end,
+                        )
+                        assert all(
+                            isinstance(v, (float, int))
+                            for v in json.loads(lab.get_attribute("data-values"))
+                        ), "numeric"
+                        assert (
+                            "NaN" not in lab.inner_text()
+                            and "NaN" not in lab.locator("svg").inner_html()
+                        ), "NaN"
+                lab.locator(".reset").click()
+                assert original == lab.get_attribute("data-values"), "reset"
+                lab.locator(".step").click()
+                lab.locator(".back").click()
+                lab.locator(".play").click()
+                page.wait_for_timeout(240)
+                assert original != lab.get_attribute("data-values"), "play"
+                lab.locator(".play").click()
+                lab.locator(".reset").click()
+            for f in section.locator("form[data-answer]").all():
+                for value, ok in [
+                    ("9999999", False),
+                    (f.get_attribute("data-answer"), True),
+                ]:
+                    f.locator("input").fill(value)
+                    f.locator("button").click()
+                    result = f.locator("[role=status]").inner_text()
+                    assert result and result.startswith("正确") == ok, "grading"
+            if i + 1 < n:
+                page.locator("#next").click()
+        page.locator("#menu").click()
+        page.locator("#toc a").first.click()
+        page.wait_for_function(
+            "document.querySelector('.active')===document.querySelector('.slides>section')"
+        )
+        page.locator("#mode").click()
+        assert page.locator(".slides>section:visible").count() == n, "reading"
+        page.locator("#mode").click()
+        if n > 1:
+            page.locator("#next").click()
+            page.reload()
+            page.wait_for_function(
+                "document.querySelectorAll('.slides>section')[1].classList.contains('active')"
+            )
+            page.locator("#prev").click()
+    except Exception as exc:
+        errors.append(str(exc)[:700])
+    finally:
+        page.close()
+    return errors
+
+
+def launch(p):
+    return p.chromium.launch(executable_path=shutil.which("chromium"))
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("files", nargs="+", type=Path)
+    cli.add_argument("--shots", type=Path)
+    args = cli.parse_args()
+    failed = False
+    with sync_playwright() as p:
+        b = launch(p)
+        for f in args.files:
+            for w, h in [(1366, 768), (390, 844), (320, 640), (844, 390)]:
+                problems = audit(b, f, w, h, args.shots)
+                print(f, w, problems[:5] or "PASS", flush=True)
+                failed |= bool(problems)
+        b.close()
+    raise SystemExit(int(failed))

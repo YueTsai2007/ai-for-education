@@ -1,0 +1,11 @@
+<svg viewBox="0 0 470 244" role="img" aria-label="中频小信号等效图。输入接基极至交流地，受控源从集电极流向地，集电极电阻与负载并联">
+<g stroke="#182336" stroke-width="2.4" fill="none">
+<path d="M42 54H104V89M104 149V191M42 191H392V151M392 93V54H200V85M200 157V191M303 54V93M303 151V191M392 54H436"/>
+<rect x="92" y="89" width="24" height="60"/><rect x="291" y="93" width="24" height="58"/><rect x="380" y="93" width="24" height="58"/>
+<path d="M200 85l24 36 -24 36 -24 -36zM200 103V138l-6 -10M200 138l6 -10M200 191V211m-15 0h30m-25 6h20m-15 6h10"/>
+<circle cx="42" cy="54" r="4"/><circle cx="42" cy="191" r="4"/><circle cx="436" cy="54" r="4"/>
+</g>
+<g fill="#182336"><circle cx="104" cy="191" r="4"/><circle cx="200" cy="191" r="4"/><circle cx="303" cy="54" r="4"/><circle cx="303" cy="191" r="4"/><circle cx="392" cy="54" r="4"/></g>
+<g font-size="19"><text x="22" y="83">+</text><text x="12" y="125">u<tspan dy="4" font-size="14">be</tspan></text><text x="22" y="167">−</text>
+<text x="121" y="126">rπ</text><text x="152" y="33" fill="#1551bd">gₘu<tspan dy="4" font-size="14">be</tspan></text>
+<text x="320" y="126">R<tspan dy="4" font-size="14">C</tspan></text><text x="410" y="126">R<tspan dy="4" font-size="14">L</tspan></text><text x="418" y="34">uₒ</text></g></svg>

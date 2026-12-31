@@ -1,1 +1,42 @@
-# ai-for-education
+# AI for Education
+
+首个模块 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 面向交互式自学教材的设计、制作与验收。可以单独用作 Agent Skill，也可以只运行其中的 Python 构建器。当前范围为课件制作。
+
+**快速体验**　下载 [六个实验合辑](examples/all.html)，保存到本地并用浏览器打开。无需服务器、登录或 API 密钥。GitHub 文件页显示 HTML 源码，使用 Download raw file 下载。手机上可切换连续阅读。
+
+## 直接试一个问题
+
+打开合辑的 RC 充电实验，先保存初始读数。把电阻加倍，保持 t = 1 ms，观察电压。再把时间调到 2 ms，解释为什么电压与原值相同而电流不同。最后换一个初始电压，独立求解。
+
+| 主题 | 操作与验收 |
+|---|---|
+| RC 充电 | 比较相同时刻与相同时间常数倍数 |
+| 共射放大 | 观察负载效应，分辨增益符号和连带错误 |
+| 特征方向 | 观察反向、重合以及零特征值 |
+| 正弦投影 | 改变试探频率，观察正交与有限窗效应 |
+| 阶跃光纤 | 改变半径、波长和 NA，比较 LP₁₁ 截止条件 |
+| TDLAS | 对归一化透射率进行一周期数值积分，观察带符号的 2f 同相项 |
+
+六个短课共 24 页，各含预测、分步推导、参数实验和迁移练习。示例展示教学机制，模型边界见[模型说明](skills/create-interactive-courseware/references/models.md)。
+
+## 使用技能
+
+将整个 [技能目录](skills/create-interactive-courseware) 放到支持 SKILL.md 的客户端的技能目录下，保留相对路径。例如 Codex 可放入 ~/.agents/skills/create-interactive-courseware/。可用以下请求试用。
+
+> 使用 $create-interactive-courseware，面向学过欧姆定律、首次接触暂态电路的学生，制作一份单文件离线 HTML。先让学生预测改变电阻的影响，再用参数实验和独立题检验。附上浏览器实测范围和模型限制。
+
+## 本地构建
+
+```bash
+cd skills/create-interactive-courseware
+python examples/course.py out
+python scripts/build.py out/rc.json out/lesson.html
+```
+
+默认构建只依赖 Python 3.10+ 标准库。out 里有六份单课、合辑及可编辑 JSON 和 JS。只编译可信源文件。可选 Reveal.js 打包、Playwright 测试和自定义页面见[使用手册](skills/create-interactive-courseware/references/runtime.md)。
+
+## 验证与限制
+
+首版在 Chromium 138 离线环境执行默认与 Reveal.js 两种构建的合辑回归，视口为 1366×768、390×844、320×640、844×390。默认版另有 10 项模型数值检查、4 种分步判分检查、4 种故障注入和 704 个轻量页面的导航测试。后者不代表复杂大课件性能。没有进行真实学生学习效果试验、跨浏览器测试或 WCAG 合规认证。
+
+[教学设计](skills/create-interactive-courseware/references/activities.md) · [研究与项目来源](skills/create-interactive-courseware/references/sources.md) · [许可](LICENSE)

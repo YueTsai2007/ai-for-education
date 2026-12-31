@@ -1,0 +1,60 @@
+# 离线课件的构建与复验
+
+在本技能目录运行。Python 3.10+ 即可构建，读者只需浏览器。只处理可信的本地源，构建器直接嵌入 HTML、CSS 和脚本，不承担输入清洗或沙箱隔离。
+
+## 最短路径
+
+```bash
+python examples/course.py out
+python scripts/build.py out/rc.json out/my-rc.html
+```
+
+打开 out/all.html 体验六个章节。复制输出中的 rc.json 和 rc.js 为同名新文件，编辑后运行 build.py。不要把手动修改的源留在下一次会被 course.py 覆盖的输出目录中。
+
+### 编写自己的页面
+
+```json
+{
+  "title": "从证据作判断",
+  "pages": [
+    {"id":"intro","title":"两位目击者的说法为何不同？","body":"<p>先列出可以核对的事实。</p><a href='#test'>去练习</a>"},
+    {"id":"test","title":"如何复核？","body":"<details><summary>提示</summary>区分成文时间、位置与观察角度。</details>"}
+  ]
+}
+```
+
+每个 id 用小写英文字母开头，只含小写字母、数字、短横线。不要与引擎 id 重复。body 是可信 HTML，放入文章内部，不再嵌套 section。除内嵌资源外，构建器不会自动下载、转换图片、执行 TeX 或打包 npm 模块。简单公式使用有语义的 HTML 或 MathML，复杂排版预渲染后检查。含外部字体、脚本或图片的页面要先本地化。
+
+### 组件接口
+
+- 目录与深链接由 pages 顺序生成，#id 可直接进入章节。左右键翻页，表单保留按键。连续阅读和分页共用一份 DOM。
+- 分步推导和提示用 details、summary。预测题将带 data-feedback 的按钮与一个 role=status 的反馈段放在同一父元素内。
+- 数值题用 form[data-answer]，配置 data-tolerance 绝对误差和 data-hint 提示，包含一个必填 number 输入、提交按钮和 role=status。单位置于题干。当前组件适合数值练习，不作代数等价判定。
+- 共射例的 form[data-follow] 处理两步 y=kx，data-follow 为 x 真值，data-factor 为 k。复用到其它题时一起改反馈文案。只判断答案是否相容，不能证明解题过程。
+- 同名 JS 置于运行时后执行。lab({target,controls,frame,render}) 的 target 是唯一选择器，默认 [data-lab]。controls 每项为 [量名与单位,最小值,最大值,步长,初值]，frame 为播放时推进的控件下标，默认 0。render 按参数顺序接收数值，返回 {scene,readout,values}。scene 为可信 SVG 内容，readout 为文字，values 是供回归测试读取的有限数值数组。
+- plot(fn,xmax,ymin,ymax,label,marker,second) 在 500×260 视区绘制横轴从零开始的曲线。纵轴范围需覆盖零和函数值。marker 与 second 可省略。高频、尖峰或不连续数据需另写自适应采样，不能依赖固定 401 点。
+- 容器结构见 examples/course.py 的 lesson 函数。领域计算独立放在 examples/*.js。题面、图和读数使用同一模型；参考答案另行复算。切页会暂停播放。对照组仅在本次页面存活期间保留。
+
+### Reveal.js
+
+```bash
+npm install --prefix vendor --ignore-scripts reveal.js@5.2.1
+python examples/course.py deck --reveal vendor/node_modules/reveal.js
+python scripts/build.py out/rc.json deck/rc.html --reveal vendor/node_modules/reveal.js
+```
+
+指定目录须含 LICENSE、dist/reveal.js、dist/reveal.css。打包后保留上游许可。使用 Reveal 驱动幻灯片状态，自定义工具栏、导航和流式布局，关闭重复快捷键、背景层和默认缩放。适用扁平章节，无原生纵向堆栈或插件打包承诺。需要原生高级功能时沿用原课件项目。
+
+## 验收
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/audit.py out/all.html --shots out/shots
+python tests/check_models.py out/all.html
+python tests/stress.py
+```
+
+浏览器脚本优先使用 PATH 中可用的 chromium，找不到才调用 Playwright 安装版本。不要使用 python -O，测试包含断言。audit 针对本站模板，检查常见错链、重复 ID、图形异常、数学错误标记、横向溢出、分页、答题、播放和断网行为。交互断言依赖示例约定，新增组件请同步更新测试。需要检查内容实际可读性时滚动查看长页，截图无法替代人工检查。
+
+测试四种 Chromium 视口，不代表真机或其他浏览器。check_models 只应用于六主题合辑，含独立算例、两步题和故障注入。stress 仅测轻量 704 页跳转和刷新，不测复杂场景性能。在真实交付物上复测，记录源码版本和未覆盖情况。

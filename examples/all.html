@@ -1,0 +1,799 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; media-src data: blob:">
+<title>六个实验 · 从预测到验证</title><style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #111;
+  --blue: #1551bd;
+  --warm: #b3420b;
+  --rule: #d9dee7;
+}
+body,
+html {
+  margin: 0;
+  background: white;
+  color: var(--ink);
+  font:
+    17px/1.72 system-ui,
+    "Noto Sans CJK SC",
+    sans-serif;
+  overflow: hidden;
+}
+body {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 58px minmax(0, 1fr) 54px;
+}
+header,
+footer,
+nav,
+button,
+input {
+  font: inherit;
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 4vw;
+  z-index: 4;
+  background: white;
+  font-size: 15px;
+}
+header {
+  border-bottom: 1px solid var(--rule);
+}
+footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums;
+}
+header strong {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+button,
+nav a {
+  cursor: pointer;
+  background: white;
+  color: var(--blue);
+  border: none;
+  min-height: 42px;
+  padding: 6px 12px;
+  font-weight: 600;
+}
+button:hover,
+nav a:hover,
+nav a[aria-current] {
+  background: #edf4ff;
+}
+button:disabled {
+  color: #777;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--warm);
+  outline-offset: 1px;
+}
+#next:enabled,
+.primary {
+  background: var(--blue);
+  color: white;
+}
+footer button {
+  font-size: 22px;
+  line-height: 1;
+}
+#toc {
+  position: fixed;
+  inset: 58px auto 54px 0;
+  background: white;
+  z-index: 5;
+  overflow: auto;
+  width: min(430px, 100%);
+  padding: 16px;
+  border-right: 1px solid var(--rule);
+  box-shadow: 10px 12px 30px #12234010;
+}
+nav a {
+  display: block;
+  text-decoration: none;
+}
+body main.reveal {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+  font-size: inherit;
+  line-height: inherit;
+  scrollbar-gutter: stable;
+}
+body main.reveal .slides,
+body main.reveal .slides > section {
+  position: static !important;
+  transform: none !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  text-align: left;
+  overflow: visible !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  display: block !important;
+  min-height: 100%;
+  padding: 0;
+  transition: none !important;
+}
+body:not(.reading) main.reveal .slides > section:not(.active) {
+  display: none !important;
+}
+article {
+  max-width: 1140px;
+  margin: auto;
+  padding: clamp(20px, 5vh, 68px) 5%;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: clamp(27px, 3.5vw, 48px);
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  margin: 0 0 1em;
+}
+h2 {
+  font-size: 1.2em;
+  margin: 0.5em 0;
+}
+p {
+  margin: 0.65em 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.24fr);
+  gap: 5%;
+  align-items: center;
+}
+.eq {
+  font:
+    1.26em/1.7 Georgia,
+    serif;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+small,
+.note {
+  color: #505a69;
+  font-size: 0.9em;
+}
+a,
+summary,
+output {
+  color: var(--blue);
+}
+summary {
+  cursor: pointer;
+  padding: 0.55em 0;
+  font-weight: 600;
+}
+details {
+  border-top: 1px solid var(--rule);
+}
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+label {
+  display: block;
+  margin: 0.55em 0;
+}
+input {
+  max-width: 100%;
+  accent-color: var(--blue);
+}
+input[type="range"] {
+  width: 100%;
+  display: block;
+  min-height: 30px;
+}
+input[type="number"] {
+  width: 8em;
+  border: 1px solid #798494;
+  padding: 4px;
+}
+output {
+  display: block;
+  font-weight: 600;
+  margin: 0.6em 0;
+}
+[role="status"] {
+  color: #743304;
+}
+.reading section {
+  border-bottom: 1px solid var(--rule);
+}
+@media (max-width: 760px) {
+  .grid {
+    display: block;
+  }
+  body {
+    font-size: 16px;
+  }
+  header,
+  footer {
+    gap: 3px;
+    padding: 0 2vw;
+  }
+  article {
+    padding: 26px 5%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media print {
+  html,
+  body,
+  body main.reveal {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  header,
+  footer,
+  button,
+  nav {
+    display: none !important;
+  }
+  body:not(.reading) main.reveal .slides > section:not(.active) {
+    display: block !important;
+  }
+  section {
+    break-before: page;
+  }
+}
+main.reveal .backgrounds,
+main.reveal .pause-overlay {
+  display: none !important;
+}
+main.reveal .slides {
+  perspective: none !important;
+}
+main.reveal .slides > section {
+  display: block;
+}
+body.reading main.reveal .slides > section {
+  content-visibility: visible !important;
+}
+body main.reveal .slides > section article {
+  font-size: inherit;
+}
+</style>
+<body><header><button id="menu" aria-expanded="false" aria-controls="toc">目录</button><strong>六个实验 · 从预测到验证</strong><button id="mode">连续阅读</button></header>
+<nav id="toc" hidden><a href="#rc-start">01　电容充电为什么越来越慢？</a><a href="#rc-proof">02　分步推导 · 电容充电为什么越来越慢？</a><a href="#rc-lab">03　动手验证 · 电容充电为什么越来越慢？</a><a href="#rc-test">04　独立练习 · 电容充电为什么越来越慢？</a><a href="#bjt-start">05　负载为何改变放大倍数？</a><a href="#bjt-proof">06　分步推导 · 负载为何改变放大倍数？</a><a href="#bjt-lab">07　动手验证 · 负载为何改变放大倍数？</a><a href="#bjt-test">08　独立练习 · 负载为何改变放大倍数？</a><a href="#eigen-start">09　哪些向量留在原来的直线上？</a><a href="#eigen-proof">10　分步推导 · 哪些向量留在原来的直线上？</a><a href="#eigen-lab">11　动手验证 · 哪些向量留在原来的直线上？</a><a href="#eigen-test">12　独立练习 · 哪些向量留在原来的直线上？</a><a href="#fourier-start">13　怎样从波形中找出一个频率？</a><a href="#fourier-proof">14　分步推导 · 怎样从波形中找出一个频率？</a><a href="#fourier-lab">15　动手验证 · 怎样从波形中找出一个频率？</a><a href="#fourier-test">16　独立练习 · 怎样从波形中找出一个频率？</a><a href="#fiber-start">17　纤芯变粗会多出哪些模式？</a><a href="#fiber-proof">18　分步推导 · 纤芯变粗会多出哪些模式？</a><a href="#fiber-lab">19　动手验证 · 纤芯变粗会多出哪些模式？</a><a href="#fiber-test">20　独立练习 · 纤芯变粗会多出哪些模式？</a><a href="#tdlas-start">21　为什么在谱线中心仍能测到 2f？</a><a href="#tdlas-proof">22　分步推导 · 为什么在谱线中心仍能测到 2f？</a><a href="#tdlas-lab">23　动手验证 · 为什么在谱线中心仍能测到 2f？</a><a href="#tdlas-test">24　独立练习 · 为什么在谱线中心仍能测到 2f？</a></nav>
+<main class="reveal"><div class="slides"><section id="rc-start"><article><h1>电容充电为什么越来越慢？</h1><div class="grid"><div><p>初始未充电的电容与电阻串联，接通 5 V 理想直流源。电容电压越高，电阻分到的电压越小。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>电阻加倍，最终电压怎么变？</h2><button data-feedback="正确。稳态电流为零，电阻上没有压降。">仍为 5 V</button><button data-feedback="只有两个电阻分压时才可直接套用电阻比。想想稳态时电容支路的电流。">降到一半</button><p role="status"></p></div></div></article></section><section id="rc-proof"><article><h1>分步推导 · 电容充电为什么越来越慢？</h1><div class="grid"><div><details><summary>1　绕回路一周</summary><p class="eq">5 − u = Ri</p><p>取电流流入电容正端。电源电压由电阻和电容分担。</p></details><details><summary>2　把电流换成变化率</summary><p class="eq">du/dt = (5 − u)/(RC)</p><p>由 i = C du/dt，电压差越小，曲线越平。</p></details><details><summary>3　分离变量并积分</summary><p class="eq">ln[5/(5 − u)] = t/(RC)</p><p>从 u(0)=0 积到 u(t)，解得 u = 5(1 − exp(−t/RC))。指数必须无量纲。</p></details></div><div><svg viewBox="0 0 440 218" role="img" aria-label="电源正端经电阻接电容上板，下板接电源负端，电流流入上板">
+<g stroke="#182336" fill="none" stroke-width="2.6">
+<path d="M82 92V54H176M264 54H348V111M316 111H380M316 125H380M348 125V182H82V144"/>
+<circle cx="82" cy="118" r="26"/><path d="M74 108H90M82 100V116M74 130H90"/>
+<rect x="176" y="42" width="88" height="24"/>
+<path stroke="#1551bd" d="M104 54H151l-10 -6M151 54l-10 6"/>
+<path d="M82 182v12m-15 0h30m-25 6h20m-15 6h10"/>
+</g>
+<g font-size="20"><text x="12" y="125">5 V</text><text x="213" y="30">R</text><text x="390" y="125">C</text>
+<text x="123" y="40" fill="#1551bd">i</text><text x="285" y="101">+</text><text x="285" y="126">u</text><text x="285" y="152">−</text></g></svg>
+<small>接通后的串联回路</small></div></div></article></section><section id="rc-lab"><article><h1>动手验证 · 电容充电为什么越来越慢？</h1><div class="grid" data-lab><div><p>先留作对照，再把 R 调到 2。将 t 调到新的 RC，比较两次读数。</p><div class="fields"></div><small>理想串联 RC。橙点标记当前时刻。kΩ × μF = ms。</small></div>
+    <div><svg viewBox="0 0 500 260" role="img" aria-label="电容充电为什么越来越慢？参数关系图"></svg><output></output>
+    <button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
+    <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select>
+    <button class="save">留作对照</button><button class="reset">重置</button><p class="saved note"></p></div></div></article></section><section id="rc-test"><article><h1>独立练习 · 电容充电为什么越来越慢？</h1><div class="grid"><div><form data-answer="6" data-tolerance="0.01" data-hint="令 t = RC，再检查单位。">
+    <label>R = 2 kΩ，C = 3 μF。求到达终值约 63.2% 的时间，单位 ms。<br><input required type="number" step="any" aria-label="数值答案"></label>
+    <button class="primary">核对结果</button><p role="status"></p></form>
+    <details><summary>一点提示</summary>令 t = RC，再检查单位。</details><details><summary>参考解答</summary>1 − exp(−1) ≈ 0.632，所以 t ≈ 2 × 3 = 6 ms。</details></div>
+    <div><h2>换个条件</h2><p>若初始电压为 2 V，一个时间常数后电压多少？</p><details><summary>对照自己的解释</summary>与终值之差缩小到原来的 1/e，得到 5 − 3/e ≈ 3.90 V。</details>
+    <p><a href="#rc-lab">返回实验验证</a></p></div></div></article></section><section id="bjt-start"><article><h1>负载为何改变放大倍数？</h1><div class="grid"><div><p>共射级的负载经耦合电容接入。直流稳态下这条通路断开，中频时却给交流电流提供了另一条通路。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>负载电阻减小，增益绝对值如何变化？</h2><button data-feedback="对，并联等效电阻变小。">减小</button><button data-feedback="接入更小的电阻，同一信号电流产生的电压变化更小。">增大</button><p role="status"></p></div></div></article></section><section id="bjt-proof"><article><h1>分步推导 · 负载为何改变放大倍数？</h1><div class="grid"><div><details><summary>1　由偏置估算跨导</summary><p class="eq">gₘ = I<sub>C</sub>/Vₜ = 1 mA / 25 mV = 40 mS</p><p>假设工作点在放大区，发射极交流接地，忽略输出电阻。</p></details><details><summary>2　看集电极节点</summary><p class="eq">uₒ/(R<sub>C</sub> ∥ R<sub>L</sub>) + gₘu<sub>be</sub> = 0</p><p>小信号电源端为交流地。输入升高，受控电流流向发射极，集电极电压下降。</p></details><details><summary>3　得到中频电压增益</summary><p class="eq">Aᵥ = −gₘ R<sub>C</sub>R<sub>L</sub>/(R<sub>C</sub> + R<sub>L</sub>)</p><p>取 R<sub>C</sub> = 2 kΩ，输入指基射极小信号电压。</p></details></div><div><svg viewBox="0 0 470 244" role="img" aria-label="中频小信号等效图。输入接基极至交流地，受控源从集电极流向地，集电极电阻与负载并联">
+<g stroke="#182336" stroke-width="2.4" fill="none">
+<path d="M42 54H104V89M104 149V191M42 191H392V151M392 93V54H200V85M200 157V191M303 54V93M303 151V191M392 54H436"/>
+<rect x="92" y="89" width="24" height="60"/><rect x="291" y="93" width="24" height="58"/><rect x="380" y="93" width="24" height="58"/>
+<path d="M200 85l24 36 -24 36 -24 -36zM200 103V138l-6 -10M200 138l6 -10M200 191V211m-15 0h30m-25 6h20m-15 6h10"/>
+<circle cx="42" cy="54" r="4"/><circle cx="42" cy="191" r="4"/><circle cx="436" cy="54" r="4"/>
+</g>
+<g fill="#182336"><circle cx="104" cy="191" r="4"/><circle cx="200" cy="191" r="4"/><circle cx="303" cy="54" r="4"/><circle cx="303" cy="191" r="4"/><circle cx="392" cy="54" r="4"/></g>
+<g font-size="19"><text x="22" y="83">+</text><text x="12" y="125">u<tspan dy="4" font-size="14">be</tspan></text><text x="22" y="167">−</text>
+<text x="121" y="126">rπ</text><text x="152" y="33" fill="#1551bd">gₘu<tspan dy="4" font-size="14">be</tspan></text>
+<text x="320" y="126">R<tspan dy="4" font-size="14">C</tspan></text><text x="410" y="126">R<tspan dy="4" font-size="14">L</tspan></text><text x="418" y="34">uₒ</text></g></svg>
+<small>中频小信号模型，rπ 为基极输入电阻。</small></div></div></article></section><section id="bjt-lab"><article><h1>动手验证 · 负载为何改变放大倍数？</h1><div class="grid" data-lab><div><p>把相位调到 90°，比较负载为 2 和 8 kΩ 时的负峰值。</p><div class="fields"></div><small>中频线性近似，图示交流分量。未模拟截止、饱和或失真。</small></div>
+    <div><svg viewBox="0 0 500 260" role="img" aria-label="负载为何改变放大倍数？参数关系图"></svg><output></output>
+    <button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
+    <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select>
+    <button class="save">留作对照</button><button class="reset">重置</button><p class="saved note"></p></div></div></article></section><section id="bjt-test"><article><h1>独立练习 · 负载为何改变放大倍数？</h1><div class="grid"><div><form data-answer="120" data-tolerance="0.1" data-hint="并联后为 1 kΩ。峰值大小取正。">
+    <label>保持上述偏置，负载 2 kΩ，输入峰值 3 mV。求输出峰值大小，单位 mV。<br><input required type="number" step="any" aria-label="数值答案"></label>
+    <button class="primary">核对结果</button><p role="status"></p></form>
+    <details><summary>一点提示</summary>并联后为 1 kΩ。峰值大小取正。</details><details><summary>参考解答</summary>增益 −40，峰值 40 × 3 = 120 mV。</details></div>
+    <div><h2>换个条件</h2><p>若移去负载，增益趋向多少？</p><details><summary>对照自己的解释</summary>负载趋于开路，增益趋于 −40 mS × 2 kΩ = −80。</details>
+    <p><a href="#bjt-lab">返回实验验证</a></p></div></div><details><summary>追问 · 保留符号的两步计算</summary>
+        <form data-follow="-40" data-factor="3"><p>仍取上述负载，瞬时输入为 +3 mV。</p>
+        <label>有符号电压增益 <input type="number" step="any" required></label>
+        <label>瞬时输出 / mV <input type="number" step="any" required></label>
+        <button class="primary">逐步检查</button><p role="status"></p></form></details></article></section><section id="eigen-start"><article><h1>哪些向量留在原来的直线上？</h1><div class="grid"><div><p>把平面中每个点的横坐标乘 a，纵坐标不变。看蓝色单位向量和橙色变换结果。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>向量恰好反向，算特征方向吗？</h2><button data-feedback="对，负特征值对应反向。">算</button><button data-feedback="共线允许反向。试把 a 设为 −2，方向取 0°。">不算</button><p role="status"></p></div></div></article></section><section id="eigen-proof"><article><h1>分步推导 · 哪些向量留在原来的直线上？</h1><details><summary>1　用角度描述单位向量</summary><p class="eq">x = (cos θ, sin θ)ᵀ</p><p>x 非零。变换得到 Ax = (a cos θ, sin θ)ᵀ。</p></details><details><summary>2　用面积检查共线</summary><p class="eq">det[x, Ax] = (1 − a) cos θ sin θ</p><p>两列向量生成的平行四边形有向面积为零，等价于 Ax = λx。Ax 为零时 λ = 0 也成立。</p></details><details><summary>3　找出全部方向</summary><p class="eq">a ≠ 1 ⇒ cos θ sin θ = 0</p><p>此时只有两条坐标轴。a = 1 时每个非零向量都满足条件。</p></details></article></section><section id="eigen-lab"><article><h1>动手验证 · 哪些向量留在原来的直线上？</h1><div class="grid" data-lab><div><p>先看 45°，再试 0° 和 90°。改变 a，找出所有方向都成立的情况。</p><div class="fields"></div><small>蓝色表示 x，橙色表示 Ax。完全重合时蓝色覆盖橙色。零向量画成圆点。</small></div>
+    <div><svg viewBox="0 0 500 260" role="img" aria-label="哪些向量留在原来的直线上？参数关系图"></svg><output></output>
+    <button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
+    <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select>
+    <button class="save">留作对照</button><button class="reset">重置</button><p class="saved note"></p></div></div></article></section><section id="eigen-test"><article><h1>独立练习 · 哪些向量留在原来的直线上？</h1><div class="grid"><div><form data-answer="-2" data-tolerance="0" data-hint="比较第一分量，保留方向符号。">
+    <label>设 a = −2，x = (3, 0)ᵀ。求对应的特征值。<br><input required type="number" step="any" aria-label="数值答案"></label>
+    <button class="primary">核对结果</button><p role="status"></p></form>
+    <details><summary>一点提示</summary>比较第一分量，保留方向符号。</details><details><summary>参考解答</summary>Ax = (−6, 0)ᵀ = −2x。</details></div>
+    <div><h2>换个条件</h2><p>若 a = 0，横轴上的非零向量还可以作为特征向量吗？</p><details><summary>对照自己的解释</summary>可以。Ax = 0，特征值为 0。不能取零的是 x。</details>
+    <p><a href="#eigen-lab">返回实验验证</a></p></div></div></article></section><section id="fourier-start"><article><h1>怎样从波形中找出一个频率？</h1><div class="grid"><div><p>把信号和一个试探正弦波逐点相乘，再对一秒内的乘积求和积分。正负抵消的程度告诉我们两者有多相似。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>两个不同正整数频率的正弦波，在一秒窗内的内积呢？</h2><button data-feedback="对，和频与差频都恰好走完整周期。">为零</button><button data-feedback="试把乘积拆成两个余弦。它们的均值分别是多少？">必定为正</button><p role="status"></p></div></div></article></section><section id="fourier-proof"><article><h1>分步推导 · 怎样从波形中找出一个频率？</h1><details><summary>1　构造投影</summary><p class="eq">b(f) = 2∫₀¹ sin(2πkt) sin(2πft) dt</p><p>时间用秒，频率用 Hz。单位正整数频率正弦的平方积分为 1/2，故乘 2。</p></details><details><summary>2　用积化和差</summary><p class="eq">2 sin A sin B = cos(A−B) − cos(A+B)</p><p>分别积分。定义 S(x) = sin(2πx)/(2πx)，连续延拓 S(0)=1。</p></details><details><summary>3　得到响应</summary><p class="eq">b(f) = S(k−f) − S(k+f)</p><p>若正整数 k=f，第一项为 1，第二项为 0。完整复频谱还需要余弦分量。</p></details></article></section><section id="fourier-lab"><article><h1>动手验证 · 怎样从波形中找出一个频率？</h1><div class="grid" data-lab><div><p>蓝色是信号，橙色是试探波。比较 f = 3、3.2、4 时的系数。</p><div class="fields"></div><small>同频时曲线重合。一秒矩形窗的正弦相关演示，非整数频率时未按试探波能量重新归一化。</small></div>
+    <div><svg viewBox="0 0 500 260" role="img" aria-label="怎样从波形中找出一个频率？参数关系图"></svg><output></output>
+    <button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
+    <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select>
+    <button class="save">留作对照</button><button class="reset">重置</button><p class="saved note"></p></div></div></article></section><section id="fourier-test"><article><h1>独立练习 · 怎样从波形中找出一个频率？</h1><div class="grid"><div><form data-answer="2" data-tolerance="0.001" data-hint="振幅加倍，积分也加倍。">
+    <label>信号是 2 sin(2π·3t)，试探频率 3 Hz。求 b(3)。<br><input required type="number" step="any" aria-label="数值答案"></label>
+    <button class="primary">核对结果</button><p role="status"></p></form>
+    <details><summary>一点提示</summary>振幅加倍，积分也加倍。</details><details><summary>参考解答</summary>2 × 2 × 1/2 = 2。</details></div>
+    <div><h2>换个条件</h2><p>若换成同频余弦，b(3) = 0 能否排除信号？</p><details><summary>对照自己的解释</summary>不能。余弦和正弦在此窗口正交，需同时检测另一个正交分量。</details>
+    <p><a href="#fourier-lab">返回实验验证</a></p></div></div></article></section><section id="fiber-start"><article><h1>纤芯变粗会多出哪些模式？</h1><div class="grid"><div><p>先研究圆对称弱导阶跃光纤。比较横向尺寸和波长，可以预判下一组模式能否被导引。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>NA 和波长不变，半径翻倍时 V 数怎样变？</h2><button data-feedback="对，V 与半径成正比。">翻倍</button><button data-feedback="这里比较的是长度尺度，不是截面积。">变成四倍</button><p role="status"></p></div></div></article></section><section id="fiber-proof"><article><h1>分步推导 · 纤芯变粗会多出哪些模式？</h1><details><summary>1　确定横向波数尺度</summary><p class="eq">NA = √(n₁² − n₂²)</p><p>n₁ 和 n₂ 分别为纤芯和包层折射率，取 n₁ > n₂。</p></details><details><summary>2　长度无量纲化</summary><p class="eq">V = (2π/λ) a NA</p><p>λ 为真空波长，a 为半径，使用相同长度单位。</p></details><details><summary>3　与下一模组的截止条件比较</summary><p class="eq">V < 2.405</p><p>弱导标量模型中 LP₁₁ 截止值取自 J₀ 的首个正零点，约为 2.405。该常数需要边界条件，单凭量纲无法得出。</p></details></article></section><section id="fiber-lab"><article><h1>动手验证 · 纤芯变粗会多出哪些模式？</h1><div class="grid" data-lab><div><p>固定波长 1.55 μm 和 NA = 0.12，找蓝线与橙色截止线的交点。</p><div class="fields"></div><small>仅作截止判据，不计算模场或有效折射率。假定 NA 不随波长变化。</small></div>
+    <div><svg viewBox="0 0 500 260" role="img" aria-label="纤芯变粗会多出哪些模式？参数关系图"></svg><output></output>
+    <button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
+    <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select>
+    <button class="save">留作对照</button><button class="reset">重置</button><p class="saved note"></p></div></div></article></section><section id="fiber-test"><article><h1>独立练习 · 纤芯变粗会多出哪些模式？</h1><div class="grid"><div><form data-answer="1.95" data-tolerance="0.005" data-hint="注意半径与直径的区别。">
+    <label>a = 4 μm，NA = 0.12，λ = 1.55 μm。求 V，保留两位小数。<br><input required type="number" step="any" aria-label="数值答案"></label>
+    <button class="primary">核对结果</button><p role="status"></p></form>
+    <details><summary>一点提示</summary>注意半径与直径的区别。</details><details><summary>参考解答</summary>2π × 4 × 0.12 / 1.55 ≈ 1.946。</details></div>
+    <div><h2>换个条件</h2><p>相同光纤改用 1.2 μm 波长，还满足该单模判据吗？</p><details><summary>对照自己的解释</summary>V ≈ 2.51，超过 LP₁₁ 截止值。可支持高阶模并不保证实际激励出高阶模。</details>
+    <p><a href="#fiber-lab">返回实验验证</a></p></div></div></article></section><section id="tdlas-start"><article><h1>为什么在谱线中心仍能测到 2f？</h1><div class="grid"><div><p>激光在对称吸收峰两侧往复扫描。一个调制周期内，两次经过同一吸收峰。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>锁定中心且忽略强度调制，半个周期后透射光强如何变化？</h2><button data-feedback="对，失谐变号，对称吸收保持不变。">重复原值</button><button data-feedback="频率偏移可以变号，光强取决于失谐的平方。">也跟着变号</button><p role="status"></p></div></div></article></section><section id="tdlas-proof"><article><h1>分步推导 · 为什么在谱线中心仍能测到 2f？</h1><details><summary>1　把频率换成无量纲失谐</summary><p class="eq">z = d + m cos θ</p><p>d 是中心失谐，m 是调制深度，均以半高半宽为单位。θ 为调制相位。</p></details><details><summary>2　由吸收计算透射</summary><p class="eq">I/I₀ = exp[−A/(1+z²)]</p><p>A 是峰值吸光度。d = 0 时，θ 加 π 使 z 反号，光强不变。</p></details><details><summary>3　与二倍频参考相关</summary><p class="eq">X₂ = (2/N) Σ (Iⱼ/I₀) cos(2θⱼ)</p><p>在一周期取 N = 512 个等间隔点，不重复终点。乘 2 对应余弦级数系数，直接相乘取均值只有其一半。</p></details></article></section><section id="tdlas-lab"><article><h1>动手验证 · 为什么在谱线中心仍能测到 2f？</h1><div class="grid" data-lab><div><p>保持 d = 0，比较 m = 1 和 0。恢复后把 d 调离中心，观察系数符号。</p><div class="fields"></div><small>孤立洛伦兹线，无残余强度调制和滤波延迟。显示带符号的同相量，非锁相幅值 R 或实验标定数据。</small></div>
+    <div><svg viewBox="0 0 500 260" role="img" aria-label="为什么在谱线中心仍能测到 2f？参数关系图"></svg><output></output>
+    <button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
+    <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select>
+    <button class="save">留作对照</button><button class="reset">重置</button><p class="saved note"></p></div></div></article></section><section id="tdlas-test"><article><h1>独立练习 · 为什么在谱线中心仍能测到 2f？</h1><div class="grid"><div><form data-answer="0.04" data-tolerance="1e-05" data-hint="常数项乘余弦后均值为零。">
+    <label>若归一化光强为 0.9 + 0.04 cos(2θ)，按本页定义求 X₂。<br><input required type="number" step="any" aria-label="数值答案"></label>
+    <button class="primary">核对结果</button><p role="status"></p></form>
+    <details><summary>一点提示</summary>常数项乘余弦后均值为零。</details><details><summary>参考解答</summary>余弦平方均值为 1/2，乘 2 后得 0.04。</details></div>
+    <div><h2>换个条件</h2><p>若参考相位旋转 90°，单看同相量足够吗？</p><details><summary>对照自己的解释</summary>不够。理想情况下信号会转移到正交分量，需联合观察 X 与 Y。</details>
+    <p><a href="#tdlas-lab">返回实验验证</a></p></div></div></article></section></div></main>
+<footer><span id="count" aria-live="polite"></span><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></footer>
+<script></script><script>"use strict";
+const $ = (s) => document.querySelector(s),
+  all = (s) => Array.from(document.querySelectorAll(s));
+const pages = all("main .slides>section"),
+  main = $("main"),
+  toc = $("#toc");
+let index = 0,
+  deck,
+  reading = false;
+function menu(open) {
+  toc.hidden = !open;
+  $("#menu").setAttribute("aria-expanded", String(open));
+}
+function mark(i) {
+  index = i;
+  pages.forEach((p, j) => p.classList.toggle("active", j === i));
+  all("#toc a").forEach((a, j) =>
+    j === i
+      ? a.setAttribute("aria-current", "page")
+      : a.removeAttribute("aria-current"),
+  );
+  $("#prev").disabled = i === 0;
+  $("#next").disabled = i === pages.length - 1;
+  $("#count").textContent = i + 1 + " / " + pages.length;
+  if (deck && deck.isReady() && deck.getIndices().h !== i) deck.slide(i);
+  for (const p of pages) {
+    p.inert = !reading && p !== pages[i];
+    if (reading || p === pages[i]) {
+      p.removeAttribute("hidden");
+      p.removeAttribute("aria-hidden");
+    }
+  }
+  document.dispatchEvent(new Event("coursechange"));
+}
+function go(i, record = true) {
+  if (i < 0 || i >= pages.length) return;
+  menu(false);
+  mark(i);
+  if (record && location.hash !== "#" + pages[i].id)
+    location.hash = pages[i].id;
+  main.scrollTop = reading ? pages[i].offsetTop : 0;
+}
+function route() {
+  const i = pages.findIndex((p) => "#" + p.id === location.hash);
+  go(Math.max(0, i), false);
+}
+window.addEventListener("hashchange", route);
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a) {
+    e.preventDefault();
+    go(pages.findIndex((p) => "#" + p.id === a.hash));
+  }
+});
+$("#menu").onclick = () => menu(toc.hidden);
+$("#next").onclick = () => go(index + 1);
+$("#prev").onclick = () => go(index - 1);
+$("#mode").onclick = () => {
+  reading = !reading;
+  document.body.classList.toggle("reading", reading);
+  $("#mode").textContent = reading ? "分页演示" : "连续阅读";
+  go(index, false);
+};
+main.addEventListener("scroll", () => {
+  if (!reading) return;
+  const i = pages.reduce(
+    (n, p, j) => (p.offsetTop <= main.scrollTop + 60 ? j : n),
+    0,
+  );
+  if (i !== index) mark(i);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    menu(false);
+    return;
+  }
+  if (
+    e.target.closest(
+      "input,textarea,select,article button,summary,[contenteditable]",
+    ) ||
+    e.altKey ||
+    e.metaKey ||
+    e.ctrlKey ||
+    reading
+  )
+    return;
+  if (e.key === "ArrowRight") go(index + 1);
+  if (e.key === "ArrowLeft") go(index - 1);
+});
+route();
+if (window.Reveal) {
+  deck = new Reveal(main, {
+    controls: false,
+    progress: false,
+    keyboard: false,
+    touch: false,
+    disableLayout: true,
+    overview: false,
+    hash: false,
+    transition: "none",
+    embedded: true,
+    autoAnimate: false,
+    help: false,
+  });
+  deck.initialize().then(route);
+}
+for (const b of all("[data-feedback]"))
+  b.onclick = () => {
+    b.parentElement.querySelector("[role=status]").textContent =
+      b.dataset.feedback;
+  };
+for (const f of all("form[data-answer]"))
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    const x = f.querySelector("input").valueAsNumber;
+    const ok =
+      Math.abs(x - Number(f.dataset.answer)) <=
+      Number(f.dataset.tolerance || 0) + 1e-10;
+    f.querySelector("[role=status]").textContent = ok
+      ? "正确。再解释一下计算中哪些量保持不变。"
+      : f.dataset.hint;
+  };
+
+// Optional two-step linear dependency y = kx. Preserve the original verdict on x.
+for (const form of all("form[data-follow]")) {
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const [x, y] = Array.from(
+      form.querySelectorAll("input"),
+      (i) => i.valueAsNumber,
+    );
+    const { follow, factor, tol = "0.000001" } = form.dataset;
+    const close = (a, b) => Math.abs(a - b) <= Number(tol);
+    const first = close(x, Number(follow)),
+      method = close(y, x * Number(factor));
+    form.querySelector("[role=status]").textContent = first
+      ? method
+        ? "两步都正确。换个输入幅度，预测输出如何变化。"
+        : "第一步正确。检查第二步的增益符号和输入幅值。"
+      : method
+        ? "第一步有误，第二步与所填增益一致。请先复查并联电阻。"
+        : "先检查第一步的并联电阻和反相符号，再用自己的增益乘输入值。";
+  };
+}
+
+// A scene owns its model. All controls render one snapshot.
+function lab({ controls, render, frame = 0, target = "[data-lab]" }) {
+  const box = $(target),
+    fields = box.querySelector(".fields"),
+    svg = box.querySelector("svg");
+  let timer = null,
+    baseline = null;
+  const state = controls.map((c) => c[4]);
+  const inputs = controls.map(([name, min, max, step, value], i) => {
+    const label = document.createElement("label"),
+      input = document.createElement("input"),
+      text = document.createElement("span");
+    label.append(text, input);
+    fields.append(label);
+    Object.assign(input, { type: "range", min, max, step, value });
+    input.oninput = () => {
+      state[i] = input.valueAsNumber;
+      draw();
+    };
+    return { input, text, name };
+  });
+  function draw() {
+    inputs.forEach(({ name, input, text }, i) => {
+      input.value = state[i];
+      text.textContent = name + "　" + state[i];
+    });
+    const result = render(...state);
+    svg.innerHTML = result.scene;
+    box.querySelector("output").textContent = result.readout;
+    box.querySelector(".saved").textContent = baseline
+      ? "对照组 · " + baseline
+      : "";
+    box.dataset.values = JSON.stringify(result.values);
+  }
+  const play = box.querySelector(".play");
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    play.textContent = "播放";
+  }
+  function move(d) {
+    const [, min, max, step] = controls[frame];
+    state[frame] = +Math.min(
+      max,
+      Math.max(min, state[frame] + d * step),
+    ).toFixed(8);
+    draw();
+    if (state[frame] >= max) stop();
+  }
+  play.onclick = () => {
+    if (timer) {
+      stop();
+      return;
+    }
+    if (state[frame] >= controls[frame][2]) state[frame] = controls[frame][1];
+    timer = setInterval(
+      () => move(1),
+      180 / Number(box.querySelector("select").value),
+    );
+    play.textContent = "暂停";
+  };
+  box.querySelector(".back").onclick = () => {
+    stop();
+    move(-1);
+  };
+  box.querySelector(".step").onclick = () => {
+    stop();
+    move(1);
+  };
+  box.querySelector(".save").onclick = () => {
+    baseline =
+      inputs.map((o) => o.text.textContent).join("，") +
+      " → " +
+      box.querySelector("output").textContent;
+    draw();
+  };
+  box.querySelector(".reset").onclick = () => {
+    stop();
+    controls.forEach((c, i) => (state[i] = c[4]));
+    baseline = null;
+    draw();
+  };
+  document.addEventListener("coursechange", stop);
+  document.addEventListener("visibilitychange", stop);
+  draw();
+}
+function plot(fn, xmax, ymin, ymax, label, marker, second) {
+  const X = (x) => 54 + (420 * x) / xmax,
+    Y = (y) => 226 - (194 * (y - ymin)) / (ymax - ymin);
+  function curve(f, color) {
+    const pts = Array.from({ length: 401 }, (_, i) =>
+      [X((xmax * i) / 400), Y(f((xmax * i) / 400))].join(","),
+    );
+    return (
+      '<polyline fill="none" stroke="' +
+      color +
+      '" stroke-width="3" points="' +
+      pts.join(" ") +
+      '"/>'
+    );
+  }
+  return (
+    '<g font-size="16" fill="#344357"><path d="M54 25V226H474 M54 ' +
+    Y(0) +
+    'H474" stroke="#758092" fill="none"/>' +
+    '<text x="8" y="40">' +
+    ymax +
+    '</text><text x="6" y="229">' +
+    ymin +
+    '</text><text x="50" y="250">0</text><text x="440" y="250">' +
+    xmax +
+    '</text><text x="64" y="19">' +
+    label +
+    "</text></g>" +
+    (second ? curve(second, "#b3420b") : "") +
+    curve(fn, "#1551bd") +
+    (marker == null
+      ? ""
+      : '<circle r="6" fill="#b3420b" cx="' +
+        X(marker) +
+        '" cy="' +
+        Y(fn(marker)) +
+        '"/>')
+  );
+}
+
+;(()=>{
+lab({target:'#rc-lab [data-lab]',
+  controls: [
+    ["时间 t / ms", 0, 10, 0.1, 1],
+    ["电阻 R / kΩ", 1, 5, 1, 1],
+    ["电容 C / μF", 1, 4, 1, 1],
+  ],
+  render(t, r, c) {
+    const tau = r * c,
+      u = (x) => 5 * (1 - Math.exp(-x / tau)),
+      i = (5 - u(t)) / r;
+    return {
+      scene: plot(u, 10, 0, 5, "电压 / V　·　时间 / ms", t),
+      readout:
+        "τ = " +
+        tau +
+        " ms，电压 " +
+        u(t).toFixed(3) +
+        " V，电流 " +
+        i.toFixed(3) +
+        " mA",
+      values: [tau, u(t), i],
+    };
+  },
+});
+
+lab({target:'#bjt-lab [data-lab]',
+  controls: [
+    ["输入相位 / °", 0, 360, 5, 90],
+    ["基极交流峰值 / mV", 1, 5, 0.5, 2],
+    ["负载 / kΩ", 1, 10, 0.5, 2],
+  ],
+  render(angle, a, rl) {
+    const gain = (-40 * 2 * rl) / (2 + rl),
+      u = (x) => a * gain * Math.sin((x * Math.PI) / 180);
+    return {
+      scene: plot(u, 360, -350, 350, "输出 / mV　·　相位 / °", angle),
+      readout:
+        "增益 " + gain.toFixed(2) + "，瞬时输出 " + u(angle).toFixed(1) + " mV",
+      values: [gain, u(angle)],
+    };
+  },
+});
+
+lab({target:'#eigen-lab [data-lab]',
+  controls: [
+    ["方向 θ / °", 0, 360, 5, 45],
+    ["横向系数 a", -2, 2, 0.5, 2],
+  ],
+  render(angle, a) {
+    const x = Math.cos((angle * Math.PI) / 180),
+      y = Math.sin((angle * Math.PI) / 180),
+      d = (1 - a) * x * y;
+    function arrow(x, y, c) {
+      const n = Math.hypot(x, y);
+      if (n < 1e-8) return '<circle r="5" fill="' + c + '"/>';
+      return (
+        '<g transform="rotate(' +
+        (-Math.atan2(y, x) * 180) / Math.PI +
+        ')"><path d="M0 0H' +
+        n * 55 +
+        '" stroke="' +
+        c +
+        '" stroke-width="4"/><path d="M' +
+        n * 55 +
+        ' 0l-10 -6v12z" fill="' +
+        c +
+        '"/></g>'
+      );
+    }
+    return {
+      scene:
+        '<g transform="translate(250 130)"><path d="M-140 0H140M0 -120V120" stroke="#8894a4"/>' +
+        arrow(a * x, y, "#b3420b") +
+        arrow(x, y, "#1551bd") +
+        "</g>",
+      readout:
+        "Ax = (" +
+        (a * x).toFixed(2) +
+        ", " +
+        y.toFixed(2) +
+        ")，行列式 " +
+        d.toFixed(3) +
+        (Math.abs(d) < 1e-8 ? "，特征方向" : "，方向改变"),
+      values: [a * x, y, d],
+    };
+  },
+});
+
+lab({target:'#fourier-lab [data-lab]',
+  controls: [
+    ["试探频率 f / Hz", 0, 8, 0.1, 3],
+    ["信号频率 k / Hz", 1, 7, 1, 3],
+  ],
+  render(f, k) {
+    const wave = (n, t) => Math.sin(2 * Math.PI * n * t),
+      sinc = (x) =>
+        Math.abs(x) < 1e-9 ? 1 : Math.sin(2 * Math.PI * x) / (2 * Math.PI * x);
+    const b = sinc(k - f) - sinc(k + f);
+    return {
+      scene: plot(
+        (t) => wave(k, t),
+        1,
+        -1,
+        1,
+        "振幅　·　时间 / s",
+        null,
+        (t) => wave(f, t),
+      ),
+      readout: "一秒窗内的正弦投影系数 " + b.toFixed(4),
+      values: [b],
+    };
+  },
+});
+
+lab({target:'#fiber-lab [data-lab]',
+  controls: [
+    ["纤芯半径 a / μm", 1, 8, 0.1, 4],
+    ["数值孔径 NA", 0.08, 0.16, 0.01, 0.12],
+    ["真空波长 / μm", 1, 1.6, 0.01, 1.55],
+  ],
+  render(a, na, l) {
+    const v = (x) => (2 * Math.PI * x * na) / l;
+    return {
+      scene: plot(v, 8, 0, 9, "V 数　·　半径 / μm", a, () => 2.405),
+      readout:
+        "V = " +
+        v(a).toFixed(4) +
+        (Math.abs(v(a) - 2.405) < 0.001
+          ? "，接近截止边界"
+          : v(a) < 2.405
+            ? "，仅基模组"
+            : "，可支持高阶模"),
+      values: [v(a)],
+    };
+  },
+});
+
+lab({target:'#tdlas-lab [data-lab]',
+  controls: [
+    ["中心失谐 / 半高半宽", -4, 4, 0.1, 0],
+    ["调制深度 / 半高半宽", 0, 3, 0.1, 1],
+    ["峰值吸光度", 0, 0.2, 0.01, 0.05],
+  ],
+  render(d, m, a) {
+    const I = (t) => Math.exp(-a / (1 + (d + m * Math.cos(t)) ** 2));
+    let x = 0;
+    for (let j = 0; j < 512; j++) {
+      const t = (2 * Math.PI * j) / 512;
+      x += (I(t) * Math.cos(2 * t)) / 256;
+    }
+    return {
+      scene: plot(
+        (t) => I((t * Math.PI) / 180),
+        360,
+        0.8,
+        1,
+        "归一化透射光强　·　调制相位 / °",
+      ),
+      readout: "同相二次谐波系数 " + x.toFixed(6),
+      values: [x],
+    };
+  },
+});
+
+})();</script></body></html>

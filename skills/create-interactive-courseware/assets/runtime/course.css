@@ -1,0 +1,275 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #111;
+  --blue: #1551bd;
+  --warm: #b3420b;
+  --rule: #d9dee7;
+}
+body,
+html {
+  margin: 0;
+  background: white;
+  color: var(--ink);
+  font:
+    17px/1.72 system-ui,
+    "Noto Sans CJK SC",
+    sans-serif;
+  overflow: hidden;
+}
+body {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 58px minmax(0, 1fr) 54px;
+}
+header,
+footer,
+nav,
+button,
+input {
+  font: inherit;
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 4vw;
+  z-index: 4;
+  background: white;
+  font-size: 15px;
+}
+header {
+  border-bottom: 1px solid var(--rule);
+}
+footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums;
+}
+header strong {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+button,
+nav a {
+  cursor: pointer;
+  background: white;
+  color: var(--blue);
+  border: none;
+  min-height: 42px;
+  padding: 6px 12px;
+  font-weight: 600;
+}
+button:hover,
+nav a:hover,
+nav a[aria-current] {
+  background: #edf4ff;
+}
+button:disabled {
+  color: #777;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--warm);
+  outline-offset: 1px;
+}
+#next:enabled,
+.primary {
+  background: var(--blue);
+  color: white;
+}
+footer button {
+  font-size: 22px;
+  line-height: 1;
+}
+#toc {
+  position: fixed;
+  inset: 58px auto 54px 0;
+  background: white;
+  z-index: 5;
+  overflow: auto;
+  width: min(430px, 100%);
+  padding: 16px;
+  border-right: 1px solid var(--rule);
+  box-shadow: 10px 12px 30px #12234010;
+}
+nav a {
+  display: block;
+  text-decoration: none;
+}
+body main.reveal {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+  font-size: inherit;
+  line-height: inherit;
+  scrollbar-gutter: stable;
+}
+body main.reveal .slides,
+body main.reveal .slides > section {
+  position: static !important;
+  transform: none !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  text-align: left;
+  overflow: visible !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  display: block !important;
+  min-height: 100%;
+  padding: 0;
+  transition: none !important;
+}
+body:not(.reading) main.reveal .slides > section:not(.active) {
+  display: none !important;
+}
+article {
+  max-width: 1140px;
+  margin: auto;
+  padding: clamp(20px, 5vh, 68px) 5%;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: clamp(27px, 3.5vw, 48px);
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  margin: 0 0 1em;
+}
+h2 {
+  font-size: 1.2em;
+  margin: 0.5em 0;
+}
+p {
+  margin: 0.65em 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.24fr);
+  gap: 5%;
+  align-items: center;
+}
+.eq {
+  font:
+    1.26em/1.7 Georgia,
+    serif;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+small,
+.note {
+  color: #505a69;
+  font-size: 0.9em;
+}
+a,
+summary,
+output {
+  color: var(--blue);
+}
+summary {
+  cursor: pointer;
+  padding: 0.55em 0;
+  font-weight: 600;
+}
+details {
+  border-top: 1px solid var(--rule);
+}
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+label {
+  display: block;
+  margin: 0.55em 0;
+}
+input {
+  max-width: 100%;
+  accent-color: var(--blue);
+}
+input[type="range"] {
+  width: 100%;
+  display: block;
+  min-height: 30px;
+}
+input[type="number"] {
+  width: 8em;
+  border: 1px solid #798494;
+  padding: 4px;
+}
+output {
+  display: block;
+  font-weight: 600;
+  margin: 0.6em 0;
+}
+[role="status"] {
+  color: #743304;
+}
+.reading section {
+  border-bottom: 1px solid var(--rule);
+}
+@media (max-width: 760px) {
+  .grid {
+    display: block;
+  }
+  body {
+    font-size: 16px;
+  }
+  header,
+  footer {
+    gap: 3px;
+    padding: 0 2vw;
+  }
+  article {
+    padding: 26px 5%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media print {
+  html,
+  body,
+  body main.reveal {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  header,
+  footer,
+  button,
+  nav {
+    display: none !important;
+  }
+  body:not(.reading) main.reveal .slides > section:not(.active) {
+    display: block !important;
+  }
+  section {
+    break-before: page;
+  }
+}
+main.reveal .backgrounds,
+main.reveal .pause-overlay {
+  display: none !important;
+}
+main.reveal .slides {
+  perspective: none !important;
+}
+main.reveal .slides > section {
+  display: block;
+}
+body.reading main.reveal .slides > section {
+  content-visibility: visible !important;
+}
+body main.reveal .slides > section article {
+  font-size: inherit;
+}
