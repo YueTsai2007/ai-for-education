@@ -1,0 +1,9 @@
+{"version":1,"states":[
+ {"name":"initial","page":"entry","steps":[{"op":"hidden","selector":"#solution"},{"op":"visible","selector":"#probe"}]},
+ {"name":"expanded","page":"entry","steps":[{"op":"click","selector":"#proof > summary"},{"op":"contains","selector":"#solution","value":"equal currents"}]},
+ {"name":"wrong-answer","page":"entry","steps":[{"op":"fill","selector":"#input","value":"0"},{"op":"click","selector":"#check"},{"op":"contains","selector":"#feedback","value":"Try again"}]},
+ {"name":"extreme","page":"entry","steps":[{"op":"range","selector":"#r","value":"max"},{"op":"contains","selector":"#reading","value":"1 A"}]},
+ {"name":"re-entry","page":"entry","steps":[{"op":"click","selector":"#proof > summary"},{"op":"click","selector":"#to-other"},{"op":"visible","selector":"#another"},{"op":"click","selector":"#return"},{"op":"visible","selector":"#solution"}]},
+ {"name":"reduced-motion","page":"entry","motion":"reduce","steps":[{"op":"hidden","selector":"#motion"},{"op":"visible","selector":"#r"}]},
+ {"name":"print","page":"entry","media":"print","steps":[{"op":"visible","selector":"#solution"},{"op":"visible","selector":"#another"}]}
+]}

@@ -3,6 +3,7 @@
 import argparse, json, shutil
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from audit_states import ANCHOR_CHECK
 
 
 def audit(browser, path, width, height, shots=None):
@@ -26,11 +27,11 @@ def audit(browser, path, width, height, shots=None):
         errors.extend(page.evaluate("""()=>{
           let ids=Array.from(document.querySelectorAll('[id]'),e=>e.id),bad=[];
           if(new Set(ids).size!==ids.length)bad.push('duplicate ID');
-          for(let a of document.querySelectorAll('a[href^="#"]'))if(!document.getElementById(a.hash.slice(1)))bad.push('broken '+a.hash);
           for(let e of document.querySelectorAll('img'))if(!e.naturalWidth)bad.push('image missing');
           if(document.querySelector('.katex-error,merror,mjx-merror'))bad.push('math error');
           return bad
         }"""))
+        errors.extend(page.evaluate(ANCHOR_CHECK))
         n = page.locator(".slides>section").count()
         assert n > 0, "missing pages"
         for i in range(n):
@@ -159,10 +160,38 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("files", nargs="+", type=Path)
     cli.add_argument("--shots", type=Path)
+    cli.add_argument("--state-plan", type=Path, help="run declared independent states instead of the legacy sweep")
+    cli.add_argument("--evidence", type=Path, help="named-state reports, screen PNGs and print PDFs")
+    cli.add_argument("--baseline", type=Path, help="compare to a known-good same-environment evidence directory")
+    cli.add_argument("--max-pixel-diff", type=float, default=0.0, help="allowed changed-pixel fraction, 0–1")
+    cli.add_argument("--viewport", action="append", metavar="WIDTHxHEIGHT", help="repeat for named states")
     args = cli.parse_args()
+    if args.state_plan and (len(args.files)!=1 or not (args.evidence or args.shots)):
+        cli.error("--state-plan needs one course and --evidence DIR")
+    if not args.state_plan and (args.evidence or args.baseline or args.viewport):
+        cli.error("--evidence, --baseline and --viewport require --state-plan")
+    if args.state_plan:
+        from audit_states import run, read_plan, viewports, record_unavailable
+        read_plan(args.state_plan)
+        views=viewports(args.viewport)
+        destination=args.evidence or args.shots
+        if args.baseline and destination.resolve()==args.baseline.resolve():
+            cli.error("--evidence must not overwrite its --baseline")
     failed = False
     with sync_playwright() as p:
-        b = launch(p)
+        try:
+            b = launch(p)
+        except Exception as exc:
+            if not args.state_plan:
+                raise
+            record_unavailable(args.files[0], args.state_plan, destination, exc)
+            raise SystemExit("Browser unavailable; no screenshots captured. See "+str(destination/"report.json"))
+        if args.state_plan:
+            try:
+                result=run(b,args.files[0],args.state_plan,args.evidence or args.shots,views,args.baseline,args.max_pixel_diff)
+            finally:
+                b.close()
+            raise SystemExit(result)
         for f in args.files:
             for w, h in [(1366, 768), (390, 844), (320, 640), (844, 390)]:
                 problems = audit(b, f, w, h, args.shots)

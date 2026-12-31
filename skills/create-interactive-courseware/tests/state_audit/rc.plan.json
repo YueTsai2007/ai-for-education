@@ -1,0 +1,9 @@
+{"version":1,"states":[
+ {"name":"initial","page":"rc-proof","steps":[{"op":"visible","selector":"#rc-proof details:first-of-type summary"},{"op":"hidden","selector":"#rc-proof details:first-of-type .eq"}]},
+ {"name":"expanded","page":"rc-proof","steps":[{"op":"click","selector":"#rc-proof details:first-of-type summary"},{"op":"visible","selector":"#rc-proof details:first-of-type .eq math"}]},
+ {"name":"wrong-answer","page":"rc-test","steps":[{"op":"fill","selector":"#rc-test form input","value":"1"},{"op":"click","selector":"#rc-test form button"},{"op":"contains","selector":"#rc-test form [role=status]","value":"偏小"}]},
+ {"name":"extreme","page":"rc-lab","steps":[{"op":"range","selector":"#rc-lab input[aria-label='电阻 R / kΩ']","value":"max"},{"op":"contains","selector":"#rc-lab .chart output","value":"τ = 5 ms"}]},
+ {"name":"re-entry","page":"rc-proof","steps":[{"op":"click","selector":"#rc-proof details:first-of-type summary"},{"op":"route","value":"rc-lab"},{"op":"visible","selector":"#rc-lab .chart output"},{"op":"route","value":"rc-proof"},{"op":"visible","selector":"#rc-proof details:first-of-type .eq"}]},
+ {"name":"reduced-motion","page":"rc-lab","motion":"reduce","steps":[{"op":"click","selector":"#rc-lab .step"},{"op":"contains","selector":"#rc-lab .chart output","value":"3.336 V"}]},
+ {"name":"print","page":"rc-proof","media":"print","steps":[{"op":"visible","selector":"#rc-start h1"},{"op":"visible","selector":"#rc-proof details:first-of-type .eq"},{"op":"visible","selector":"#rc-test form"}]}
+]}

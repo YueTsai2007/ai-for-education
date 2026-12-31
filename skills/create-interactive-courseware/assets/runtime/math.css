@@ -1,0 +1,11 @@
+/* Only affects optional formula markup; keep the surrounding page unconstrained. */
+[data-tex] {min-width:0}
+div[data-tex] {max-width:100%; overflow-x:auto;}
+div[data-tex][data-equation-number] {display:flex; align-items:center; gap:.9em;}
+div[data-equation-number] > .katex-display {flex:1 0 auto}
+.course-eq-number {flex:none; font-variant-numeric:tabular-nums}
+[data-math-links] button[aria-pressed="true"] {box-shadow:inset 0 -2px currentColor}
+[data-course-hit] {cursor:pointer; text-decoration:underline dotted; text-underline-offset:.12em}
+[data-course-hit].course-math-active {color:var(--blue,#144c86); text-decoration:underline solid}
+[data-math-object].course-math-active {outline:2px solid var(--blue,#144c86); outline-offset:2px}
+@media print {div[data-tex] {overflow:visible}}

@@ -1,0 +1,87 @@
+name: Courseware regression
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [v2.5-education-capabilities]
+    paths:
+      - "skills/create-interactive-courseware/**"
+      - ".github/workflows/courseware-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: skills/create-interactive-courseware
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install test dependencies in runner temp
+        id: deps
+        run: |
+          python -m venv "$RUNNER_TEMP/course-venv"
+          PATH="$RUNNER_TEMP/course-venv/bin:$PATH"
+          python -m pip install --disable-pip-version-check "playwright==1.55.0" "Pillow==11.3.0"
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/course-browsers"
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/course-node" --ignore-scripts --no-audit --no-fund \
+            katex@0.16.22 reveal.js@5.2.1 jsdom@26.1.0
+          # Legacy scripts discover Chromium by PATH. Point all tests to the same pinned Playwright binary.
+          BINARY=$(python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()")
+          test -x "$BINARY"
+          mkdir -p "$RUNNER_TEMP/course-bin"
+          ln -s "$BINARY" "$RUNNER_TEMP/course-bin/chromium"
+          printf '%s\n' "$RUNNER_TEMP/course-venv/bin" "$RUNNER_TEMP/course-bin" >> "$GITHUB_PATH"
+          printf '%s\n' "NODE_PATH=$RUNNER_TEMP/course-node/node_modules" "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH" >> "$GITHUB_ENV"
+      - name: Build trusted local fixtures and optional math integration
+        run: |
+          python examples/course.py "$RUNNER_TEMP/course-build"
+          python tests/math_navigation.py --katex "$NODE_PATH/katex" --reveal "$NODE_PATH/reveal.js" --dom
+      - name: Real browser math links and presentation navigation
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python tests/math_navigation.py --katex "$NODE_PATH/katex" --browser
+          python tests/math_navigation.py --katex "$NODE_PATH/katex" --reveal "$NODE_PATH/reveal.js" --browser
+      - name: Named-state evidence for an actual generated course
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python scripts/audit.py "$RUNNER_TEMP/course-build/rc.html" \
+            --state-plan tests/state_audit/rc.plan.json --evidence "$RUNNER_TEMP/course-evidence"
+      - name: Verify known failing fixtures, teaching interactions, scene and compositions
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python tests/visual_audit.py --browser
+          python tests/compositions.py --browser
+          python tests/inquiry.py --chromium "$(command -v chromium)"
+          python tests/scene_runtime.py --chromium "$(command -v chromium)"
+      - name: Legacy browser regression
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python scripts/audit.py "$RUNNER_TEMP/course-build/all.html"
+          python tests/check_models.py "$RUNNER_TEMP/course-build/all.html"
+          python tests/layout.py "$RUNNER_TEMP/course-build/all.html"
+          python tests/teaching_interactions.py "$RUNNER_TEMP/course-build/all.html"
+          python tests/rc_studio.py
+          python tests/stress.py
+      - name: Retain generated reports, PNGs, and print PDFs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: courseware-state-evidence
+          path: ${{ runner.temp }}/course-evidence/
+          if-no-files-found: warn
+          retention-days: 7

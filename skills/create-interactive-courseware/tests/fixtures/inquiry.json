@@ -1,0 +1,20 @@
+{
+  "title": "学习交互回归夹具",
+  "pages": [
+    {
+      "id": "contact",
+      "title": "同一块砖，换一面放",
+      "body": "<div data-inquiry>\n<p>砖对水平桌面的压力不变。把接触面积从 20 cm² 换为 10 cm²，压强会怎样？</p>\n<div role=\"group\" aria-label=\"我的预测\"><button type=\"button\" data-choice>变小</button><button type=\"button\" data-choice>不变</button><button type=\"button\" data-choice>变大</button></div>\n<button type=\"button\" data-observe disabled>观察模型</button>\n<div data-evidence hidden><h2>同一块砖的模型读数（非实测）</h2><p>压力均为 10 N。面积 20 cm² 时，模型压强为 5 kPa；面积 10 cm² 时为 10 kPa。</p></div>\n<button type=\"button\" data-revise hidden>记录对照后的判断</button>\n<button type=\"button\" data-reveal>直接查看解法</button>\n<div class=\"grid\" data-solution hidden><p>每一平方厘米分担的压力从 0.5 N 变为 1 N。压力不变时，压强 p = F / S 与接触面积成反比，所以压强加倍。</p></div><p role=\"status\">先选一个预测，或直接核对解法。</p></div>"
+    },
+    {
+      "id": "transfer",
+      "title": "换条件：这次固定的是压强",
+      "body": "<form data-transfer=\"12\" data-tolerance=\"0.01\">\n<p>另一块均匀受压的平垫要保持 3 kPa 压强，面积是 40 cm²。它需要承受多大的垂直压力？</p>\n<label>压力（N）<input type=\"number\" step=\"any\" required></label><button type=\"submit\">核对数值</button>\n<button type=\"button\" data-next-hint>给我一级提示</button>\n<p data-hint-step hidden>先找什么没有变。上一题固定压力，这里固定的是压强。</p>\n<p data-hint-step hidden>把压强写成 N/m²，把面积写成 m²，两者相乘。</p>\n<button type=\"button\" data-reveal>查看完整解法</button><p data-solution hidden>3 kPa = 3000 N/m²，40 cm² = 0.004 m²。F = pS = 12 N。</p>\n<p role=\"status\">可以先独立算，也可以直接核对。</p></form>"
+    },
+    {
+      "id": "old",
+      "title": "旧接口兼容性探针",
+      "body": "<div><button data-feedback=\"旧版即时反馈。\" data-correct=\"true\">核验旧行为</button><p role=\"status\"></p></div>\n<form data-answer=\"2\" data-hint=\"核对读数\" data-hint2=\"再检查单位\"><label>旧数值题<input type=\"number\" step=\"any\" required></label><button>提交</button><p role=\"status\"></p></form>"
+    }
+  ]
+}

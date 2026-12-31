@@ -251,3 +251,87 @@ article:has(.panorama) h1 {
     padding-block: clamp(24px, calc(20vh - 108px), 150px) var(--space-4);
   }
 }
+
+/* BEGIN CW-COMPOSE */
+/* v2.5 opt-in compositions. Nothing below selects a page outside .cw-compose.
+   The grid follows source order; named recipes are examples, not a contract for
+   lesson content. .cw-flow on its own also accepts a custom --cw-cols rule. */
+.cw-compose {
+  --cw-gap: clamp(1rem, 2.4vw, 2.35rem);
+  --cw-leading: 1.72;
+  --cw-measure: 36em;
+  --cw-cols: minmax(0, 1fr);
+  container: cw-layout / inline-size;
+  color: var(--ink, #111827);
+  background: var(--bg, #fff);
+  line-height: var(--cw-leading);
+}
+.cw-compose .cw-flow {
+  display: grid;
+  grid-template-columns: var(--cw-cols);
+  gap: var(--cw-gap);
+  align-items: start;
+}
+.cw-compose .cw-flow > * { min-inline-size: 0; margin-block: 0; }
+.cw-compose .cw-span { grid-column: 1 / -1; }
+.cw-compose .cw-stack > * { margin-block: 0; }
+.cw-compose .cw-stack > * + * { margin-block-start: .65em; }
+.cw-compose .cw-copy { max-inline-size: var(--cw-measure); overflow-wrap: break-word; }
+.cw-compose .cw-caption { font-size: var(--caption-size, .9rem); color: var(--muted, #525866); }
+.cw-compose .cw-prompt { font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.7rem); line-height: 1.24; }
+.cw-compose .cw-lead { font-size: clamp(1.12rem, 1rem + .5vw, 1.45rem); line-height: 1.55; }
+.cw-compose .cw-figure { margin: 0; min-inline-size: 0; }
+.cw-compose .cw-figure :is(img, svg, video, canvas) { display: block; max-inline-size: 100%; block-size: auto; }
+.cw-compose .cw-figure figcaption { margin-block-start: .5em; }
+.cw-compose .cw-readout { font-variant-numeric: tabular-nums; }
+.cw-compose .cw-note { border-inline-start: .18em solid var(--rule, #dde3ea); padding-inline-start: .75em; }
+.cw-compose .cw-controls { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5em 1em; }
+.cw-compose .cw-controls > * { max-inline-size: 100%; }
+.cw-compose .cw-controls :is(button, select) { min-block-size: 2.75rem; }
+.cw-compose .cw-steps { padding-inline-start: 1.7em; }
+.cw-compose .cw-steps li + li { margin-block-start: .75em; }
+.cw-compose .cw-steps li::marker { color: var(--blue, #175cd3); font-variant-numeric: tabular-nums; }
+.cw-compose .cw-evidence { color: var(--blue, #175cd3); }
+.cw-compose .cw-change { color: var(--warm, #c2410c); }
+.cw-compose :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+/* L01–L16 are shorthand for selected relationships; utilities can be combined
+   independently. A double column only applies to the explicit .cw-flow. */
+.cw-compose[data-layout="L01"] { --cw-cols: minmax(0, 4fr) minmax(0, 3fr); }
+.cw-compose[data-layout="L02"] .cw-focus { max-inline-size: 27em; margin-inline: auto; }
+.cw-compose[data-layout="L03"] .cw-figure { inline-size: 100%; }
+.cw-compose[data-layout="L03"] .cw-figure svg[viewBox] { inline-size: 100%; }
+.cw-compose[data-layout="L04"] { --cw-cols: minmax(0, 4fr) minmax(0, 7fr); }
+.cw-compose[data-layout="L05"] { --cw-cols: minmax(0, 7fr) minmax(0, 5fr); }
+.cw-compose[data-layout="L06"] .cw-model { inline-size: min(100%, 48rem); margin-inline: auto; }
+.cw-compose[data-layout="L06"] .cw-annotations { --cw-cols: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.cw-compose[data-layout="L07"] .cw-explainer { max-inline-size: var(--cw-measure); margin-inline: auto; }
+.cw-compose[data-layout="L08"] .cw-board { border-inline-start: 2px solid var(--rule, #dde3ea); padding-inline-start: 1em; }
+.cw-compose[data-layout="L09"] .cw-stage { display: grid; justify-items: start; }
+.cw-compose[data-layout="L09"] .cw-stage > * { min-inline-size: 0; max-inline-size: 100%; }
+.cw-compose[data-layout="L10"], .cw-compose[data-layout="L11"] { --cw-cols: repeat(2, minmax(0, 1fr)); }
+.cw-compose[data-layout="L12"] { --cw-cols: minmax(0, 7fr) minmax(0, 4fr); }
+.cw-compose[data-layout="L13"] .cw-prose { max-inline-size: var(--cw-measure); margin-inline: auto; }
+.cw-compose[data-layout="L14"] { --cw-cols: minmax(0, 4fr) minmax(0, 7fr); }
+.cw-compose[data-layout="L15"] .cw-response { max-inline-size: var(--cw-measure); }
+.cw-compose[data-layout="L15"] .cw-response :is(input, textarea, select) { box-sizing: border-box; max-inline-size: 100%; font: inherit; }
+.cw-compose[data-layout="L16"] .cw-map { --cw-cols: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+/* Narrow components inside wide parent windows behave like narrow pages. */
+@container cw-layout (max-width: 42rem) {
+  .cw-compose .cw-flow { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
+  .cw-compose .cw-span { grid-column: auto; }
+}
+@media (max-width: 680px) {
+  .cw-compose .cw-flow { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
+  .cw-compose .cw-span { grid-column: auto; }
+}
+@media print {
+  .cw-compose .cw-flow { display: block; }
+  .cw-compose .cw-flow > * + * { margin-block-start: .8em; }
+  .cw-compose .cw-figure { break-inside: avoid; }
+}
+
+/* END CW-COMPOSE */
+
+/* Explicitly hidden study evidence/answers must stay hidden even on a grid. */
+[data-inquiry] [hidden],
+form[data-transfer] [hidden] { display: none !important; }

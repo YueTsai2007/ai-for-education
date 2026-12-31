@@ -1,0 +1,15 @@
+{
+  "title": "可选公式功能自检",
+  "pages": [
+    {
+      "id": "start",
+      "title": "看图猜方向",
+      "body": "<p>只改变半径，圆上哪段长度一起变？</p><p><a id=\"to-eq\" href=\"#eq-area\">核对式 (1)</a> / <a href=\"#radius\">看图中半径</a> / <a href=\"#circle\">下一页</a></p><p><math><mi>r</mi><mo>&gt;</mo><mn>0</mn></math></p><details id=\"answer\"><summary>验证后才看解析</summary><p>SECRET-ANSWER</p></details>"
+    },
+    {
+      "id": "circle",
+      "title": "由半径找到面积",
+      "body": "<div data-math-links><details><summary>展开推导</summary><p>同一个圆中，半径变成两倍，面积变成四倍。</p><div id=\"eq-area\" data-tex=\"A=\\pi \\courseTerm{radius}{r}^{2}\" data-equation-number=\"1\"></div><button data-math-term=\"radius\" aria-controls=\"radius\" data-description=\"蓝线从圆心连到圆周。\">图中的半径 r</button><p role=\"status\" data-math-status></p></details><svg viewBox=\"0 0 120 100\" role=\"img\" aria-label=\"半径线段\"><defs><circle id=\"circle-shape\" cx=\"60\" cy=\"50\" r=\"36\"/></defs><use href=\"#circle-shape\" fill=\"none\" stroke=\"gray\"/><g id=\"radius\"></g></svg></div><p><a href=\"#start\">回到问题</a></p>"
+    }
+  ]
+}

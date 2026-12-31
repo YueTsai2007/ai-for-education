@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QA control fixture (not courseware)</title>
+<style>*{box-sizing:border-box}body{margin:0;font:16px sans-serif}.slides>section{display:none;padding:8px}.slides>.active{display:block}p{margin:5px 0}label{display:block}.fixture-area{position:relative}.fixture-area button{width:100px;height:36px}#veil{display:none;position:absolute;left:0;top:0;background:#fff;width:100px;height:36px}@media print{.slides>section{display:block!important}}@media(prefers-reduced-motion:reduce){#motion{display:none}}</style>
+<div class="slides"><section id="entry"><h1>Probe</h1><details id="proof"><summary>Derivation</summary><p id="solution">Two branches have equal currents.</p></details>
+<form id="exercise"><label>Current <input id="input" type="number"></label><button id="check">Check</button><output id="feedback"></output></form>
+<label>Resistance <input id="r" type="range" min="2" max="10" value="5"></label><p id="reading">2 A</p><p id="motion">Animated version</p>
+<div class="fixture-area"><button id="probe" data-qa-hit>Verify</button><span id="veil"></span></div><div id="labels"></div><p id="math"></p><div id="mixed">Unrevealed result <span hidden>Hidden answer 42</span></div><span id="节点">Anchor</span><a href="#%E8%8A%82%E7%82%B9">Encoded HTML anchor</a><svg width="36" height="12" viewBox="0 0 36 12" xmlns:xlink="http://www.w3.org/1999/xlink"><a href="#%E8%8A%82%E7%82%B9"><rect width="10" height="10"/></a><a xlink:href="#%E8%8A%82%E7%82%B9"><rect x="12" width="10" height="10"/></a></svg><a href="#another" id="to-other">Next</a></section>
+<section id="another"><h1>Second page</h1><a href="#entry" id="return">Return</a></section></div>
+<script>
+const q=s=>document.querySelector(s),show=()=>document.querySelectorAll('section').forEach(s=>s.classList.toggle('active','#'+s.id===(location.hash||'#entry')));show();addEventListener('hashchange',show);
+q('#exercise').onsubmit=e=>{e.preventDefault();q('#feedback').textContent=q('#input').value==='2'?'Correct':'Try again'};
+q('#r').oninput=()=>q('#reading').textContent=(10/+q('#r').value)+' A';
+addEventListener('beforeprint',()=>q('#proof').open=true);
+</script></html>

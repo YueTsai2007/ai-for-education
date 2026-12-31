@@ -3,6 +3,8 @@
 import argparse, html, json, re
 from pathlib import Path
 
+from math_build import prepare
+
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "assets/runtime"
 
@@ -15,7 +17,7 @@ def inline(text, tag):
     return re.sub("</" + tag, lambda m: "<\\/" + m[0][2:], text, flags=re.I)
 
 
-def build(source, output, reveal=None):
+def build(source, output, reveal=None, katex=None):
     data = json.loads(read(source))
     pages = data["pages"]
     if not pages or not data["title"].strip():
@@ -28,9 +30,7 @@ def build(source, output, reveal=None):
     for p in pages:
         if not p["title"] or not p["body"]:
             raise ValueError(p["id"])
-        for target in re.findall(r'href=["\']#([\w-]+)', p["body"]):
-            if target not in ids:
-                raise ValueError("broken target " + target)
+    math_css = prepare(pages, katex)
     title = html.escape(data["title"])
     nav_parts = []
     last_chapter = None
@@ -58,18 +58,18 @@ def build(source, output, reveal=None):
         license_text = read(reveal / "LICENSE").replace("*/", "* /")
         engine = "/*" + license_text + "*/\n" + read(reveal / "dist/reveal.js")
         css = read(reveal / "dist/reveal.css")
-    js = "\n".join(read(LIB / file) for file in ("motion.js", "course.js", "lab.js"))
+    js = "\n".join(read(LIB / file) for file in ("motion.js", "course.js", "lab.js", "math-links.js"))
     model = source.with_suffix(".js")
     if model.exists():
         js += "\n;(()=>{\n" + read(model) + "\n})();"
     page = f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; media-src data: blob:">
-<title>{title}</title><style>{inline(css+read(LIB/'course.css')+read(LIB/'design.css'),'style')}</style>
+<title>{title}</title><style>{inline(css+read(LIB/'course.css')+read(LIB/'design.css')+math_css+read(LIB/'math.css'),'style')}</style>
 <body><header><button id="menu" aria-expanded="false" aria-controls="toc">目录</button><strong>{title}</strong><button id="mode">连续阅读</button></header>
 <nav id="toc" hidden>{nav}</nav>
 <main><div class="reveal"><div class="slides">{body}</div></div></main>
-<footer><span id="tip">单击正文推进 · ← 回退</span><span id="count" aria-live="polite"></span><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></footer>
+<footer><span id="tip">单击正文推进 · ← 回退</span><span id="count"></span><span id="course-page-announcement" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"></span><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></footer>
 <script>{inline(engine,'script')}</script><script>{inline(js,'script')}</script></body></html>"""
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(page, encoding="utf-8")
@@ -80,5 +80,6 @@ if __name__ == "__main__":
     cli.add_argument("source", type=Path)
     cli.add_argument("output", type=Path)
     cli.add_argument("--reveal", type=Path, help="local reveal.js distribution root")
+    cli.add_argument("--katex", type=Path, help="local KaTeX package root for optional build-time LaTeX")
     args = cli.parse_args()
-    build(args.source, args.output, args.reveal)
+    build(args.source, args.output, args.reveal, args.katex)

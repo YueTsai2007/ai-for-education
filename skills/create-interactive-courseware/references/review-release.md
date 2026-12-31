@@ -59,5 +59,36 @@
 - [ ] **语义色无冲突**：同一物理量跨图同色，不同概念（如电容正负极板 vs 电阻压降）不复用同一强调色。
 - [ ] **SVG 几何与标签**：无 `NaN`/退化尺寸、文字不越界、文字互不重叠，坐标轴有清晰刻度与轴名。
 - [ ] **导航与防误触**：目录分组与深链准确；文本/数字输入框失焦点击空白处、拖动与选字不误翻页。
-- [ ] **题目与支架**：预测题正确选项不固定单一位置，提供跨页留痕或对照，数值题按符号/方向/次数分层反馈。
+- [ ] **题目与支架**：预测题正确选项不固定单一位置，提供跨页留痕或对照，数值题按需反馈；若采用符号、方向或重试次数等分层提示，应有题意或计算依据，不把数值偏差臆断为某个特定错误。
 - [ ] **窄屏焦点与打印**：手机端交互控件不靠 CSS `order` 导致 Tab 倒序；打印时 `beforeprint` 自动展开全部 `<details>`，离线无外部请求失败。
+
+## 7. 把真实页面状态变成可复现的证据（P5）
+
+下列命令从本 Skill 目录执行。状态文件只是回归用例，既不是内容模板，也不要求作者模仿 RC 课程。普通课程仍可原样运行旧版全页巡检；命名状态补测关键路径，不替代全量检查。
+
+```sh
+python examples/course.py /tmp/course-build
+python scripts/audit.py /tmp/course-build/all.html
+python scripts/audit.py /tmp/course-build/rc.html --state-plan tests/state_audit/rc.plan.json --evidence /tmp/qa-first
+# 仅在同一台固定环境的 CI/开发机（含相同字体集、Chromium 和依赖）：
+python scripts/audit.py /tmp/course-build/rc.html --state-plan tests/state_audit/rc.plan.json --evidence /tmp/qa-next --baseline /tmp/qa-first --max-pixel-diff 0
+```
+
+**为本课选用例。** 每个状态从新的离线浏览器上下文和指定页 ID 开始，不继承前一用例的表单与存储。参考 `tests/state_audit/rc.plan.json` 自拟选择器和预期；不要把 RC 的题或版式当作所有学科的门槛。
+
+| 状态 | 必须能观察到的变化（例） |
+| --- | --- |
+| initial → expanded | 默认推导未展开，点击后具体公式和解释可见；不能用全展开截图冒充初始状态 |
+| wrong-answer | 错误输入引出针对条件或步骤的反馈，而不是仅检测“有一个输出框” |
+| extreme | 参数取有意义的端点，读数与独立算例一致；需要时另测另一端、零值和非法输入 |
+| re-entry | 真实离开目标页再回来；显式验证应当保留或重置的状态 |
+| reduced-motion | 模拟系统减少动态效果，检查核心信息仍可读/可逐步操作；另验自动播放策略 |
+| print | 实际启用 print 媒体和 beforeprint，验证各页与折叠内容；检查生成的 PDF 断页和隐藏区域 |
+
+每条状态至少含一个可观察断言：`visible`、`hidden`（目标必须存在）、`contains`（仅验证渲染可见的正文，不把隐藏答案的 DOM 文本当作证据）或 `value`。操作可选 `click`、`press`、`fill`、`range`（具体字符串值或 min/max）、`route`（同课页 ID）。选择器应唯一且稳定，优先选教学语义或测试钩子。锁定输入、手动动画帧/模型时间与随机种子；仅关闭 CSS 过渡并不能固定 Canvas 或 JS 持续播放。仅当对该交互确有意义时才设计对应状态。
+
+默认按 1366×768、390×844、320×720、844×390 记录，可重复 `--viewport 390x844` 指定尺寸。输出含每状态/视口的 PNG、print PDF、`report.json`（课件与计划 SHA-256、浏览器版本、平台/字体度量、活动页 ID 及错误）。全页检查和这些截图都不是视觉美感评分。可用 `COURSEWARE_QA_ENV` 记录固定容器/字体包版本。不同计划、工具版本、视口、环境或失败基线不能当作相同基线通过；像素阈值是变更筛查，不是美观容差。不因画面变了便更新基线：先审图解释，再接受合理改动。
+
+**明确几何意图。** 可为需点击且不得被覆盖的控件加 `data-qa-hit`，为同一画面里不得碰撞的文字加相同的 `data-qa-label="axis-x"`，为关键非公式节点加 `data-qa-readable`。检测器使用实际渲染矩形和中心点命中，不把所有图形相交都判为错误；公式异常、隐藏式横向裁切、断锚点和意外外部资源也进入清单。中心点命中和矩形不替代审查 SVG 墨迹、三维层次、阅读流或真实触屏体验。打印截图只是当前视口的 print CSS 外观，PDF 才体现分页。
+
+**测检测器本身。** `python tests/visual_audit.py` 仅检查计划验证、阻塞报告与像素差计算（需 Pillow）；`python tests/visual_audit.py --browser` 才会运行离线 Chromium，先验证七种干净状态，再注入挡住按钮、标签碰撞、公式错误、关键文字裁切和失效锚点这五种已知缺陷，验证报告指出对应问题。命名状态命令在 Chromium 启动失败时返回非零并写入 `blocked-before-capture` 报告。Playwright/Chromium 不可用时，必须报告「浏览器未验收」，不得将单测、DOM 模拟或 CSS 源码扫描当作截图或离线设备实测。
