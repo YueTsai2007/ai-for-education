@@ -33,7 +33,7 @@ def lesson(
         for text, feedback in (yes, no)
     )
     proof = "".join(
-        f'<details><summary>{i+1}　{name}</summary><p class="eq">{eq}</p><p>{why}</p></details>'
+        f'<details data-build><summary>{i+1}　{name}</summary><p class="eq">{eq}</p><p>{why}</p></details>'
         for i, (name, eq, why) in enumerate(steps)
     )
     intro = f'<div class="grid"><div><p>{question}</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>{prediction}</h2>{choices}<p role="status"></p></div></div>'
@@ -161,8 +161,8 @@ lesson(
             "此时只有两条坐标轴。a = 1 时每个非零向量都满足条件。",
         ),
     ],
-    "先看 45°，再试 0° 和 90°。改变 a，找出所有方向都成立的情况。",
-    "蓝色表示 x，橙色表示 Ax。完全重合时蓝色覆盖橙色。零向量画成圆点。",
+    "拖动蓝色向量，让阴影消失。试试反向、压到原点，再判断哪些情况下仍是特征向量。",
+    "蓝色是 x，橙色是 Ax。虚线沿 x 延伸。阴影是两向量张成的平行四边形，面积等于行列式的绝对值。重合时蓝色覆盖橙色。",
     "设 a = −2，x = (3, 0)ᵀ。求对应的特征值。",
     -2,
     0,
@@ -195,8 +195,8 @@ lesson(
             "若正整数 k=f，第一项为 1，第二项为 0。完整复频谱还需要余弦分量。",
         ),
     ],
-    "蓝色是信号，橙色是试探波。比较 f = 3、3.2、4 时的系数。",
-    "同频时曲线重合。一秒矩形窗的正弦相关演示，非整数频率时未按试探波能量重新归一化。",
+    "拖动竖线，跟踪同一时刻。蓝色信号与橙色试探波同号时，乘积在横轴上方。改为 4 Hz，看看哪些面积抵消了。",
+    "上图同频时两线重合。下图有符号面积的两倍就是 b(f)。使用一秒窗，非整数频率时未重新归一化。",
     "信号是 2 sin(2π·3t)，试探频率 3 Hz。求 b(3)。",
     2,
     0.001,

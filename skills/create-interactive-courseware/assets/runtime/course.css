@@ -101,7 +101,7 @@ nav a {
   display: block;
   text-decoration: none;
 }
-body main.reveal {
+body main {
   height: 100%;
   min-height: 0;
   overflow: auto;
@@ -110,8 +110,8 @@ body main.reveal {
   line-height: inherit;
   scrollbar-gutter: stable;
 }
-body main.reveal .slides,
-body main.reveal .slides > section {
+body main .reveal .slides,
+body main .reveal .slides > section {
   position: static !important;
   transform: none !important;
   inset: auto !important;
@@ -127,7 +127,7 @@ body main.reveal .slides > section {
   padding: 0;
   transition: none !important;
 }
-body:not(.reading) main.reveal .slides > section:not(.active) {
+body:not(.reading) main .reveal .slides > section:not(.active) {
   display: none !important;
 }
 article {
@@ -239,7 +239,7 @@ output {
 @media print {
   html,
   body,
-  body main.reveal {
+  body main {
     display: block;
     height: auto;
     overflow: visible;
@@ -250,26 +250,52 @@ output {
   nav {
     display: none !important;
   }
-  body:not(.reading) main.reveal .slides > section:not(.active) {
+  body:not(.reading) main .reveal .slides > section:not(.active) {
     display: block !important;
   }
   section {
     break-before: page;
   }
 }
-main.reveal .backgrounds,
-main.reveal .pause-overlay {
+main .reveal .backgrounds,
+main .reveal .pause-overlay {
   display: none !important;
 }
-main.reveal .slides {
+main .reveal .slides {
   perspective: none !important;
 }
-main.reveal .slides > section {
+main .reveal .slides > section {
   display: block;
 }
-body.reading main.reveal .slides > section {
+body.reading main .reveal .slides > section {
   content-visibility: visible !important;
 }
-body main.reveal .slides > section article {
+body main .reveal .slides > section article {
   font-size: inherit;
+}
+
+#tip {
+  margin-right: auto;
+  color: #506176;
+  font-size: 0.85em;
+}
+.reading #tip {
+  visibility: hidden;
+}
+@media (max-width: 460px) {
+  #tip {
+    font-size: 11px;
+  }
+  footer button {
+    padding: 4px 8px;
+  }
+}
+
+body main .reveal {
+  position: static;
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+  font-size: inherit;
+  line-height: inherit;
 }

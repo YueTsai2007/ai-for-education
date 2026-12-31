@@ -1,5 +1,12 @@
 // A scene owns its model. All controls render one snapshot.
-function lab({ controls, render, frame = 0, target = "[data-lab]" }) {
+function lab({
+  controls,
+  render,
+  mount,
+  frame = 0,
+  continuous = false,
+  target = "[data-lab]",
+}) {
   const box = $(target),
     fields = box.querySelector(".fields"),
     svg = box.querySelector("svg");
@@ -13,16 +20,22 @@ function lab({ controls, render, frame = 0, target = "[data-lab]" }) {
     label.append(text, input);
     fields.append(label);
     Object.assign(input, { type: "range", min, max, step, value });
+    input.onpointerdown = stop;
+    input.onkeydown = stop;
     input.oninput = () => {
-      state[i] = input.valueAsNumber;
+      const val = input.valueAsNumber;
+      stop();
+      state[i] = val;
       draw();
     };
     return { input, text, name };
   });
   function draw() {
     inputs.forEach(({ name, input, text }, i) => {
+      if (continuous && i === frame)
+        input.step = timer !== null ? "any" : controls[i][3];
       input.value = state[i];
-      text.textContent = name + "　" + state[i];
+      text.textContent = name + "　" + Number(state[i].toFixed(3));
     });
     const result = render(...state);
     svg.innerHTML = result.scene;
@@ -34,8 +47,17 @@ function lab({ controls, render, frame = 0, target = "[data-lab]" }) {
   }
   const play = box.querySelector(".play");
   function stop() {
-    clearInterval(timer);
+    cancelAnimationFrame(timer);
+    const active = timer !== null;
     timer = null;
+    if (active && continuous) {
+      const [, lo, hi, step] = controls[frame];
+      state[frame] = +Math.min(
+        hi,
+        lo + Math.round((state[frame] - lo) / step) * step,
+      ).toFixed(8);
+      draw();
+    }
     play.textContent = "播放";
   }
   function move(d) {
@@ -53,10 +75,32 @@ function lab({ controls, render, frame = 0, target = "[data-lab]" }) {
       return;
     }
     if (state[frame] >= controls[frame][2]) state[frame] = controls[frame][1];
-    timer = setInterval(
-      () => move(1),
-      180 / Number(box.querySelector("select").value),
-    );
+    let last = performance.now(),
+      carry = 0;
+    const tick = (now) => {
+      if (timer === null) return;
+      const delta = Math.min(250, now - last);
+      last = now;
+      const speed = Number(box.querySelector("select").value);
+      const [, , max, step] = controls[frame];
+      // Continuous rendering is opt-in. Discrete domains still advance by whole ticks.
+      if (continuous) {
+        state[frame] = Math.min(
+          max,
+          state[frame] + (step * speed * delta) / 180,
+        );
+        draw();
+      } else {
+        carry += (speed * delta) / 180;
+        if (carry >= 1) {
+          move(Math.floor(carry));
+          carry %= 1;
+        }
+      }
+      if (state[frame] >= max) stop();
+      else timer = requestAnimationFrame(tick);
+    };
+    timer = requestAnimationFrame(tick);
     play.textContent = "暂停";
   };
   box.querySelector(".back").onclick = () => {
@@ -80,6 +124,42 @@ function lab({ controls, render, frame = 0, target = "[data-lab]" }) {
     baseline = null;
     draw();
   };
+  // Controls and SVG gestures share the same clamping and redraw path.
+  if (mount)
+    mount({
+      svg,
+      box,
+      set(i, value) {
+        if (!Number.isFinite(value)) return;
+        stop();
+        const [, min, max, delta] = controls[i];
+        state[i] = +Math.min(
+          max,
+          Math.max(min, min + Math.round((value - min) / delta) * delta),
+        ).toFixed(8);
+        draw();
+      },
+      read: (i) => state[i],
+      drag(callback) {
+        svg.style.touchAction = "none";
+        svg.style.cursor = "crosshair";
+        const update = (e) => {
+          const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+            svg.getScreenCTM().inverse(),
+          );
+          callback(pt.x, pt.y);
+        };
+        svg.onpointerdown = (e) => {
+          if (e.isPrimary && e.button === 0) {
+            svg.setPointerCapture(e.pointerId);
+            update(e);
+          }
+        };
+        svg.onpointermove = (e) => {
+          if (svg.hasPointerCapture(e.pointerId)) update(e);
+        };
+      },
+    });
   document.addEventListener("coursechange", stop);
   document.addEventListener("visibilitychange", stop);
   draw();

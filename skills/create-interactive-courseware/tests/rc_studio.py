@@ -61,6 +61,7 @@ with sync_playwright() as p:
         assert q.locator("#tangent").is_visible()
         assert math.isclose(q.evaluate("model().slope"), 5 / math.e / 4)
         click("#work summary")
+        click("#next")  # last derivation before the comparison scene
         layout()
         click("#next")
         click("#plot")

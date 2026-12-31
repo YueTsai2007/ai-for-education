@@ -45,7 +45,7 @@ def build(source, output, reveal=None):
         license_text = read(reveal / "LICENSE").replace("*/", "* /")
         engine = "/*" + license_text + "*/\n" + read(reveal / "dist/reveal.js")
         css = read(reveal / "dist/reveal.css")
-    js = read(LIB / "course.js") + "\n" + read(LIB / "lab.js")
+    js = "\n".join(read(LIB / file) for file in ("motion.js", "course.js", "lab.js"))
     model = source.with_suffix(".js")
     if model.exists():
         js += "\n;(()=>{\n" + read(model) + "\n})();"
@@ -55,8 +55,8 @@ def build(source, output, reveal=None):
 <title>{title}</title><style>{inline(css+read(LIB/'course.css'),'style')}</style>
 <body><header><button id="menu" aria-expanded="false" aria-controls="toc">目录</button><strong>{title}</strong><button id="mode">连续阅读</button></header>
 <nav id="toc" hidden>{nav}</nav>
-<main class="reveal"><div class="slides">{body}</div></main>
-<footer><span id="count" aria-live="polite"></span><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></footer>
+<main><div class="reveal"><div class="slides">{body}</div></div></main>
+<footer><span id="tip">单击正文推进 · ← 回退</span><span id="count" aria-live="polite"></span><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></footer>
 <script>{inline(engine,'script')}</script><script>{inline(js,'script')}</script></body></html>"""
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(page, encoding="utf-8")

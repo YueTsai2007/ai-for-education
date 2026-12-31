@@ -23,3 +23,8 @@
 | [Numbas](https://docs.numbas.org.uk/en/latest/question/parts/reference.html) | 共射增益练习区分前一步错误和连带错误 |
 | [Interactive Linear Algebra](https://textbooks.math.gatech.edu/ila/eigenvectors.html) | 先观察共线，再验证判据 |
 | [W3C 关于拖动动作](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) | 除拖动外提供步进与键盘控制。仍需人工复查无障碍体验 |
+
+
+## 从七个作品到课件制作
+
+[分镜指南与实例对照](seven-methods.md)具体记录了 Ciechanowski 的相机、机械表、声音三篇文章，3Blue1Brown 的傅里叶讲解，Distill 的 t-SNE 反例，PhET 的电路实验与隐性支架，Mathigon 的反射构造，Interactive Linear Algebra 的特征向量，以及 VisualLearning.Skill 的双路径工作流。引用公开说明、原作和论文用于学习设计，采用独立编写的中文内容、图形、数学模型和程序。没有复制第三方课程的图形、题库或运行时代码。非必要动效参照 [W3C 关于交互动效](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)。

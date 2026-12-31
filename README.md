@@ -2,6 +2,16 @@
 
 首个模块 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 面向交互式自学教材的设计、制作与验收。可以单独用作 Agent Skill，也可以只运行其中的 Python 构建器。当前范围为课件制作。
 
+## 从学习困难选择讲法
+
+[七种讲法、分镜和验收方法](skills/create-interactive-courseware/references/seven-methods.md) 将七项设计参考落实到具体任务。演示时单击正文或空白处推进，← 回退，→ 前进。图形、表单和选择文字保留原有操作。减少动效设置下可直接看终态。
+
+| 想试什么 | 打开后怎么做 |
+|---|---|
+| [RC 实验课](skills/create-interactive-courseware/examples/rc-studio.html) | 第一幕点图下的“斜视角”，第二幕单击逐行推导，第三幕做出预测再切换刻度 |
+| [特征向量](examples/all.html) | 在合辑的第 11 页拖动蓝色向量，试试反向和压到原点 |
+| [傅里叶正弦投影](examples/all.html) | 在第 15 页拖动竖线对照两张图，再把试探频率从 3 调到 4 Hz |
+
 ## 先试一次断电
 
 [rc-studio.html](skills/create-interactive-courseware/examples/rc-studio.html) 是一份独立的离线实验课。点 GitHub 文件页的 Download raw file，保存后用浏览器打开。无需安装任何依赖。
@@ -54,6 +64,6 @@ python scripts/build.py out/rc.json out/lesson.html
 
 ## 验证与限制
 
-首版在 Chromium 138 离线环境执行默认与 Reveal.js 两种构建的合辑回归，视口为 1366×768、390×844、320×640、844×390。默认版另有 10 项模型数值检查、4 种分步判分检查、4 种故障注入和 704 个轻量页面的导航测试。后者不代表复杂大课件性能。没有进行真实学生学习效果试验、跨浏览器测试或 WCAG 合规认证。
+本版在 Chromium 138 离线环境执行默认与 Reveal.js 两种构建的合辑回归，视口为 1366×768、390×844、320×640、844×390。默认版另有 10 项模型数值检查、4 种分步判分检查、4 种故障注入和 704 个轻量页面的导航测试。后者不代表复杂大课件性能。没有进行真实学生学习效果试验、跨浏览器测试或 WCAG 合规认证。
 
 [教学设计](skills/create-interactive-courseware/references/activities.md) · [研究与项目来源](skills/create-interactive-courseware/references/sources.md) · [许可](LICENSE)

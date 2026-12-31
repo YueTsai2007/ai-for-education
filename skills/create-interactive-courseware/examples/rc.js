@@ -1,4 +1,5 @@
 lab({
+  continuous: true,
   controls: [
     ["时间 t / ms", 0, 10, 0.1, 1],
     ["电阻 R / kΩ", 1, 5, 1, 1],

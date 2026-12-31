@@ -104,7 +104,7 @@ nav a {
   display: block;
   text-decoration: none;
 }
-body main.reveal {
+body main {
   height: 100%;
   min-height: 0;
   overflow: auto;
@@ -113,8 +113,8 @@ body main.reveal {
   line-height: inherit;
   scrollbar-gutter: stable;
 }
-body main.reveal .slides,
-body main.reveal .slides > section {
+body main .reveal .slides,
+body main .reveal .slides > section {
   position: static !important;
   transform: none !important;
   inset: auto !important;
@@ -130,7 +130,7 @@ body main.reveal .slides > section {
   padding: 0;
   transition: none !important;
 }
-body:not(.reading) main.reveal .slides > section:not(.active) {
+body:not(.reading) main .reveal .slides > section:not(.active) {
   display: none !important;
 }
 article {
@@ -242,7 +242,7 @@ output {
 @media print {
   html,
   body,
-  body main.reveal {
+  body main {
     display: block;
     height: auto;
     overflow: visible;
@@ -253,33 +253,59 @@ output {
   nav {
     display: none !important;
   }
-  body:not(.reading) main.reveal .slides > section:not(.active) {
+  body:not(.reading) main .reveal .slides > section:not(.active) {
     display: block !important;
   }
   section {
     break-before: page;
   }
 }
-main.reveal .backgrounds,
-main.reveal .pause-overlay {
+main .reveal .backgrounds,
+main .reveal .pause-overlay {
   display: none !important;
 }
-main.reveal .slides {
+main .reveal .slides {
   perspective: none !important;
 }
-main.reveal .slides > section {
+main .reveal .slides > section {
   display: block;
 }
-body.reading main.reveal .slides > section {
+body.reading main .reveal .slides > section {
   content-visibility: visible !important;
 }
-body main.reveal .slides > section article {
+body main .reveal .slides > section article {
   font-size: inherit;
+}
+
+#tip {
+  margin-right: auto;
+  color: #506176;
+  font-size: 0.85em;
+}
+.reading #tip {
+  visibility: hidden;
+}
+@media (max-width: 460px) {
+  #tip {
+    font-size: 11px;
+  }
+  footer button {
+    padding: 4px 8px;
+  }
+}
+
+body main .reveal {
+  position: static;
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+  font-size: inherit;
+  line-height: inherit;
 }
 </style>
 <body><header><button id="menu" aria-expanded="false" aria-controls="toc">目录</button><strong>六个实验 · 从预测到验证</strong><button id="mode">连续阅读</button></header>
 <nav id="toc" hidden><a href="#rc-start">01　电容充电为什么越来越慢？</a><a href="#rc-proof">02　分步推导 · 电容充电为什么越来越慢？</a><a href="#rc-lab">03　动手验证 · 电容充电为什么越来越慢？</a><a href="#rc-test">04　独立练习 · 电容充电为什么越来越慢？</a><a href="#bjt-start">05　负载为何改变放大倍数？</a><a href="#bjt-proof">06　分步推导 · 负载为何改变放大倍数？</a><a href="#bjt-lab">07　动手验证 · 负载为何改变放大倍数？</a><a href="#bjt-test">08　独立练习 · 负载为何改变放大倍数？</a><a href="#eigen-start">09　哪些向量留在原来的直线上？</a><a href="#eigen-proof">10　分步推导 · 哪些向量留在原来的直线上？</a><a href="#eigen-lab">11　动手验证 · 哪些向量留在原来的直线上？</a><a href="#eigen-test">12　独立练习 · 哪些向量留在原来的直线上？</a><a href="#fourier-start">13　怎样从波形中找出一个频率？</a><a href="#fourier-proof">14　分步推导 · 怎样从波形中找出一个频率？</a><a href="#fourier-lab">15　动手验证 · 怎样从波形中找出一个频率？</a><a href="#fourier-test">16　独立练习 · 怎样从波形中找出一个频率？</a><a href="#fiber-start">17　纤芯变粗会多出哪些模式？</a><a href="#fiber-proof">18　分步推导 · 纤芯变粗会多出哪些模式？</a><a href="#fiber-lab">19　动手验证 · 纤芯变粗会多出哪些模式？</a><a href="#fiber-test">20　独立练习 · 纤芯变粗会多出哪些模式？</a><a href="#tdlas-start">21　为什么在谱线中心仍能测到 2f？</a><a href="#tdlas-proof">22　分步推导 · 为什么在谱线中心仍能测到 2f？</a><a href="#tdlas-lab">23　动手验证 · 为什么在谱线中心仍能测到 2f？</a><a href="#tdlas-test">24　独立练习 · 为什么在谱线中心仍能测到 2f？</a></nav>
-<main class="reveal"><div class="slides"><section id="rc-start"><article><h1>电容充电为什么越来越慢？</h1><div class="grid"><div><p>初始未充电的电容与电阻串联，接通 5 V 理想直流源。电容电压越高，电阻分到的电压越小。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>电阻加倍，最终电压怎么变？</h2><button data-feedback="正确。稳态电流为零，电阻上没有压降。">仍为 5 V</button><button data-feedback="只有两个电阻分压时才可直接套用电阻比。想想稳态时电容支路的电流。">降到一半</button><p role="status"></p></div></div></article></section><section id="rc-proof"><article><h1>分步推导 · 电容充电为什么越来越慢？</h1><div class="grid"><div><details><summary>1　绕回路一周</summary><p class="eq">5 − u = Ri</p><p>取电流流入电容正端。电源电压由电阻和电容分担。</p></details><details><summary>2　把电流换成变化率</summary><p class="eq">du/dt = (5 − u)/(RC)</p><p>由 i = C du/dt，电压差越小，曲线越平。</p></details><details><summary>3　分离变量并积分</summary><p class="eq">ln[5/(5 − u)] = t/(RC)</p><p>从 u(0)=0 积到 u(t)，解得 u = 5(1 − exp(−t/RC))。指数必须无量纲。</p></details></div><div><svg viewBox="0 0 440 218" role="img" aria-label="电源正端经电阻接电容上板，下板接电源负端，电流流入上板">
+<main><div class="reveal"><div class="slides"><section id="rc-start"><article><h1>电容充电为什么越来越慢？</h1><div class="grid"><div><p>初始未充电的电容与电阻串联，接通 5 V 理想直流源。电容电压越高，电阻分到的电压越小。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>电阻加倍，最终电压怎么变？</h2><button data-feedback="正确。稳态电流为零，电阻上没有压降。">仍为 5 V</button><button data-feedback="只有两个电阻分压时才可直接套用电阻比。想想稳态时电容支路的电流。">降到一半</button><p role="status"></p></div></div></article></section><section id="rc-proof"><article><h1>分步推导 · 电容充电为什么越来越慢？</h1><div class="grid"><div><details data-build><summary>1　绕回路一周</summary><p class="eq">5 − u = Ri</p><p>取电流流入电容正端。电源电压由电阻和电容分担。</p></details><details data-build><summary>2　把电流换成变化率</summary><p class="eq">du/dt = (5 − u)/(RC)</p><p>由 i = C du/dt，电压差越小，曲线越平。</p></details><details data-build><summary>3　分离变量并积分</summary><p class="eq">ln[5/(5 − u)] = t/(RC)</p><p>从 u(0)=0 积到 u(t)，解得 u = 5(1 − exp(−t/RC))。指数必须无量纲。</p></details></div><div><svg viewBox="0 0 440 218" role="img" aria-label="电源正端经电阻接电容上板，下板接电源负端，电流流入上板">
 <g stroke="#182336" fill="none" stroke-width="2.6">
 <path d="M82 92V54H176M264 54H348V111M316 111H380M316 125H380M348 125V182H82V144"/>
 <circle cx="82" cy="118" r="26"/><path d="M74 108H90M82 100V116M74 130H90"/>
@@ -298,7 +324,7 @@ body main.reveal .slides > section article {
     <button class="primary">核对结果</button><p role="status"></p></form>
     <details><summary>一点提示</summary>令 t = RC，再检查单位。</details><details><summary>参考解答</summary>1 − exp(−1) ≈ 0.632，所以 t ≈ 2 × 3 = 6 ms。</details></div>
     <div><h2>换个条件</h2><p>若初始电压为 2 V，一个时间常数后电压多少？</p><details><summary>对照自己的解释</summary>与终值之差缩小到原来的 1/e，得到 5 − 3/e ≈ 3.90 V。</details>
-    <p><a href="#rc-lab">返回实验验证</a></p></div></div></article></section><section id="bjt-start"><article><h1>负载为何改变放大倍数？</h1><div class="grid"><div><p>共射级的负载经耦合电容接入。直流稳态下这条通路断开，中频时却给交流电流提供了另一条通路。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>负载电阻减小，增益绝对值如何变化？</h2><button data-feedback="对，并联等效电阻变小。">减小</button><button data-feedback="接入更小的电阻，同一信号电流产生的电压变化更小。">增大</button><p role="status"></p></div></div></article></section><section id="bjt-proof"><article><h1>分步推导 · 负载为何改变放大倍数？</h1><div class="grid"><div><details><summary>1　由偏置估算跨导</summary><p class="eq">gₘ = I<sub>C</sub>/Vₜ = 1 mA / 25 mV = 40 mS</p><p>假设工作点在放大区，发射极交流接地，忽略输出电阻。</p></details><details><summary>2　看集电极节点</summary><p class="eq">uₒ/(R<sub>C</sub> ∥ R<sub>L</sub>) + gₘu<sub>be</sub> = 0</p><p>小信号电源端为交流地。输入升高，受控电流流向发射极，集电极电压下降。</p></details><details><summary>3　得到中频电压增益</summary><p class="eq">Aᵥ = −gₘ R<sub>C</sub>R<sub>L</sub>/(R<sub>C</sub> + R<sub>L</sub>)</p><p>取 R<sub>C</sub> = 2 kΩ，输入指基射极小信号电压。</p></details></div><div><svg viewBox="0 0 470 244" role="img" aria-label="中频小信号等效图。输入接基极至交流地，受控源从集电极流向地，集电极电阻与负载并联">
+    <p><a href="#rc-lab">返回实验验证</a></p></div></div></article></section><section id="bjt-start"><article><h1>负载为何改变放大倍数？</h1><div class="grid"><div><p>共射级的负载经耦合电容接入。直流稳态下这条通路断开，中频时却给交流电流提供了另一条通路。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>负载电阻减小，增益绝对值如何变化？</h2><button data-feedback="对，并联等效电阻变小。">减小</button><button data-feedback="接入更小的电阻，同一信号电流产生的电压变化更小。">增大</button><p role="status"></p></div></div></article></section><section id="bjt-proof"><article><h1>分步推导 · 负载为何改变放大倍数？</h1><div class="grid"><div><details data-build><summary>1　由偏置估算跨导</summary><p class="eq">gₘ = I<sub>C</sub>/Vₜ = 1 mA / 25 mV = 40 mS</p><p>假设工作点在放大区，发射极交流接地，忽略输出电阻。</p></details><details data-build><summary>2　看集电极节点</summary><p class="eq">uₒ/(R<sub>C</sub> ∥ R<sub>L</sub>) + gₘu<sub>be</sub> = 0</p><p>小信号电源端为交流地。输入升高，受控电流流向发射极，集电极电压下降。</p></details><details data-build><summary>3　得到中频电压增益</summary><p class="eq">Aᵥ = −gₘ R<sub>C</sub>R<sub>L</sub>/(R<sub>C</sub> + R<sub>L</sub>)</p><p>取 R<sub>C</sub> = 2 kΩ，输入指基射极小信号电压。</p></details></div><div><svg viewBox="0 0 470 244" role="img" aria-label="中频小信号等效图。输入接基极至交流地，受控源从集电极流向地，集电极电阻与负载并联">
 <g stroke="#182336" stroke-width="2.4" fill="none">
 <path d="M42 54H104V89M104 149V191M42 191H392V151M392 93V54H200V85M200 157V191M303 54V93M303 151V191M392 54H436"/>
 <rect x="92" y="89" width="24" height="60"/><rect x="291" y="93" width="24" height="58"/><rect x="380" y="93" width="24" height="58"/>
@@ -322,7 +348,7 @@ body main.reveal .slides > section article {
         <form data-follow="-40" data-factor="3"><p>仍取上述负载，瞬时输入为 +3 mV。</p>
         <label>有符号电压增益 <input type="number" step="any" required></label>
         <label>瞬时输出 / mV <input type="number" step="any" required></label>
-        <button class="primary">逐步检查</button><p role="status"></p></form></details></article></section><section id="eigen-start"><article><h1>哪些向量留在原来的直线上？</h1><div class="grid"><div><p>把平面中每个点的横坐标乘 a，纵坐标不变。看蓝色单位向量和橙色变换结果。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>向量恰好反向，算特征方向吗？</h2><button data-feedback="对，负特征值对应反向。">算</button><button data-feedback="共线允许反向。试把 a 设为 −2，方向取 0°。">不算</button><p role="status"></p></div></div></article></section><section id="eigen-proof"><article><h1>分步推导 · 哪些向量留在原来的直线上？</h1><details><summary>1　用角度描述单位向量</summary><p class="eq">x = (cos θ, sin θ)ᵀ</p><p>x 非零。变换得到 Ax = (a cos θ, sin θ)ᵀ。</p></details><details><summary>2　用面积检查共线</summary><p class="eq">det[x, Ax] = (1 − a) cos θ sin θ</p><p>两列向量生成的平行四边形有向面积为零，等价于 Ax = λx。Ax 为零时 λ = 0 也成立。</p></details><details><summary>3　找出全部方向</summary><p class="eq">a ≠ 1 ⇒ cos θ sin θ = 0</p><p>此时只有两条坐标轴。a = 1 时每个非零向量都满足条件。</p></details></article></section><section id="eigen-lab"><article><h1>动手验证 · 哪些向量留在原来的直线上？</h1><div class="grid" data-lab><div><p>先看 45°，再试 0° 和 90°。改变 a，找出所有方向都成立的情况。</p><div class="fields"></div><small>蓝色表示 x，橙色表示 Ax。完全重合时蓝色覆盖橙色。零向量画成圆点。</small></div>
+        <button class="primary">逐步检查</button><p role="status"></p></form></details></article></section><section id="eigen-start"><article><h1>哪些向量留在原来的直线上？</h1><div class="grid"><div><p>把平面中每个点的横坐标乘 a，纵坐标不变。看蓝色单位向量和橙色变换结果。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>向量恰好反向，算特征方向吗？</h2><button data-feedback="对，负特征值对应反向。">算</button><button data-feedback="共线允许反向。试把 a 设为 −2，方向取 0°。">不算</button><p role="status"></p></div></div></article></section><section id="eigen-proof"><article><h1>分步推导 · 哪些向量留在原来的直线上？</h1><details data-build><summary>1　用角度描述单位向量</summary><p class="eq">x = (cos θ, sin θ)ᵀ</p><p>x 非零。变换得到 Ax = (a cos θ, sin θ)ᵀ。</p></details><details data-build><summary>2　用面积检查共线</summary><p class="eq">det[x, Ax] = (1 − a) cos θ sin θ</p><p>两列向量生成的平行四边形有向面积为零，等价于 Ax = λx。Ax 为零时 λ = 0 也成立。</p></details><details data-build><summary>3　找出全部方向</summary><p class="eq">a ≠ 1 ⇒ cos θ sin θ = 0</p><p>此时只有两条坐标轴。a = 1 时每个非零向量都满足条件。</p></details></article></section><section id="eigen-lab"><article><h1>动手验证 · 哪些向量留在原来的直线上？</h1><div class="grid" data-lab><div><p>拖动蓝色向量，让阴影消失。试试反向、压到原点，再判断哪些情况下仍是特征向量。</p><div class="fields"></div><small>蓝色是 x，橙色是 Ax。虚线沿 x 延伸。阴影是两向量张成的平行四边形，面积等于行列式的绝对值。重合时蓝色覆盖橙色。</small></div>
     <div><svg viewBox="0 0 500 260" role="img" aria-label="哪些向量留在原来的直线上？参数关系图"></svg><output></output>
     <button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select>
@@ -331,7 +357,7 @@ body main.reveal .slides > section article {
     <button class="primary">核对结果</button><p role="status"></p></form>
     <details><summary>一点提示</summary>比较第一分量，保留方向符号。</details><details><summary>参考解答</summary>Ax = (−6, 0)ᵀ = −2x。</details></div>
     <div><h2>换个条件</h2><p>若 a = 0，横轴上的非零向量还可以作为特征向量吗？</p><details><summary>对照自己的解释</summary>可以。Ax = 0，特征值为 0。不能取零的是 x。</details>
-    <p><a href="#eigen-lab">返回实验验证</a></p></div></div></article></section><section id="fourier-start"><article><h1>怎样从波形中找出一个频率？</h1><div class="grid"><div><p>把信号和一个试探正弦波逐点相乘，再对一秒内的乘积求和积分。正负抵消的程度告诉我们两者有多相似。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>两个不同正整数频率的正弦波，在一秒窗内的内积呢？</h2><button data-feedback="对，和频与差频都恰好走完整周期。">为零</button><button data-feedback="试把乘积拆成两个余弦。它们的均值分别是多少？">必定为正</button><p role="status"></p></div></div></article></section><section id="fourier-proof"><article><h1>分步推导 · 怎样从波形中找出一个频率？</h1><details><summary>1　构造投影</summary><p class="eq">b(f) = 2∫₀¹ sin(2πkt) sin(2πft) dt</p><p>时间用秒，频率用 Hz。单位正整数频率正弦的平方积分为 1/2，故乘 2。</p></details><details><summary>2　用积化和差</summary><p class="eq">2 sin A sin B = cos(A−B) − cos(A+B)</p><p>分别积分。定义 S(x) = sin(2πx)/(2πx)，连续延拓 S(0)=1。</p></details><details><summary>3　得到响应</summary><p class="eq">b(f) = S(k−f) − S(k+f)</p><p>若正整数 k=f，第一项为 1，第二项为 0。完整复频谱还需要余弦分量。</p></details></article></section><section id="fourier-lab"><article><h1>动手验证 · 怎样从波形中找出一个频率？</h1><div class="grid" data-lab><div><p>蓝色是信号，橙色是试探波。比较 f = 3、3.2、4 时的系数。</p><div class="fields"></div><small>同频时曲线重合。一秒矩形窗的正弦相关演示，非整数频率时未按试探波能量重新归一化。</small></div>
+    <p><a href="#eigen-lab">返回实验验证</a></p></div></div></article></section><section id="fourier-start"><article><h1>怎样从波形中找出一个频率？</h1><div class="grid"><div><p>把信号和一个试探正弦波逐点相乘，再对一秒内的乘积求和积分。正负抵消的程度告诉我们两者有多相似。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>两个不同正整数频率的正弦波，在一秒窗内的内积呢？</h2><button data-feedback="对，和频与差频都恰好走完整周期。">为零</button><button data-feedback="试把乘积拆成两个余弦。它们的均值分别是多少？">必定为正</button><p role="status"></p></div></div></article></section><section id="fourier-proof"><article><h1>分步推导 · 怎样从波形中找出一个频率？</h1><details data-build><summary>1　构造投影</summary><p class="eq">b(f) = 2∫₀¹ sin(2πkt) sin(2πft) dt</p><p>时间用秒，频率用 Hz。单位正整数频率正弦的平方积分为 1/2，故乘 2。</p></details><details data-build><summary>2　用积化和差</summary><p class="eq">2 sin A sin B = cos(A−B) − cos(A+B)</p><p>分别积分。定义 S(x) = sin(2πx)/(2πx)，连续延拓 S(0)=1。</p></details><details data-build><summary>3　得到响应</summary><p class="eq">b(f) = S(k−f) − S(k+f)</p><p>若正整数 k=f，第一项为 1，第二项为 0。完整复频谱还需要余弦分量。</p></details></article></section><section id="fourier-lab"><article><h1>动手验证 · 怎样从波形中找出一个频率？</h1><div class="grid" data-lab><div><p>拖动竖线，跟踪同一时刻。蓝色信号与橙色试探波同号时，乘积在横轴上方。改为 4 Hz，看看哪些面积抵消了。</p><div class="fields"></div><small>上图同频时两线重合。下图有符号面积的两倍就是 b(f)。使用一秒窗，非整数频率时未重新归一化。</small></div>
     <div><svg viewBox="0 0 500 260" role="img" aria-label="怎样从波形中找出一个频率？参数关系图"></svg><output></output>
     <button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select>
@@ -340,7 +366,7 @@ body main.reveal .slides > section article {
     <button class="primary">核对结果</button><p role="status"></p></form>
     <details><summary>一点提示</summary>振幅加倍，积分也加倍。</details><details><summary>参考解答</summary>2 × 2 × 1/2 = 2。</details></div>
     <div><h2>换个条件</h2><p>若换成同频余弦，b(3) = 0 能否排除信号？</p><details><summary>对照自己的解释</summary>不能。余弦和正弦在此窗口正交，需同时检测另一个正交分量。</details>
-    <p><a href="#fourier-lab">返回实验验证</a></p></div></div></article></section><section id="fiber-start"><article><h1>纤芯变粗会多出哪些模式？</h1><div class="grid"><div><p>先研究圆对称弱导阶跃光纤。比较横向尺寸和波长，可以预判下一组模式能否被导引。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>NA 和波长不变，半径翻倍时 V 数怎样变？</h2><button data-feedback="对，V 与半径成正比。">翻倍</button><button data-feedback="这里比较的是长度尺度，不是截面积。">变成四倍</button><p role="status"></p></div></div></article></section><section id="fiber-proof"><article><h1>分步推导 · 纤芯变粗会多出哪些模式？</h1><details><summary>1　确定横向波数尺度</summary><p class="eq">NA = √(n₁² − n₂²)</p><p>n₁ 和 n₂ 分别为纤芯和包层折射率，取 n₁ > n₂。</p></details><details><summary>2　长度无量纲化</summary><p class="eq">V = (2π/λ) a NA</p><p>λ 为真空波长，a 为半径，使用相同长度单位。</p></details><details><summary>3　与下一模组的截止条件比较</summary><p class="eq">V < 2.405</p><p>弱导标量模型中 LP₁₁ 截止值取自 J₀ 的首个正零点，约为 2.405。该常数需要边界条件，单凭量纲无法得出。</p></details></article></section><section id="fiber-lab"><article><h1>动手验证 · 纤芯变粗会多出哪些模式？</h1><div class="grid" data-lab><div><p>固定波长 1.55 μm 和 NA = 0.12，找蓝线与橙色截止线的交点。</p><div class="fields"></div><small>仅作截止判据，不计算模场或有效折射率。假定 NA 不随波长变化。</small></div>
+    <p><a href="#fourier-lab">返回实验验证</a></p></div></div></article></section><section id="fiber-start"><article><h1>纤芯变粗会多出哪些模式？</h1><div class="grid"><div><p>先研究圆对称弱导阶跃光纤。比较横向尺寸和波长，可以预判下一组模式能否被导引。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>NA 和波长不变，半径翻倍时 V 数怎样变？</h2><button data-feedback="对，V 与半径成正比。">翻倍</button><button data-feedback="这里比较的是长度尺度，不是截面积。">变成四倍</button><p role="status"></p></div></div></article></section><section id="fiber-proof"><article><h1>分步推导 · 纤芯变粗会多出哪些模式？</h1><details data-build><summary>1　确定横向波数尺度</summary><p class="eq">NA = √(n₁² − n₂²)</p><p>n₁ 和 n₂ 分别为纤芯和包层折射率，取 n₁ > n₂。</p></details><details data-build><summary>2　长度无量纲化</summary><p class="eq">V = (2π/λ) a NA</p><p>λ 为真空波长，a 为半径，使用相同长度单位。</p></details><details data-build><summary>3　与下一模组的截止条件比较</summary><p class="eq">V < 2.405</p><p>弱导标量模型中 LP₁₁ 截止值取自 J₀ 的首个正零点，约为 2.405。该常数需要边界条件，单凭量纲无法得出。</p></details></article></section><section id="fiber-lab"><article><h1>动手验证 · 纤芯变粗会多出哪些模式？</h1><div class="grid" data-lab><div><p>固定波长 1.55 μm 和 NA = 0.12，找蓝线与橙色截止线的交点。</p><div class="fields"></div><small>仅作截止判据，不计算模场或有效折射率。假定 NA 不随波长变化。</small></div>
     <div><svg viewBox="0 0 500 260" role="img" aria-label="纤芯变粗会多出哪些模式？参数关系图"></svg><output></output>
     <button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select>
@@ -349,7 +375,7 @@ body main.reveal .slides > section article {
     <button class="primary">核对结果</button><p role="status"></p></form>
     <details><summary>一点提示</summary>注意半径与直径的区别。</details><details><summary>参考解答</summary>2π × 4 × 0.12 / 1.55 ≈ 1.946。</details></div>
     <div><h2>换个条件</h2><p>相同光纤改用 1.2 μm 波长，还满足该单模判据吗？</p><details><summary>对照自己的解释</summary>V ≈ 2.51，超过 LP₁₁ 截止值。可支持高阶模并不保证实际激励出高阶模。</details>
-    <p><a href="#fiber-lab">返回实验验证</a></p></div></div></article></section><section id="tdlas-start"><article><h1>为什么在谱线中心仍能测到 2f？</h1><div class="grid"><div><p>激光在对称吸收峰两侧往复扫描。一个调制周期内，两次经过同一吸收峰。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>锁定中心且忽略强度调制，半个周期后透射光强如何变化？</h2><button data-feedback="对，失谐变号，对称吸收保持不变。">重复原值</button><button data-feedback="频率偏移可以变号，光强取决于失谐的平方。">也跟着变号</button><p role="status"></p></div></div></article></section><section id="tdlas-proof"><article><h1>分步推导 · 为什么在谱线中心仍能测到 2f？</h1><details><summary>1　把频率换成无量纲失谐</summary><p class="eq">z = d + m cos θ</p><p>d 是中心失谐，m 是调制深度，均以半高半宽为单位。θ 为调制相位。</p></details><details><summary>2　由吸收计算透射</summary><p class="eq">I/I₀ = exp[−A/(1+z²)]</p><p>A 是峰值吸光度。d = 0 时，θ 加 π 使 z 反号，光强不变。</p></details><details><summary>3　与二倍频参考相关</summary><p class="eq">X₂ = (2/N) Σ (Iⱼ/I₀) cos(2θⱼ)</p><p>在一周期取 N = 512 个等间隔点，不重复终点。乘 2 对应余弦级数系数，直接相乘取均值只有其一半。</p></details></article></section><section id="tdlas-lab"><article><h1>动手验证 · 为什么在谱线中心仍能测到 2f？</h1><div class="grid" data-lab><div><p>保持 d = 0，比较 m = 1 和 0。恢复后把 d 调离中心，观察系数符号。</p><div class="fields"></div><small>孤立洛伦兹线，无残余强度调制和滤波延迟。显示带符号的同相量，非锁相幅值 R 或实验标定数据。</small></div>
+    <p><a href="#fiber-lab">返回实验验证</a></p></div></div></article></section><section id="tdlas-start"><article><h1>为什么在谱线中心仍能测到 2f？</h1><div class="grid"><div><p>激光在对称吸收峰两侧往复扫描。一个调制周期内，两次经过同一吸收峰。</p><p class="note">先选一个判断，再看反馈。可直接翻页。</p></div><div><h2>锁定中心且忽略强度调制，半个周期后透射光强如何变化？</h2><button data-feedback="对，失谐变号，对称吸收保持不变。">重复原值</button><button data-feedback="频率偏移可以变号，光强取决于失谐的平方。">也跟着变号</button><p role="status"></p></div></div></article></section><section id="tdlas-proof"><article><h1>分步推导 · 为什么在谱线中心仍能测到 2f？</h1><details data-build><summary>1　把频率换成无量纲失谐</summary><p class="eq">z = d + m cos θ</p><p>d 是中心失谐，m 是调制深度，均以半高半宽为单位。θ 为调制相位。</p></details><details data-build><summary>2　由吸收计算透射</summary><p class="eq">I/I₀ = exp[−A/(1+z²)]</p><p>A 是峰值吸光度。d = 0 时，θ 加 π 使 z 反号，光强不变。</p></details><details data-build><summary>3　与二倍频参考相关</summary><p class="eq">X₂ = (2/N) Σ (Iⱼ/I₀) cos(2θⱼ)</p><p>在一周期取 N = 512 个等间隔点，不重复终点。乘 2 对应余弦级数系数，直接相乘取均值只有其一半。</p></details></article></section><section id="tdlas-lab"><article><h1>动手验证 · 为什么在谱线中心仍能测到 2f？</h1><div class="grid" data-lab><div><p>保持 d = 0，比较 m = 1 和 0。恢复后把 d 调离中心，观察系数符号。</p><div class="fields"></div><small>孤立洛伦兹线，无残余强度调制和滤波延迟。显示带符号的同相量，非锁相幅值 R 或实验标定数据。</small></div>
     <div><svg viewBox="0 0 500 260" role="img" aria-label="为什么在谱线中心仍能测到 2f？参数关系图"></svg><output></output>
     <button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select>
@@ -358,9 +384,158 @@ body main.reveal .slides > section article {
     <button class="primary">核对结果</button><p role="status"></p></form>
     <details><summary>一点提示</summary>常数项乘余弦后均值为零。</details><details><summary>参考解答</summary>余弦平方均值为 1/2，乘 2 后得 0.04。</details></div>
     <div><h2>换个条件</h2><p>若参考相位旋转 90°，单看同相量足够吗？</p><details><summary>对照自己的解释</summary>不够。理想情况下信号会转移到正交分量，需联合观察 X 与 Y。</details>
-    <p><a href="#tdlas-lab">返回实验验证</a></p></div></div></article></section></div></main>
-<footer><span id="count" aria-live="polite"></span><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></footer>
-<script></script><script>"use strict";
+    <p><a href="#tdlas-lab">返回实验验证</a></p></div></div></article></section></div></div></main>
+<footer><span id="tip">单击正文推进 · ← 回退</span><span id="count" aria-live="polite"></span><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></footer>
+<script></script><script>// Shared by standalone and generated decks. The lesson owns the steps and state.
+const Presentation = (() => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const excluded = [
+    "a",
+    "button",
+    "input",
+    "label",
+    "select",
+    "textarea",
+    "summary",
+    "form",
+    "video",
+    "audio",
+    "canvas",
+    "iframe",
+    "svg",
+    "nav",
+    "dialog",
+    "[contenteditable]",
+    "[role=button]",
+    "[role=slider]",
+    "[role=link]",
+    "[data-no-advance]",
+    "[draggable=true]",
+  ].join(",");
+  const motions = new WeakMap();
+  function ease(el, direction = 1, distance = 16, ms = 315) {
+    if (!el) return;
+    motions.get(el)?.cancel();
+    if (reduced.matches || !el.animate || !el.getClientRects().length) return;
+    const animation = el.animate(
+      [
+        {
+          opacity: 0.32,
+          transform:
+            "translate3d(" +
+            direction * Math.min(distance, innerWidth * 0.026) +
+            "px,0,0)",
+        },
+        { opacity: 1, transform: "translate3d(0,0,0)" },
+      ],
+      { duration: ms, easing: "cubic-bezier(.2,.72,.19,1)" },
+    );
+    motions.set(el, animation);
+  }
+  function bind({ area, enabled, move }) {
+    let down = null;
+    const selected = () => !window.getSelection()?.isCollapsed;
+    const blocked = (e) =>
+      e.defaultPrevented ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      e.target.closest(excluded);
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        down =
+          e.isPrimary &&
+          e.button === 0 &&
+          !blocked(e) &&
+          !selected() &&
+          area.contains(e.target)
+            ? {
+                x: e.clientX,
+                y: e.clientY,
+                at: performance.now(),
+                id: e.pointerId,
+              }
+            : null;
+      },
+      true,
+    );
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        if (
+          down &&
+          (down.id !== e.pointerId ||
+            Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7)
+        )
+          down = null;
+      },
+      true,
+    );
+    for (const type of [
+      "pointercancel",
+      "dragstart",
+      "scroll",
+      "contextmenu",
+    ]) {
+      document.addEventListener(
+        type,
+        () => {
+          down = null;
+        },
+        true,
+      );
+    }
+    document.addEventListener("click", (e) => {
+      const start = down;
+      down = null;
+      if (
+        !start ||
+        !enabled() ||
+        e.detail !== 1 ||
+        e.button !== 0 ||
+        blocked(e) ||
+        selected() ||
+        !area.contains(e.target) ||
+        performance.now() - start.at > 650 ||
+        Math.hypot(e.clientX - start.x, e.clientY - start.y) > 7
+      )
+        return;
+      move(1);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (
+        !enabled() ||
+        e.repeat ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.defaultPrevented ||
+        e.isComposing ||
+        selected() ||
+        e.target.closest(
+          "input,select,textarea,[contenteditable],video,audio,[role=slider]",
+        )
+      )
+        return;
+      if (e.key === " " && e.target.closest(excluded)) return;
+      const dir = ["ArrowRight", "PageDown", " "].includes(e.key)
+        ? 1
+        : ["ArrowLeft", "PageUp"].includes(e.key)
+          ? -1
+          : 0;
+      if (dir) {
+        e.preventDefault();
+        move(dir);
+      }
+    });
+  }
+  return { bind, ease, reduced };
+})();
+
+"use strict";
 const $ = (s) => document.querySelector(s),
   all = (s) => Array.from(document.querySelectorAll(s));
 const pages = all("main .slides>section"),
@@ -397,9 +572,15 @@ function mark(i) {
 function go(i, record = true) {
   if (i < 0 || i >= pages.length) return;
   menu(false);
+  const dir = Math.sign(i - index);
   mark(i);
+  if (dir && !reading) {
+    const content = pages[i].querySelector("article");
+    for (const child of content.children)
+      Presentation.ease(child, dir, child.tagName === "H1" ? 9 : 15);
+  }
   if (record && location.hash !== "#" + pages[i].id)
-    location.hash = pages[i].id;
+    history.pushState(null, "", "#" + pages[i].id);
   main.scrollTop = reading ? pages[i].offsetTop : 0;
 }
 function route() {
@@ -407,6 +588,7 @@ function route() {
   go(Math.max(0, i), false);
 }
 window.addEventListener("hashchange", route);
+window.addEventListener("popstate", route);
 document.addEventListener("click", (e) => {
   const a = e.target.closest('a[href^="#"]');
   if (a) {
@@ -432,26 +614,35 @@ main.addEventListener("scroll", () => {
   if (i !== index) mark(i);
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    menu(false);
+  if (e.key === "Escape") menu(false);
+});
+function advance(direction) {
+  const blocks = Array.from(
+    pages[index].querySelectorAll("details[data-build]"),
+  );
+  const next =
+    direction > 0
+      ? blocks.find((d) => !d.open)
+      : blocks.reverse().find((d) => d.open);
+  if (next) {
+    next.open = direction > 0;
+    if (direction > 0) Presentation.ease(next.querySelector("p"), 1, 9, 230);
+    next.scrollIntoView({
+      block: "nearest",
+      behavior: Presentation.reduced.matches ? "instant" : "smooth",
+    });
     return;
   }
-  if (
-    e.target.closest(
-      "input,textarea,select,article button,summary,[contenteditable]",
-    ) ||
-    e.altKey ||
-    e.metaKey ||
-    e.ctrlKey ||
-    reading
-  )
-    return;
-  if (e.key === "ArrowRight") go(index + 1);
-  if (e.key === "ArrowLeft") go(index - 1);
+  go(index + direction);
+}
+Presentation.bind({
+  area: main,
+  enabled: () => !reading && toc.hidden,
+  move: advance,
 });
 route();
 if (window.Reveal) {
-  deck = new Reveal(main, {
+  deck = new Reveal(main.querySelector(".reveal"), {
     controls: false,
     progress: false,
     keyboard: false,
@@ -506,7 +697,14 @@ for (const form of all("form[data-follow]")) {
 }
 
 // A scene owns its model. All controls render one snapshot.
-function lab({ controls, render, frame = 0, target = "[data-lab]" }) {
+function lab({
+  controls,
+  render,
+  mount,
+  frame = 0,
+  continuous = false,
+  target = "[data-lab]",
+}) {
   const box = $(target),
     fields = box.querySelector(".fields"),
     svg = box.querySelector("svg");
@@ -520,16 +718,22 @@ function lab({ controls, render, frame = 0, target = "[data-lab]" }) {
     label.append(text, input);
     fields.append(label);
     Object.assign(input, { type: "range", min, max, step, value });
+    input.onpointerdown = stop;
+    input.onkeydown = stop;
     input.oninput = () => {
-      state[i] = input.valueAsNumber;
+      const val = input.valueAsNumber;
+      stop();
+      state[i] = val;
       draw();
     };
     return { input, text, name };
   });
   function draw() {
     inputs.forEach(({ name, input, text }, i) => {
+      if (continuous && i === frame)
+        input.step = timer !== null ? "any" : controls[i][3];
       input.value = state[i];
-      text.textContent = name + "　" + state[i];
+      text.textContent = name + "　" + Number(state[i].toFixed(3));
     });
     const result = render(...state);
     svg.innerHTML = result.scene;
@@ -541,8 +745,17 @@ function lab({ controls, render, frame = 0, target = "[data-lab]" }) {
   }
   const play = box.querySelector(".play");
   function stop() {
-    clearInterval(timer);
+    cancelAnimationFrame(timer);
+    const active = timer !== null;
     timer = null;
+    if (active && continuous) {
+      const [, lo, hi, step] = controls[frame];
+      state[frame] = +Math.min(
+        hi,
+        lo + Math.round((state[frame] - lo) / step) * step,
+      ).toFixed(8);
+      draw();
+    }
     play.textContent = "播放";
   }
   function move(d) {
@@ -560,10 +773,32 @@ function lab({ controls, render, frame = 0, target = "[data-lab]" }) {
       return;
     }
     if (state[frame] >= controls[frame][2]) state[frame] = controls[frame][1];
-    timer = setInterval(
-      () => move(1),
-      180 / Number(box.querySelector("select").value),
-    );
+    let last = performance.now(),
+      carry = 0;
+    const tick = (now) => {
+      if (timer === null) return;
+      const delta = Math.min(250, now - last);
+      last = now;
+      const speed = Number(box.querySelector("select").value);
+      const [, , max, step] = controls[frame];
+      // Continuous rendering is opt-in. Discrete domains still advance by whole ticks.
+      if (continuous) {
+        state[frame] = Math.min(
+          max,
+          state[frame] + (step * speed * delta) / 180,
+        );
+        draw();
+      } else {
+        carry += (speed * delta) / 180;
+        if (carry >= 1) {
+          move(Math.floor(carry));
+          carry %= 1;
+        }
+      }
+      if (state[frame] >= max) stop();
+      else timer = requestAnimationFrame(tick);
+    };
+    timer = requestAnimationFrame(tick);
     play.textContent = "暂停";
   };
   box.querySelector(".back").onclick = () => {
@@ -587,6 +822,42 @@ function lab({ controls, render, frame = 0, target = "[data-lab]" }) {
     baseline = null;
     draw();
   };
+  // Controls and SVG gestures share the same clamping and redraw path.
+  if (mount)
+    mount({
+      svg,
+      box,
+      set(i, value) {
+        if (!Number.isFinite(value)) return;
+        stop();
+        const [, min, max, delta] = controls[i];
+        state[i] = +Math.min(
+          max,
+          Math.max(min, min + Math.round((value - min) / delta) * delta),
+        ).toFixed(8);
+        draw();
+      },
+      read: (i) => state[i],
+      drag(callback) {
+        svg.style.touchAction = "none";
+        svg.style.cursor = "crosshair";
+        const update = (e) => {
+          const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+            svg.getScreenCTM().inverse(),
+          );
+          callback(pt.x, pt.y);
+        };
+        svg.onpointerdown = (e) => {
+          if (e.isPrimary && e.button === 0) {
+            svg.setPointerCapture(e.pointerId);
+            update(e);
+          }
+        };
+        svg.onpointermove = (e) => {
+          if (svg.hasPointerCapture(e.pointerId)) update(e);
+        };
+      },
+    });
   document.addEventListener("coursechange", stop);
   document.addEventListener("visibilitychange", stop);
   draw();
@@ -633,6 +904,7 @@ function plot(fn, xmax, ymin, ymax, label, marker, second) {
 
 ;(()=>{
 lab({target:'#rc-lab [data-lab]',
+  continuous: true,
   controls: [
     ["时间 t / ms", 0, 10, 0.1, 1],
     ["电阻 R / kΩ", 1, 5, 1, 1],
@@ -658,6 +930,7 @@ lab({target:'#rc-lab [data-lab]',
 });
 
 lab({target:'#bjt-lab [data-lab]',
+  continuous: true,
   controls: [
     ["输入相位 / °", 0, 360, 5, 90],
     ["基极交流峰值 / mV", 1, 5, 0.5, 2],
@@ -676,10 +949,33 @@ lab({target:'#bjt-lab [data-lab]',
 });
 
 lab({target:'#eigen-lab [data-lab]',
+  continuous: true,
   controls: [
     ["方向 θ / °", 0, 360, 5, 45],
     ["横向系数 a", -2, 2, 0.5, 2],
   ],
+  mount({ box, set, drag }) {
+    drag((x, y) => {
+      if (Math.hypot(x - 250, y - 130) > 10)
+        set(0, ((Math.atan2(130 - y, x - 250) * 180) / Math.PI + 360) % 360);
+    });
+    const group = document.createElement("div");
+    for (const [text, deg, a] of [
+      ["反向", 0, -2],
+      ["压到原点", 0, 0],
+      ["任意方向？", 55, 1],
+    ]) {
+      const btn = document.createElement("button");
+      btn.textContent = text;
+      btn.onclick = () => {
+        set(0, deg);
+        set(1, a);
+        Presentation.ease(box.querySelector("output"));
+      };
+      group.append(btn);
+    }
+    box.querySelector(".fields").after(group);
+  },
   render(angle, a) {
     const x = Math.cos((angle * Math.PI) / 180),
       y = Math.sin((angle * Math.PI) / 180),
@@ -701,12 +997,49 @@ lab({target:'#eigen-lab [data-lab]',
         '"/></g>'
       );
     }
+    const vx = a * x,
+      vy = y,
+      same = Math.abs(d) < 1e-8;
+    const note = !same
+      ? "不共线，阴影有面积。"
+      : Math.hypot(vx, vy) < 1e-8
+        ? "Ax 为零，原向量非零，λ = 0。"
+        : (vx * x + vy * y < 0 ? "反向仍共线" : "同向共线") +
+          "，λ = " +
+          (vx * x + vy * y).toFixed(2) +
+          "。";
     return {
       scene:
         '<g transform="translate(250 130)"><path d="M-140 0H140M0 -120V120" stroke="#8894a4"/>' +
-        arrow(a * x, y, "#b3420b") +
+        '<path d="M' +
+        -116 * x +
+        " " +
+        116 * y +
+        "L" +
+        116 * x +
+        " " +
+        -116 * y +
+        '" stroke="#506277" stroke-dasharray="4 5"/>' +
+        '<polygon fill="#db8644" fill-opacity=".22" stroke="#a64b16" stroke-dasharray="4 4" points="0,0 ' +
+        55 * x +
+        "," +
+        -55 * y +
+        " " +
+        55 * (x + vx) +
+        "," +
+        -110 * y +
+        " " +
+        55 * vx +
+        "," +
+        -55 * y +
+        '"/>' +
+        arrow(vx, vy, "#b3420b") +
         arrow(x, y, "#1551bd") +
-        "</g>",
+        '<circle cx="' +
+        x * 55 +
+        '" cy="' +
+        -y * 55 +
+        '" r="6" fill="white" stroke="#1551bd" stroke-width="3"/></g>',
       readout:
         "Ax = (" +
         (a * x).toFixed(2) +
@@ -714,39 +1047,109 @@ lab({target:'#eigen-lab [data-lab]',
         y.toFixed(2) +
         ")，行列式 " +
         d.toFixed(3) +
-        (Math.abs(d) < 1e-8 ? "，特征方向" : "，方向改变"),
+        "。" +
+        note,
       values: [a * x, y, d],
     };
   },
 });
 
 lab({target:'#fourier-lab [data-lab]',
+  continuous: true,
   controls: [
     ["试探频率 f / Hz", 0, 8, 0.1, 3],
     ["信号频率 k / Hz", 1, 7, 1, 3],
+    ["取样时刻 / s", 0, 1, 0.005, 0.125],
   ],
-  render(f, k) {
+  mount({ set, drag }) {
+    drag((x) => set(2, (x - 42) / 440));
+  },
+  render(f, k, s) {
     const wave = (n, t) => Math.sin(2 * Math.PI * n * t),
       sinc = (x) =>
-        Math.abs(x) < 1e-9 ? 1 : Math.sin(2 * Math.PI * x) / (2 * Math.PI * x);
-    const b = sinc(k - f) - sinc(k + f);
+        Math.abs(x) < 1e-9 ? 1 : Math.sin(2 * Math.PI * x) / (2 * Math.PI * x),
+      signal = (t) => wave(k, t),
+      test = (t) => wave(f, t),
+      product = (t) => signal(t) * test(t);
+    const b = sinc(k - f) - sinc(k + f),
+      X = (t) => 42 + t * 440,
+      blue = "#1551bd",
+      red = "#ad410c";
+    function path(y, fn) {
+      return Array.from({ length: 441 }, (_, j) =>
+        [42 + j, y - 40 * fn(j / 440)].join(","),
+      ).join(" ");
+    }
+    function trace(fn, color, dash = "") {
+      return (
+        '<polyline fill="none" stroke="' +
+        color +
+        '" stroke-width="2.6" stroke-dasharray="' +
+        dash +
+        '" points="' +
+        path(66, fn) +
+        '"/>'
+      );
+    }
+    function pin(y, fn, color, r) {
+      return (
+        '<circle cx="' +
+        X(s) +
+        '" cy="' +
+        (y - 40 * fn(s)) +
+        '" r="' +
+        r +
+        '" fill="' +
+        color +
+        '" stroke="white" stroke-width="1.5"/>'
+      );
+    }
+    const area = ["positive", "negative"]
+      .map((id, index) => {
+        const fn = (t) =>
+          index ? Math.min(0, product(t)) : Math.max(0, product(t));
+        return (
+          '<polygon fill="' +
+          (index ? red : blue) +
+          '" opacity=".38" points="42,192 ' +
+          path(192, fn) +
+          ' 482,192"/>'
+        );
+      })
+      .join("");
     return {
-      scene: plot(
-        (t) => wave(k, t),
-        1,
-        -1,
-        1,
-        "振幅　·　时间 / s",
-        null,
-        (t) => wave(f, t),
-      ),
-      readout: "一秒窗内的正弦投影系数 " + b.toFixed(4),
+      scene:
+        '<g font-size="16" fill="#344357"><text x="42" y="21">信号与试探波</text><text x="42" y="141">逐点相乘　·　上正下负</text><text x="40" y="250">0</text><text x="456" y="250">1 s</text></g>' +
+        '<path d="M42 66H482M42 192H482" stroke="#697b8a"/>' +
+        area +
+        trace(signal, blue) +
+        trace(test, red, "6 4") +
+        '<polyline points="' +
+        path(192, product) +
+        '" fill="none" stroke="#273f52" stroke-width="1.8"/>' +
+        '<path d="M' +
+        X(s) +
+        " 24V109 M" +
+        X(s) +
+        ' 150V235" stroke="#384963" stroke-dasharray="4 3"/>' +
+        pin(66, signal, blue, 7) +
+        pin(66, test, red, 4) +
+        pin(192, product, "#182735", 5),
+      readout:
+        signal(s).toFixed(2) +
+        " × " +
+        test(s).toFixed(2) +
+        " ≈ " +
+        product(s).toFixed(2) +
+        "　·　整秒投影 b = " +
+        b.toFixed(4),
       values: [b],
     };
   },
 });
 
 lab({target:'#fiber-lab [data-lab]',
+  continuous: true,
   controls: [
     ["纤芯半径 a / μm", 1, 8, 0.1, 4],
     ["数值孔径 NA", 0.08, 0.16, 0.01, 0.12],
@@ -770,6 +1173,7 @@ lab({target:'#fiber-lab [data-lab]',
 });
 
 lab({target:'#tdlas-lab [data-lab]',
+  continuous: true,
   controls: [
     ["中心失谐 / 半高半宽", -4, 4, 0.1, 0],
     ["调制深度 / 半高半宽", 0, 3, 0.1, 1],

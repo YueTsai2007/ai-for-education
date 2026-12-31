@@ -35,9 +35,15 @@ function mark(i) {
 function go(i, record = true) {
   if (i < 0 || i >= pages.length) return;
   menu(false);
+  const dir = Math.sign(i - index);
   mark(i);
+  if (dir && !reading) {
+    const content = pages[i].querySelector("article");
+    for (const child of content.children)
+      Presentation.ease(child, dir, child.tagName === "H1" ? 9 : 15);
+  }
   if (record && location.hash !== "#" + pages[i].id)
-    location.hash = pages[i].id;
+    history.pushState(null, "", "#" + pages[i].id);
   main.scrollTop = reading ? pages[i].offsetTop : 0;
 }
 function route() {
@@ -45,6 +51,7 @@ function route() {
   go(Math.max(0, i), false);
 }
 window.addEventListener("hashchange", route);
+window.addEventListener("popstate", route);
 document.addEventListener("click", (e) => {
   const a = e.target.closest('a[href^="#"]');
   if (a) {
@@ -70,26 +77,35 @@ main.addEventListener("scroll", () => {
   if (i !== index) mark(i);
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    menu(false);
+  if (e.key === "Escape") menu(false);
+});
+function advance(direction) {
+  const blocks = Array.from(
+    pages[index].querySelectorAll("details[data-build]"),
+  );
+  const next =
+    direction > 0
+      ? blocks.find((d) => !d.open)
+      : blocks.reverse().find((d) => d.open);
+  if (next) {
+    next.open = direction > 0;
+    if (direction > 0) Presentation.ease(next.querySelector("p"), 1, 9, 230);
+    next.scrollIntoView({
+      block: "nearest",
+      behavior: Presentation.reduced.matches ? "instant" : "smooth",
+    });
     return;
   }
-  if (
-    e.target.closest(
-      "input,textarea,select,article button,summary,[contenteditable]",
-    ) ||
-    e.altKey ||
-    e.metaKey ||
-    e.ctrlKey ||
-    reading
-  )
-    return;
-  if (e.key === "ArrowRight") go(index + 1);
-  if (e.key === "ArrowLeft") go(index - 1);
+  go(index + direction);
+}
+Presentation.bind({
+  area: main,
+  enabled: () => !reading && toc.hidden,
+  move: advance,
 });
 route();
 if (window.Reveal) {
-  deck = new Reveal(main, {
+  deck = new Reveal(main.querySelector(".reveal"), {
     controls: false,
     progress: false,
     keyboard: false,

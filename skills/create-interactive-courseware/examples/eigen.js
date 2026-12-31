@@ -1,8 +1,31 @@
 lab({
+  continuous: true,
   controls: [
     ["方向 θ / °", 0, 360, 5, 45],
     ["横向系数 a", -2, 2, 0.5, 2],
   ],
+  mount({ box, set, drag }) {
+    drag((x, y) => {
+      if (Math.hypot(x - 250, y - 130) > 10)
+        set(0, ((Math.atan2(130 - y, x - 250) * 180) / Math.PI + 360) % 360);
+    });
+    const group = document.createElement("div");
+    for (const [text, deg, a] of [
+      ["反向", 0, -2],
+      ["压到原点", 0, 0],
+      ["任意方向？", 55, 1],
+    ]) {
+      const btn = document.createElement("button");
+      btn.textContent = text;
+      btn.onclick = () => {
+        set(0, deg);
+        set(1, a);
+        Presentation.ease(box.querySelector("output"));
+      };
+      group.append(btn);
+    }
+    box.querySelector(".fields").after(group);
+  },
   render(angle, a) {
     const x = Math.cos((angle * Math.PI) / 180),
       y = Math.sin((angle * Math.PI) / 180),
@@ -24,12 +47,49 @@ lab({
         '"/></g>'
       );
     }
+    const vx = a * x,
+      vy = y,
+      same = Math.abs(d) < 1e-8;
+    const note = !same
+      ? "不共线，阴影有面积。"
+      : Math.hypot(vx, vy) < 1e-8
+        ? "Ax 为零，原向量非零，λ = 0。"
+        : (vx * x + vy * y < 0 ? "反向仍共线" : "同向共线") +
+          "，λ = " +
+          (vx * x + vy * y).toFixed(2) +
+          "。";
     return {
       scene:
         '<g transform="translate(250 130)"><path d="M-140 0H140M0 -120V120" stroke="#8894a4"/>' +
-        arrow(a * x, y, "#b3420b") +
+        '<path d="M' +
+        -116 * x +
+        " " +
+        116 * y +
+        "L" +
+        116 * x +
+        " " +
+        -116 * y +
+        '" stroke="#506277" stroke-dasharray="4 5"/>' +
+        '<polygon fill="#db8644" fill-opacity=".22" stroke="#a64b16" stroke-dasharray="4 4" points="0,0 ' +
+        55 * x +
+        "," +
+        -55 * y +
+        " " +
+        55 * (x + vx) +
+        "," +
+        -110 * y +
+        " " +
+        55 * vx +
+        "," +
+        -55 * y +
+        '"/>' +
+        arrow(vx, vy, "#b3420b") +
         arrow(x, y, "#1551bd") +
-        "</g>",
+        '<circle cx="' +
+        x * 55 +
+        '" cy="' +
+        -y * 55 +
+        '" r="6" fill="white" stroke="#1551bd" stroke-width="3"/></g>',
       readout:
         "Ax = (" +
         (a * x).toFixed(2) +
@@ -37,7 +97,8 @@ lab({
         y.toFixed(2) +
         ")，行列式 " +
         d.toFixed(3) +
-        (Math.abs(d) < 1e-8 ? "，特征方向" : "，方向改变"),
+        "。" +
+        note,
       values: [a * x, y, d],
     };
   },

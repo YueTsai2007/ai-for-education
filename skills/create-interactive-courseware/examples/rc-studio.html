@@ -669,6 +669,86 @@
         display: none;
       }
     }
+    #action {
+      font-size: 0.83em;
+      color: var(--blue);
+      background: var(--paper);
+      padding: 5px 13px;
+    }
+    #challenge button,
+    #trial button,
+    .tile,
+    #nav button,
+    #action {
+      transition:
+        background-color 0.18s,
+        color 0.18s,
+        transform 0.22s;
+    }
+    #work button {
+      transition:
+        color 0.2s,
+        background-color 0.2s;
+    }
+    #work button[aria-pressed="true"] {
+      background: linear-gradient(90deg, #eef6ff, transparent);
+    }
+    #work button[data-future] math {
+      visibility: hidden;
+    }
+    #work button[data-future]::before {
+      content: attr(data-future);
+      font-size: 0.89em;
+      color: var(--muted);
+      position: absolute;
+    }
+    #work button[data-future] small {
+      visibility: hidden;
+    }
+    #work button[data-future] {
+      position: relative;
+    }
+    #lensText {
+      text-align: center;
+      font-size: 0.9em;
+      color: var(--muted);
+    }
+    #lensText button {
+      font-weight: 600;
+      color: var(--blue);
+      border-bottom: 1px dashed currentColor;
+      padding: 0 2px;
+      min-height: 28px;
+    }
+    #lensText button:hover {
+      background: var(--paper);
+    }
+    #traces {
+      clip-path: inset(0 26px 0 0);
+    }
+    @media (max-width: 590px) {
+      #action {
+        font-size: 0.77em;
+        padding: 4px;
+      }
+      header {
+        gap: 0.3em;
+      }
+      #chapter {
+        font-size: 0.7em;
+      }
+      #work button[data-future] {
+        min-height: 40px;
+      }
+      #lensText {
+        text-align: left;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
   </style>
   <main>
     <section id="home">
@@ -714,11 +794,15 @@
         </button>
       </div>
       <div class="homeNote">
-        <small>从一条回路出发，追踪电压、电流和电荷。</small><small>点击任一主题进入　·　← → 翻页</small>
+        <small>从一条回路出发，追踪电压、电流和电荷。</small
+        ><small>单击正文或空白处推进　·　← 回退　→ 前进</small>
       </div>
     </section>
     <section id="lesson" hidden>
-      <header><button id="homeBtn">↖　电容充电</button><span id="chapter"></span></header>
+      <header>
+        <button id="homeBtn">↖　电容充电</button
+        ><button id="action" title="也可以单击正文或空白处"></button><span id="chapter"></span>
+      </header>
       <h2 id="title"></h2>
       <p id="guide"></p>
       <div id="stage">
@@ -908,6 +992,11 @@
           </details>
         </div>
       </div>
+      <p id="lensText" hidden>
+        从侧面看，<button id="sideView">两块板并没有碰到</button>。转到<button id="spaceView">
+          斜视角</button
+        >，看板上相反的电荷；板间箭头表示电场方向。
+      </p>
       <div id="fork" hidden>
         <strong>同一瞬间，试两种选择</strong>
         <p id="forkQuestion"></p>
@@ -965,6 +1054,156 @@
   <nav id="nav" hidden>
     <button id="prev" aria-label="上一幕">←</button><button id="next" aria-label="下一幕">→</button>
   </nav>
+  <script id="shared-motion">
+// Shared by standalone and generated decks. The lesson owns the steps and state.
+const Presentation = (() => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const excluded = [
+    "a",
+    "button",
+    "input",
+    "label",
+    "select",
+    "textarea",
+    "summary",
+    "form",
+    "video",
+    "audio",
+    "canvas",
+    "iframe",
+    "svg",
+    "nav",
+    "dialog",
+    "[contenteditable]",
+    "[role=button]",
+    "[role=slider]",
+    "[role=link]",
+    "[data-no-advance]",
+    "[draggable=true]",
+  ].join(",");
+  const motions = new WeakMap();
+  function ease(el, direction = 1, distance = 16, ms = 315) {
+    if (!el) return;
+    motions.get(el)?.cancel();
+    if (reduced.matches || !el.animate || !el.getClientRects().length) return;
+    const animation = el.animate(
+      [
+        {
+          opacity: 0.32,
+          transform:
+            "translate3d(" +
+            direction * Math.min(distance, innerWidth * 0.026) +
+            "px,0,0)",
+        },
+        { opacity: 1, transform: "translate3d(0,0,0)" },
+      ],
+      { duration: ms, easing: "cubic-bezier(.2,.72,.19,1)" },
+    );
+    motions.set(el, animation);
+  }
+  function bind({ area, enabled, move }) {
+    let down = null;
+    const selected = () => !window.getSelection()?.isCollapsed;
+    const blocked = (e) =>
+      e.defaultPrevented ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      e.target.closest(excluded);
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        down =
+          e.isPrimary &&
+          e.button === 0 &&
+          !blocked(e) &&
+          !selected() &&
+          area.contains(e.target)
+            ? {
+                x: e.clientX,
+                y: e.clientY,
+                at: performance.now(),
+                id: e.pointerId,
+              }
+            : null;
+      },
+      true,
+    );
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        if (
+          down &&
+          (down.id !== e.pointerId ||
+            Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7)
+        )
+          down = null;
+      },
+      true,
+    );
+    for (const type of [
+      "pointercancel",
+      "dragstart",
+      "scroll",
+      "contextmenu",
+    ]) {
+      document.addEventListener(
+        type,
+        () => {
+          down = null;
+        },
+        true,
+      );
+    }
+    document.addEventListener("click", (e) => {
+      const start = down;
+      down = null;
+      if (
+        !start ||
+        !enabled() ||
+        e.detail !== 1 ||
+        e.button !== 0 ||
+        blocked(e) ||
+        selected() ||
+        !area.contains(e.target) ||
+        performance.now() - start.at > 650 ||
+        Math.hypot(e.clientX - start.x, e.clientY - start.y) > 7
+      )
+        return;
+      move(1);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (
+        !enabled() ||
+        e.repeat ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.defaultPrevented ||
+        e.isComposing ||
+        selected() ||
+        e.target.closest(
+          "input,select,textarea,[contenteditable],video,audio,[role=slider]",
+        )
+      )
+        return;
+      if (e.key === " " && e.target.closest(excluded)) return;
+      const dir = ["ArrowRight", "PageDown", " "].includes(e.key)
+        ? 1
+        : ["ArrowLeft", "PageUp"].includes(e.key)
+          ? -1
+          : 0;
+      if (dir) {
+        e.preventDefault();
+        move(dir);
+      }
+    });
+  }
+  return { bind, ease, reduced };
+})();
+</script>
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id),
@@ -974,6 +1213,9 @@
       dark = "#17212a",
       muted = "#526577";
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let stopView = () => {},
+      stopScale = () => {},
+      lastCase = null;
     let mode = 0,
       t = 0,
       r = 10,
@@ -1014,6 +1256,7 @@
       if (playing) raf = requestAnimationFrame(tick);
     }
     function run() {
+      stopScale();
       if (playing) {
         stop();
         draw();
@@ -1028,6 +1271,7 @@
       raf = requestAnimationFrame(tick);
     }
     function seek(x) {
+      stopScale();
       stop();
       on = true;
       t = Math.max(0, Math.min(end(), x));
@@ -1047,6 +1291,7 @@
       } else run();
     }
     function forkExperiment(which) {
+      lastCase = which;
       const start = v(hold),
         higher = v(hold + tau());
       const y = (u) => 143 - 23 * u;
@@ -1144,15 +1389,39 @@
         if (el.hasPointerCapture(e.pointerId)) move(e, start);
       };
     }
+    function turnTo(goal) {
+      stopView();
+      const start = angle;
+      if (reduced.matches) {
+        angle = goal;
+        field(model().u);
+        return;
+      }
+      let id,
+        begin = performance.now();
+      function tickView(now) {
+        const k = Math.min(1, Math.max(0, (now - begin) / 510));
+        angle = start + ((goal - start) * (1 - Math.cos(Math.PI * k))) / 2;
+        field(model().u);
+        if (k < 1) id = requestAnimationFrame(tickView);
+      }
+      id = requestAnimationFrame(tickView);
+      stopView = () => cancelAnimationFrame(id);
+    }
+    $("sideView").onclick = () => turnTo(0.045);
+    $("spaceView").onclick = () => turnTo(0.81);
     drag("plates", (e, s) => {
-      angle = Math.max(0.15, Math.min(1.24, s.a + (e.clientX - s.x) / 150));
+      stopView();
+      angle = Math.max(0.045, Math.min(1.24, s.a + (e.clientX - s.x) / 150));
       field(model().u);
     });
     $("yawL").onclick = () => {
-      angle = Math.max(0.15, angle - 0.16);
+      stopView();
+      angle = Math.max(0.045, angle - 0.16);
       field(model().u);
     };
     $("yawR").onclick = () => {
+      stopView();
       angle = Math.min(1.24, angle + 0.16);
       field(model().u);
     };
@@ -1402,9 +1671,7 @@
         $("graphTag").innerHTML =
           '<span class="blue">━ u<sub>C</sub></span>　<span class="red">┄ u<sub>R</sub></span>';
         $("caption").textContent =
-          "τ（时间常数）= " +
-          fmt(T) +
-          " s　·　点电阻或电容换件重做。导线蓝点表示电流，板间箭头表示电场。";
+          "τ（时间常数）= " + fmt(T) + " s　·　点电阻或电容换件重做。导线蓝点表示约定电流。";
         $("observation").textContent = !on
           ? t === 0
             ? "先猜一猜，开关闭合的瞬间，5 V 会全部落在哪个元件上？"
@@ -1459,7 +1726,7 @@
         const second = normalized ? t * 2 : t;
         $("graphTag").innerHTML = '<span class="blue">━ 10 kΩ</span>　<span class="red">┄ 20 kΩ</span>';
         $("caption").textContent = normalized
-          ? "同一横坐标代表相同的 t/τ。两条曲线重合，但实际用时不同。"
+          ? "看 63.2% 这条线。蓝线的 1 秒和橙线的 2 秒，各自都是 1 个 τ。整条曲线都重合了。"
           : "同一横坐标代表相同的秒数。虚线水平标记终值的 63.2%。";
         $("observation").textContent =
           choice < 0
@@ -1486,39 +1753,104 @@
     const guides = [
       "",
       "电容的两块金属板隔着绝缘层。点 S 接通电源，看到极板带电后再断开，比较电流和电荷。",
-      "电源提供 5 V。电容两端的电压 u 越高，留给电阻的电压越少。点下面的式子，跟着电流找到曲线变平的原因。",
+      "电源提供 5 V。电容两端的电压 u 越高，留给电阻的电压越少。单击正文逐步推导，也可以直接点想看的那一行。",
       "电容保持 100 μF。蓝线是 10 kΩ 的实验，试预测换成 20 kΩ 的结果。",
       "反过来选元件。图上的橙点是目标。试一个电阻值，看蓝点落在目标左边还是右边。",
     ];
     const board = [...document.querySelectorAll("#work button")];
+    const prompts = [
+      "电阻两端有多少伏？",
+      "这能推动多大电流？",
+      "电压每秒能升多少？",
+      "过一段时间会怎样？",
+    ];
+    function cue() {
+      $("action").textContent =
+        mode === 2 && step < 3
+          ? "下一步 · " + ["求电流", "看斜率", "找规律"][step]
+          : mode === 4
+            ? "返回首页"
+            : "单击推进 →";
+      $("chapter").textContent = "0" + mode + " / 04" + (mode === 2 ? " · " + (step + 1) + "/4" : "");
+    }
     function focusStep(n) {
+      const direction = Math.sign(n - step);
       step = n;
+      board.forEach((el, j) => {
+        if (j > step) el.dataset.future = j + 1 + "　" + prompts[j];
+        else delete el.dataset.future;
+        el.setAttribute("aria-label", prompts[j] + " " + el.querySelector("small").textContent);
+      });
+      cue();
       board.forEach((el, j) => el.setAttribute("aria-pressed", String(n === j)));
       show("tangent", n >= 2);
       show("wire", n < 2);
       $("diagramTitle").textContent = n < 2 ? "电压与电流" : "蓝色曲线与橙色切线";
       draw();
+      if (direction) {
+        Presentation.ease(board[n], direction, 11, 245);
+        Presentation.ease($("observation"), direction, 9, 230);
+        Presentation.ease($("wireFig"), direction, 12, 300);
+      }
     }
     board.forEach(
       (el, j) =>
         (el.onclick = () => {
           focusStep(j);
-          animate($("wireFig"));
         }),
     );
-    function animate(el) {
-      if (!reduced.matches)
-        el.animate(
-          [
-            { opacity: 0.2, transform: "translateY(7px)" },
-            { opacity: 1, transform: "none" },
-          ],
-          { duration: 320, easing: "ease-out" },
-        );
+    const animate = (el) => Presentation.ease(el, 1, 10, 265);
+    const snapshots = new Map();
+    function remember() {
+      if (!mode) return;
+      snapshots.set(mode, {
+        r,
+        c,
+        t,
+        on,
+        angle,
+        hold,
+        choice,
+        guess,
+        normalized,
+        attempt,
+        step,
+        lastCase,
+        result: !$("forkResult").hidden,
+        answer: $("answer").value,
+        prediction: $("prediction").value,
+        msg: $("trialMsg").textContent,
+        feedback: $("feedback").textContent,
+      });
+    }
+    function restore(saved) {
+      ({ r, c, t, on, angle, hold, choice, guess, normalized, attempt, step, lastCase } = saved);
+      $("answer").value = saved.answer;
+      $("prediction").value = saved.prediction;
+      $("trialMsg").textContent = saved.msg;
+      $("feedback").textContent = saved.feedback;
+      if (mode === 1) {
+        show("forkResult", false);
+        if (hold !== null && !on && saved.result && lastCase) forkExperiment(lastCase);
+      }
+      if (mode === 2) focusStep(step);
+      if (mode === 3) {
+        show("normalize", choice >= 0);
+        show("controls", choice >= 0);
+        $("time").max = normalized ? 500 : 1000;
+        $("normalize").textContent = normalized ? "恢复秒刻度" : "把横轴换成 t / τ";
+        document
+          .querySelectorAll("#trial .row button")
+          .forEach((b, j) => b.setAttribute("aria-pressed", String(j === choice)));
+      }
     }
     function enter(n) {
       if (n === mode && n !== 0) return;
       stop();
+      stopView();
+      stopScale();
+      const old = mode;
+      remember();
       mode = n;
       show("home", !n);
       show("lesson", n);
@@ -1528,7 +1860,7 @@
         r = 10;
         c = 100;
         t = 0;
-        animate($("home"));
+        Presentation.ease($("home"), -1);
         return;
       }
       $("lesson").dataset.mode = n;
@@ -1547,6 +1879,7 @@
       );
       show("wireFig", n === 1 || n === 2);
       show("fieldFig", n === 1);
+      show("lensText", n === 1);
       show("graphFig", n !== 2);
       show("work", n === 2);
       show("challenge", n === 4);
@@ -1605,8 +1938,25 @@
           .forEach((b) => b.setAttribute("aria-pressed", "false"));
         $("normalize").textContent = "把横轴换成 t / τ";
       }
+      const saved = snapshots.get(n);
+      if (saved) {
+        restore(saved);
+        // Reopening the derivation from the experiment should use the newly chosen instant.
+        if (n === 2 && old === 1) {
+          const experiment = snapshots.get(1);
+          r = experiment.r;
+          c = experiment.c;
+          t = experiment.t;
+          on = true;
+          focusStep(0);
+        }
+      }
+      cue();
       draw();
-      animate($("lesson"));
+      const direction = n > old ? 1 : -1;
+      Presentation.ease($("title"), direction, 12, 265);
+      Presentation.ease($("stage"), direction, 22, 355);
+      Presentation.ease($("guide"), direction, 15, 295);
     }
     function go(n) {
       if (n < 0 || n > 4) return;
@@ -1618,20 +1968,22 @@
     window.onhashchange = route;
     document.querySelectorAll(".tile").forEach((b, j) => (b.onclick = () => go(j + 1)));
     $("homeBtn").onclick = () => go(0);
-    $("next").onclick = () => go(mode + 1);
-    $("prev").onclick = () => go(mode - 1);
-    window.onkeydown = (e) => {
-      if (
-        e.target.closest("input,select,textarea,[contenteditable]") ||
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey
-      )
+    function advance(direction) {
+      if (mode === 2 && step + direction >= 0 && step + direction < board.length) {
+        focusStep(step + direction);
+        if (board[step].getBoundingClientRect().bottom > innerHeight)
+          board[step].scrollIntoView({ block: "nearest" });
         return;
-      if (e.key === "ArrowRight") go(mode + 1);
-      if (e.key === "ArrowLeft") go(mode - 1);
+      }
+      go(mode + direction);
+    }
+    $("next").onclick = () => advance(1);
+    $("prev").onclick = () => advance(-1);
+    $("action").onclick = () => (mode === 4 ? go(0) : advance(1));
+    Presentation.bind({ area: document.body, enabled: () => true, move: advance });
+    window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && mode) go(0);
-    };
+    });
     document.onvisibilitychange = () => {
       if (document.hidden) stop();
     };
@@ -1670,10 +2022,29 @@
         }),
     );
     $("normalize").onclick = () => {
+      stopScale();
       normalized = !normalized;
       $("normalize").textContent = normalized ? "恢复秒刻度" : "把横轴换成 t / τ";
       $("time").max = normalized ? 500 : 1000;
       seek(normalized ? 1 : 2);
+      // The 20 kΩ trace stays put. The 10 kΩ trace stretches to the same fraction.
+      const trace = $("traces").querySelector("polyline");
+      if (!reduced.matches && trace) {
+        trace.style.transformOrigin = "37px 0";
+        const motion = trace.animate(
+          [{ transform: "scaleX(" + (normalized ? 0.5 : 2) + ")" }, { transform: "scaleX(1)" }],
+          { duration: 560, easing: "cubic-bezier(.35,0,.15,1)" },
+        );
+        const hide = $("cursor").animate(
+          [{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }],
+          560,
+        );
+        stopScale = () => {
+          motion.cancel();
+          hide.cancel();
+        };
+        Presentation.ease($("observation"), normalized ? 1 : -1);
+      }
     };
     $("design").onsubmit = (e) => {
       e.preventDefault();
