@@ -4,7 +4,8 @@
 
 ## v4.0 · 多教学形式 Skill
 
-- 在不改动 `skills/create-interactive-courseware/` 的前提下（并同步合并最新 `v2.7.1-release-gates` 首屏回归修复），新增七个可独立安装、仅依赖 Python 3.10+ 标准库构建、输出严格离线 CSP 单文件 HTML 的教育 Skill：
+- 论文复现将常规实验和反例分开校验，旧反例主张需显式标记 `evidence_kind`。光纤示例增加读数字体回退及可见尺寸检查。默认 README 为英文，中文见 [README.zh-CN.md](README.zh-CN.md)。
+- 新增七个可独立安装、仅依赖 Python 3.10+ 标准库构建、输出严格离线 CSP 单文件 HTML 的教育 Skill：
   - `socratic-tutor-practice`（误区诊断辅导与无提示迁移练习）
   - `research-paper-repro`（论文精读与强制实测对拍/超界反例复现）
   - `curriculum-designer`（先修 DAG 与周学时校验、支持全部七类教学形式路由）
