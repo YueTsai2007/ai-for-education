@@ -70,16 +70,68 @@ def main() -> None:
         [
             {"item_id": "rc-diag", "response": 0, "used_hints": 0},
             {"item_id": "rc-rem-zero", "response": 2, "used_hints": 0},
-            {"item_id": "rc-transfer", "response": 3.9, "used_hints": 0},
+            {"item_id": "rc-transfer", "response": 1.8, "used_hints": 0},
         ],
     )
     assert rep4["concepts"]["rc-open-circuit"]["evidence_level"] == "transfer_verified"
 
+    def answer(q, value, hints=0):
+        return dict(item_id=q, response=value, used_hints=hints)
+
+    diag, transfer = answer("rc-diag", 1), answer("rc-transfer", 1.8)
+    wrong = answer("rc-diag", 2)
+    cases = [
+        ([transfer], "insufficient"),
+        ([transfer, diag], "independent_verified"),
+        ([wrong, transfer], "misconception_active"),
+        ([wrong, answer("rc-rem-zero", 2)], "misconception_active"),
+        ([wrong, answer("rc-rem-rise", 0), transfer], "transfer_verified"),
+        ([answer("rc-diag", 1, 1), diag, transfer], "guided_only"),
+        ([diag, answer("rc-transfer", 1.8, 1), transfer], "independent_verified"),
+        ([diag, answer("rc-transfer", 17), transfer], "independent_verified"),
+        ([diag, transfer], "transfer_verified"),
+    ]
+    for history, expected in cases:
+        report = evaluate_session(bank, history)
+        assert report["concepts"]["rc-open-circuit"]["evidence_level"] == expected, history
+    rise = evaluate_session(bank, [wrong])
+    assert recommend_next(bank, rise)["item_id"] == "rc-rem-rise"
+    assert evaluate_session(bank, [diag, answer("rc-transfer", 17)])["attempts"][-1]["misconception"] is None
+    assert recommend_next(bank, evaluate_session(bank, [answer("eig-diag", 1), diag, transfer,
+        answer("charge-diag", 1), answer("charge-transfer", 3.90)]))["item_id"] == "eig-rem-sign"
+    incomplete = copy.deepcopy(bank)
+    incomplete["items"] = [it for it in incomplete["items"] if it["id"] not in ("rc-transfer", "rc-second")]
+    assert any("missing transfer" in e for e in validate_bank(incomplete))
+    mismatch = copy.deepcopy(bank)
+    mismatch["items"][0]["options"][0]["misconception"] = "eig-no-negative"
+    assert any("misconception" in e for e in validate_bank(mismatch))
+    # Each concept must be reachable and complete without replay.
+    history = []
+    for _ in range(len(bank["items"])):
+        rec = recommend_next(bank, evaluate_session(bank, history))
+        if rec["action"] == "complete":
+            break
+        it = next(i for i in bank["items"] if i["id"] == rec["item_id"])
+        value = it["answer"] if it["kind"] == "numeric" else next(j for j,o in enumerate(it["options"]) if o["correct"])
+        history.append(answer(it["id"], value))
+    assert rec["action"] == "complete"
+    assert recommend_next(bank, evaluate_session(bank, [answer("rc-diag", 1, 1)]))["item_id"] == "rc-diag-alt"
+    exhausted = [
+        answer(it["id"], next(j for j, opt in enumerate(it["options"]) if opt["correct"]), 1)
+        for it in bank["items"] if it["stage"] == "diagnostic"
+    ]
+    assert recommend_next(bank, evaluate_session(bank, exhausted))["action"] == "needs_new_items"
+
+    for mid in bank["misconceptions"]:
+        assert any(it.get("targets_misconception") == mid["id"] for it in bank["items"])
+    assert recommend_next(bank, evaluate_session(bank, [diag, answer("rc-transfer", 17)]))["item_id"] == "rc-second"
+    assert recommend_next(bank, evaluate_session(bank, [answer("rc-diag", 0),
+        answer("rc-rem-zero", 2, 1)]))["item_id"] == "rc-rem-hold"
     # 5 Negative controls
     # (a) Prerequisite cycle
     b_cyc = copy.deepcopy(bank)
     b_cyc["concepts"][0]["prerequisites"] = ["eigen-sign-zero"]
-    b_cyc["concepts"][1]["prerequisites"] = ["rc-open-circuit"]
+    b_cyc["concepts"][2]["prerequisites"] = ["rc-open-circuit"]
     assert any("cycle" in e for e in validate_bank(b_cyc))
 
     # (b) Missing misconception binding on wrong option
@@ -107,7 +159,7 @@ def main() -> None:
     b_leak = copy.deepcopy(bank)
     b_leak["items"][0]["hints"][0] = "答案明显是保持在 3.0 V 不变，不用算。"
     assert any("leaks" in e for e in validate_bank(b_leak))
-    print("Engine + 5 negative controls PASS")
+    print("Diagnostic state, evidence and negative controls PASS")
 
     # Offline Playwright Chromium checks
     from playwright.sync_api import sync_playwright
@@ -127,9 +179,25 @@ def main() -> None:
                 page.goto(out.as_uri())
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), w
                 if w == 1366:
+                    for samples, expected in cases:
+                        state = page.evaluate("""rows => {
+                            attempts = rows.map(r => ({ item_id:r.item_id, hints:r.used_hints,
+                                ...grade(ITEMS[r.item_id], r.response) }));
+                            const map = evaluate();
+                            attempts = [];
+                            return [map["rc-open-circuit"].level, recommend(map).item_id];
+                        }""", samples)
+                        assert state == [expected, recommend_next(bank, evaluate_session(bank, samples))["item_id"]]
+                    if page.evaluate("() => { try { return !!localStorage; } catch (_) { return false; } }"):
+                        page.click("#hint-btn")
+                        page.reload()
+                        page.locator('[data-opt="1"]').click()
+                        assert "提示辅助" in page.locator("#stage").inner_text()
+                        page.click("#reset-btn")
                     # Wrong answer triggers misconception -> remediation -> hint-assisted -> independent transfer
                     page.locator('[data-opt="0"]').click()
                     assert "存在活跃误区" in page.locator("#concept-bar").inner_text()
+                    assert page.locator('[data-opt="1"]').is_disabled()
                     page.click("#next-btn")
                     assert "反例纠偏" in page.locator("#stage").inner_text()
                     page.click("#hint-btn")
@@ -141,7 +209,8 @@ def main() -> None:
                     page.locator('[data-opt="1"]').click()
                     page.click("#next-btn")
                     assert "条件迁移" in page.locator("#stage").inner_text()
-                    page.fill("#num-in", "3.90")
+                    assert page.locator("#hint-btn, .cond-box").count() == 0
+                    page.fill("#num-in", "1.8")
                     page.click('#num-form button[type="submit"]')
                     assert "已无提示迁移" in page.locator("#concept-bar").inner_text()
                     handoff = json.loads(page.input_value("#session-handoff"))

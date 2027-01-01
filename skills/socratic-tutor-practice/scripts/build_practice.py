@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 from pathlib import Path
@@ -178,7 +179,7 @@ def build_html(bank: dict) -> str:
   <details>
     <summary>活跃误区、证据边界与诊断交接 JSON</summary>
     <div id="diag-summary"></div>
-    <p>本工具仅在当前浏览器本地（<code>localStorage</code>，若可用）保存作答记录以便刷新续练，不上传任何个人数据；点击下方“重置会话”会立即清除。提示下答对只记为 <b>guided_only（提示辅助）</b>；只有无提示答对改变关键条件的迁移题，才记为 <b>transfer_verified</b>，仍不等同于长期保持或正式考试成绩。</p>
+    <p>本工具仅在当前浏览器本地（<code>localStorage</code>，若可用）保存作答记录以便刷新续练，不上传任何个人数据；重置后重做旧题仅供练习，请换新题检验迁移。提示下答对只记为 <b>guided_only（提示辅助）</b>；仅当独立通过诊断或对应纠偏后，首次无提示答对新迁移题且无活跃误区，才记为 <b>transfer_verified</b>，仍不等同于长期保持或正式考试成绩。</p>
     <textarea id="session-handoff" readonly aria-label="会话诊断摘要 JSON" style="width:100%;min-height:92px;margin-top:8px;font:12.5px/1.45 ui-monospace,Menlo,monospace;padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--surface);"></textarea>
   </details>
   <div class="actions">
@@ -195,7 +196,8 @@ const LEVEL_LABEL = {{
   untested: "○ 未测试",
   misconception_active: "△ 存在活跃误区",
   guided_only: "◐ 仅提示辅助答对",
-  independent_verified: "◑ 已独立通过诊断",
+  independent_verified: "◑ 已独立通过诊断或纠偏",
+  insufficient: "证据不足",
   transfer_verified: "● 已无提示迁移",
 }};
 const ITEMS = Object.fromEntries(BANK.items.map(it => [it.id, it]));
@@ -203,14 +205,16 @@ const CONCEPTS = Object.fromEntries(BANK.concepts.map(c => [c.id, c]));
 const MISCS = Object.fromEntries(BANK.misconceptions.map(m => [m.id, m]));
 
 const BANK_ID = BANK.id || BANK.title;
-const STORAGE_KEY = "ai_edu_tutor_v1:" + BANK_ID;
+const STORAGE_KEY = "ai_edu_tutor_v2:{hashlib.sha256(payload.encode()).hexdigest()}:" + BANK_ID;
 function loadAttempts() {{
   try {{
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(a => a && ITEMS[a.item_id] && typeof a.ok === "boolean");
+    return parsed.filter(a => a && Object.hasOwn(ITEMS,a.item_id) &&
+      Number.isInteger(a.hints) && a.hints >= 0 && Number.isFinite(a.response))
+      .map(a => ({{ ...a, ...grade(ITEMS[a.item_id], a.response) }}));
   }} catch (_) {{
     return [];
   }}
@@ -227,14 +231,14 @@ let currentRec = null;
 
 function grade(item, resp) {{
   if (item.kind === "choice") {{
-    const opt = item.options[Number(resp)];
+    const opt = Number.isInteger(resp) && item.options[resp];
     if (!opt) return {{ ok: false, mid: null, fb: "请选择有效选项。" }};
     return {{ ok: Boolean(opt.correct), mid: opt.misconception || null, fb: opt.feedback }};
   }}
   const x = Number(resp);
   if (!Number.isFinite(x)) return {{ ok: false, mid: null, fb: "请输入有效数值。" }};
   const ans = Number(item.answer), tol = Number(item.tolerance || 0);
-  if (Math.abs(x - ans) <= tol + 1e-10) {{
+  if (Math.abs(x - ans) <= tol + Math.min(tol * 1e-9, 1e-10)) {{
     return {{ ok: true, mid: null, fb: item.correct_feedback || "回答正确，请核对单位与成立条件。" }};
   }}
   for (const r of item.rules) {{
@@ -245,7 +249,7 @@ function grade(item, resp) {{
     else if (r.match === "gt") hit = x > Number(r.bound ?? ans);
     if (hit) return {{ ok: false, mid: r.misconception, fb: r.feedback }};
   }}
-  return {{ ok: false, mid: item.rules[0].misconception, fb: item.rules[0].feedback }};
+  return {{ ok: false, mid: null, fb: "数值不符，尚不能判断错因。请核对条件、计算和单位。" }};
 }}
 
 function evaluate() {{
@@ -258,21 +262,22 @@ function evaluate() {{
   for (const a of attempts) {{
     const it = ITEMS[a.item_id];
     const st = map[it.concept];
-    if (!st.attempted.includes(it.id)) st.attempted.push(it.id);
-    if (a.ok) {{
-      if (!st.correct.includes(it.id)) st.correct.push(it.id);
-      if (a.hints === 0) {{
-        st.unhinted.add(it.stage);
-        if (it.stage === "remediation" && it.targets_misconception) {{
-          st.active = st.active.filter(m => m !== it.targets_misconception);
-        }} else if (it.stage === "diagnostic" || it.stage === "transfer") {{
-          st.active = [];
-        }}
-      }} else {{
-        st.guided.add(it.stage);
-      }}
-    }} else if (a.mid && !st.active.includes(a.mid)) {{
-      st.active.push(a.mid);
+    if (st.attempted.includes(it.id)) continue;
+    st.attempted.push(it.id);
+    if (!a.ok) {{
+      st.unhinted.delete("transfer");
+      if (a.mid && !st.active.includes(a.mid)) st.active.push(a.mid);
+      continue;
+    }}
+    st.correct.push(it.id);
+    if (a.hints > 0) st.guided.add(it.stage);
+    else if (it.stage === "diagnostic") st.unhinted.add(it.stage);
+    else if (it.stage === "remediation" && st.active.includes(it.targets_misconception)) {{
+      st.active = st.active.filter(m => m !== it.targets_misconception);
+      st.unhinted.add(it.stage);
+    }} else if (it.stage === "transfer" && !st.active.length &&
+               (st.unhinted.has("diagnostic") || st.unhinted.has("remediation"))) {{
+      st.unhinted.add("transfer");
     }}
   }}
   for (const cid of ORDER) {{
@@ -282,7 +287,7 @@ function evaluate() {{
     else if (st.unhinted.has("transfer")) st.level = "transfer_verified";
     else if (st.unhinted.has("diagnostic") || st.unhinted.has("remediation")) st.level = "independent_verified";
     else if (st.guided.size) st.level = "guided_only";
-    else st.level = "misconception_active";
+    else st.level = "insufficient";
   }}
   return map;
 }}
@@ -290,32 +295,29 @@ function evaluate() {{
 function recommend(map) {{
   for (const cid of ORDER) {{
     const st = map[cid];
-    for (const mid of st.active) {{
-      const p = BANK.items.find(it => it.concept === cid && it.stage === "remediation" && it.targets_misconception === mid && !st.correct.includes(it.id));
-      if (p) return {{ action: "remediate", item_id: p.id, concept: cid, reason: `检测到活跃误区「${{MISCS[mid].label}}」，先做针对性反例纠偏题。` }};
-    }}
-  }}
-  for (const cid of ORDER) {{
-    const st = map[cid];
     if (st.level === "transfer_verified") continue;
-    const pre = CONCEPTS[cid].prerequisites || [];
-    if (pre.some(p => !["independent_verified", "transfer_verified"].includes(map[p].level))) continue;
-    if (st.level === "untested") {{
-      const p = BANK.items.find(it => it.concept === cid && it.stage === "diagnostic");
-      return {{ action: "diagnose", item_id: p.id, concept: cid, reason: "先做诊断题，探查当前直觉判断。" }};
+    if ((CONCEPTS[cid].prerequisites || []).some(p =>
+        !["independent_verified", "transfer_verified"].includes(map[p].level))) continue;
+    const unused = BANK.items.filter(i => i.concept === cid && !st.attempted.includes(i.id));
+    let p, action, reason;
+    if (st.active.length) {{
+      p = unused.find(i => i.stage === "remediation" && st.active.includes(i.targets_misconception));
+      action = "remediate";
+      reason = "用新情境核对上次判断。";
+    }} else if (st.level === "independent_verified") {{
+      p = unused.find(i => i.stage === "transfer");
+      action = "transfer";
+      reason = "请独立完成变式题。";
+    }} else {{
+      p = unused.find(i => i.stage === "diagnostic");
+      action = st.attempted.length ? "retry_independent" : "diagnose";
+      reason = "先独立判断。";
     }}
-    if (st.level === "misconception_active") {{
-      const p = BANK.items.find(it => it.concept === cid && it.stage === "remediation") || BANK.items.find(it => it.concept === cid && it.stage === "diagnostic");
-      return {{ action: "remediate", item_id: p.id, concept: cid, reason: "需无提示重做以消除活跃误区。" }};
-    }}
-    if (st.level === "guided_only") {{
-      const p = BANK.items.find(it => it.concept === cid && !st.correct.includes(it.id) && it.stage !== "transfer") || BANK.items.find(it => it.concept === cid && it.stage === "diagnostic");
-      return {{ action: "retry_independent", item_id: p.id, concept: cid, reason: "此前答对使用了提示（仅记为 guided_only），请尝试无提示独立完成。" }};
-    }}
-    const p = BANK.items.find(it => it.concept === cid && it.stage === "transfer");
-    return {{ action: "transfer", item_id: p.id, concept: cid, reason: "诊断已独立通过，请挑战改变关键条件的无提示迁移题。" }};
+    if (p) return {{action, item_id:p.id, concept:cid, reason}};
   }}
-  return {{ action: "complete", item_id: null, concept: null, reason: "全部概念已通过当前题库的无提示迁移题。" }};
+  const done = ORDER.every(cid => map[cid].level === "transfer_verified");
+  return {{action:done ? "complete" : "needs_new_items", item_id:null, concept:null,
+          reason:done ? "当前题库迁移验证完成。" : "独立证据不足，请补充未见过的针对性新题。"}};
 }}
 
 function esc(s) {{
@@ -356,14 +358,20 @@ function render() {{
   renderConcepts(map);
   if (!currentRec) currentRec = recommend(map);
   const stage = document.getElementById("stage");
+  if (currentRec.action === "needs_new_items") {{
+    stage.textContent = currentRec.reason;
+    return;
+  }}
   if (currentRec.action === "complete") {{
     stage.innerHTML = `<div class="done-box"><h2 style="margin:0 0 8px;color:var(--ok)">已完成当前题库全部迁移验证</h2><p style="margin:0">${{esc(currentRec.reason)}}</p><p style="margin:8px 0 0;font-size:14px;color:var(--muted)">边界提醒：这仅代表本会话内这几道题的无提示通过，建议隔日再换新材料复测。</p></div>`;
     return;
   }}
   const it = ITEMS[currentRec.item_id];
+  const hintKey = STORAGE_KEY + ":hint:" + it.id;
+  try {{ currentHints = Math.max(currentHints, Math.min(it.hints.length, Number(localStorage.getItem(hintKey)) || 0)); }} catch (_) {{}}
   const meta = `<div class="meta-line"><span class="stage-tag">${{STAGE_LABEL[it.stage]}}</span><span>${{esc(CONCEPTS[it.concept].title)}}</span><span>已用提示：${{currentHints}}</span></div>`;
   const reason = `<p class="reason">${{esc(currentRec.reason)}}</p>`;
-  const cond = it.stage === "transfer" ? `<p class="cond-box"><b>条件变化：</b>${{esc(it.changed_condition)}}（${{esc(it.why_transfer)}}）</p>` : "";
+  const cond = lastFeedback && it.stage === "transfer" ? `<p class="cond-box"><b>条件变化：</b>${{esc(it.changed_condition)}}（${{esc(it.why_transfer)}}）</p>` : "";
   const prompt = `<p class="prompt">${{esc(it.prompt)}}</p>`;
   let body = "";
   if (it.kind === "choice") {{
@@ -377,7 +385,7 @@ function render() {{
   for (let i = 0; i < currentHints; i++) {{
     hintsHtml += `<div class="hint-box"><b>提示 ${{i + 1}}：</b>${{esc(it.hints[i])}}</div>`;
   }}
-  if (currentHints < it.hints.length) {{
+  if (!lastFeedback && it.stage !== "transfer" && currentHints < it.hints.length) {{
     hintsHtml += `<button type="button" id="hint-btn" class="hint-btn">展开提示 ${{currentHints + 1}} / ${{it.hints.length}}（将记为提示辅助）</button>`;
   }}
   hintsHtml += `</div>`;
@@ -386,24 +394,26 @@ function render() {{
     const cls = lastFeedback.ok ? "ok" : "warn";
     const tag = lastFeedback.ok
       ? (lastFeedback.hints > 0 ? "答对（提示辅助，未计为独立通过）" : "答对（无提示独立完成）")
-      : (lastFeedback.mid ? `定位误区 · ${{MISCS[lastFeedback.mid].label}}` : "未答对");
+      : (lastFeedback.mid ? `可能误区 · ${{MISCS[lastFeedback.mid].label}}` : "未答对");
     fbHtml = `<div class="feedback ${{cls}}" role="status"><b>${{esc(tag)}}：</b>${{esc(lastFeedback.fb)}}</div>` +
       `<div class="actions"><button type="button" id="next-btn" class="primary">按诊断结果继续 →</button></div>`;
   }}
   stage.innerHTML = meta + reason + cond + prompt + body + hintsHtml + fbHtml;
 
+  if (lastFeedback) stage.querySelectorAll("[data-opt], #num-form input, #num-form button").forEach(el => el.disabled = true);
   const submitAnswer = (resp) => {{
+    if (lastFeedback || resp === "" || !Number.isFinite(Number(resp))) return;
     const res = grade(it, resp);
-    attempts.push({{ item_id: it.id, ok: res.ok, mid: res.mid, hints: currentHints }});
+    attempts.push({{ item_id: it.id, response: Number(resp), ok: res.ok, mid: res.mid, hints: currentHints }});
     saveAttempts();
     lastFeedback = {{ ...res, hints: currentHints }};
     render();
   }};
-  stage.querySelectorAll("[data-opt]").forEach(b => (b.onclick = () => submitAnswer(b.dataset.opt)));
+  stage.querySelectorAll("[data-opt]").forEach(b => (b.onclick = () => submitAnswer(Number(b.dataset.opt))));
   const form = document.getElementById("num-form");
   if (form) form.onsubmit = (e) => {{ e.preventDefault(); submitAnswer(document.getElementById("num-in").value); }};
   const hbtn = document.getElementById("hint-btn");
-  if (hbtn) hbtn.onclick = () => {{ currentHints += 1; render(); }};
+  if (hbtn) hbtn.onclick = () => {{ currentHints += 1; try {{ localStorage.setItem(hintKey, currentHints); }} catch (_) {{}} render(); }};
   const nbtn = document.getElementById("next-btn");
   if (nbtn) nbtn.onclick = () => {{
     currentHints = 0;
@@ -415,7 +425,7 @@ function render() {{
 
 document.getElementById("reset-btn").onclick = () => {{
   attempts = [];
-  try {{ localStorage.removeItem(STORAGE_KEY); }} catch (_) {{}}
+  try {{ localStorage.removeItem(STORAGE_KEY); for (const it of BANK.items) localStorage.removeItem(STORAGE_KEY + ":hint:" + it.id); }} catch (_) {{}}
   currentHints = 0;
   lastFeedback = null;
   currentRec = null;

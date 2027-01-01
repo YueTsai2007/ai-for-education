@@ -110,6 +110,8 @@ def validate_bank(bank: object) -> list[str]:
         if m.get("concept") not in concept_ids:
             errors.append(f"misconception {mid}: unknown concept {m.get('concept')}")
 
+    owners = {m["id"]: m.get("concept") for m in misconceptions if isinstance(m, dict) and _prose(m.get("id"))}
+    prompts = set()
     item_ids: set[str] = set()
     correct_positions: list[int] = []
     for i, it in enumerate(items):
@@ -127,15 +129,20 @@ def validate_bank(bank: object) -> list[str]:
             errors.append(f"item {iid}: invalid stage {stage}")
         if not _prose(it.get("prompt")):
             errors.append(f"item {iid}: missing prompt")
+        else:
+            prompt = "".join(it["prompt"].split())
+            if prompt in prompts:
+                errors.append(f"item {iid}: repeated prompt cannot count as fresh evidence")
+            prompts.add(prompt)
         if stage == "transfer":
             if not _prose(it.get("changed_condition")):
                 errors.append(f"item {iid}: transfer item missing changed_condition")
             if not _prose(it.get("why_transfer")):
                 errors.append(f"item {iid}: transfer item missing why_transfer")
-        if stage == "remediation" and it.get("targets_misconception"):
-            if it["targets_misconception"] not in misc_ids:
+        if stage == "remediation":
+            if owners.get(it.get("targets_misconception")) != it.get("concept"):
                 errors.append(
-                    f"item {iid}: unknown targets_misconception {it['targets_misconception']}"
+                    f"item {iid}: unknown targets_misconception {it.get('targets_misconception')}"
                 )
 
         hints = it.get("hints")
@@ -168,9 +175,11 @@ def validate_bank(bank: object) -> list[str]:
                 fb = str(o.get("feedback", "")).strip()
                 if len(fb) < 6 or fb in GENERIC_FEEDBACK:
                     errors.append(f"item {iid}: options[{j}] needs specific feedback (>= 6 chars)")
+                if type(o.get("correct")) is not bool:
+                    errors.append(f"item {iid}: correct must be boolean")
                 if not o.get("correct"):
                     mid = o.get("misconception")
-                    if mid not in misc_ids:
+                    if owners.get(mid) != it.get("concept"):
                         errors.append(f"item {iid}: wrong options[{j}] must bind a valid misconception")
         else:
             ans = it.get("answer")
@@ -188,7 +197,13 @@ def validate_bank(bank: object) -> list[str]:
                     if not isinstance(r, dict) or r.get("match") not in VALID_RULE_MATCHES:
                         errors.append(f"item {iid}: rules[{j}] invalid match type")
                         continue
-                    if r.get("misconception") not in misc_ids:
+                    if r["match"] == "near" and not _is_num(r.get("target")):
+                        errors.append(f"item {iid}: near rule needs a target")
+                    if r["match"] in ("lt", "gt") and not _is_num(r.get("bound")):
+                        errors.append(f"item {iid}: threshold rule needs a finite bound")
+                    if "tolerance" in r and (not _is_num(r["tolerance"]) or r["tolerance"] < 0):
+                        errors.append(f"item {iid}: invalid rule tolerance")
+                    if owners.get(r.get("misconception")) != it.get("concept"):
                         errors.append(f"item {iid}: rules[{j}] must bind a valid misconception")
                     fb = str(r.get("feedback", "")).strip()
                     if len(fb) < 6 or fb in GENERIC_FEEDBACK:
@@ -199,6 +214,10 @@ def validate_bank(bank: object) -> list[str]:
                 if re.search(ans_pat, hints[0]):
                     errors.append(f"item {iid}: hints[0] leaks the numeric answer")
 
+    for cid in concept_ids:
+        stages = {i.get("stage") for i in items if isinstance(i, dict) and i.get("concept") == cid}
+        for missing in {"diagnostic", "transfer"} - stages:
+            errors.append(f"concept {cid}: missing {missing} item")
     if len(correct_positions) >= 2 and len(set(correct_positions)) == 1:
         errors.append("choice items all place the correct option at the same index")
 
@@ -207,9 +226,8 @@ def validate_bank(bank: object) -> list[str]:
 
 def _grade_attempt(item: dict, response: object) -> tuple[bool, str | None, str]:
     if item["kind"] == "choice":
-        try:
-            idx = int(response)
-        except (TypeError, ValueError):
+        idx = response
+        if type(idx) is not int:
             return False, None, "请选择一个有效选项。"
         opts = item["options"]
         if idx < 0 or idx >= len(opts):
@@ -222,7 +240,7 @@ def _grade_attempt(item: dict, response: object) -> tuple[bool, str | None, str]
     x = float(response)
     ans = float(item["answer"])
     tol = float(item.get("tolerance", 0))
-    if abs(x - ans) <= tol + 1e-10:
+    if abs(x - ans) <= tol + min(tol * 1e-9, 1e-10):
         return True, None, str(item.get("correct_feedback", "回答正确，请核对单位与成立条件。"))
 
     for rule in item.get("rules", []):
@@ -243,7 +261,7 @@ def _grade_attempt(item: dict, response: object) -> tuple[bool, str | None, str]
         if hit:
             return False, rule.get("misconception"), str(rule.get("feedback", ""))
 
-    return False, item["rules"][0].get("misconception"), str(item["rules"][0].get("feedback", ""))
+    return False, None, "数值不符，尚不能判断错因。请核对条件、计算和单位。"
 
 
 def evaluate_session(bank: dict, attempts: list[dict]) -> dict:
@@ -273,23 +291,33 @@ def evaluate_session(bank: dict, attempts: list[dict]) -> dict:
         item = items_by_id[iid]
         cid = item["concept"]
         st = concepts_state[cid]
-        used_hints = int(att.get("used_hints", 0) or 0)
+        used_hints = att.get("used_hints", 0)
+        if type(used_hints) is not int or used_hints < 0:
+            raise ValueError("invalid used_hints")
         ok, mid, fb = _grade_attempt(item, att.get("response"))
-        if iid not in st["attempted_items"]:
-            st["attempted_items"].append(iid)
-        if ok:
-            if iid not in st["correct_items"]:
-                st["correct_items"].append(iid)
-            if used_hints == 0:
-                st["unhinted_correct_stages"].add(item["stage"])
-                if item["stage"] == "remediation" and item.get("targets_misconception") in st["active_misconceptions"]:
-                    st["active_misconceptions"].remove(item["targets_misconception"])
-                elif item["stage"] in ("diagnostic", "transfer"):
-                    st["active_misconceptions"].clear()
-            else:
-                st["guided_correct_stages"].add(item["stage"])
-        elif mid and mid not in st["active_misconceptions"]:
-            st["active_misconceptions"].append(mid)
+        if iid in st["attempted_items"]:
+            continue  # first submission only, as in the offline UI
+        st["attempted_items"].append(iid)
+        stages = st["unhinted_correct_stages"]
+        active = st["active_misconceptions"]
+        if not ok:
+            stages.discard("transfer")
+            if mid and mid not in active:
+                active.append(mid)
+        else:
+            st["correct_items"].append(iid)
+            stage = item["stage"]
+            if used_hints:
+                st["guided_correct_stages"].add(stage)
+            elif stage == "diagnostic":
+                stages.add(stage)
+            elif stage == "remediation":
+                target = item["targets_misconception"]
+                if target in active:
+                    active.remove(target)
+                    stages.add(stage)
+            elif not active and stages.intersection({"diagnostic", "remediation"}):
+                stages.add("transfer")
 
         graded.append(
             {
@@ -317,7 +345,7 @@ def evaluate_session(bank: dict, attempts: list[dict]) -> dict:
         elif st["guided_correct_stages"]:
             level = "guided_only"
         else:
-            level = "misconception_active"
+            level = "insufficient"
         out_concepts[cid] = {
             "evidence_level": level,
             "active_misconceptions": list(st["active_misconceptions"]),
@@ -340,60 +368,33 @@ def recommend_next(bank: dict, report: dict) -> dict:
     by_id = {c["id"]: c for c in bank["concepts"]}
     concepts = report["concepts"]
 
-    # 1. Active misconception remediation first
-    for cid in report["concept_order"]:
-        st = concepts[cid]
-        for mid in st["active_misconceptions"]:
-            candidates = [
-                it
-                for it in items
-                if it["concept"] == cid
-                and it["stage"] == "remediation"
-                and it.get("targets_misconception") == mid
-                and it["id"] not in st["correct_items"]
-            ]
-            if candidates:
-                pick = candidates[0]
-                return {
-                    "action": "remediate",
-                    "item_id": pick["id"],
-                    "concept": cid,
-                    "reason": f"检测到活跃误区 {mid}，先做对应的最小反例纠偏题。",
-                }
-
-    # 2. Next ready concept in topological order
     for cid in report["concept_order"]:
         st = concepts[cid]
         if st["evidence_level"] == "transfer_verified":
             continue
-        prereqs = by_id[cid].get("prerequisites", [])
-        if any(concepts[p]["evidence_level"] not in ("independent_verified", "transfer_verified") for p in prereqs):
+        if any(concepts[p]["evidence_level"] not in ("independent_verified", "transfer_verified")
+               for p in by_id[cid].get("prerequisites", [])):
             continue
-        level = st["evidence_level"]
-        if level == "untested":
-            pick = next(it for it in items if it["concept"] == cid and it["stage"] == "diagnostic")
-            return {"action": "diagnose", "item_id": pick["id"], "concept": cid, "reason": "先做诊断题，探查当前直觉。"}
-        if level == "misconception_active":
-            pick = next(
-                (it for it in items if it["concept"] == cid and it["stage"] == "remediation"),
-                next(it for it in items if it["concept"] == cid and it["stage"] == "diagnostic"),
-            )
-            return {"action": "remediate", "item_id": pick["id"], "concept": cid, "reason": "需无提示重做以澄清此前错误。"}
-        if level == "guided_only":
-            unseen = [it for it in items if it["concept"] == cid and it["id"] not in st["correct_items"] and it["stage"] != "transfer"]
-            pick = unseen[0] if unseen else next(it for it in items if it["concept"] == cid and it["stage"] == "diagnostic")
-            return {"action": "retry_independent", "item_id": pick["id"], "concept": cid, "reason": "此前答对使用了提示，请尝试无提示独立完成。"}
-        if level == "independent_verified":
-            pick = next(it for it in items if it["concept"] == cid and it["stage"] == "transfer")
-            return {"action": "transfer", "item_id": pick["id"], "concept": cid, "reason": "诊断已独立通过，请做改变关键条件的无提示迁移题。"}
+        unused = [i for i in items if i["concept"] == cid and i["id"] not in st["attempted_items"]]
+        active = st["active_misconceptions"]
+        if active:
+            pick = next((i for i in unused if i["stage"] == "remediation"
+                         and i["targets_misconception"] in active), None)
+            action, reason = "remediate", "用新情境核对上次判断。"
+        elif st["evidence_level"] == "independent_verified":
+            pick = next((i for i in unused if i["stage"] == "transfer"), None)
+            action, reason = "transfer", "请独立完成变式题。"
+        else:
+            pick = next((i for i in unused if i["stage"] == "diagnostic"), None)
+            action = "retry_independent" if st["attempted_items"] else "diagnose"
+            reason = "先独立判断。"
+        if pick:
+            return dict(action=action, item_id=pick["id"], concept=cid, reason=reason)
 
-    return {
-        "action": "complete",
-        "item_id": None,
-        "concept": None,
-        "reason": "当前题库全部概念已通过无提示迁移检验。",
-        "boundary": report["boundary"],
-    }
+    done = all(st["evidence_level"] == "transfer_verified" for st in concepts.values())
+    return dict(action="complete" if done else "needs_new_items", item_id=None, concept=None,
+                reason="当前题库迁移验证完成。" if done else "独立证据不足，请补充未见过的针对性新题。",
+                boundary=report["boundary"])
 
 
 def main() -> int:

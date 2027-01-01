@@ -4,7 +4,12 @@
   "concepts": [
     {
       "id": "rc-open-circuit",
-      "title": "理想 RC 断路保留与初值迁移",
+      "title": "理想电容的开路与电荷保持",
+      "prerequisites": []
+    },
+    {
+      "id": "rc-initial",
+      "title": "一阶电路的非零初值",
       "prerequisites": []
     },
     {
@@ -26,12 +31,12 @@
     },
     {
       "id": "rc-ignore-u0",
-      "concept": "rc-open-circuit",
+      "concept": "rc-initial",
       "label": "忽略非零初始电压，直接套用零初值公式"
     },
     {
       "id": "rc-confuse-remaining",
-      "concept": "rc-open-circuit",
+      "concept": "rc-initial",
       "label": "把剩余电压差误当作电容端电压"
     },
     {
@@ -58,6 +63,21 @@
       "id": "stat-always-reverse",
       "concept": "simpson-paradox",
       "label": "误以为只要分组比较就必定发生反转"
+    },
+    {
+      "id": "rc-still-charging",
+      "concept": "rc-open-circuit",
+      "label": "误以为断开后仍有充电电流"
+    },
+    {
+      "id": "stat-arithmetic",
+      "concept": "simpson-paradox",
+      "label": "把分组和合并方向不同视作算术错误"
+    },
+    {
+      "id": "rc-passive",
+      "concept": "rc-open-circuit",
+      "label": "认为移去电源就一定没有电流"
     }
   ],
   "items": [
@@ -82,7 +102,7 @@
         {
           "text": "继续升向 5.0 V",
           "correct": false,
-          "misconception": "rc-drop-zero",
+          "misconception": "rc-still-charging",
           "feedback": "电源支路已断开，没有电流继续向电容补充电荷，电压无法继续上升。"
         }
       ],
@@ -106,10 +126,10 @@
           "feedback": "即使是接电阻的乙也是按指数衰减，而甲根本没有放电路径。"
         },
         {
-          "text": "只有甲会下降，乙保持 3.0 V",
+          "text": "甲保持不变，乙也保持不变，因为没有电源",
           "correct": false,
-          "misconception": "rc-drop-zero",
-          "feedback": "恰恰相反，只有存在闭合回路（乙）时电荷才能泄放。"
+          "misconception": "rc-passive",
+          "feedback": "电阻接在电容两端时，储存的电荷可通过电阻释放。"
         },
         {
           "text": "只有乙会逐步下降，甲保持 3.0 V",
@@ -123,15 +143,15 @@
       ]
     },
     {
-      "id": "rc-transfer",
-      "concept": "rc-open-circuit",
+      "id": "charge-transfer",
+      "concept": "rc-initial",
       "stage": "transfer",
       "kind": "numeric",
       "changed_condition": "初始电压从 0 V 改为 U₀ = 2.0 V",
       "why_transfer": "不能直接套用零初值公式 5(1−e⁻¹)，必须用剩余电压差 (5−U₀)e⁻¹ 推导。",
       "prompt": "理想 5.0 V 直流源经单个电阻 R 给初值 U₀ = 2.0 V 的理想电容 C 充电。经过一个时间常数 t = RC 后，电容端电压是多少 V？（保留两位小数）",
       "answer": 3.9,
-      "tolerance": 0.02,
+      "tolerance": 0.005,
       "correct_feedback": "正确。剩余电压差从 3.0 V 衰减到 3/e ≈ 1.10 V，故端电压为 5 − 3/e ≈ 3.90 V。",
       "rules": [
         {
@@ -147,18 +167,6 @@
           "tolerance": 0.05,
           "misconception": "rc-confuse-remaining",
           "feedback": "1.10 V 是“距离 5 V 还差多少”（3/e）。题目问的是电容端电压 5 − 3/e。"
-        },
-        {
-          "match": "lt",
-          "bound": 3.88,
-          "misconception": "rc-ignore-u0",
-          "feedback": "数值偏小。先算剩余电压差 d(RC) = (5 − 2)/e，再用 5 减去它。"
-        },
-        {
-          "match": "gt",
-          "bound": 3.92,
-          "misconception": "rc-confuse-remaining",
-          "feedback": "数值偏大。检查 1/e ≈ 0.368，剩余压差约 1.10 V，未满 5 V。"
         }
       ],
       "hints": [
@@ -189,6 +197,12 @@
           "correct": false,
           "misconception": "eig-no-negative",
           "feedback": "取 +2 会得到 (+2, 0)ᵀ，与实际的 (−2, 0)ᵀ 方向相反。"
+        },
+        {
+          "text": "它是特征向量，但只有非零特征值才允许有特征向量",
+          "correct": false,
+          "misconception": "eig-ban-zero-lambda",
+          "feedback": "特征向量非零，特征值可以为零。"
         }
       ],
       "hints": [
@@ -200,7 +214,7 @@
       "id": "eig-rem-zero",
       "concept": "eigen-sign-zero",
       "stage": "remediation",
-      "targets_misconception": "eig-no-negative",
+      "targets_misconception": "eig-ban-zero-lambda",
       "kind": "choice",
       "prompt": "【最小反例】矩阵 A 把向量 v = (1, −1)ᵀ 映射到零向量 (0, 0)ᵀ。这是否违背特征向量定义？",
       "options": [
@@ -232,12 +246,12 @@
       "concept": "eigen-sign-zero",
       "stage": "transfer",
       "kind": "numeric",
-      "changed_condition": "输入向量长度从单位向量改为 (3, 0)ᵀ",
-      "why_transfer": "检验是否理解特征值是缩放比例而不是变换后的坐标值 −6。",
-      "prompt": "仍取“横坐标乘 −2、纵坐标不变”的变换，若输入非零向量 x = (3, 0)ᵀ，对应的特征值 λ 是多少？",
-      "answer": -2,
-      "tolerance": 0.01,
-      "correct_feedback": "正确。Ax = (−6, 0)ᵀ = −2·(3, 0)ᵀ，特征值描述比例倍数，与向量本身长度无关。",
+      "changed_condition": "从坐标轴转到斜向，并改变伸缩比",
+      "why_transfer": "检查两个非零分量是否有相同的比例。",
+      "prompt": "变换把非零向量 (3, −2) 映到 (−9, 6)。对应的特征值是多少？",
+      "answer": -3,
+      "tolerance": 0,
+      "correct_feedback": "−9/3 与 6/(−2) 均为 −3。",
       "rules": [
         {
           "match": "sign_flip",
@@ -246,27 +260,15 @@
         },
         {
           "match": "near",
-          "target": -6,
+          "target": -9,
           "tolerance": 0.05,
           "misconception": "eig-confuse-coord",
-          "feedback": "−6 是输出向量的第一分量，不是它相对于原分量 3 的倍数。"
-        },
-        {
-          "match": "lt",
-          "bound": -2.01,
-          "misconception": "eig-confuse-coord",
-          "feedback": "数值偏小。用输出分量除以输入分量：−6 / 3。"
-        },
-        {
-          "match": "gt",
-          "bound": -1.99,
-          "misconception": "eig-no-negative",
-          "feedback": "数值偏大。确认比较的是 Ax = λx 中的比例系数 λ，且包含反向符号。"
+          "feedback": "−9 是输出的横坐标，需除以输入横坐标。"
         }
       ],
       "hints": [
-        "先把变换结果 Ax 的两个分量算出来，再与原向量 x 逐分量对比。",
-        "特征值等于 Ax 与 x 对应非零分量之比，不会因为 x 拉长 3 倍而改变。"
+        "比较对应分量。",
+        "两个分量必须给出同一倍数。"
       ]
     },
     {
@@ -274,10 +276,10 @@
       "concept": "simpson-paradox",
       "stage": "diagnostic",
       "kind": "choice",
-      "prompt": "两种疗法对比：轻症组甲 18/20 (90%)、乙 85/100 (85%)；重症组甲 50/100 (50%)、乙 8/20 (40%)。合计来看甲 68/120 (56.7%)、乙 93/120 (77.5%)。若已知新患者病情严重程度，仅看本表统计，哪种判断更合理？",
+      "prompt": "两种疗法对比：轻症组甲 18/20 (90%)、乙 85/100 (85%)；重症组甲 50/100 (50%)、乙 8/20 (40%)。合计来看甲 68/120 (56.7%)、乙 93/120 (77.5%)。只描述这份样本，不推断因果或治疗建议。哪个说法正确？",
       "options": [
         {
-          "text": "直接选合并总治愈率更高的乙疗法 (77.5%)",
+          "text": "合计乙更高，所以两组中乙都更高",
           "correct": false,
           "misconception": "stat-pooled-only",
           "feedback": "合并结果受严重程度构成混杂：甲接诊了 100 名重症，而乙接诊了 100 名轻症。"
@@ -290,7 +292,7 @@
         {
           "text": "两组数据互相矛盾，说明算术一定算错了",
           "correct": false,
-          "misconception": "stat-pooled-only",
+          "misconception": "stat-arithmetic",
           "feedback": "算术完全正确：18+50=68，85+8=93，分母均为 120；反转来自权重不均。"
         }
       ],
@@ -319,10 +321,10 @@
           "feedback": "原表中乙胜出是因为它轻症占比 100/120；权重相等时不可能出现整体反转。"
         },
         {
-          "text": "两人合并治愈率必然完全相等",
+          "text": "只要分组，合并方向一定反转",
           "correct": false,
           "misconception": "stat-always-reverse",
-          "feedback": "每组内甲都高于乙，等权平均后甲仍严格高于乙。"
+          "feedback": "相同权重下各组优势会保留。"
         }
       ],
       "hints": [
@@ -335,31 +337,560 @@
       "concept": "simpson-paradox",
       "stage": "transfer",
       "kind": "choice",
-      "changed_condition": "样本分配方式改为严格随机对照试验（轻重症比例自然均衡），且已知存在混杂因素的观测与否需重判",
-      "why_transfer": "检验是否能判断“何时看分组、何时看合并”，而不是机械背诵“永远不能合并”。",
-      "prompt": "若一项大样本测试在分组前已通过严格机制消除构成偏差，两个亚组人数比例完全一致（均为 50% : 50%），此时是否还会出现“两个亚组都是甲更高、但合并后乙更高”？",
+      "changed_condition": "从医疗样本换成生产线，统一采用非均匀权重",
+      "why_transfer": "需区分两条线使用相同权重和每种工件各占一半。",
+      "prompt": "两条生产线在简单、复杂工件上的合格率分别为甲 98%、78%，乙 96%、76%。统一按简单 30%、复杂 70% 加权，哪条线更高？",
       "options": [
         {
-          "text": "会，只要有分组就一定可能反转",
-          "correct": false,
-          "misconception": "stat-always-reverse",
-          "feedback": "辛普森反转需要权重分布差异；当各亚组权重相同，加权平均保序。"
-        },
-        {
-          "text": "不会，相同权重下的正加权平均保持严格大小关系",
+          "text": "甲，84% 对 82%",
           "correct": true,
-          "feedback": "正确。权重 w 相同时，w·a₁+(1−w)·a₂ > w·b₁+(1−w)·b₂ 必然成立。"
+          "feedback": "0.3×98+0.7×78=84，乙同理为 82。"
         },
         {
-          "text": "无法判断，必须把总样本再翻倍",
+          "text": "乙，合并后一定反转",
           "correct": false,
           "misconception": "stat-always-reverse",
-          "feedback": "这是权重不等式性质，与样本总数再翻倍无关。"
+          "feedback": "两条线权重一致，组内优势保持。"
         }
       ],
       "hints": [
-        "写出两个合并率：w·a₁ + (1−w)·a₂ 和 w·b₁ + (1−w)·b₂。",
-        "当 a₁ > b₁、a₂ > b₂ 且权重 w 相同（0 ≤ w ≤ 1）时，比较两式之差。"
+        "写出各自的加权和。",
+        "两条线使用同一组权重。"
+      ]
+    },
+    {
+      "id": "rc-rem-rise",
+      "concept": "rc-open-circuit",
+      "stage": "remediation",
+      "kind": "choice",
+      "prompt": "两个相同电容均为 2 V。甲断开并保持理想开路，乙经电阻接到 5 V 电源。接下来哪个会继续充电？",
+      "hints": [
+        "分别追踪电流路径。",
+        "电压上升需要净电荷流入。"
+      ],
+      "targets_misconception": "rc-still-charging",
+      "options": [
+        {
+          "text": "只有乙",
+          "correct": true,
+          "feedback": "乙有充电回路，甲无电流。"
+        },
+        {
+          "text": "两者都会",
+          "correct": false,
+          "feedback": "甲的电源支路已经切断。",
+          "misconception": "rc-still-charging"
+        },
+        {
+          "text": "甲电压立即归零",
+          "correct": false,
+          "feedback": "开路不能带走电荷。",
+          "misconception": "rc-drop-zero"
+        }
+      ]
+    },
+    {
+      "id": "rc-transfer",
+      "concept": "rc-open-circuit",
+      "stage": "transfer",
+      "kind": "numeric",
+      "prompt": "一只理想电容先经电阻放电，读数降至 1.8 V 时移除电阻，只留下理想无限内阻电压表。忽略漏电，10 秒后读数为多少 V？",
+      "answer": 1.8,
+      "tolerance": 0.001,
+      "correct_feedback": "放电路径已切断，电压表不取电流，电压保持在移除电阻的瞬时值。",
+      "changed_condition": "从充电中断切换到放电中断，并连接理想电压表",
+      "why_transfer": "需要判断测量支路能否继续传输电荷。",
+      "rules": [
+        {
+          "match": "near",
+          "target": 0,
+          "tolerance": 0.001,
+          "misconception": "rc-drop-zero",
+          "feedback": "检查移除电阻后是否还有放电路径。"
+        }
+      ],
+      "hints": [
+        "画出移除电阻后的电路。",
+        "判断电压表的电流。"
+      ]
+    },
+    {
+      "id": "charge-diag",
+      "concept": "rc-initial",
+      "stage": "diagnostic",
+      "kind": "choice",
+      "prompt": "初始为 0 V 的电容经电阻接到 6 V 电源，一个时间常数后，电容电压约为多少？",
+      "hints": [
+        "区分端电压和剩余压差。",
+        "剩余压差衰减到初值的 1/e。"
+      ],
+      "options": [
+        {
+          "text": "2.21 V",
+          "correct": false,
+          "feedback": "这是距终值的差额。",
+          "misconception": "rc-confuse-remaining"
+        },
+        {
+          "text": "3.79 V",
+          "correct": true,
+          "feedback": "端电压是 6(1−1/e) V。"
+        }
+      ]
+    },
+    {
+      "id": "charge-rem",
+      "concept": "rc-initial",
+      "stage": "remediation",
+      "kind": "choice",
+      "prompt": "电源 8 V，电容与电源还差 2 V，电容从下方逐渐接近终值。它现在的端电压是多少？",
+      "hints": [
+        "先标出终值。",
+        "端电压与剩余差额之和是终值。"
+      ],
+      "targets_misconception": "rc-confuse-remaining",
+      "options": [
+        {
+          "text": "6 V",
+          "correct": true,
+          "feedback": "从终值减去剩余差额。"
+        },
+        {
+          "text": "2 V",
+          "correct": false,
+          "feedback": "2 V 只是尚未达到的差额。",
+          "misconception": "rc-confuse-remaining"
+        }
+      ]
+    },
+    {
+      "id": "eig-rem-sign",
+      "concept": "eigen-sign-zero",
+      "stage": "remediation",
+      "kind": "choice",
+      "prompt": "若 v 非零且 Av = −v，A 是否保留 v 所在的直线？",
+      "hints": [
+        "画出 v 与 −v。",
+        "比较向量所在直线和箭头朝向。"
+      ],
+      "targets_misconception": "eig-no-negative",
+      "options": [
+        {
+          "text": "否，向量反向了",
+          "correct": false,
+          "feedback": "反向仍然落在同一直线上。",
+          "misconception": "eig-no-negative"
+        },
+        {
+          "text": "是，比例为 −1",
+          "correct": true,
+          "feedback": "共线允许负的比例系数。"
+        }
+      ]
+    },
+    {
+      "id": "sim-rem-count",
+      "concept": "simpson-paradox",
+      "stage": "remediation",
+      "kind": "choice",
+      "prompt": "某班两组分别答对 9/10 和 1/5。合计答对率为多少？",
+      "hints": [
+        "每组人数相同吗？",
+        "先计算总答对人数。"
+      ],
+      "targets_misconception": "stat-arithmetic",
+      "options": [
+        {
+          "text": "55%，直接平均",
+          "correct": false,
+          "feedback": "两组人数不同，不能直接平均两个比例。",
+          "misconception": "stat-arithmetic"
+        },
+        {
+          "text": "10/15，按人数汇总",
+          "correct": true,
+          "feedback": "先分别加总正确数与总数。"
+        }
+      ]
+    },
+    {
+      "id": "rc-rem-passive",
+      "concept": "rc-open-circuit",
+      "stage": "remediation",
+      "kind": "choice",
+      "prompt": "已充电的电容单独接通灯泡（视为电阻），闭合瞬间灯泡两端有电压吗？",
+      "hints": [
+        "找初始的能量来源。",
+        "考虑电容端电压的连续性。"
+      ],
+      "targets_misconception": "rc-passive",
+      "options": [
+        {
+          "text": "没有，电源已移除",
+          "correct": false,
+          "feedback": "电容原先储存了能量。",
+          "misconception": "rc-passive"
+        },
+        {
+          "text": "有，电容开始放电",
+          "correct": true,
+          "feedback": "电容两端原有的电压使灯泡中出现电流。"
+        }
+      ]
+    },
+    {
+      "id": "rc-rem-hold",
+      "concept": "rc-open-circuit",
+      "stage": "remediation",
+      "kind": "choice",
+      "prompt": "电容在非零电压时与所有外部支路断开。理想介质无漏电，接下来极板净电荷如何变化？",
+      "hints": [
+        "追踪电荷来源和去向。",
+        "电流是电荷随时间的变化率。"
+      ],
+      "targets_misconception": "rc-drop-zero",
+      "options": [
+        {
+          "text": "立即归零",
+          "correct": false,
+          "feedback": "电荷离开极板需要通路。",
+          "misconception": "rc-drop-zero"
+        },
+        {
+          "text": "不变",
+          "correct": true,
+          "feedback": "两极板均隔离，电荷无法转移。"
+        },
+        {
+          "text": "继续增加",
+          "correct": false,
+          "feedback": "没有电流输入。",
+          "misconception": "rc-still-charging"
+        }
+      ]
+    },
+    {
+      "id": "rc-rem-source",
+      "concept": "rc-open-circuit",
+      "stage": "remediation",
+      "kind": "choice",
+      "prompt": "初始为 1 V 的理想电容与外部完全隔离，原电源从 3 V 调到 6 V。电容将怎样？",
+      "hints": [
+        "画出电源与极板的连接。",
+        "考虑电流能否到达电容。"
+      ],
+      "targets_misconception": "rc-still-charging",
+      "options": [
+        {
+          "text": "升向 6 V",
+          "correct": false,
+          "feedback": "调压不会恢复连接。",
+          "misconception": "rc-still-charging"
+        },
+        {
+          "text": "仍保持 1 V",
+          "correct": true,
+          "feedback": "没有回路，调压无法改变电荷。"
+        }
+      ]
+    },
+    {
+      "id": "charge-rem-initial",
+      "concept": "rc-initial",
+      "stage": "remediation",
+      "kind": "choice",
+      "prompt": "两个电容分别从 1 V 与 3 V 经相同电阻向 5 V 充电，电容值相同。谁的初始电流较大？",
+      "hints": [
+        "写出电阻两端电压。",
+        "同一电阻下比较初始压差。"
+      ],
+      "targets_misconception": "rc-ignore-u0",
+      "options": [
+        {
+          "text": "一样大",
+          "correct": false,
+          "feedback": "电阻两端的初始压差不同。",
+          "misconception": "rc-ignore-u0"
+        },
+        {
+          "text": "从 1 V 开始的较大",
+          "correct": true,
+          "feedback": "初始压差为 4 V 和 2 V。"
+        }
+      ]
+    },
+    {
+      "id": "charge-second",
+      "concept": "rc-initial",
+      "stage": "transfer",
+      "kind": "choice",
+      "prompt": "一个电容从 8 V 经电阻接至 2 V 电源（同极性）。经过一个时间常数后，端电压约为多少？",
+      "hints": [
+        "先确定终值。",
+        "从终值上方还是下方接近？"
+      ],
+      "changed_condition": "从上方趋近非零终值",
+      "why_transfer": "初始电压高于电源，偏差的符号改变。",
+      "options": [
+        {
+          "text": "1.26 V",
+          "correct": false,
+          "feedback": "这是从零充向 2 V 的结果。",
+          "misconception": "rc-ignore-u0"
+        },
+        {
+          "text": "2.21 V",
+          "correct": false,
+          "feedback": "需考虑电源决定的终值。",
+          "misconception": "rc-confuse-remaining"
+        },
+        {
+          "text": "4.21 V",
+          "correct": true,
+          "feedback": "端电压从上方趋近 2 V，此时为 2 + 6/e。"
+        }
+      ]
+    },
+    {
+      "id": "eig-rem-ratio",
+      "concept": "eigen-sign-zero",
+      "stage": "remediation",
+      "kind": "choice",
+      "prompt": "输入 (2, 0) 映为 (8, 0)，对应倍数是多少？",
+      "hints": [
+        "观察原长度。",
+        "比较对应的非零分量。"
+      ],
+      "targets_misconception": "eig-confuse-coord",
+      "options": [
+        {
+          "text": "8",
+          "correct": false,
+          "feedback": "这是横坐标，需比较输入和输出。",
+          "misconception": "eig-confuse-coord"
+        },
+        {
+          "text": "4",
+          "correct": true,
+          "feedback": "8/2 给出伸缩比例。"
+        }
+      ]
+    },
+    {
+      "id": "eig-second",
+      "concept": "eigen-sign-zero",
+      "stage": "transfer",
+      "kind": "choice",
+      "prompt": "若 A(2, 1) = (−8, −4)，对向量 (−2, −1) 而言，A 的对应特征值是多少？",
+      "hints": [
+        "利用线性性。",
+        "对比非零分量之比。"
+      ],
+      "changed_condition": "将输入取反",
+      "why_transfer": "同步改变输入与输出，比例不变。",
+      "options": [
+        {
+          "text": "−4",
+          "correct": true,
+          "feedback": "向量取负，输出也取负，比例不变。"
+        },
+        {
+          "text": "4",
+          "correct": false,
+          "feedback": "输入与输出仍然方向相反。",
+          "misconception": "eig-no-negative"
+        },
+        {
+          "text": "8",
+          "correct": false,
+          "feedback": "8 是输出的横坐标。",
+          "misconception": "eig-confuse-coord"
+        }
+      ]
+    },
+    {
+      "id": "sim-rem-weights",
+      "concept": "simpson-paradox",
+      "stage": "remediation",
+      "kind": "choice",
+      "prompt": "两家工厂各生产一半甲类件、一半乙类件。第一家在两类中均领先 2 个百分点，合并后如何？",
+      "hints": [
+        "分别写出两个平均数。",
+        "计算平均数之差。"
+      ],
+      "targets_misconception": "stat-always-reverse",
+      "options": [
+        {
+          "text": "第一家仍领先 2 个百分点",
+          "correct": true,
+          "feedback": "相同权重下，两个差值的均值也是 2 个百分点。"
+        },
+        {
+          "text": "第一家一定落后",
+          "correct": false,
+          "feedback": "相同权重不会使差值反号。",
+          "misconception": "stat-always-reverse"
+        }
+      ]
+    },
+    {
+      "id": "sim-second",
+      "concept": "simpson-paradox",
+      "stage": "transfer",
+      "kind": "choice",
+      "prompt": "甲班在基础和提高两类题上的正确率均高于乙班，但两班作答两类题的比例不同。能否直接确定总正确率谁高？",
+      "hints": [
+        "列出两班的加权式。",
+        "检查各组的权重。"
+      ],
+      "changed_condition": "组间权重不再固定",
+      "why_transfer": "可能反转不等于一定反转。",
+      "options": [
+        {
+          "text": "一定是乙班",
+          "correct": false,
+          "feedback": "权重不同只意味着有可能反转。",
+          "misconception": "stat-always-reverse"
+        },
+        {
+          "text": "不能，还需具体比例和分组正确率",
+          "correct": true,
+          "feedback": "加权时两班的权重不同，不能仅凭组内排序推断。"
+        }
+      ]
+    },
+    {
+      "id": "rc-second",
+      "concept": "rc-open-circuit",
+      "stage": "transfer",
+      "kind": "choice",
+      "prompt": "两只 4 V 的理想电容从电源断开。甲只接理想电压表，乙接一个有限电阻。过一段有限时间后，谁的电压更高？",
+      "hints": [
+        "分别判断电流。",
+        "比较两条放电路径。"
+      ],
+      "changed_condition": "加入可放电的对照支路",
+      "why_transfer": "开路保持的结论不能直接套用到带负载的电容。",
+      "options": [
+        {
+          "text": "乙，甲已归零",
+          "correct": false,
+          "feedback": "理想电压表不构成放电通道。",
+          "misconception": "rc-drop-zero"
+        },
+        {
+          "text": "一样，没有电源",
+          "correct": false,
+          "feedback": "乙能通过电阻释放电荷。",
+          "misconception": "rc-passive"
+        },
+        {
+          "text": "甲，乙通过电阻放电",
+          "correct": true,
+          "feedback": "甲保持 4 V，乙沿放电曲线下降。"
+        }
+      ]
+    },
+    {
+      "id": "rc-diag-alt",
+      "concept": "rc-open-circuit",
+      "stage": "diagnostic",
+      "kind": "choice",
+      "prompt": "无漏电的理想电容带有 6 μC 电荷。断开唯一的电源支路并将电容完全隔离，正极板电荷如何变化？",
+      "hints": [
+        "检查极板连接。",
+        "电荷变化需要电流。"
+      ],
+      "options": [
+        {
+          "text": "继续增加",
+          "correct": false,
+          "feedback": "电源已无法给极板补充电荷。",
+          "misconception": "rc-still-charging"
+        },
+        {
+          "text": "立即归零",
+          "correct": false,
+          "feedback": "不存在释放电荷的回路。",
+          "misconception": "rc-drop-zero"
+        },
+        {
+          "text": "保持 6 μC",
+          "correct": true,
+          "feedback": "没有电流流入或流出极板。"
+        }
+      ]
+    },
+    {
+      "id": "charge-diag-alt",
+      "concept": "rc-initial",
+      "stage": "diagnostic",
+      "kind": "choice",
+      "prompt": "理想电容从零向 10 V 经电阻充电，一个时间常数后，离终值还差约多少？",
+      "hints": [
+        "区分已达到的值和差额。",
+        "两者相加得到 10 V。"
+      ],
+      "options": [
+        {
+          "text": "3.68 V",
+          "correct": true,
+          "feedback": "剩余压差为 10/e。"
+        },
+        {
+          "text": "6.32 V",
+          "correct": false,
+          "feedback": "这是电容端电压。",
+          "misconception": "rc-confuse-remaining"
+        }
+      ]
+    },
+    {
+      "id": "eig-diag-alt",
+      "concept": "eigen-sign-zero",
+      "stage": "diagnostic",
+      "kind": "choice",
+      "prompt": "非零向量 v 满足 Av = −5v。哪项符合定义？",
+      "hints": [
+        "写出定义。",
+        "比较 Av 与 v 的比例。"
+      ],
+      "options": [
+        {
+          "text": "v 不是特征向量，因为方向变了",
+          "correct": false,
+          "feedback": "方向反转仍满足比例关系。",
+          "misconception": "eig-no-negative"
+        },
+        {
+          "text": "v 是特征向量，特征值为 −5",
+          "correct": true,
+          "feedback": "特征值是保留符号的比例。"
+        }
+      ]
+    },
+    {
+      "id": "sim-diag-alt",
+      "concept": "simpson-paradox",
+      "stage": "diagnostic",
+      "kind": "choice",
+      "prompt": "甲、乙两店总退货率分别为 9% 和 7%，商品类别占比不同。仅凭总数能否断定每类商品都是甲退货率高？",
+      "hints": [
+        "列出各类别占比。",
+        "总率是不同权重下的平均。"
+      ],
+      "options": [
+        {
+          "text": "能",
+          "correct": false,
+          "feedback": "汇总率还受到商品构成影响。",
+          "misconception": "stat-pooled-only"
+        },
+        {
+          "text": "不能",
+          "correct": true,
+          "feedback": "必须核对每一类别的退货率及权重。"
+        }
       ]
     }
   ]
