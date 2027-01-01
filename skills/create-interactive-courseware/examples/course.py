@@ -127,13 +127,17 @@ def lesson(
             <button aria-pressed="true">斜向</button><button aria-pressed="false">沿轴反向</button><button aria-pressed="false">压到原点</button>
             </div></figure>""")
     proof = f'<div class="grid proof"><div>{proof}</div>{drawing}</div>'
+    saved = '<p class="saved note"></p>'
+    # RC's short-desktop plot and playback should retain their size when a
+    # baseline is captured. The saved conditions belong under their controls.
+    chart_saved = "" if slug == "rc" else saved
+    instruments_saved = saved if slug == "rc" else ""
     lab = f"""<div class="grid" data-lab><p>{task}</p>
     <p class="prediction-echo note" data-echo="{slug}" hidden></p>
-    <div class="chart"><svg viewBox="0 0 500 260" role="img" aria-label="{title}参数关系图"></svg><output></output>
-    <p class="saved note"></p></div>
+    <div class="chart"><svg viewBox="0 0 500 260" role="img" aria-label="{title}参数关系图"></svg><output></output>{chart_saved}</div>
     <div class="transport"><button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select></div>
-    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button>{instruments_saved}</div>
     <small>{scope}</small></div>"""
     extra = " ".join(f'{k}="{v}"' for k, v in hint_attrs.items())
     practice = f"""<div class="rhythm practice"><div><h2>算一算</h2><form data-answer="{answer}" data-tolerance="{tol}" {extra}>

@@ -151,6 +151,9 @@ def check(path, browser, width, height, evidence):
         threshold = rc.locator('svg path[stroke-dasharray="5 4"]')
         ghost = rc.locator('svg polyline[stroke-dasharray="6 4"]')
         assert threshold.count() == 1 and ghost.count() == 0
+        saved = rc.locator(".instruments .saved")
+        assert saved.count() == 1 and rc.locator(".chart .saved").count() == 0
+        assert not saved.is_visible(), "empty comparison should consume no room"
         take(page, evidence, "rc-before-baseline")
         rc_first_screen(page, width, height, "before baseline")
         rc.locator(".save").click()
@@ -158,7 +161,14 @@ def check(path, browser, width, height, evidence):
         assert rc.locator("[data-lab]").get_attribute("data-has-baseline") == "1"
         assert threshold.count() == 1 and ghost.count() == 1
         assert rc.locator('svg circle[fill="white"][stroke="#64748b"]').count() == 1
-        assert "对照组" in rc.locator(".saved").inner_text()
+        assert "对照组" in saved.inner_text()
+        assert saved.is_visible()
+        assert all(x in saved.inner_text() for x in ("3.161 V", "1.839 mA", "1 ms"))
+        assert saved.evaluate(
+            """e => e.getBoundingClientRect().top >=
+                  e.parentElement.querySelector('.reset').getBoundingClientRect().bottom-1
+                  && e.scrollWidth<=e.clientWidth+2"""
+        ), "saved comparison overlaps controls or overflows"
         take(page, evidence, "rc-after-baseline")
         rc_first_screen(page, width, height, "after baseline")
         assert not errors, errors
