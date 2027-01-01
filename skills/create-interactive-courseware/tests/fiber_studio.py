@@ -14,6 +14,8 @@ with sync_playwright() as p:
         q.set_default_timeout(3000)
         q.goto(src.as_uri())
         def check(a,l):
+            box = q.locator("#number").bounding_box()
+            assert box and box["width"] > 0 and box["height"] > 0, (w, h, box)
             v=2*math.pi*a*.12/l
             assert abs(float(q.inner_text("#number"))-v)<.00051
             assert ("仅基模" in q.inner_text("#result")) == (v < 2.405)
