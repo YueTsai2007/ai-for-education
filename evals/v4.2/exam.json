@@ -1,0 +1,282 @@
+{
+  "schema": 1,
+  "id": "la-4-review",
+  "title": "线性代数 · 前四章限时自测",
+  "subtitle": "12 题 · 每章 25 分。先闭卷作答，交卷后对照步骤自评，再按失分回看速记页。",
+  "total_minutes": 30,
+  "scope_note": "依据濮燕敏、殷俊锋《线性代数》第 2 版微课版公开目录编写。题目原创，分值与时长为练习安排。切换到排雷模式会看到提示和解题步骤，此后成绩仅供练习。",
+  "topics": [
+    {
+      "id": "C1",
+      "title": "第1章 · 方程组与矩阵",
+      "weight": 25,
+      "remediation_skill": "socratic-tutor-practice"
+    },
+    {
+      "id": "C2",
+      "title": "第2章 · 方阵的行列式",
+      "weight": 25,
+      "remediation_skill": "create-interactive-courseware"
+    },
+    {
+      "id": "C3",
+      "title": "第3章 · 向量空间与解的结构",
+      "weight": 25,
+      "remediation_skill": "socratic-tutor-practice"
+    },
+    {
+      "id": "C4",
+      "title": "第4章 · 相似矩阵及二次型",
+      "weight": 25,
+      "remediation_skill": "create-interactive-courseware"
+    }
+  ],
+  "items": [
+    {
+      "id": "1-1",
+      "topic_id": "C1",
+      "points": 5,
+      "target_minutes": 1,
+      "prompt": "A 为 2×3 矩阵，B 为 3×4 矩阵。下列哪项一定成立？",
+      "method_cue": "§1.1–1.2　先写尺寸，再核对转置顺序。",
+      "common_traps": [
+        "把转置分配到各因子后忘记倒序。"
+      ],
+      "explanation": "AB 是 2×4，BᵀAᵀ 是 4×2。BA 与 AᵀBᵀ 均不可乘。",
+      "kind": "mcq",
+      "options": [
+        "BA 是 4×2 矩阵",
+        "(AB)ᵀ = AᵀBᵀ",
+        "(AB)ᵀ = BᵀAᵀ",
+        "AB 是 3×3 矩阵"
+      ],
+      "answer_index": 2
+    },
+    {
+      "id": "1-2",
+      "topic_id": "C1",
+      "points": 5,
+      "target_minutes": 1,
+      "prompt": "将分块行 [I₂　2I₂] 与由上块 3I₂、下块 −I₂ 叠成的分块列相乘。所得矩阵第 1 行第 1 列元素是多少？",
+      "method_cue": "§1.2　对应块相乘再相加。",
+      "common_traps": [
+        "负号不能省略。"
+      ],
+      "explanation": "3I₂ + 2I₂(−I₂) = I₂，左上角是 1。",
+      "kind": "numeric",
+      "answer": 1,
+      "tolerance": 1e-06
+    },
+    {
+      "id": "1-3",
+      "topic_id": "C1",
+      "points": 15,
+      "target_minutes": 4,
+      "prompt": "A 的两行为 (2, 1)、(1, 1)，B 的两行为 (1, 2)、(0, 1)。用初等变换求 A⁻¹，再解 XA = B 并验算。",
+      "method_cue": "§1.3–1.4　明确未知矩阵的位置。",
+      "common_traps": [
+        "左右乘次序不能换。"
+      ],
+      "explanation": "验算第一行 (−1, 3)A = (1, 2)，第二行 (−1, 2)A = (0, 1)。",
+      "kind": "rubric_steps",
+      "rubric_steps": [
+        {
+          "label": "[A | I] 交换两行，第二行减第一行的两倍，再乘 −1，最后第一行减第二行。等价过程也可。",
+          "points": 5
+        },
+        {
+          "label": "A⁻¹ 的两行为 (1, −1)、(−1, 2)，据 XA = B 写出 X = BA⁻¹。",
+          "points": 5
+        },
+        {
+          "label": "X 两行为 (−1, 3)、(−1, 2)，且乘回 A 得到 B。",
+          "points": 5
+        }
+      ],
+      "mathml": "<math display=\"block\"><mrow><mi>A</mi><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>)</mo></mrow><mo>,</mo><mi>B</mi><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>)</mo></mrow></mrow></math>"
+    },
+    {
+      "id": "2-1",
+      "topic_id": "C2",
+      "points": 5,
+      "target_minutes": 1,
+      "prompt": "排列 3142 的逆序数是多少？",
+      "method_cue": "§2.1　逐个数右边比它小的数。",
+      "common_traps": [
+        "排列符号和逆序数是不同量。"
+      ],
+      "explanation": "逆序对为 (3,1)、(3,2)、(4,2)，共 3 对，排列符号为负。",
+      "kind": "numeric",
+      "answer": 3,
+      "tolerance": 1e-06
+    },
+    {
+      "id": "2-2",
+      "topic_id": "C2",
+      "points": 5,
+      "target_minutes": 1,
+      "prompt": "三阶方阵 A 满足 det A = −2。先交换前两行，再把第三行加到第一行，最后将整个矩阵乘 −2。最终行列式是多少？",
+      "method_cue": "§2.2　逐步记录因子。",
+      "common_traps": [
+        "整矩阵乘标量时，三行均参与。"
+      ],
+      "explanation": "交换后为 2，倍加不变，最后为 2×(−2)³ = −16。",
+      "kind": "numeric",
+      "answer": -16,
+      "tolerance": 1e-06
+    },
+    {
+      "id": "2-3",
+      "topic_id": "C2",
+      "points": 15,
+      "target_minutes": 4,
+      "prompt": "A 的三行为 (2, 0, 1)、(1, 1, 0)、(0, 3, 1)。沿第一行展开求 det A，并用克莱姆法则求 Ax = (3, 2, 4)ᵀ 的第三个分量。",
+      "method_cue": "§2.3–2.4　用代数余子式展开，先验分母。",
+      "common_traps": [
+        "替换的是列而非行。"
+      ],
+      "explanation": "代入 x = (1,1,1)ᵀ 可核对第三分量。",
+      "kind": "rubric_steps",
+      "rubric_steps": [
+        {
+          "label": "沿第一行展开，两个非零项的符号均为正，得 2×1 + 1×3 = 5。",
+          "points": 5
+        },
+        {
+          "label": "det A 非零，可用克莱姆法则。用右端替换第三列，得到三行 (2,0,3)、(1,1,2)、(0,3,4)。",
+          "points": 5
+        },
+        {
+          "label": "替换后行列式为 2(4−6)+3×3 = 5，故 x₃ = 5/5 = 1。",
+          "points": 5
+        }
+      ],
+      "mathml": "<math display=\"block\"><mrow><mi>A</mi><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>)</mo></mrow></mrow></math>"
+    },
+    {
+      "id": "3-1",
+      "topic_id": "C3",
+      "points": 5,
+      "target_minutes": 1,
+      "prompt": "A 为 4×6 矩阵，r(A)=3，r([A | b])=4。下列哪项正确？",
+      "method_cue": "§3.3–3.4　先看两个秩，再看列数。",
+      "common_traps": [
+        "非齐次无解不影响齐次方程有零解。"
+      ],
+      "explanation": "增广秩更大，Ax=b 无解。齐次解空间维数为 6−3=3。",
+      "kind": "mcq",
+      "options": [
+        "Ax=b 有两个自由变量",
+        "Ax=b 无解，Ax=0 的解空间维数为 3",
+        "Ax=b 唯一解",
+        "Ax=0 无解"
+      ],
+      "answer_index": 1
+    },
+    {
+      "id": "3-2",
+      "topic_id": "C3",
+      "points": 5,
+      "target_minutes": 2,
+      "prompt": "在有序基 (1, 1)ᵀ、(2, −1)ᵀ 下，向量 (7, 1)ᵀ 的第二个坐标是多少？",
+      "method_cue": "§3.5　用基向量乘待定系数再相加。",
+      "common_traps": [
+        "不要把标准坐标直接抄过来。"
+      ],
+      "explanation": "a+2b = 7，a−b = 1。相减得 3b = 6，故 b = 2。",
+      "kind": "numeric",
+      "answer": 2,
+      "tolerance": 1e-06
+    },
+    {
+      "id": "3-3",
+      "topic_id": "C3",
+      "points": 15,
+      "target_minutes": 5,
+      "prompt": "方程组 x+y+z=2，2x+2y+2z=4，x−y=0。求系数矩阵列向量组的一个极大无关组及方程组通解。",
+      "method_cue": "§3.1–3.4　原矩阵取列，特解加齐次通解。",
+      "common_traps": [
+        "消元后的列向量可能不属于原向量组。"
+      ],
+      "explanation": "把方向向量代回齐次方程应得到零。若右端第二项改成 5，则方程组无解。",
+      "kind": "rubric_steps",
+      "rubric_steps": [
+        {
+          "label": "第二行是第一行两倍，第一、三行无关，秩为 2。",
+          "points": 5
+        },
+        {
+          "label": "原矩阵第一、二列 (1,2,1)ᵀ 与 (1,2,−1)ᵀ 无关，且第三列为其平均，其他正确选取亦可。",
+          "points": 5
+        },
+        {
+          "label": "设 x=y=t，则 z=2−2t，通解 (0,0,2)ᵀ+t(1,1,−2)ᵀ，t 为实数。",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "4-1",
+      "topic_id": "C4",
+      "points": 5,
+      "target_minutes": 2,
+      "prompt": "A 的两行为 (3, a)、(0, 3)。当且仅当 a 满足什么条件时，A 可相似对角化？",
+      "method_cue": "§4.2–4.3　求特征空间维数。",
+      "common_traps": [
+        "不能凭有重根就下结论。"
+      ],
+      "explanation": "唯一特征值 3 为二重根。a 非零时 A−3I 秩为 1，仅有一个独立特征向量。a=0 时 A=3I。",
+      "kind": "mcq",
+      "options": [
+        "任意实数",
+        "a ≠ 0",
+        "a = 1",
+        "a = 0"
+      ],
+      "answer_index": 3,
+      "mathml": "<math display=\"block\"><mrow><mi>A</mi><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn>3</mn></mtd><mtd><mi>a</mi></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>3</mn></mtd></mtr></mtable><mo>)</mo></mrow></mrow></math>"
+    },
+    {
+      "id": "4-2",
+      "topic_id": "C4",
+      "points": 5,
+      "target_minutes": 2,
+      "prompt": "对 u=(1,1,0)ᵀ、v=(2,0,2)ᵀ 依次做施密特正交化。令 w 为 v 减去它在 u 上的正交投影，求单位化之前的 wᵀw。",
+      "method_cue": "§4.1　投影系数为 (uᵀv)/(uᵀu)。",
+      "common_traps": [
+        "题目求长度的平方，且尚未单位化。"
+      ],
+      "explanation": "系数为 2/2 = 1，w=(1,−1,2)ᵀ，平方和为 6。",
+      "kind": "numeric",
+      "answer": 6,
+      "tolerance": 1e-06
+    },
+    {
+      "id": "4-3",
+      "topic_id": "C4",
+      "points": 15,
+      "target_minutes": 6,
+      "prompt": "对实二次型 f=3x²−4xy+3y²，写出对称矩阵，用正交变换化为标准形，判定正定性并写出正、负惯性指数。",
+      "method_cue": "§4.4–4.6　先平分交叉项，再将特征向量单位化。",
+      "common_traps": [
+        "只配方不一定给出正交变换。"
+      ],
+      "explanation": "顺序主子式为 3、5，均为正。可用这个结果独立核对正定性。",
+      "kind": "rubric_steps",
+      "rubric_steps": [
+        {
+          "label": "对称矩阵两行为 (3,−2)、(−2,3)。解 (3−λ)²−4=0 得特征值 1、5。",
+          "points": 5
+        },
+        {
+          "label": "取 Q 两列为 (1,1)ᵀ/√2、(1,−1)ᵀ/√2，写出 (x,y)ᵀ=Q(u,v)ᵀ。列顺序、符号可变，须与结果对应。",
+          "points": 5
+        },
+        {
+          "label": "标准形 u²+5v²，正定，正惯性指数为 2、负惯性指数为 0。",
+          "points": 5
+        }
+      ]
+    }
+  ]
+}

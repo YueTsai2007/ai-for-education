@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>线性代数 · 四章速复习</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#dce5e7;color:#142f41;font:15px/1.58 "Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+section{position:relative;background:#fff;width:210mm;min-height:296mm;padding:13mm 15mm 17mm;margin:15px auto;break-after:page;--a:#00695e;--b:#ebf6f3}
+section:last-child{break-after:auto}section:nth-child(even){--a:#264fa2;--b:#eff4ff}
+header,footer,.row{display:flex;justify-content:space-between;align-items:baseline;gap:14px}header,footer{font-size:13px;font-weight:600;letter-spacing:1px;color:var(--a)}
+header{border-top:4px solid var(--a);padding-top:10px}footer{position:absolute;bottom:9mm;left:15mm;right:15mm;border-top:1px solid #b7c7cf;padding-top:8px;font-size:11px;letter-spacing:0}
+h1{font-size:31px;line-height:1.25;margin:20px 0 8px;letter-spacing:-1px}h1 b{color:var(--a);font:700 34px Georgia;margin-right:16px}p{margin:6px 0}.lead{color:#475e6d;font-size:15px;margin-bottom:15px}
+.row{padding:9px 0;border-top:1px solid #d9e2e7}.row b{flex:0 0 136px;color:var(--a)}small{display:block;font-size:12px;color:#576e79;font-weight:400}
+.row div{flex:1}h2{font-size:18px;margin:0 0 7px;color:var(--a)}article{background:var(--b);padding:15px 18px;margin:14px 0;border-radius:8px}
+.eq{font:600 18px/1.65 "DejaVu Serif","Noto Sans CJK SC",serif;letter-spacing:.2px;margin:6px 0}aside{border-left:4px solid #d47824;padding:0 0 0 13px;margin:15px 0}aside b{color:#92470f}
+.check{border-top:1px dashed #97abb6;padding-top:10px;font-size:14px;color:#345060}
+a{color:inherit}.mat{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;border:solid currentColor;border-width:0 1.5px;border-radius:7px;padding:2px 8px;vertical-align:middle;line-height:1.25;text-align:center}.mat i{font-style:normal}
+@media print{body{background:white;print-color-adjust:exact}section{margin:0}}
+@media screen and (max-width:800px){section{width:100%;padding:20px;min-height:auto}footer{position:static;margin-top:20px;flex-wrap:wrap}.row{display:block}.row b{display:block;margin-bottom:4px}small{display:inline;margin-left:9px}h1{font-size:25px}.eq{font-size:16px}header{font-size:11px}}
+</style>
+<section>
+<header><span>线性代数　/　期末速复习</span><span>建议 6 分钟　·　书页 1–37</span></header>
+<h1><b>01</b>线性方程组与矩阵</h1>
+<p class="lead">先用 30 分钟过四页，再闭卷做 30 分钟模拟题。每页先遮住底部答案，写完再核对。</p>
+<div class="row"><b>矩阵运算<small>§1.1　p.1</small></b><div>A 为 m×n，B 为 n×s，则 AB 为 m×s。第 i 行与第 j 列相乘求和得到第 (i,j) 项。转置要倒序，(AB)ᵀ = BᵀAᵀ。</div></div>
+<div class="row"><b>分块矩阵<small>§1.2　p.9</small></b><div>左矩阵的列分块与右矩阵的行分块要对应。例：[A　B] 乘以上块为 X、下块为 Y 的块列，结果为 AX + BY，块内顺序不能颠倒。</div></div>
+<div class="row"><b>初等变换<small>§1.3　p.15</small></b><div>解 Ax = b，写增广矩阵 [A | b]，用行变换化阶梯形。每次连同右端一起变。出现 [0 … 0 | 非零数]，立即判无解。</div></div>
+<div class="row"><b>初等矩阵与逆<small>§1.4　p.25</small></b><div>左乘初等矩阵做行变换，右乘做列变换。方阵可逆时，[A | I] 经行变换化成 [I | A⁻¹]。若左边无法化到 I，停止求逆。</div></div>
+<article><h2>例题　未知矩阵在哪一侧？</h2>
+<p class="eq">A = <span class="mat"><i>1</i><i>2</i><i>1</i><i>3</i></span>　 B = <span class="mat"><i>1</i><i>0</i><i>2</i><i>1</i></span>　 求 AX = B 的解。</p>
+<p>① 直接对 [A | B] 消元。第二行减第一行，右半边第二行变成 (1, 1)。</p>
+<p>② 第一行减去新第二行的两倍，左半边得到 I，右半边就是 X。</p>
+<p class="eq">X = A⁻¹B = <span class="mat"><i>−1</i><i>−2</i><i>1</i><i>1</i></span>　　 AX = <span class="mat"><i>1</i><i>0</i><i>2</i><i>1</i></span></p>
+<p>验算只需先看第一列。A(−1, 1)ᵀ = (1, 2)ᵀ，与 B 的第一列一致。</p></article>
+<aside><b>考场易错　</b>AB = AC 只有在 A 可左消时才推出 B = C。取 A 为零矩阵，两边总是相等，B 和 C 却可不同。</aside>
+<p style="margin:12px 0;color:#375369">逆序口诀　(AB)ᵀ 与 (AB)⁻¹ 都要倒序。转置对任意可乘矩阵成立，求逆公式在 A、B 为同阶可逆方阵时使用。</p><h2>遮答案做　把 AX 换成 XA</h2>
+<p>仍用上面的 A、B。若 XA = B，X 的第一行是什么？再判断 (AB)⁻¹ 的次序。</p>
+<p class="check"><b>核对</b>　右乘 A⁻¹ 得 X = BA⁻¹。A⁻¹ 两行为 (3, −2)、(−1, 1)，所以 X 第一行为 (3, −2)。两矩阵均可逆，(AB)⁻¹ = B⁻¹A⁻¹。</p>
+</section>
+<section><header><span>线性代数　/　期末速复习</span><span>建议 6 分钟　·　书页 38–72</span></header>
+<h1><b>02</b>方阵的行列式</h1>
+<p class="lead">先看零元和相似的行，再选展开或消元。每次交换、提取公因子都要在等号外记账。</p>
+<div class="row"><b>定义与特殊形<small>§2.1　p.38</small></b><div>展开项的符号为 (−1) 的逆序数次幂。排列 312 中 3 比后面两个数都大，逆序数为 2。三角矩阵的行列式等于主对角线元素之积。</div></div>
+<div class="row"><b>性质与可逆性<small>§2.2　p.45</small></b><div>换两行变号，一行乘 k 则整体乘 k，某行加另一行的倍数值不变。n 阶方阵 det(kA) = kⁿ det A。方阵可逆 ⇔ det A ≠ 0。</div></div>
+<div class="row"><b>余子式与展开<small>§2.3　p.55</small></b><div>划去第 i 行、第 j 列得余子式 Mᵢⱼ。代数余子式 Cᵢⱼ = (−1)<sup>i+j</sup> Mᵢⱼ。沿第 i 行展开，求各项 aᵢⱼ Cᵢⱼ 的和。零元素的余子式也可能非零。</div></div>
+<div class="row"><b>伴随与克莱姆<small>§2.4　p.62</small></b><div>伴随矩阵是代数余子式矩阵的转置。det A ≠ 0 时，A⁻¹ = adj(A) / det A。解 Ax = b 时，xⱼ = det Aⱼ / det A，Aⱼ 用 b 替换 A 的第 j 列。</div></div>
+<article><h2>例题　参数什么时候使方阵不可逆？</h2>
+<p>三阶方阵 A 的三行依次为 (1, 1, 1)、(1, t, 1)、(1, 1, t)。</p>
+<p>① 第二、三行各减第一行。两次都是倍加，行列式数值不变。</p>
+<p class="eq">R₂ → (0, t−1, 0)　　 R₃ → (0, 0, t−1)</p>
+<p>② 现在是上三角矩阵，det A = 1 · (t−1) · (t−1) = (t−1)²。</p>
+<p>③ 故 t ≠ 1 时可逆。代回 t = 1，三行完全相同，验证临界值。</p></article>
+<aside><b>考场易错　</b>det A = 0 只说明系数方阵不可逆。此时 Ax = b 可能无解，也可能有无穷多解，继续检查增广矩阵。</aside>
+<p style="margin:12px 0;color:#375369">快算　若三阶矩阵 det A = 2，先交换两行再把全矩阵乘 3，则新行列式为 −2 × 3³ = −54。若仅将一行乘 3，结果为 −6。</p><h2>遮答案做　同一个 A，换右端</h2>
+<p>取 t = 1。右端分别为 (2, 2, 2)ᵀ 和 (2, 2, 3)ᵀ 时，有多少解？</p>
+<p class="check"><b>核对</b>　前者只剩 x + y + z = 2，有两个自由变量。后者第三式与第一式左边相同、右边不同，出现 0 = 1，无解。</p>
+</section>
+<section><header><span>线性代数　/　期末速复习</span><span>建议 8 分钟　·　书页 73–115</span></header>
+<h1><b>03</b>向量空间与线性方程组解的结构</h1>
+<p class="lead">把向量按列拼成矩阵。问能否表示就查有解，问表示是否唯一就查自由变量。</p>
+<div class="row"><b>线性组合与等价<small>§3.1　p.73</small></b><div>b 能由列向量组表示 ⇔ Ax = b 有解。两组向量可相互线性表示才等价，即张成同一空间。秩相同仍可能张成不同平面。</div></div>
+<div class="row"><b>相关与无关<small>§3.2　p.81</small></b><div>Ax = 0 有非零解 ⇔ 列向量组线性相关。要证明无关，就证明任何使线性组合为零的系数都只能为零。</div></div>
+<div class="row"><b>向量组与矩阵的秩<small>§3.3　p.88</small></b><div>阶梯形的主元数等于秩 r。求列向量组的一个极大无关组，按主元所在列号回到<b>原矩阵</b>取列。行变换可能改变实际列向量。</div></div>
+<div class="row"><b>解的结构<small>§3.4　p.95</small></b><div>A 有 n 列。r(A) ≠ r([A | b]) 则无解。相等时，r = n 唯一，r &lt; n 有 n−r 个自由变量。非齐次通解 = 一个特解 + 齐次通解。</div></div>
+<div class="row"><b>基、维数与坐标<small>§3.5　p.104</small></b><div>子空间含零且对加法、数乘封闭。基是线性无关的生成组。以基为列排成 B、C，同一向量满足 Bx = Cy。全空间中 y = C⁻¹Bx。</div></div>
+<article><h2>例题　从两行读出整个解集</h2>
+<p>消元后得到 x + 2z = 3，y − z = 1。系数矩阵与增广矩阵的秩都为 2。</p>
+<p>令 z = t，得 x = 3 − 2t，y = 1 + t。把常数和参数分开写。</p>
+<p class="eq">(x, y, z)ᵀ = (3, 1, 0)ᵀ + t (−2, 1, 1)ᵀ</p>
+<p>代回核对。常数向量给出右端 (3, 1)ᵀ，方向向量代入两式左端都为零。</p></article>
+<aside><b>考场易错　</b>上面的解集是一条不经过原点的直线，不能称为向量子空间。两个特解之差一定满足齐次方程。</aside>
+<p style="margin:12px 0;color:#375369">坐标快算　基向量为 (1, 1)ᵀ、(1, −1)ᵀ。把 (5, 1)ᵀ 写成两者的线性组合，解 a+b = 5、a−b = 1，得到新坐标 (3, 2)ᵀ。</p><h2>遮答案做　增加第三个约束</h2>
+<p>在例题中增加 x + 2y = c。c 取什么值时有解？有解时唯一吗？</p>
+<p class="check"><b>核对</b>　第一式加第二式的两倍得到 x + 2y = 5。c = 5 时新式冗余，仍有一个自由变量。否则产生矛盾行。</p>
+</section>
+<section><header><span>线性代数　/　期末速复习</span><span>建议 10 分钟　·　书页 116–151</span></header>
+<h1><b>04</b>相似矩阵及二次型</h1>
+<p class="lead">先识别变换。相似看 P⁻¹AP，二次型换元看 PᵀAP。P 正交时两种形式一致。</p>
+<div class="row"><b>正交与单位化<small>§4.1　p.116</small></b><div>实向量内积 uᵀv。施密特法先减去在已有单位正交向量上的投影之和，再除以长度。剩零说明相关。正交方阵 Q 满足 QᵀQ = I。</div></div>
+<div class="row"><b>特征值与特征向量<small>§4.2　p.123</small></b><div>解 det(λI−A) = 0，再求 (A−λI)v = 0 的非零解。λ 可为零。按重数计，特征值之和为迹、之积为行列式。</div></div>
+<div class="row"><b>相似与对角化<small>§4.3　p.129</small></b><div>实数域内要凑齐 n 个线性无关的实特征向量。重根 λ 重点算 n−r(A−λI)，看能否达到该根的代数重数。相似矩阵的特征多项式相同，逆命题不成立。</div></div>
+<div class="row"><b>实对称矩阵<small>§4.4　p.133</small></b><div>必可正交对角化。不同特征值的特征向量正交，同一特征空间内可做施密特正交化。Q 的列顺序要与对角元对应。</div></div>
+<div class="row"><b>标准形<small>§4.5　p.138</small></b><div>写 f = xᵀAx，取对称矩阵，交叉项系数平分。正交换元 x = Qy 后平方项系数是特征值。一般配方的系数未必是特征值。</div></div>
+<div class="row"><b>惯性与正定<small>§4.6　p.145</small></b><div>实可逆合同变换保持正、负、零项个数。实对称矩阵正定 ⇔ 所有特征值为正 ⇔ 各阶顺序主子式都为正。</div></div>
+<article><h2>例题　同一个二次型，两种核对方法</h2>
+<p class="eq">f = 2x² + 2xy + 2y²　　 A = <span class="mat"><i>2</i><i>1</i><i>1</i><i>2</i></span></p>
+<p>特征值 3、1 对应单位向量 (1, 1)ᵀ/√2、(1, −1)ᵀ/√2。按此顺序排成 Q，令 (x, y)ᵀ = Q(u, v)ᵀ，得 3u² + v²。顺序主子式 2、3 均正，结论一致。</p></article>
+<p style="margin:12px 0;color:#375369">重根对照　2I 与两行为 (2, 1)、(0, 2) 的矩阵都有二重根 2。前者有两个独立特征向量，后者仅一个，故只有前者可对角化。</p><h2>遮答案做　把交叉项改为 2kxy</h2>
+<p>哪些实数 k 使 2x² + 2kxy + 2y² 正定？边界上会发生什么？</p>
+<p class="check"><b>核对</b>　2 &gt; 0 且 4−k² &gt; 0，故 −2 &lt; k &lt; 2。两端变为 2(x ± y)²，非零向量也能取零，仅半正定。</p>
+</section>
+<script>document.querySelectorAll('section').forEach((s,i)=>s.insertAdjacentHTML('beforeend','<footer><a href="https://www.ryjiaoyu.com/book/details/46859">濮燕敏、殷俊锋《线性代数》第 2 版 · 按公开目录编写 · 原创例题</a><span>0'+(i+1)+' / 04</span></footer>'))</script></html>

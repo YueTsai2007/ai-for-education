@@ -257,3 +257,5 @@ jobs:
         run: python skills/project-based-learning/tests/test_pbl.py
       - name: Test exam-prep-coach
         run: python skills/exam-prep-coach/tests/test_exam_prep.py
+      - name: Verify textbook scope, numerical controls and offline exam behavior
+        run: python evals/v4.2/verify.py --browser
