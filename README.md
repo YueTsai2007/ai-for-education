@@ -8,13 +8,27 @@
 
 这只是一个判断方式，不是课件范本。作者应先读本课实际资料，再决定该把什么放大、叠加、变动或干脆留白。16 种构图允许任选、混合、改写或不用；不规定标杆课、固定样板数和动画配额。**检验学生能否根据证据区分两种原本容易混淆的解释，而不是作品像不像某个示例。**
 
-## 使用
+## 先用哪一条路径？
 
-将整个[技能目录](skills/create-interactive-courseware)放入支持 `SKILL.md` 的客户端并保留相对路径；例如 Codex 可放入 `~/.agents/skills/create-interactive-courseware/`。一个可以直接改写的请求：
+- **只想上课**：下载[六个短课合辑](examples/all.html)或[独立 RC 实验](skills/create-interactive-courseware/examples/rc-studio.html)，在浏览器里打开。单文件即可，不用安装 Python、Node，也不需要联网。GitHub 文件页请用 **Download raw file**，而不是保存网页外壳。
+- **要让 AI 制作新课件**：安装下方的 Skill，让它先读你的教材和试题。现成的六课是演示，不是必须仿照的课纲。
+- **要自己构建或参与开发**：从仓库根目录按下面命令重建；根目录的 [`examples/all.html`](examples/all.html) 是发布产物，不是备课源文件。升级内容或排版应改 [课程源码](skills/create-interactive-courseware/examples/course.py) 及相应组件，再重新生成。
+
+### 安装 Skill
+
+将[整个目录](skills/create-interactive-courseware)（含 `SKILL.md`、`references/`、`scripts/`、`assets/` 等）复制到支持 Agent Skills 的客户端。以 Codex 的个人目录为例：检出本仓库后，在仓库根目录执行。以下命令不会覆盖已有安装；已安装者请先比较本地修改，再更新整个目录。Windows 用户也可以直接复制同一目录。
+
+```sh
+mkdir -p ~/.agents/skills
+test ! -e ~/.agents/skills/create-interactive-courseware && \
+  cp -R skills/create-interactive-courseware ~/.agents/skills/
+```
+
+调用示例：
 
 > 用 $create-interactive-courseware，根据我的讲义和练习题制作离线 HTML。读者学过欧姆定律，但总分不清开关断开后哪些量还能改变。请先核对原题中的电路和参考方向，选择能消除这个误解的讲法，再给一道改了连接方式的题让我独立判断。不要套用固定样课。
 
-也可以不安装 Skill，只使用构建器：
+### 不安装 Skill，直接构建
 
 ```bash
 cd skills/create-interactive-courseware
@@ -22,9 +36,9 @@ python examples/course.py out
 python scripts/build.py out/rc.json out/lesson.html
 ```
 
-原有基础构建使用 Python 3.10+ 标准库；浏览器离线打开生成的 HTML 即可。只编译可信源文件。需要可选的 Reveal.js、浏览器测试或自定义页面时看[构建与运行说明](skills/create-interactive-courseware/references/runtime.md)。旧课不必为了使用新能力改换引擎。
+默认构建仅需 Python 3.10+ 标准库，原生 MathML 不需要 Node。已有课照常可用。选用 TeX 预渲染才需要构建机有 Node 和本地 KaTeX；选用 Reveal.js 需要它的本地发行目录；Playwright、Pillow、jsdom 属于相应的开发测试，不是发给学生的依赖。只编译可信的课程源，因为构建器会原样内嵌作者的 HTML 和脚本。具体参数见[运行接口](skills/create-interactive-courseware/references/runtime.md)。
 
-## v2.6 开发中：改讲法，而不只是换外观
+## v2.6：改讲法，而不只是换外观
 
 同一张 RC 充电图，可以拿来背公式，也可以问：“电阻翻倍，最后两只电容都会充到电源电压。只看终点，能认出哪个电阻更大吗？”对于接到同一正直流电源、从零电压起充的相同理想电容，比较**充电途中同一时刻**的电压就能分辨：电压较低的那一路电阻较大。这种改动不用新组件，却把学生从看答案变成了选择证据。若初始电压本就等于电源，两条曲线始终重合，这个实验不再能判别。
 
@@ -78,40 +92,38 @@ python scripts/build.py lesson.json lesson.html --katex vendor/node_modules/kate
 
 可选的 `--reveal vendor/node_modules/reveal.js` 可与 KaTeX 合用；需要本地 Reveal.js 5.x，仍只封装原有扁平章节。可选功能的参数及回归命令见[运行接口](skills/create-interactive-courseware/references/runtime.md)，不把演示课当成模板。
 
-### 如何读验证记录
+### 什么已经验证，什么仍需验证？
 
-v2.6 开发版可以单独复跑下面四项；从 `skills/create-interactive-courseware/` 运行：
+- [v2.6 对应提交的 Chromium 回归](https://github.com/YueTsai2007/ai-for-education/actions/runs/53003946518)已经通过，包括模型联读、依据表及视觉编审检查；[v2.5 的独立记录](https://github.com/YueTsai2007/ai-for-education/actions/runs/53003322787)保留供回查。它们是**特定版本、视口和样例**的结果，不是后续版本自动通过的证明。
+- 维护者可在 [GitHub Actions](https://github.com/YueTsai2007/ai-for-education/actions/workflows/courseware-checks.yml) 查看当前提交的实际结果。发布示例有两道不同的检查：重新生成的 HTML 是否与仓库一致；用真实 Chromium 在指定页面、视口和交互状态下截到的图究竟是什么样。成功的截图步骤提供 `courseware-public-previews`（五张 JPEG 和拍摄清单）供下载；不自动改写仓库。
+- 文件一致、无溢出及数值断言通过，不等于图解好懂。编辑应实际打开图，读一遍标注、单位和方向，再操作一次。未做真机或学生试验，就不据此声称通过相应验收。
+
+在仓库根目录可以单独复核公开示例。修改源文件后，用 `--rebuild` 有意更新发布 HTML；只验不写时用 `--check`：
 
 ```bash
-python tests/check_teaching_contrasts.py  # 学生可能混淆的预测，是否真的给出不同数值
-node tests/linked_probe.cjs              # 截面解析值，以及只改视角是否保持读数
-python tests/evidence_map.py             # 题源、条件、引用和缺口的记录规则
-python tests/editorial_review.py         # 人工评审材料和问题关闭记录；默认使用合成图
+python scripts/refresh_examples.py --check
+# 安装项目 CI 使用的 Playwright / Chromium、Pillow 和中文字体后：
+python scripts/refresh_examples.py --capture /tmp/courseware-public-previews
 ```
 
-这四项均可在本地不启动浏览器时核对。最后一项默认跳过真浏览器截屏；测试通过不表示某一份教材已经实机验收。
+要复算 v2.6 的四项作者侧检查，在 `skills/create-interactive-courseware/` 中执行：
 
-v2.5 的 [a9d1b42 第三轮真实 Chromium CI](https://github.com/YueTsai2007/ai-for-education/actions/runs/53003322787) 已全部通过：双引擎链接、四视口、状态截图及打印、主动学习和稳定场景、旧六课数值与交互、独立 RC 以及 704 页导航压力测试。v2.6 继承该修订，新增测试在本分支另跑，不以旧版验收代替。
+```bash
+python tests/check_teaching_contrasts.py
+node tests/linked_probe.cjs
+python tests/evidence_map.py
+python tests/editorial_review.py
+```
 
-以下是 **v2.5 初次本地检查**的范围，保留作比较，不是 v2.6 的验收报告。
+以上不需要真实浏览器，最后一项只用合成图验证审稿流程。要看实际渲染，请用上面的捕获命令或工作流产物。更多版本信息见[更新记录](CHANGELOG.md)。
 
-| 检查 | 当次本地实际执行的范围 |
-|---|---|
-| 版式与旧课程 | 16 种作用域构图结构/隔离测试通过；重新生成既有六课合辑（24 页、6 个实验），使用 jsdom 操作全部 17 个滑块的两个端点。 |
-| 场景接口 | jsdom 检查普通和减少动效两种模式，以及图元/焦点身份、同帧合并、快照复原、旧版接口、销毁。 |
-| 数学与导航 | 用 KaTeX 0.16.22 执行严格离线预渲染和失败案例；验证内嵌字体、公式语义链接、页内锚点及 Reveal.js 5.2.1 路径的 DOM 行为。 |
-| 学习接口 | DOM 测试核查初始隐藏、预测/修改记录、独立作答及反馈，兼容旧组件。 |
-| 命名状态验收 | 3 个一般单测通过；真实浏览器的状态与注入错误测试未执行（跳过）。 |
-
-本地初检当时未能启动 Chromium，记录为 `blocked-before-capture`。静态检查只能指出结构问题；jsdom 能检查 DOM 状态，不能给出真实排版。要核实后续真浏览器结果，请在 [GitHub Actions](https://github.com/YueTsai2007/ai-for-education/actions/workflows/courseware-checks.yml) 对照**分支、提交和对应测试步骤**查看日志与产物：工作流文件存在不等于已经运行；个别步骤通过也不等于整次 CI 通过。v2.5 的结果不能为 v2.6 或你的成品背书。截图/PDF 能供读图检查，不是美感评分、真机/读屏认证，更不是学生已学会的证明。
-
-## 可下载的既有实例
+## 下载与预览
 
 - [六个短课合辑（24 页）](examples/all.html)：RC 充电、共射放大、特征方向、正弦投影、光纤截止、TDLAS。第 13 页可拖动竖线，对齐信号、试探波和乘积；某一时刻同号，并不保证整段积分为正。
 - [RC 独立实验课](skills/create-interactive-courseware/examples/rc-studio.html)：切换开关，对照同一初态之后的轨迹。极板是三维坐标的 SVG 投影，不是电场数值求解器。
 - [图文编排参考](skills/create-interactive-courseware/references/visual-research.md) · [七种讲法对照](skills/create-interactive-courseware/references/seven-methods.md) · [资料来源](skills/create-interactive-courseware/references/sources.md)。用于借鉴方法，不规定外观，也不授权转载原作素材。
 
-在 GitHub 文件页选择 **Download raw file**，保存后在浏览器中打开。可以[看手机效果](examples/mobile-preview.jpg)或先看下面的同轴图，但不要用截图代替实际操作。
+[手机上的实际截屏](examples/mobile-preview.jpg) · [特征方向](examples/eigen-preview.jpg) · [独立 RC 实验](examples/rc-preview.jpg)。下图是合辑中的同轴视图；截屏展示指定状态，下载 HTML 才能操作。
 
 ![同一条时间游标贯穿信号、试探波和瞬时乘积](examples/layout-preview.jpg)
 

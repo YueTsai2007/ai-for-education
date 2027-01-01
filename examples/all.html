@@ -979,6 +979,101 @@ article:has(.panorama) h1 {
     padding-block: clamp(24px, calc(20vh - 108px), 150px) var(--space-4);
   }
 }
+
+/* BEGIN CW-COMPOSE */
+/* v2.5 opt-in compositions. Nothing below selects a page outside .cw-compose.
+   The grid follows source order; named recipes are examples, not a contract for
+   lesson content. .cw-flow on its own also accepts a custom --cw-cols rule. */
+.cw-compose {
+  --cw-gap: clamp(1rem, 2.4vw, 2.35rem);
+  --cw-leading: 1.72;
+  --cw-measure: 36em;
+  --cw-cols: minmax(0, 1fr);
+  container: cw-layout / inline-size;
+  color: var(--ink, #111827);
+  background: var(--bg, #fff);
+  line-height: var(--cw-leading);
+}
+.cw-compose .cw-flow {
+  display: grid;
+  grid-template-columns: var(--cw-cols);
+  gap: var(--cw-gap);
+  align-items: start;
+}
+.cw-compose .cw-flow > * { min-inline-size: 0; margin-block: 0; }
+.cw-compose .cw-span { grid-column: 1 / -1; }
+.cw-compose .cw-stack > * { margin-block: 0; }
+.cw-compose .cw-stack > * + * { margin-block-start: .65em; }
+.cw-compose .cw-copy { max-inline-size: var(--cw-measure); overflow-wrap: break-word; }
+.cw-compose .cw-caption { font-size: var(--caption-size, .9rem); color: var(--muted, #525866); }
+.cw-compose .cw-prompt { font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.7rem); line-height: 1.24; }
+.cw-compose .cw-lead { font-size: clamp(1.12rem, 1rem + .5vw, 1.45rem); line-height: 1.55; }
+.cw-compose .cw-figure { margin: 0; min-inline-size: 0; }
+.cw-compose .cw-figure :is(img, svg, video, canvas) { display: block; max-inline-size: 100%; block-size: auto; }
+.cw-compose .cw-figure figcaption { margin-block-start: .5em; }
+.cw-compose .cw-readout { font-variant-numeric: tabular-nums; }
+.cw-compose .cw-note { border-inline-start: .18em solid var(--rule, #dde3ea); padding-inline-start: .75em; }
+.cw-compose .cw-controls { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5em 1em; }
+.cw-compose .cw-controls > * { max-inline-size: 100%; }
+.cw-compose .cw-controls :is(button, select) { min-block-size: 2.75rem; }
+.cw-compose .cw-steps { padding-inline-start: 1.7em; }
+.cw-compose .cw-steps li + li { margin-block-start: .75em; }
+.cw-compose .cw-steps li::marker { color: var(--blue, #175cd3); font-variant-numeric: tabular-nums; }
+.cw-compose .cw-evidence { color: var(--blue, #175cd3); }
+.cw-compose .cw-change { color: var(--warm, #c2410c); }
+.cw-compose :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+/* L01–L16 are shorthand for selected relationships; utilities can be combined
+   independently. A double column only applies to the explicit .cw-flow. */
+.cw-compose[data-layout="L01"] { --cw-cols: minmax(0, 4fr) minmax(0, 3fr); }
+.cw-compose[data-layout="L02"] .cw-focus { max-inline-size: 27em; margin-inline: auto; }
+.cw-compose[data-layout="L03"] .cw-figure { inline-size: 100%; }
+.cw-compose[data-layout="L03"] .cw-figure svg[viewBox] { inline-size: 100%; }
+.cw-compose[data-layout="L04"] { --cw-cols: minmax(0, 4fr) minmax(0, 7fr); }
+.cw-compose[data-layout="L05"] { --cw-cols: minmax(0, 7fr) minmax(0, 5fr); }
+.cw-compose[data-layout="L06"] .cw-model { inline-size: min(100%, 48rem); margin-inline: auto; }
+.cw-compose[data-layout="L06"] .cw-annotations { --cw-cols: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.cw-compose[data-layout="L07"] .cw-explainer { max-inline-size: var(--cw-measure); margin-inline: auto; }
+.cw-compose[data-layout="L08"] .cw-board { border-inline-start: 2px solid var(--rule, #dde3ea); padding-inline-start: 1em; }
+.cw-compose[data-layout="L09"] .cw-stage { display: grid; justify-items: start; }
+.cw-compose[data-layout="L09"] .cw-stage > * { min-inline-size: 0; max-inline-size: 100%; }
+.cw-compose[data-layout="L10"], .cw-compose[data-layout="L11"] { --cw-cols: repeat(2, minmax(0, 1fr)); }
+.cw-compose[data-layout="L12"] { --cw-cols: minmax(0, 7fr) minmax(0, 4fr); }
+.cw-compose[data-layout="L13"] .cw-prose { max-inline-size: var(--cw-measure); margin-inline: auto; }
+.cw-compose[data-layout="L14"] { --cw-cols: minmax(0, 4fr) minmax(0, 7fr); }
+.cw-compose[data-layout="L15"] .cw-response { max-inline-size: var(--cw-measure); }
+.cw-compose[data-layout="L15"] .cw-response :is(input, textarea, select) { box-sizing: border-box; max-inline-size: 100%; font: inherit; }
+.cw-compose[data-layout="L16"] .cw-map { --cw-cols: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+/* Narrow components inside wide parent windows behave like narrow pages. */
+@container cw-layout (max-width: 42rem) {
+  .cw-compose .cw-flow { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
+  .cw-compose .cw-span { grid-column: auto; }
+}
+@media (max-width: 680px) {
+  .cw-compose .cw-flow { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
+  .cw-compose .cw-span { grid-column: auto; }
+}
+@media print {
+  .cw-compose .cw-flow { display: block; }
+  .cw-compose .cw-flow > * + * { margin-block-start: .8em; }
+  .cw-compose .cw-figure { break-inside: avoid; }
+}
+
+/* END CW-COMPOSE */
+
+/* Explicitly hidden study evidence/answers must stay hidden even on a grid. */
+[data-inquiry] [hidden],
+form[data-transfer] [hidden] { display: none !important; }
+/* Only affects optional formula markup; keep the surrounding page unconstrained. */
+[data-tex] {min-width:0}
+div[data-tex] {max-width:100%; overflow-x:auto;}
+div[data-tex][data-equation-number] {display:flex; align-items:center; gap:.9em;}
+div[data-equation-number] > .katex-display {flex:1 0 auto}
+.course-eq-number {flex:none; font-variant-numeric:tabular-nums}
+[data-math-links] button[aria-pressed="true"] {box-shadow:inset 0 -2px currentColor}
+[data-course-hit] {cursor:pointer; text-decoration:underline dotted; text-underline-offset:.12em}
+[data-course-hit].course-math-active {color:var(--blue,#144c86); text-decoration:underline solid}
+[data-math-object].course-math-active {outline:2px solid var(--blue,#144c86); outline-offset:2px}
+@media print {div[data-tex] {overflow:visible}}
 </style>
 <body><header><button id="menu" aria-expanded="false" aria-controls="toc">目录</button><strong>六个实验 · 从预测到验证</strong><button id="mode">连续阅读</button></header>
 <nav id="toc" hidden><div class="toc-title">第 1 章 · RC 暂态充电</div><a href="#rc-start">01　电容充电为什么越来越慢？</a><a href="#rc-proof">02　分步推导 · 从回路电压推到充电曲线</a><a href="#rc-lab">03　动手验证 · 电阻加倍，多久充到 3.16 V？</a><a href="#rc-test">04　独立练习 · 用时间常数预测电压</a><div class="toc-group"></div><div class="toc-title">第 2 章 · 共射放大电路</div><a href="#bjt-start">05　负载为何改变放大倍数？</a><a href="#bjt-proof">06　分步推导 · 从集电极电流推到电压增益</a><a href="#bjt-lab">07　动手验证 · 负载越重，输出摆幅越小吗？</a><a href="#bjt-test">08　独立练习 · 从输入峰值算出输出峰值</a><div class="toc-group"></div><div class="toc-title">第 3 章 · 特征值与特征方向</div><a href="#eigen-start">09　哪些向量留在原来的直线上？</a><a href="#eigen-proof">10　分步推导 · 用面积判断两个向量是否共线</a><a href="#eigen-lab">11　动手验证 · 拖动向量，让阴影消失</a><a href="#eigen-test">12　独立练习 · 反向和归零时的特征值</a><div class="toc-group"></div><div class="toc-title">第 4 章 · 傅里叶正弦投影</div><a href="#fourier-start">13　如何识别波形中的频率？</a><a href="#fourier-proof">14　分步推导 · 两个正弦波相乘后，哪些项会抵消？</a><a href="#fourier-lab">15　动手验证 · 把试探频率从 3 Hz 调到 4 Hz</a><a href="#fourier-test">16　独立练习 · 投影为零，信号就不存在吗？</a><div class="toc-group"></div><div class="toc-title">第 5 章 · 阶跃光纤单模条件</div><a href="#fiber-start">17　纤芯变粗会多出哪些模式？</a><a href="#fiber-proof">18　分步推导 · 从折射率差推到单模条件</a><a href="#fiber-lab">19　动手验证 · 多粗的纤芯能导引下一组模式？</a><a href="#fiber-test">20　独立练习 · 缩短波长，还能保持单模吗？</a><div class="toc-group"></div><div class="toc-title">第 6 章 · 二次谐波检测</div><a href="#tdlas-start">21　为什么在谱线中心仍能测到 2f？</a><a href="#tdlas-proof">22　分步推导 · 从吸收线形推到二次谐波</a><a href="#tdlas-lab">23　动手验证 · 改变调制深度，跟踪同相分量</a><a href="#tdlas-test">24　独立练习 · 用参考相位解释读数变化</a></nav>
@@ -1138,7 +1233,7 @@ article:has(.panorama) h1 {
     <details><summary>一点提示</summary><p>把表达式拆成常数项和 cos(2θ) 项，分别与 cos(2θ) 相乘后求一周期平均。</p></details><details><summary>参考解答</summary><p>余弦平方均值为 1/2，乘 2 后得 0.04。</p></details></div>
     <div><h2>换个条件</h2><p>若参考相位旋转 90°，单看同相量足够吗？</p><details><summary>对照自己的解释</summary><p>不够。理想情况下信号会转移到正交分量，需联合观察 X 与 Y。</p></details>
     <p><a href="#tdlas-lab">返回实验验证</a></p></div></div></article></section></div></div></main>
-<footer><span id="tip">单击正文推进 · ← 回退</span><span id="count" aria-live="polite"></span><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></footer>
+<footer><span id="tip">单击正文推进 · ← 回退</span><span id="count"></span><span id="course-page-announcement" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"></span><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></footer>
 <script></script><script>// Shared by standalone and generated decks. The lesson owns the steps and state.
 const Presentation = (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -1304,7 +1399,14 @@ const pages = all("main .slides>section"),
   toc = $("#toc");
 let index = 0,
   deck,
-  reading = false;
+  reading = false,
+  // A short page or an object near the end need not reach the viewport top.
+  // Preserve an explicit destination at the position the browser *actually*
+  // reached; free scrolling to another position resumes viewport tracking.
+  routedScrollTop = null;
+function readingPageTop(p) {
+  return p.getBoundingClientRect().top - main.getBoundingClientRect().top - main.clientTop;
+}
 function menu(open) {
   toc.hidden = !open;
   $("#menu").setAttribute("aria-expanded", String(open));
@@ -1320,6 +1422,12 @@ function mark(i) {
   $("#prev").disabled = i === 0;
   $("#next").disabled = i === pages.length - 1;
   $("#count").textContent = i + 1 + " / " + pages.length;
+  // Announce only the public page heading and position, never the full text
+  // of a slide whose closed answer panels may not have been revealed.
+  const title = pages[i].querySelector(":scope > article > h1").textContent;
+  const summary = "第 " + (i + 1) + " 页，共 " + pages.length + " 页：" + title;
+  const announcement = $("#course-page-announcement");
+  if (announcement && announcement.textContent !== summary) announcement.textContent = summary;
   if (deck && deck.isReady() && deck.getIndices().h !== i) deck.slide(i);
   for (const p of pages) {
     p.inert = !reading && p !== pages[i];
@@ -1342,21 +1450,55 @@ function go(i, record = true) {
   }
   if (record && location.hash !== "#" + pages[i].id)
     history.pushState(null, "", "#" + pages[i].id);
-  main.scrollTop = reading ? pages[i].offsetTop : 0;
+  main.scrollTop = reading ? main.scrollTop + readingPageTop(pages[i]) : 0;
+  routedScrollTop = reading ? main.scrollTop : null;
+}
+// A page hash changes the slide; an object hash opens its owner slide and
+// then reveals the object. A same-document SVG <use> is not a navigation link.
+function destination(hash) {
+  if (!hash || hash === "#") return null;
+  let id;
+  try { id = decodeURIComponent(hash.slice(1)); } catch { return null; }
+  const target = document.getElementById(id);
+  if (!target) return null;
+  const owner = target.closest("main .slides > section");
+  const page = owner ? pages.indexOf(owner) : -1;
+  return page < 0 ? null : { target, page, owner };
+}
+function openDestination(hash, record = false) {
+  const dest = destination(hash);
+  if (!dest) return false;
+  if (record && location.hash !== hash) history.pushState(null, "", hash);
+  go(dest.page, false);
+  if (dest.target !== dest.owner) {
+    for (let el = dest.target; el && el !== dest.owner; el = el.parentElement)
+      if (el.tagName === "DETAILS") el.open = true;
+    const t = dest.target;
+    if (!t.hasAttribute("tabindex") && !t.matches("a[href],button,input,select,textarea,summary"))
+      t.setAttribute("tabindex", "-1");
+    t.focus?.({preventScroll: true});
+    t.scrollIntoView({block: "nearest", inline: "nearest", behavior: "instant"});
+    if (reading) routedScrollTop = main.scrollTop;
+  }
+  return true;
 }
 function route() {
-  const i = pages.findIndex((p) => "#" + p.id === location.hash);
-  go(Math.max(0, i), false);
+  if (!openDestination(location.hash)) go(0, false);
 }
 window.addEventListener("hashchange", route);
 window.addEventListener("popstate", route);
-document.addEventListener("click", (e) => {
-  const a = e.target.closest('a[href^="#"]');
-  if (a) {
-    e.preventDefault();
-    go(pages.findIndex((p) => "#" + p.id === a.hash));
-  }
-});
+function handleCourseLink(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  const a = e.target.closest?.("a");
+  if (!a || a.hasAttribute("download") ||
+      (a.hasAttribute("target") && a.getAttribute("target") !== "_self")) return;
+  const hash = a.getAttribute("href") || a.getAttributeNS("http://www.w3.org/1999/xlink", "href");
+  if (hash?.startsWith("#") && openDestination(hash, true)) e.preventDefault();
+}
+// Handle authored links before Reveal's own slides-level hash listener. Also
+// handle the TOC, which lives outside the slides; ignore already-handled events.
+main.querySelector(".slides").addEventListener("click", handleCourseLink);
+document.addEventListener("click", handleCourseLink);
 $("#menu").onclick = () => menu(toc.hidden);
 $("#next").onclick = () => go(index + 1);
 $("#prev").onclick = () => go(index - 1);
@@ -1368,10 +1510,14 @@ $("#mode").onclick = () => {
 };
 main.addEventListener("scroll", () => {
   if (!reading) return;
-  const i = pages.reduce(
-    (n, p, j) => (p.offsetTop <= main.scrollTop + 60 ? j : n),
-    0,
-  );
+  // A scroll event from go()/scrollIntoView() arrives later; it must not
+  // overwrite the owner just selected by a link, TOC entry or history route.
+  if (routedScrollTop !== null && Math.abs(main.scrollTop - routedScrollTop) < 0.5) return;
+  routedScrollTop = null;
+  const limit = main.scrollHeight - main.clientHeight;
+  const i = limit > 1 && main.scrollTop >= limit - 1
+    ? pages.length - 1
+    : pages.reduce((n, p, j) => readingPageTop(p) <= 60 ? j : n, 0);
   if (i !== index) mark(i);
 });
 document.addEventListener("keydown", (e) => {
@@ -1420,7 +1566,18 @@ Presentation.bind({
 });
 route();
 if (window.Reveal) {
-  deck = new Reveal(main.querySelector(".reveal"), {
+  const revealRoot = main.querySelector(".reveal");
+  // Reveal 5.x's getStatusText includes text in closed <details> and can
+  // announce unattempted answers to AT. Provide its expected status node in
+  // advance, but remove it from the accessibility tree and disable live
+  // delivery. Our page announcement above is independent of Reveal.
+  const privateStatus = document.createElement("div");
+  privateStatus.className = "aria-status";
+  privateStatus.hidden = true;
+  privateStatus.setAttribute("aria-hidden", "true");
+  privateStatus.setAttribute("aria-live", "off");
+  revealRoot.prepend(privateStatus);
+  deck = new Reveal(revealRoot, {
     controls: false,
     progress: false,
     keyboard: false,
@@ -1530,177 +1687,343 @@ for (const form of all("form[data-follow]")) {
   };
 }
 
+// Optional prediction -> evidence -> revision. It is not the deck's navigation
+// model. Buttons and panels are supplied by the lesson; evidence can be a
+// measurement, a quotation, a diagram, etc. Never grade a private prediction.
+for (const group of all("[data-inquiry]")) {
+  const choices = [...group.querySelectorAll("button[data-choice]")];
+  const find = (hook) => group.querySelector("[data-" + hook + "]");
+  const observe = find("observe"), evidence = find("evidence");
+  const revise = find("revise"), reveal = find("reveal"), solution = find("solution");
+  const status = group.querySelector("[role=status]");
+  if (!choices.length || !observe || !evidence || !revise || !reveal || !solution || !status) continue;
+  let selected = null, original = null;
+  const label = (button) => button.textContent.trim();
+  group.setAttribute("data-no-advance", "");
+  group.dataset.stage = "predict";
+  observe.disabled = true;
+  evidence.hidden = revise.hidden = solution.hidden = true;
+  for (const b of choices) {
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = () => {
+      selected = b;
+      for (const option of choices)
+        option.setAttribute("aria-pressed", String(option === b));
+      if (!original) {
+        observe.disabled = false;
+        status.textContent = "已选「" + label(b) + "」。现在可以查看证据。";
+      } else {
+        group.dataset.stage = "observe";
+        revise.disabled = false;
+        status.textContent = "最初选「" + label(original) + "」；目前选「" + label(b) + "」。可修改后再记录。";
+      }
+    };
+  }
+  observe.onclick = () => {
+    if (!selected || original) return;
+    original = selected;
+    evidence.hidden = revise.hidden = false;
+    group.dataset.stage = "observe";
+    status.textContent = "最初选「" + label(original) + "」。对照证据，再保留或改选你的判断。";
+    observe.disabled = true;
+    evidence.tabIndex = -1;
+    evidence.focus();
+  };
+  revise.onclick = () => {
+    if (!original || !selected) return;
+    group.dataset.stage = "revised";
+    status.textContent = original === selected
+      ? "查看证据前后都选「" + label(selected) + "」。哪条证据支持它？"
+      : "你从「" + label(original) + "」改选了「" + label(selected) + "」。哪条证据改变了判断？";
+    // No verdict or model answer until explicitly requested.
+    revise.disabled = true;
+    selected.focus();
+  };
+  reveal.onclick = () => {
+    group.dataset.stage = "review";
+    evidence.hidden = solution.hidden = false;
+    observe.disabled = revise.disabled = reveal.disabled = true;
+    for (const b of choices) b.disabled = true;
+    status.textContent = "参考解法已展开。" + (original ? "请与刚才的判断逐条对照。" : "本次直接核对，没有记录独立预测。");
+    solution.tabIndex = -1;
+    solution.focus();
+  };
+}
+
+// Independent numeric transfer (optional; not a test of the student's entire
+// reasoning process). Wrong answers never unlock hints or worked solutions.
+for (const f of all("form[data-transfer]")) {
+  const field = f.querySelector('input[type="number"]'), status = f.querySelector("[role=status]");
+  const hints = [...f.querySelectorAll("[data-hint-step]")];
+  const hint = f.querySelector("[data-next-hint]"), reveal = f.querySelector("[data-reveal]");
+  const solution = f.querySelector("[data-solution]");
+  const target = Number(f.dataset.transfer), tol = Number(f.dataset.tolerance || 0);
+  if (!field || !status || !solution || !reveal) continue;
+  const validTarget = f.dataset.transfer.trim() !== "" && Number.isFinite(target) && Number.isFinite(tol) && tol >= 0;
+  let shown = 0;
+  for (const item of hints) item.hidden = true;
+  solution.hidden = true;
+  if (hint) {
+    hint.disabled = !hints.length;
+    hint.onclick = (e) => {
+      e.preventDefault();
+      if (shown >= hints.length) return;
+      const item = hints[shown++];
+      item.hidden = false;
+      hint.disabled = shown === hints.length;
+      status.classList.remove("ok", "warn");
+      status.textContent = "提示 " + shown + " / " + hints.length + " 已展开。";
+      item.tabIndex = -1;
+      item.focus();
+    };
+  }
+  reveal.onclick = (e) => {
+    e.preventDefault();
+    solution.hidden = false;
+    reveal.disabled = true;
+    status.classList.remove("ok", "warn");
+    status.textContent = "参考解法已展开；后续作答记为对照练习。";
+    solution.tabIndex = -1;
+    solution.focus();
+  };
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    if (!validTarget) {
+      status.textContent = "本题的参考值或容差未配置，不能自动判分。";
+      return;
+    }
+    const x = field.valueAsNumber;
+    if (!Number.isFinite(x)) {
+      status.textContent = "先输入一个有限数值。";
+      return;
+    }
+    const kind = !solution.hidden ? "review" : shown ? "assisted" : "unaided";
+    const delta = Math.abs(x - target);
+    const ok = delta <= tol || (tol > 0 && Number.isFinite(delta) &&
+      delta - tol <= Math.min(tol * 1e-9, 2 * Number.EPSILON * Math.max(Math.abs(x), Math.abs(target), tol)));
+    const method = { review: "已看解法", assisted: "已用提示", unaided: "未开提示或解法" }[kind];
+    f.dataset.lastAttempt = kind;
+    status.classList.toggle("ok", ok);
+    status.classList.toggle("warn", !ok);
+    const message = ok ? "数值符合题设。" : "数值与参考值不符；请检查题设、列式和单位。";
+    status.textContent = method + "：" + message;
+  };
+}
+
 // A scene owns its model. All controls render one snapshot.
 function lab({
   controls,
-  render,
-  mount,
+  render, // legacy: return a trusted SVG string, readout and values
+  mount, // legacy: wire controls/gestures once
+  scene, // optional: mount(context) -> { update(snapshot), dispose? }
   frame = 0,
   continuous = false,
   target = "[data-lab]",
 }) {
-  const box = $(target),
-    fields = box.querySelector(".fields"),
-    svg = box.querySelector("svg");
-  let timer = null,
-    baseline = null,
-    baselineState = null;
-  const state = controls.map((c) => c[4]);
+  const box = $(target), fields = box.querySelector(".fields"),
+    svg = box.querySelector("svg"), play = box.querySelector(".play"),
+    output = box.querySelector("output"), saved = box.querySelector(".saved"),
+    state = controls.map((c) => c[4]), cleanups = [],
+    reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (scene ? (typeof scene.mount !== "function" || render || mount) : typeof render !== "function")
+    throw new TypeError("Use either scene.mount or legacy render / mount");
+  let timer = null, queued = null, baseline = null, baselineState = null,
+    painter = null, disposed = false;
+  function listen(node, type, fn, opts) {
+    node.addEventListener(type, fn, opts);
+    cleanups.push(() => node.removeEventListener(type, fn, opts));
+  }
+  function getSnapshot() {
+    return Object.freeze({
+      params: Object.freeze([...state]),
+      baseline: baselineState ? Object.freeze([...baselineState]) : null,
+      baselineLabel: baseline,
+      playing: timer !== null, reducedMotion: reduced.matches,
+    });
+  }
   const inputs = controls.map(([name, min, max, step, value], i) => {
-    const label = document.createElement("label"),
-      input = document.createElement("input"),
-      text = document.createElement("span");
-    const valueLabel = document.createElement("b");
+    const label = document.createElement("label"), input = document.createElement("input"),
+      text = document.createElement("span"), valueLabel = document.createElement("b");
     text.textContent = name;
     label.append(text, valueLabel, input);
     fields.append(label);
     Object.assign(input, { type: "range", min, max, step, value });
-    input.onpointerdown = stop;
-    input.onkeydown = stop;
-    input.oninput = () => {
-      const val = input.valueAsNumber;
-      stop();
-      state[i] = val;
-      draw();
-    };
-    return { input, valueLabel, name };
+    input.setAttribute("aria-label", name);
+    listen(input, "pointerdown", pause);
+    listen(input, "keydown", pause);
+    listen(input, "input", () => set(i, input.valueAsNumber));
+    return { input, valueLabel, label, name };
   });
   function draw() {
+    if (queued !== null) cancelAnimationFrame(queued);
+    queued = null;
+    if (disposed || (scene && !painter)) return;
     inputs.forEach(({ input, valueLabel }, i) => {
-      if (continuous && i === frame)
-        input.step = timer !== null ? "any" : controls[i][3];
+      if (continuous && i === frame) {
+        const [, lo, , step] = controls[i];
+        const tick = (state[i] - lo) / step;
+        // A stable paused/rehydrated frame may fall between ticks. Keep its readout and
+        // thumb in agreement; native manual input still quantizes through set().
+        const between = scene && Math.abs(tick - Math.round(tick)) > 1e-8;
+        input.step = timer !== null || between ? "any" : step;
+      }
       input.value = state[i];
       valueLabel.textContent = Number(state[i].toFixed(3));
     });
-    const result = render(...state, baselineState);
-    svg.innerHTML = result.scene;
-    box.querySelector("output").textContent = result.readout;
-    box.querySelector(".saved").textContent = baseline
-      ? "对照组 · " + baseline
-      : "";
+    // Only the stateless API replaces SVG. A stable scene owns its nodes from mount to dispose.
+    const result = painter ? painter.update(getSnapshot()) : render(...state, baselineState);
+    if (!painter) svg.innerHTML = result.scene;
+    output.textContent = result.readout;
+    saved.textContent = baseline ? "对照组 · " + baseline : "";
     box.dataset.values = JSON.stringify(result.values);
     box.dataset.hasBaseline = baselineState ? "1" : "";
   }
-  const play = box.querySelector(".play");
-  function stop() {
+  function requestDraw() {
+    if (disposed) return;
+    if (!scene) draw(); // legacy render remains synchronous
+    else if (queued === null) queued = requestAnimationFrame(draw);
+  }
+  function cancelPlay() {
+    if (timer === null) return false;
     cancelAnimationFrame(timer);
-    const active = timer !== null;
     timer = null;
-    if (active && continuous) {
+    if (continuous && !scene) {
       const [, lo, hi, step] = controls[frame];
-      state[frame] = +Math.min(
-        hi,
-        lo + Math.round((state[frame] - lo) / step) * step,
-      ).toFixed(8);
-      draw();
+      state[frame] = +Math.min(hi, lo + Math.round((state[frame]-lo)/step)*step).toFixed(8);
     }
-    play.textContent = "播放";
+    return true;
+  }
+  function updateButton() {
+    const name = scene && reduced.matches ? "单步" : timer !== null ? "暂停" : "播放";
+    play.textContent = name;
+    play.setAttribute("aria-label", name);
+  }
+  function pause() {
+    if (disposed) return;
+    const active = cancelPlay();
+    updateButton();
+    if (active || queued !== null) draw();
+  }
+  function set(i, value) {
+    if (disposed || !Number.isInteger(i) || !controls[i] || !Number.isFinite(value)) return;
+    if (cancelPlay()) updateButton();
+    const [, min, max, step] = controls[i];
+    state[i] = +Math.min(max, Math.max(min, min+Math.round((value-min)/step)*step)).toFixed(8);
+    requestDraw();
   }
   function move(d) {
     const [, min, max, step] = controls[frame];
-    state[frame] = +Math.min(
-      max,
-      Math.max(min, state[frame] + d * step),
-    ).toFixed(8);
+    state[frame] = +Math.min(max, Math.max(min, state[frame]+d*step)).toFixed(8);
+    if (state[frame] >= max) { cancelPlay(); updateButton(); }
     draw();
-    if (state[frame] >= max) stop();
   }
-  play.onclick = () => {
-    if (timer) {
-      stop();
-      return;
-    }
+  listen(play, "click", () => {
+    if (timer !== null) { pause(); return; }
+    if (scene && reduced.matches) { move(1); return; }
     if (state[frame] >= controls[frame][2]) state[frame] = controls[frame][1];
-    let last = performance.now(),
-      carry = 0;
+    let last = performance.now(), carry = 0;
     const tick = (now) => {
-      if (timer === null) return;
-      const delta = Math.min(250, now - last);
+      if (timer === null || disposed) return;
+      const delta = Math.min(250, now-last);
       last = now;
       const speed = Number(box.querySelector("select").value);
       const [, , max, step] = controls[frame];
-      // Continuous rendering is opt-in. Discrete domains still advance by whole ticks.
       if (continuous) {
-        state[frame] = Math.min(
-          max,
-          state[frame] + (step * speed * delta) / 180,
-        );
+        state[frame] = Math.min(max, state[frame]+(step*speed*delta)/180);
+        if (state[frame] >= max) { cancelPlay(); updateButton(); }
         draw();
       } else {
-        carry += (speed * delta) / 180;
-        if (carry >= 1) {
-          move(Math.floor(carry));
-          carry %= 1;
-        }
+        carry += (speed*delta)/180;
+        if (carry >= 1) { move(Math.floor(carry)); carry %= 1; }
       }
-      if (state[frame] >= max) stop();
-      else timer = requestAnimationFrame(tick);
+      if (timer !== null) timer = requestAnimationFrame(tick);
     };
     timer = requestAnimationFrame(tick);
-    play.textContent = "暂停";
-  };
-  box.querySelector(".back").onclick = () => {
-    stop();
-    move(-1);
-  };
-  box.querySelector(".step").onclick = () => {
-    stop();
-    move(1);
-  };
-  box.querySelector(".save").onclick = () => {
+    updateButton();
+    if (scene) draw(); // publish playing=true even before the first tick
+  });
+  listen(box.querySelector(".back"), "click", () => { pause(); move(-1); });
+  listen(box.querySelector(".step"), "click", () => { pause(); move(1); });
+  listen(box.querySelector(".save"), "click", () => {
+    if (queued !== null) draw(); // same model instant for values and baseline text
     baselineState = [...state];
-    baseline =
-      inputs.map((o) => o.name + " " + o.valueLabel.textContent).join("，") +
-      " → " +
-      box.querySelector("output").textContent;
+    baseline = inputs.map(o => o.name+" "+o.valueLabel.textContent).join("，")+" → "+output.textContent;
     draw();
-  };
-  box.querySelector(".reset").onclick = () => {
-    stop();
-    controls.forEach((c, i) => (state[i] = c[4]));
-    baseline = null;
-    baselineState = null;
+  });
+  listen(box.querySelector(".reset"), "click", () => {
+    cancelPlay(); updateButton();
+    controls.forEach((c,i) => state[i] = c[4]);
+    baseline = baselineState = null;
     draw();
+  });
+  const ctx = {
+    // Canvas/HTML scenes need no dummy SVG. Only drag() uses SVG-local coordinates.
+    surface: box.querySelector("[data-scene-surface]") || svg, svg, box, set, read: (i) => state[i], listen,
+    drag(callback) {
+      // A tap chooses a coordinate too. Native labelled ranges remain the keyboard equivalent.
+      if (!svg) throw new TypeError("ctx.drag needs an SVG; use ctx.listen for other surfaces");
+      const oldTouch = svg.style.touchAction, oldCursor = svg.style.cursor;
+      svg.style.touchAction = "none"; svg.style.cursor = "crosshair";
+      cleanups.push(() => { svg.style.touchAction = oldTouch; svg.style.cursor = oldCursor; });
+      function update(e) {
+        const m = svg.getScreenCTM();
+        if (!m) return;
+        const p = new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+        callback(p.x,p.y);
+      }
+      listen(svg, "pointerdown", (e) => {
+        if (e.isPrimary && e.button === 0) { svg.setPointerCapture(e.pointerId); update(e); }
+      });
+      listen(svg, "pointermove", (e) => {
+        if (svg.hasPointerCapture(e.pointerId)) update(e);
+      });
+    },
   };
-  // Controls and SVG gestures share the same clamping and redraw path.
-  if (mount)
-    mount({
-      svg,
-      box,
-      set(i, value) {
-        if (!Number.isFinite(value)) return;
-        stop();
-        const [, min, max, delta] = controls[i];
-        state[i] = +Math.min(
-          max,
-          Math.max(min, min + Math.round((value - min) / delta) * delta),
-        ).toFixed(8);
-        draw();
-      },
-      read: (i) => state[i],
-      drag(callback) {
-        svg.style.touchAction = "none";
-        svg.style.cursor = "crosshair";
-        const update = (e) => {
-          const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(
-            svg.getScreenCTM().inverse(),
-          );
-          callback(pt.x, pt.y);
-        };
-        svg.onpointerdown = (e) => {
-          if (e.isPrimary && e.button === 0) {
-            svg.setPointerCapture(e.pointerId);
-            update(e);
-          }
-        };
-        svg.onpointermove = (e) => {
-          if (svg.hasPointerCapture(e.pointerId)) update(e);
-        };
-      },
-    });
-  document.addEventListener("coursechange", stop);
-  document.addEventListener("visibilitychange", stop);
-  draw();
+  if (scene) {
+    try { painter = scene.mount(ctx); }
+    catch (error) { dispose(); throw error; }
+    if (!painter || typeof painter.update !== "function") {
+      dispose();
+      throw new TypeError("scene.mount must return {update(snapshot), dispose?}");
+    }
+  } else if (mount) {
+    const cleanup = mount(ctx);
+    if (typeof cleanup === "function") cleanups.push(cleanup);
+  }
+  function restore(mark) {
+    // Saved snapshots from this instance contain only numbers and explanatory text.
+    const valid = a => Array.isArray(a) && a.length === state.length &&
+      a.every((n,i) => Number.isFinite(n) && n>=controls[i][1] && n<=controls[i][2]);
+    if (disposed || !mark || !valid(mark.params) || !(mark.baseline === null || valid(mark.baseline))) return false;
+    cancelPlay(); updateButton();
+    state.splice(0,state.length,...mark.params);
+    baselineState = mark.baseline ? [...mark.baseline] : null;
+    baseline = baselineState ? String(mark.baselineLabel || "") : null;
+    draw();
+    return true;
+  }
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    cancelPlay();
+    if (queued !== null) cancelAnimationFrame(queued);
+    queued = null;
+    // Let the owner release workers/observers/WebGL resources before clearing its drawing surface.
+    try { painter?.dispose?.(); }
+    finally {
+      cleanups.reverse().forEach(f => f());
+      inputs.forEach(({label}) => label.remove());
+      if (scene) svg?.replaceChildren();
+    }
+  }
+  listen(document, "coursechange", pause);
+  listen(document, "visibilitychange", pause);
+  listen(window, "beforeprint", pause);
+  if (scene) listen(reduced, "change", () => {
+    cancelPlay(); updateButton(); draw();
+  });
+  updateButton(); draw();
+  return Object.freeze({getSnapshot, set, restore, pause, flush: draw, dispose});
 }
 function plot(fn, xmax, ymin, ymax, label, marker, second, opts = {}) {
   const X = (x) => 54 + (420 * x) / xmax,
@@ -1813,6 +2136,68 @@ function plot(fn, xmax, ymin, ymax, label, marker, second, opts = {}) {
         '"/>')
   );
 }
+
+// Optional scoped mappings. Do not insert keyboard targets inside aria-hidden
+// KaTeX visual trees: a native companion button supplies the keyboard equivalent.
+(() => {
+  const markers = "button[data-math-term],[data-math-object],[data-course-hit],[data-math-status]";
+  for (const scope of document.querySelectorAll("[data-math-links]")) {
+    const sameScope = n => n.closest("[data-math-links]") === scope;
+    const own = selector => [...scope.querySelectorAll(selector)].filter(sameScope);
+    const has = (node, key) => (node.dataset.mathObject || "").split(/\s+/).includes(key);
+    let selected = null;
+
+    // Query the live scene, not the pre-model DOM. The model can mount new
+    // objects or replace SVG children without changing the selected term.
+    function sync() {
+      const controls = own("button[data-math-term]");
+      const primary = controls.find(b => b.dataset.mathTerm === selected);
+      for (const b of controls) {
+        b.setAttribute("type", "button");
+        b.setAttribute("aria-pressed", String(!!selected && b.dataset.mathTerm === selected));
+      }
+      for (const obj of own("[data-math-object]"))
+        obj.classList.toggle("course-math-active", !!selected && has(obj, selected));
+      for (const part of own("[data-course-hit]")) {
+        part.setAttribute("data-no-advance", "");
+        part.classList.toggle("course-math-active", part.dataset.courseHit === selected);
+      }
+      const description = primary ?
+        (primary.dataset.description || primary.textContent.trim()) : "";
+      for (const msg of own("[data-math-status]"))
+        if (msg.textContent !== description) msg.textContent = description;
+    }
+    scope.addEventListener("click", e => {
+      const hit = e.target.closest?.("button[data-math-term],[data-course-hit]");
+      if (!hit || !sameScope(hit)) return;
+      const key = hit.dataset.mathTerm || hit.dataset.courseHit;
+      if (!key || !own("button[data-math-term]").some(b => b.dataset.mathTerm === key)) return;
+      e.preventDefault();
+      selected = key === selected ? null : key;
+      sync();
+    });
+    function containsMarker(n) {
+      return n.nodeType === 1 && ((n.matches(markers) && sameScope(n)) ||
+        [...n.querySelectorAll(markers)].some(sameScope));
+    }
+    // Only structural changes that add a semantic node (or remove its
+    // containing subtree) need a resync. Text/geometry changes each animation
+    // frame need no rescan; our own CSS/ARIA updates are not observed.
+    new MutationObserver(records => {
+      if (records.some(r => {
+        if (!sameScope(r.target)) return false;
+        if (r.type === "attributes") return true;
+        return [...r.addedNodes].some(containsMarker) ||
+          [...r.removedNodes].some(n => n.nodeType === 1 &&
+            (n.matches(markers) || n.querySelector(markers)));
+      })) sync();
+    }).observe(scope, {
+      childList:true, subtree:true, attributes:true,
+      attributeFilter:["data-math-term","data-math-object","data-course-hit","data-math-status"],
+    });
+    sync();
+  }
+})();
 
 ;(()=>{
 lab({target:'#rc-lab [data-lab]',

@@ -3,10 +3,14 @@ name: Courseware regression
 on:
   workflow_dispatch:
   push:
-    branches: [v2.5-education-capabilities, v2.6-adaptive-teaching]
-    paths:
-      - "skills/create-interactive-courseware/**"
-      - ".github/workflows/courseware-checks.yml"
+    # Includes main, version branches and future development branches; skip tag-only pushes.
+    branches: ["**"]
+  pull_request:
+
+# Each branch/PR keeps its newest run without cancelling a distinct event's evidence.
+concurrency:
+  group: courseware-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -49,10 +53,28 @@ jobs:
           printf '%s\n' "$RUNNER_TEMP/course-venv/bin" "$RUNNER_TEMP/course-bin" >> "$GITHUB_PATH"
           printf '%s\n' "NODE_PATH=$RUNNER_TEMP/course-node/node_modules" "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH" >> "$GITHUB_ENV"
           printf '%s\n' "COURSEWARE_QA_EVIDENCE=$RUNNER_TEMP/course-evidence" >> "$GITHUB_ENV"
-      - name: Build trusted local fixtures and optional math integration
-        run: |
-          python examples/course.py "$RUNNER_TEMP/course-build"
-          python tests/math_navigation.py --katex "$NODE_PATH/katex" --reveal "$NODE_PATH/reveal.js" --dom
+      - name: Build trusted local course fixtures
+        run: python examples/course.py "$RUNNER_TEMP/course-build"
+      - name: Optional math integration (DOM)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: python tests/math_navigation.py --katex "$NODE_PATH/katex" --reveal "$NODE_PATH/reveal.js" --dom
+      - name: Public HTML matches the generator
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: python scripts/refresh_examples.py --check
+      - name: Capture actual public example previews
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        id: previews
+        working-directory: .
+        run: python scripts/refresh_examples.py --capture "$RUNNER_TEMP/courseware-public-previews"
+      - name: Retain public previews and capture manifest
+        if: ${{ !cancelled() && steps.previews.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: courseware-public-previews
+          path: ${{ runner.temp }}/courseware-public-previews/
+          if-no-files-found: error
+          retention-days: 7
       - name: Browser math navigation (default engine)
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
@@ -106,23 +128,38 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python tests/stress.py
-      - name: v2.6 optional author-side evidence and model checks
+      - name: Numerical teaching contrasts
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python tests/check_teaching_contrasts.py
+      - name: Evidence map and negative controls
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           python tests/evidence_map.py
+      - name: Strict reference evidence-map fixture
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           python scripts/check_evidence_map.py tests/fixtures/evidence-map.json --strict
+      - name: Scientific probe numerical cases
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           node tests/linked_probe.cjs
+      - name: Scientific probe DOM fixture
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           python tests/linked_probe_fixture.py "$RUNNER_TEMP/linked-probe.html"
           node tests/linked_probe_dom.cjs "$RUNNER_TEMP/linked-probe.html"
       - name: v2.6 real browser scientific probe
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python tests/linked_probe_browser.py --chromium "$(command -v chromium)"
-      - name: v2.6 editorial evidence packet and browser capture
+      - name: Editorial review negative controls and browser capture
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python tests/editorial_review.py --browser
+      - name: Pack named-state editorial evidence
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
           python scripts/editorial_review.py pack "$COURSEWARE_QA_EVIDENCE" --source "$RUNNER_TEMP/course-build/rc.html" --plan tests/state_audit/rc.plan.json --revision "$GITHUB_SHA"
       - name: Retain generated reports, PNGs, and print PDFs
         if: ${{ !cancelled() }}
