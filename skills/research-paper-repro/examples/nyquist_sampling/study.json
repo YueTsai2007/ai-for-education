@@ -90,6 +90,7 @@
         "故意违反奈奎斯特充分条件 f_s > 2B"
       ],
       "status": "reproduced",
+      "evidence_kind": "counterexample",
       "experiments": ["cx-sub-nyquist"]
     },
     {

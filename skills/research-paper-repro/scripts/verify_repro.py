@@ -88,7 +88,7 @@ def validate_study(study: object, base: Path, run_code: bool = True) -> dict:
         errors.append("counterexamples must include at least 1 runnable counterexample")
         counterexamples = []
 
-    exp_ids: set[str] = set()
+    all_ids: set[str] = set()
     script_cache: dict[Path, dict] = {}
 
     def execute_entry(entry: dict, label: str) -> None:
@@ -96,9 +96,9 @@ def validate_study(study: object, base: Path, run_code: bool = True) -> dict:
             errors.append(f"{label}: missing id")
             return
         eid = entry["id"]
-        if eid in exp_ids:
+        if eid in all_ids:
             errors.append(f"duplicate experiment/counterexample id: {eid}")
-        exp_ids.add(eid)
+        all_ids.add(eid)
         rel = entry.get("script")
         if not _prose(rel):
             errors.append(f"{eid}: missing script path")
@@ -151,11 +151,13 @@ def validate_study(study: object, base: Path, run_code: bool = True) -> dict:
 
     for i, exp in enumerate(experiments):
         execute_entry(exp, f"experiments[{i}]")
+    experiment_ids = all_ids.copy()
     for i, cx in enumerate(counterexamples):
         if not _prose(cx.get("violated_assumption") if isinstance(cx, dict) else None):
             errors.append(f"counterexamples[{i}]: missing violated_assumption")
         execute_entry(cx, f"counterexamples[{i}]")
 
+    counterexample_ids = all_ids - experiment_ids
     claims = study.get("claims")
     if not isinstance(claims, list) or not claims:
         errors.append("claims must be a non-empty list")
@@ -171,13 +173,20 @@ def validate_study(study: object, base: Path, run_code: bool = True) -> dict:
                 errors.append(f"claim {cid}: missing assumptions")
             st = cl.get("status")
             if st == "reproduced":
+                kind = cl.get("evidence_kind", "experiment")
+                if kind not in ("experiment", "counterexample"):
+                    errors.append(f"claim {cid}: invalid evidence_kind")
+                    continue
+                allowed = counterexample_ids if kind == "counterexample" else experiment_ids
                 refs = cl.get("experiments")
                 if not isinstance(refs, list) or not refs:
                     errors.append(f"claim {cid}: reproduced claim must cite experiment IDs")
                 else:
                     for r in refs:
-                        if r not in exp_ids:
+                        if not _prose(r) or r not in all_ids:
                             errors.append(f"claim {cid}: unknown experiment id '{r}'")
+                        elif r not in allowed:
+                            errors.append(f"claim {cid}: expected {kind} evidence, got '{r}'")
             elif st == "gap":
                 if not _prose(cl.get("gap_reason")):
                     errors.append(f"claim {cid}: gap claim must include gap_reason")

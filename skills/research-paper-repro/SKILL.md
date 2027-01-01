@@ -26,3 +26,7 @@ description: 面向高校学生与研究者精读科研论文，建立「问题�
    python3 skills/research-paper-repro/scripts/build_reading_brief.py path/to/study.json out/brief.html
    ```
    `build_reading_brief.py` 会强制先运行 `verify_repro.py`；任意数值对拍失败、缺少反例或插件路径越界将拒绝构建。
+
+## 复现证据类型
+
+`reproduced` 主张默认使用 `evidence_kind: "experiment"`，其 `experiments` 只能引用正常实验。描述越界失效的主张必须显式设置 `evidence_kind: "counterexample"`，仅引用 `counterexamples` 中的 ID。旧数据若引用反例，需先确认主张描述的是失效现象，再补上该字段。两类证据分开记录，结论与数值是否相符仍需审阅。

@@ -136,6 +136,7 @@
         "违反稳定条件 α < 2(1+β)/L"
       ],
       "status": "reproduced",
+      "evidence_kind": "counterexample",
       "experiments": ["cx-oversize-alpha"]
     },
     {

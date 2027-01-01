@@ -38,7 +38,7 @@ def test_math_and_verifier() -> None:
     mn = res_nq["runs"]["exp-nyquist-safe"]["output"]["metrics"]
     assert mn["recon_rmse_fs16"] < 0.01 and mn["alias_corr_vs_ghost_2hz"] > 0.999
 
-    # 7 negative controls
+    # Negative controls
     bad1 = copy.deepcopy(study); bad1["experiments"][0]["checks"][0]["expected"] = 0.5
     assert any("alpha_gd_opt" in e for e in verify_repro.validate_study(bad1, STUDY_POLYAK.parent, True)["errors"])
 
@@ -63,7 +63,24 @@ def test_math_and_verifier() -> None:
     bad7 = copy.deepcopy(study); bad7["interactive_lab"]["widget_script"] = "../evil.js"
     assert any("widget_script" in e for e in verify_repro.validate_study(bad7, STUDY_POLYAK.parent, False)["errors"])
 
-    print("Verifier (Polyak + Nyquist) + 7 negative controls PASS")
+    exp = study["experiments"][0]["id"]
+    cx = study["counterexamples"][0]["id"]
+    for kind, refs, message in [
+        ("experiment", [cx], "expected experiment evidence"),
+        ("experiment", [exp, cx], "expected experiment evidence"),
+        ("counterexample", [exp], "expected counterexample evidence"),
+        ("unknown", [exp], "invalid evidence_kind"),
+        ("experiment", [{}], "unknown experiment id"),
+    ]:
+        bad = copy.deepcopy(study)
+        claim = bad["claims"][0]
+        claim["experiments"] = refs
+        if kind != "experiment":
+            claim["evidence_kind"] = kind
+        for run in (False, True):
+            errors = verify_repro.validate_study(bad, STUDY_POLYAK.parent, run)["errors"]
+            assert any(message in e for e in errors), (kind, refs, errors)
+    print("Verifier (Polyak + Nyquist) and negative controls PASS")
 
 
 def _check_page(browser, html_text: str, label: str, desktop_cb) -> None:

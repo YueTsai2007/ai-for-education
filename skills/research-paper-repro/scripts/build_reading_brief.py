@@ -134,7 +134,8 @@ def build_brief_html(study_path: Path) -> str:
         extra = ""
         if st == "reproduced":
             refs = ", ".join(f"<code>{esc(r)}</code>" for r in cl.get("experiments", []))
-            extra = f'<p class="claim-meta">关联实测：{refs}</p>'
+            label = "反例实测" if cl.get("evidence_kind") == "counterexample" else "关联实测"
+            extra = f'<p class="claim-meta">{label}：{refs}</p>'
         elif st == "gap":
             extra = f'<p class="gap-reason"><strong>缺口说明：</strong>{esc(cl.get("gap_reason", ""))}</p>'
         claim_cards_html.append(
