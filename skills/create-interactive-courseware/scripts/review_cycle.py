@@ -39,6 +39,7 @@ def inspect(record,base):
     roles=record.get("perspectives")
     if not isinstance(roles,dict):
         return failures+["missing six perspectives"]
+    seen = {}
     for key,(check,_) in ROLES.items():
         row=roles.get(key)
         if not isinstance(row,dict) or row.get("check") != check:
@@ -53,6 +54,13 @@ def inspect(record,base):
         parent=next((c for c in rows if isinstance(c,dict) and c.get("id")==check),{})
         if parent.get("status")=="na":
             continue
+        # One screenshot can support several readings. A verbatim review
+        # repeated under a different role provides no second observation.
+        signature = tuple("".join(str(row.get(k, "")).split()).casefold()
+                          for k in ("challenge", "observed"))
+        if signature in seen:
+            failures.append(key+": duplicate challenge and observation with "+seen[signature])
+        seen[signature] = key
         refs=row.get("evidence")
         allowed=parent.get("evidence")
         if not isinstance(refs,list) or not refs or not isinstance(allowed,list) or any(ref not in allowed for ref in refs):

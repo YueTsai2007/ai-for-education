@@ -79,19 +79,50 @@ globalThis.CourseSpatial = function ({
     render();
   }
   function setSlice(z) {
+    if (dead) return;
     if (!Number.isFinite(z)) throw TypeError("slice");
     slice = z;
-    plane.constant = z;
+    // Three.Plane uses normal.dot(point) + constant = 0.
+    plane.constant = -z;
     render();
     onSlice?.(z);
   }
   function project(node, local) {
-    const p = node.localToWorld(local.clone()).project(camera);
+    const world = node.localToWorld(local.clone());
+    const retained = plane.distanceToPoint(world) >= -1e-8;
+    const p = world.project(camera);
     return {
       x: ((p.x + 1) * canvas.clientWidth) / 2,
       y: ((1 - p.y) * canvas.clientHeight) / 2,
+      retained,
       inside: Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) <= 1,
     };
+  }
+  // Fade only explicitly named shells. Restore the authored material flags.
+  const shells = new Map();
+  function shell(node, opacity) {
+    if (dead) return;
+    if (
+      !saved.some(([n]) => n === node) ||
+      !Number.isFinite(opacity) ||
+      opacity < 0 ||
+      opacity > 1
+    )
+      throw TypeError("invalid shell");
+    for (const m of [node.material].flat()) {
+      if (!shells.has(m))
+        shells.set(m, {
+          opacity: m.opacity,
+          transparent: m.transparent,
+          depthWrite: m.depthWrite,
+        });
+      const base = shells.get(m);
+      m.opacity = base.opacity * opacity;
+      m.transparent = opacity < 1 || base.transparent;
+      m.depthWrite = opacity === 1 && base.depthWrite;
+      m.needsUpdate = true;
+    }
+    render();
   }
   const ctl = new AbortController(),
     opts = { signal: ctl.signal };
@@ -127,6 +158,7 @@ globalThis.CourseSpatial = function ({
       for (const copy of [n.material].flat()) copy.dispose();
       n.material = m;
     }
+    shells.clear();
     scene.remove(model);
     renderer.dispose();
   }
@@ -142,6 +174,7 @@ globalThis.CourseSpatial = function ({
   return {
     view,
     setSlice,
+    shell,
     project,
     render,
     dispose,

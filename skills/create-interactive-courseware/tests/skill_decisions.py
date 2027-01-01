@@ -32,8 +32,15 @@ with TemporaryDirectory() as tmp:
     refs=[dict(path=evidence.name,sha256=digest(evidence))]
     for row in r['checks']+r['regression_cases']:
         row.update(reviewer="fixture",method="test",coverage="page",observation="fixture",status="pass",evidence=refs)
-    for row in r['perspectives'].values():
-        row.update(location="p1",challenge="fixture",observed="fixture",evidence=refs)
+    for role,row in r['perspectives'].items():
+        row.update(location="p1",challenge=role+" question",observed=role+" result",evidence=refs)
+    assert not inspect(r,base)
+    broken=copy.deepcopy(r)
+    broken['perspectives']['visual'].update(challenge=" SUBJECT  question",observed="subject result ")
+    assert any("duplicate challenge" in e for e in inspect(broken,base))
+    evidence.write_text('changed')
+    assert inspect(r,base)
+    evidence.write_text('synthetic fixture')
     assert not inspect(r,base)
     broken=copy.deepcopy(r)
     del broken['perspectives']['novice']
