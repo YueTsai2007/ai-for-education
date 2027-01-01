@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:" />
+<title>一维含噪传感信号实时平滑与脉冲异常检出器</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f7f9fc;
+    --ink: #111827;
+    --muted: #525866;
+    --blue: #175cd3;
+    --ok: #087f5b;
+    --warm: #c2410c;
+    --bad: #b42318;
+    --rule: #dde3ea;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.66 system-ui, "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  main { max-width: 1120px; margin: auto; padding: clamp(20px, 4vw, 40px) clamp(14px, 3.5vw, 28px) 64px; }
+  header { border-bottom: 1.5px solid var(--ink); padding-bottom: 16px; margin-bottom: 20px; }
+  .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; color: #334155; }
+  h1 { font-size: clamp(23px, 3.2vw, 35px); line-height: 1.24; margin: 6px 0 8px; }
+  .subtitle { color: var(--muted); margin: 0 0 12px; font-size: 15.5px; }
+  .brief-box { background: var(--surface); border-left: 3.5px solid var(--blue); padding: 12px 15px; font-size: 14.5px; }
+  .brief-box ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .scope { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
+  section { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--rule); }
+  h2 { font-size: clamp(18px, 2.2vw, 23px); margin: 0 0 6px; }
+  h3 { font-size: 16px; margin: 0 0 6px; }
+  .sec-sub { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  code { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  table code { white-space: nowrap; overflow-wrap: normal; }
+  .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
+  .kpi { border: 1px solid var(--rule); border-top: 3px solid var(--blue); padding: 10px 12px; }
+  .kpi.ok { border-top-color: var(--ok); }
+  .kpi.warn { border-top-color: var(--warm); }
+  .kpi .val { font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .kpi .lbl { font-size: 12.5px; color: var(--muted); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 580px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
+  th { background: var(--surface); color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num { white-space: nowrap; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+  .pill.ok { background: #ecfdf5; color: var(--ok); border: 1px solid #a7f3d0; }
+  .pill.bad { background: #fef3f2; color: var(--bad); border: 1px solid #fecaca; }
+  .pill.warn { background: #fff7ed; color: var(--warm); border: 1px solid #fed7aa; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .ms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+  .ms-card { border: 1px solid var(--rule); border-top: 3px solid #334155; border-radius: 6px; padding: 12px 14px; }
+  .ms-head { display: flex; flex-direction: column; gap: 2px; font-size: 14.5px; }
+  .ms-card p { margin: 6px 0 8px; font-size: 14px; color: var(--muted); }
+  .sandbox { border: 1px solid var(--rule); border-radius: 8px; padding: 14px; background: #fff; }
+  .sandbox svg { width: 100%; height: auto; display: block; }
+  .ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px 18px; margin-bottom: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--blue); }
+  .readout { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; padding: 8px 12px; background: var(--surface); border-radius: 6px; font-size: 13.5px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .sw { display: inline-block; width: 16px; border-top: 2.5px solid #94a3b8; vertical-align: middle; margin-right: 4px; }
+  .adr-list { display: flex; flex-direction: column; gap: 12px; }
+  .adr-card { border: 1px solid var(--rule); border-left: 4px solid #334155; border-radius: 6px; padding: 12px 15px; }
+  .adr-ctx { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+  .adr-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; }
+  .adr-opt { background: var(--surface); padding: 9px 11px; border-radius: 6px; font-size: 13.5px; }
+  .adr-pros { color: var(--ok); margin-top: 4px; }
+  .adr-cons { color: var(--warm); margin-top: 2px; }
+  .score-summary { margin-top: 10px; padding: 10px 14px; background: var(--surface); border-radius: 6px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .self-chk { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+  .sha-foot { font-size: 12.5px; color: var(--muted); margin-top: 8px; overflow-wrap: anywhere; }
+  footer { margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+</style>
+<main>
+  <header>
+    <div class="eyebrow">AI for Education · 项目驱动学习工作台（Project-based Learning）</div>
+    <h1>一维含噪传感信号实时平滑与脉冲异常检出器</h1>
+    <p class="subtitle">工程项目驱动学习工作台：在严格因果约束下同时压制基线噪声、剔除孤立尖峰并快速跟随真实阶跃</p>
+    <div class="brief-box">
+      <div><strong>工程任务：</strong>你正在为一台边缘传感器编写实时预处理模块 filter_stream(samples)。输入流含高斯噪声、偶然出现的 ±12 孤立尖峰以及真正的工况阶跃（0 → 10）。实现必须只依赖历史和当前采样点（严格因果），零外部库依赖。</div>
+      <ul><li>严格因果：输出 y[t] 不得依赖任何 t+1 及之后的未来采样点。</li><li>零外部依赖：仅使用 Python 标准库（不得调用 NumPy / SciPy）。</li><li>零方差安全：输入长时间恒定平直线时，不得除零或触发 NaN/Inf。</li><li>三项指标同时达标：平稳段 RMSE &lt; 0.35，尖峰残差 &lt; 0.90，阶跃 90% 响应延迟 ≤ 5 个采样点。</li></ul>
+    </div>
+    <p class="scope"><strong>边界说明：</strong>本工作台的验收基准为固定种子（Random(42)）生成的 100 点合成传感波形，仅隔离验证因果平滑与脉冲剔除权衡；不代表真实工业现场的漂移、丢包、非平稳噪声或嵌入式微控制器功耗测试。</p>
+  </header>
+
+  <div class="kpi-strip">
+    <div class="kpi"><div class="val">1/5</div><div class="lbl">Starter 基线通过（非平凡）</div></div>
+    <div class="kpi ok"><div class="val">5/5</div><div class="lbl">Reference 验收通过</div></div>
+    <div class="kpi ok"><div class="val">75 分</div><div class="lbl">自动测试权重上限</div></div>
+    <div class="kpi warn"><div class="val">25 分</div><div class="lbl">文档自评权重上限</div></div>
+  </div>
+
+  <section id="milestones">
+    <h2>1. 里程碑依赖与交付清单</h2>
+    <div class="ms-grid"><div class="ms-card">
+  <div class="ms-head"><strong>M1：搭建因果流式管道与基线降噪</strong><span class="muted">先修：无</span></div>
+  <p>完成 filter_stream 接口，通过因果扰动校验与平稳段降噪基线。</p>
+  <div class="ms-refs"><code>chk-causal</code> <code>chk-baseline-rmse</code></div>
+</div><div class="ms-card">
+  <div class="ms-head"><strong>M2：隔离并剔除孤立脉冲尖峰</strong><span class="muted">先修：M1</span></div>
+  <p>引入基于中位数/MAD 的稳健门控，消除 ±12 尖峰对输出的重度拖尾。</p>
+  <div class="ms-refs"><code>chk-spike-reject</code></div>
+</div><div class="ms-card">
+  <div class="ms-head"><strong>M3：兼顾快速阶跃跟随与零方差边界</strong><span class="muted">先修：M2</span></div>
+  <p>调优 EMA 系数与 zero-MAD 下界，在平直线单点异常与真实阶跃间取得平衡。</p>
+  <div class="ms-refs"><code>chk-step-rise</code> <code>chk-flatline</code></div>
+</div><div class="ms-card">
+  <div class="ms-head"><strong>M4：提交架构权衡报告与边界反思</strong><span class="muted">先修：M3</span></div>
+  <p>附 1 页设计说明：解释窗口/阈值取舍并列举至少 2 类合成基准未覆盖的真实失效场景。</p>
+  <div class="ms-refs"><span class="muted">人工/报告评审项</span></div>
+</div></div>
+  </section>
+
+  <section id="acceptance">
+    <h2>2. Starter vs Reference 实测验收对拍</h2>
+    <p class="sec-sub">构建前已由 <code>validate_project.py</code> 真实运行 <code>acceptance.py</code>，确保起点代码存在核心缺口而参考解全过。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>里程碑 / ID</th><th>验收指标</th><th>目标阈值</th><th>Starter（MA）</th><th>Reference（Median+EMA）</th></tr></thead>
+        <tbody><tr>
+  <td><code>M1</code> <code>chk-causal</code></td>
+  <td>严格因果性（不偷看未来采样）</td>
+  <td class="num">== 1</td>
+  <td class="num">1 <span class="pill ok">通过</span></td>
+  <td class="num">1 <span class="pill ok">通过</span></td>
+</tr><tr>
+  <td><code>M1</code> <code>chk-baseline-rmse</code></td>
+  <td>基线平稳段降噪 RMSE</td>
+  <td class="num">&lt; 0.35</td>
+  <td class="num">0.8836 <span class="pill bad">未过</span></td>
+  <td class="num">0.2777 <span class="pill ok">通过</span></td>
+</tr><tr>
+  <td><code>M2</code> <code>chk-spike-reject</code></td>
+  <td>脉冲尖峰最大残差</td>
+  <td class="num">&lt; 0.90</td>
+  <td class="num">1.777 <span class="pill bad">未过</span></td>
+  <td class="num">0.1291 <span class="pill ok">通过</span></td>
+</tr><tr>
+  <td><code>M3</code> <code>chk-step-rise</code></td>
+  <td>阶跃 90% 响应延迟（采样点）</td>
+  <td class="num">&lt;= 5</td>
+  <td class="num">7 <span class="pill bad">未过</span></td>
+  <td class="num">5 <span class="pill ok">通过</span></td>
+</tr><tr>
+  <td><code>M3</code> <code>chk-flatline</code></td>
+  <td>零方差平直线抗孤立异常</td>
+  <td class="num">&lt; 1.0</td>
+  <td class="num">6.4286 <span class="pill bad">未过</span></td>
+  <td class="num">0.0 <span class="pill ok">通过</span></td>
+</tr></tbody>
+      </table>
+    </div>
+    <p class="sha-foot">源码指纹：<code>starter.py</code> <code>92acc785ca…</code> · <code>reference_solution.py</code> <code>19d456bb75…</code> · <code>acceptance.py</code> <code>8be8076b94…</code></p>
+  </section>
+
+  <section id="sandbox">
+    <h2>3. 信号权衡交互沙盒（浏览器实时对比）</h2>
+    <p class="sec-sub">调节 EMA 平滑系数 α 与 MAD 门控倍数 k，亲眼查看平稳段噪声抑制与阶跃响应延迟之间的工程权衡。</p>
+    <div class="sandbox">
+      <div class="ctrl-grid">
+        <div class="ctrl">
+          <label for="sl-alpha"><span>EMA 系数 α（越大响应越快）</span><span id="val-alpha">0.62</span></label>
+          <input id="sl-alpha" type="range" min="0.15" max="0.95" step="0.01" value="0.62" />
+        </div>
+        <div class="ctrl">
+          <label for="sl-k"><span>MAD 尖峰门控阈值 kσ</span><span id="val-k">3.5</span></label>
+          <input id="sl-k" type="range" min="1.5" max="12.0" step="0.1" value="3.5" />
+        </div>
+      </div>
+      <svg id="svg-sig" viewBox="0 0 760 292" role="img" aria-label="原始传感信号、Starter 与当前参数滤波输出对比"></svg>
+      <div class="legend">
+        <span><i class="sw" style="border-top-color:#94a3b8"></i>原始含噪信号（含 ±12 尖峰）</span>
+        <span><i class="sw" style="border-top-color:#c2410c; border-top-style:dashed"></i>Starter 移动平均（W=7）</span>
+        <span><i class="sw" style="border-top-color:#175cd3"></i>当前 Median+EMA 参数</span>
+        <span><i class="sw" style="border-top-color:#087f5b; border-top-style:dotted"></i>真实无噪信号</span>
+      </div>
+      <div class="readout" id="sig-readout" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="adrs">
+    <h2>4. 架构权衡决策（ADR）</h2>
+    <div class="adr-list"><article class="adr-card">
+  <h3>ADR-1：用中位数/MAD 门控还是均值/标准差 Z-score？</h3>
+  <p class="adr-ctx">单点 ±12 的孤立尖峰会同时拉偏局部均值和局部标准差（掩蔽效应）。 · <strong>当前选用：</strong>滑动窗口中位数 + MAD（中位绝对偏差）</p>
+  <div class="adr-opts"><div class="adr-opt">
+  <strong>局部均值 ± 3σ</strong>
+  <div class="adr-pros">优点：实现简单、计算量低</div>
+  <div class="adr-cons">代价：尖峰本身会撑大 σ，导致大异常值漏检（掩蔽效应）</div>
+</div><div class="adr-opt">
+  <strong>滑动中位数 + MAD</strong>
+  <div class="adr-pros">优点：崩溃点高达 50%，单点极端尖峰不影响阈值估计</div>
+  <div class="adr-cons">代价：需对小窗口排序，开销略高于累加器</div>
+</div></div>
+</article><article class="adr-card">
+  <h3>ADR-2：门控清洗后用长窗均值还是快系数 EMA？</h3>
+  <p class="adr-ctx">工程上既要压制噪声，又要求真实阶跃（0 → 10）尽快到位。 · <strong>当前选用：</strong>快速 EMA（α = 0.62）</p>
+  <div class="adr-opts"><div class="adr-opt">
+  <strong>长窗口移动平均（W = 7）</strong>
+  <div class="adr-pros">优点：平稳段方差低</div>
+  <div class="adr-cons">代价：线性拖尾严重，90% 阶跃延迟 ≥ 6 个采样点</div>
+</div><div class="adr-opt">
+  <strong>快系数 EMA（α = 0.62）</strong>
+  <div class="adr-pros">优点：O(1) 状态内存，阶跃上升陡峭</div>
+  <div class="adr-cons">代价：单点残差噪声抑制比长窗略弱，依赖前级尖峰门控</div>
+</div></div>
+</article><article class="adr-card">
+  <h3>ADR-3：平直线零方差时如何避免过敏感或除零？</h3>
+  <p class="adr-ctx">当传感器读数连续恒定（例如全 5.0）时，MAD = 0。 · <strong>当前选用：</strong>设置物理尺度下界 floor = 0.35</p>
+  <div class="adr-opts"><div class="adr-opt">
+  <strong>不设下界直接使用 MAD</strong>
+  <div class="adr-pros">优点：完全自适应</div>
+  <div class="adr-cons">代价：平直线出现微小量化跳动即误判为尖峰</div>
+</div><div class="adr-opt">
+  <strong>设置 σ = max(1.4826·MAD, 0.35)</strong>
+  <div class="adr-pros">优点：在零方差区稳定屏蔽小抖动且拦截大异常</div>
+  <div class="adr-cons">代价：下界取值需结合传感器量纲与噪声本底人工设定</div>
+</div></div>
+</article></div>
+  </section>
+
+  <section id="rubric">
+    <h2>5. 评分量规（自动核验 vs 文档自评严格分离）</h2>
+    <p class="sec-sub">总权重 100 分。勾选右侧文档自评项不会改动左侧自动测试核验分。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>评分项</th><th>权重</th><th>证据来源</th><th>核验状态</th><th>关联检查 / 备注</th></tr></thead>
+        <tbody><tr>
+  <td>严格因果性验证通过</td>
+  <td class="num">20</td>
+  <td><span class="pill ok">自动测试</span></td>
+  <td><span class="pill ok">Ref +20</span></td>
+  <td class="muted"><code>chk-causal</code></td>
+</tr><tr>
+  <td>平稳段噪声抑制 RMSE &lt; 0.35</td>
+  <td class="num">15</td>
+  <td><span class="pill ok">自动测试</span></td>
+  <td><span class="pill ok">Ref +15</span></td>
+  <td class="muted"><code>chk-baseline-rmse</code></td>
+</tr><tr>
+  <td>孤立尖峰最大残差 &lt; 0.90</td>
+  <td class="num">20</td>
+  <td><span class="pill ok">自动测试</span></td>
+  <td><span class="pill ok">Ref +20</span></td>
+  <td class="muted"><code>chk-spike-reject</code></td>
+</tr><tr>
+  <td>阶跃 90% 响应延迟 ≤ 5 且平直线鲁棒</td>
+  <td class="num">20</td>
+  <td><span class="pill ok">自动测试</span></td>
+  <td><span class="pill ok">Ref +20</span></td>
+  <td class="muted"><code>chk-step-rise</code>, <code>chk-flatline</code></td>
+</tr><tr>
+  <td>ADR 权衡论证与代码可读性</td>
+  <td class="num">15</td>
+  <td><span class="pill warn">文档自评</span></td>
+  <td><label class="self-chk"><input type="checkbox" class="rub-self" data-w="15" /> 自评完成</label></td>
+  <td class="muted">人工对照报告核查是否说明代价与替代方案</td>
+</tr><tr>
+  <td>诚实列出合成测试未覆盖的真实风险</td>
+  <td class="num">10</td>
+  <td><span class="pill warn">文档自评</span></td>
+  <td><label class="self-chk"><input type="checkbox" class="rub-self" data-w="10" /> 自评完成</label></td>
+  <td class="muted">至少列举非平稳漂移、连续突发异常或量化误差</td>
+</tr></tbody>
+      </table>
+    </div>
+    <div class="score-summary" id="score-summary"></div>
+  </section>
+
+  <footer>
+    本工作台为严格离线自包含 HTML（零外部资源请求）。自动核验分来自构建时执行的 <code>acceptance.py</code>，不代表真实工业部署可靠性。
+  </footer>
+</main>
+<script>
+(() => {
+  const DATA = {"signal": {"clean": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0], "raw": [-0.0648, -0.0778, -0.0501, 0.3159, -0.0574, -0.6738, 0.1495, -0.1203, -0.0976, 0.0521, 0.1045, 0.5236, 0.2955, 0.0497, -0.3322, -0.4566, 0.1109, 0.59, 0.0187, -0.0478, 12.2393, -0.6541, -0.1405, 0.2207, 0.393, -0.1083, 0.1695, 0.1117, 0.352, -0.5009, 0.2557, -0.6815, -1.179, -0.2731, -0.4121, 0.3942, 0.2989, -0.5486, 0.3813, -0.451, -0.0388, -0.1323, -11.9485, 0.3684, 0.2873, 0.1574, 0.2925, 0.2153, -0.2821, -0.3228, -0.2115, 0.2247, -0.1126, 1.0511, -0.3687, -0.4945, 0.3458, 0.6398, 0.2276, 0.3761, 10.6419, 9.9577, 9.3597, 9.7606, 10.4288, 9.3503, 10.0151, 10.114, 9.858, 10.3256, 10.2614, 11.0446, 10.279, 9.7258, 9.7472, 9.6258, 10.4285, 9.7449, 9.9684, 10.3372, 9.6744, 9.8679, 21.1714, 9.5129, 9.7445, 10.1871, 10.5371, 9.9917, 10.1176, 10.0756, 10.4881, 10.402, 10.1232, 9.5451, 10.4065, 10.1715, 10.5521, 9.9865, 10.8789, 9.8385], "spike_indices": [20, 42, 82], "step_index": 60}, "starter": {"impl": "starter.py", "checks": [{"id": "chk-causal", "milestone": "M1", "label": "严格因果性（不偷看未来采样）", "passed": true, "value": 1, "threshold": "== 1"}, {"id": "chk-baseline-rmse", "milestone": "M1", "label": "基线平稳段降噪 RMSE", "passed": false, "value": 0.8836, "threshold": "< 0.35"}, {"id": "chk-spike-reject", "milestone": "M2", "label": "脉冲尖峰最大残差", "passed": false, "value": 1.777, "threshold": "< 0.90"}, {"id": "chk-step-rise", "milestone": "M3", "label": "阶跃 90% 响应延迟（采样点）", "passed": false, "value": 7, "threshold": "<= 5"}, {"id": "chk-flatline", "milestone": "M3", "label": "零方差平直线抗孤立异常", "passed": false, "value": 6.4286, "threshold": "< 1.0"}], "metrics": {"raw_rmse": 0.4091, "rmse_base": 0.8836, "spike_max_residual": 1.777, "step_rise_samples": 7, "detected_spikes": 0}, "trace": [-0.0648, -0.0713, -0.0642, 0.0308, 0.0132, -0.1013, -0.0655, -0.0734, -0.0763, -0.0617, -0.0919, -0.0089, 0.1296, 0.1154, 0.0851, 0.0338, 0.0422, 0.1116, 0.0394, -0.0096, 1.7318, 1.6858, 1.7309, 1.7466, 1.7185, 1.7003, 1.7314, -0.0011, 0.1426, 0.0911, 0.0961, -0.0574, -0.2104, -0.2736, -0.3484, -0.3424, -0.2281, -0.343, -0.1912, -0.0872, -0.0537, -0.0138, -1.777, -1.7671, -1.6477, -1.6796, -1.5734, -1.5371, -1.5585, 0.1023, 0.0194, 0.0105, -0.0281, 0.0803, -0.0031, -0.0335, 0.062, 0.1837, 0.1841, 0.2539, 1.624, 3.0992, 4.5069, 5.8519, 7.2503, 8.5536, 9.9306, 9.8552, 9.8409, 9.9789, 10.0505, 10.1384, 10.2711, 10.2298, 10.1774, 10.1442, 10.1589, 10.0851, 9.9314, 9.9397, 9.9323, 9.9496, 11.599, 11.4682, 11.4681, 11.4993, 11.5279, 11.5732, 11.6089, 10.0238, 10.1631, 10.257, 10.2479, 10.1062, 10.1654, 10.1731, 10.2412, 10.1696, 10.2377, 10.197]}, "reference": {"impl": "reference_solution.py", "checks": [{"id": "chk-causal", "milestone": "M1", "label": "严格因果性（不偷看未来采样）", "passed": true, "value": 1, "threshold": "== 1"}, {"id": "chk-baseline-rmse", "milestone": "M1", "label": "基线平稳段降噪 RMSE", "passed": true, "value": 0.2777, "threshold": "< 0.35"}, {"id": "chk-spike-reject", "milestone": "M2", "label": "脉冲尖峰最大残差", "passed": true, "value": 0.1291, "threshold": "< 0.90"}, {"id": "chk-step-rise", "milestone": "M3", "label": "阶跃 90% 响应延迟（采样点）", "passed": true, "value": 5, "threshold": "<= 5"}, {"id": "chk-flatline", "milestone": "M3", "label": "零方差平直线抗孤立异常", "passed": true, "value": 0.0, "threshold": "< 1.0"}], "metrics": {"raw_rmse": 0.4091, "rmse_base": 0.2777, "spike_max_residual": 0.1291, "step_rise_samples": 5, "detected_spikes": 5}, "trace": [-0.0648, -0.0729, -0.0587, 0.1735, 0.0304, -0.4062, -0.0617, -0.098, -0.0978, -0.0048, 0.0629, 0.3486, 0.3157, 0.1508, -0.1487, -0.3396, -0.0603, 0.3429, 0.1419, 0.0243, 0.078, -0.3759, -0.23, 0.0495, 0.2625, 0.0326, 0.1175, 0.1139, 0.2615, -0.2112, 0.0783, -0.3928, -0.8802, -0.5038, -0.447, 0.0746, 0.2137, -0.2589, 0.138, -0.2272, -0.1104, -0.124, -0.1291, 0.1793, 0.2463, 0.1912, 0.254, 0.23, -0.0875, -0.2334, -0.2198, 0.0558, -0.0486, 0.6332, 0.012, -0.302, 0.0996, 0.4345, 0.3062, 0.3496, 0.366, 0.5358, 6.0066, 8.3341, 9.6328, 9.4577, 9.8033, 9.9959, 9.9104, 10.1678, 10.2258, 10.7335, 10.4517, 10.0016, 9.8439, 9.7087, 10.155, 9.9007, 9.9427, 10.1873, 9.8693, 9.8684, 9.9304, 9.6716, 9.7168, 10.0084, 10.3362, 10.1226, 10.1195, 10.0923, 10.3377, 10.3776, 10.2199, 9.8015, 10.1766, 10.1734, 10.4082, 10.1467, 10.6007, 10.1281]}};
+  const RAW = DATA.signal.raw;
+  const CLEAN = DATA.signal.clean;
+  const SPIKES = DATA.signal.spike_indices;
+  const STEP_IDX = DATA.signal.step_index;
+  const ST_TRACE = DATA.starter.trace;
+  const NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs = {}, text = "") {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function med(arr) {
+    const s = [...arr].sort((a, b) => a - b);
+    const mid = Math.floor(s.length / 2);
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  }
+
+  function runRobust(alpha, kSigma) {
+    const hist = [];
+    const out = [];
+    let ema = null;
+    let flagged = 0;
+    for (const x of RAW) {
+      hist.push(x);
+      if (hist.length > 5) hist.shift();
+      let cleaned = x;
+      if (hist.length >= 3) {
+        const m = med(hist);
+        const mad = med(hist.map((v) => Math.abs(v - m)));
+        const sigma = Math.max(1.4826 * mad, 0.35);
+        if (Math.abs(x - m) > kSigma * sigma) {
+          cleaned = m;
+          flagged++;
+        }
+      }
+      ema = ema === null ? cleaned : alpha * cleaned + (1 - alpha) * ema;
+      out.push(ema);
+    }
+    return { out, flagged };
+  }
+
+  function renderSignal() {
+    const alpha = parseFloat(document.getElementById("sl-alpha").value);
+    const kSigma = parseFloat(document.getElementById("sl-k").value);
+    document.getElementById("val-alpha").textContent = alpha.toFixed(2);
+    document.getElementById("val-k").textContent = kSigma.toFixed(1);
+
+    const { out, flagged } = runRobust(alpha, kSigma);
+    const svg = document.getElementById("svg-sig");
+    svg.innerHTML = "";
+    const m = { l: 42, r: 16, t: 16, b: 48 };
+    const w = 760 - m.l - m.r, h = 292 - m.t - m.b;
+    const yMin = -13.5, yMax = 14.5;
+    const sx = (i) => m.l + (i / (RAW.length - 1)) * w;
+    const sy = (v) => m.t + ((yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin)) * h;
+
+    svg.appendChild(el("rect", { x: m.l, y: m.t, width: w, height: h, fill: "#fafcff", stroke: "#dde3ea" }));
+    [-10, 0, 5, 10].forEach((yv) => {
+      svg.appendChild(el("line", { x1: m.l, x2: m.l + w, y1: sy(yv), y2: sy(yv), stroke: "#e5eaf1" }));
+      svg.appendChild(el("text", { x: m.l - 6, y: sy(yv) + 4, "font-size": 10.5, fill: "#525866", "text-anchor": "end" }, String(yv)));
+    });
+    [0, 20, 40, 60, 80, 99].forEach((iv) => {
+      svg.appendChild(el("text", { x: sx(iv), y: m.t + h + 17, "font-size": 10.5, fill: "#525866", "text-anchor": "middle" }, String(iv)));
+    });
+    const pts = (arr) => arr.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+    svg.appendChild(el("polyline", { points: pts(CLEAN), fill: "none", stroke: "#087f5b", "stroke-width": 1.6, "stroke-dasharray": "2,3" }));
+    svg.appendChild(el("polyline", { points: pts(RAW), fill: "none", stroke: "#94a3b8", "stroke-width": 1.2 }));
+    svg.appendChild(el("polyline", { points: pts(ST_TRACE), fill: "none", stroke: "#c2410c", "stroke-width": 1.7, "stroke-dasharray": "5,3" }));
+    svg.appendChild(el("polyline", { points: pts(out), fill: "none", stroke: "#175cd3", "stroke-width": 2.3 }));
+    svg.appendChild(el("text", { x: m.l + w / 2, y: 282, "font-size": 11, fill: "#334155", "text-anchor": "middle" }, "采样点 t（尖峰位于 t = 20, 42, 82；真实阶跃位于 t = 60）"));
+
+    // Metrics
+    const spikeSet = new Set(SPIKES);
+    let sq = 0, cnt = 0;
+    for (let i = 10; i <= 55; i++) {
+      if (spikeSet.has(i)) continue;
+      sq += Math.pow(out[i] - CLEAN[i], 2);
+      cnt++;
+    }
+    const rmse = Math.sqrt(sq / cnt);
+    const spRes = Math.max(...SPIKES.map((i) => Math.abs(out[i] - CLEAN[i])));
+    let rise = 99;
+    for (let k = STEP_IDX; k < CLEAN.length; k++) {
+      if (out[k] >= 9.0) { rise = k - STEP_IDX + 1; break; }
+    }
+    const ro = document.getElementById("sig-readout");
+    ro.innerHTML = "";
+    [
+      `当前平稳 RMSE：${rmse.toFixed(3)}（阈值 < 0.35）`,
+      `尖峰最大残差：${spRes.toFixed(3)}（阈值 < 0.90）`,
+      `阶跃 90% 延迟：${rise} 点（阈值 ≤ 5）`,
+      `拦截异常点数：${flagged}`,
+    ].forEach((txt) => {
+      const sp = document.createElement("span");
+      sp.textContent = txt;
+      ro.appendChild(sp);
+    });
+  }
+
+  document.getElementById("sl-alpha").addEventListener("input", renderSignal);
+  document.getElementById("sl-k").addEventListener("input", renderSignal);
+  renderSignal();
+
+  function updateScore() {
+    let selfPts = 0;
+    document.querySelectorAll(".rub-self:checked").forEach((el) => { selfPts += parseInt(el.dataset.w, 10); });
+    document.getElementById("score-summary").innerHTML = `<span><strong>Reference 自动测试核验分：</strong>75 / 75</span><span><strong>文档自评分（独立统计）：</strong>${selfPts} / 25</span>`;
+  }
+  document.querySelectorAll(".rub-self").forEach((el) => el.addEventListener("change", updateScore));
+  updateScore();
+})();
+</script>
+</html>

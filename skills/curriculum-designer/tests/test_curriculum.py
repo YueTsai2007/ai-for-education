@@ -63,7 +63,32 @@ def test_validator_and_negatives() -> None:
     e6 = validate_curriculum.validate_curriculum(bad6)["errors"]
     assert any("must route to" in e for e in e6), e6
 
-    print("Curriculum validator + 6 negative controls PASS")
+    # Verify all 7 supported teaching forms validate cleanly
+    all7 = copy.deepcopy(data)
+    all7["total_hours_budget"] = 60
+    all7["max_hours_per_week"] = 12
+    all7["modules"].extend([
+        {
+            "id": "m-exp-art", "title": "交互长文示例", "week": 1, "estimated_hours": 1.0,
+            "form": "explorable-article", "recommended_skill": "explorable-articles",
+            "prerequisites": [], "outcomes": ["out-geom"], "objectives": ["阅读长文"], "deliverable": "长文笔记",
+        },
+        {
+            "id": "m-vlab", "title": "虚拟实验示例", "week": 3, "estimated_hours": 2.0,
+            "form": "virtual-lab", "recommended_skill": "virtual-lab-workbench",
+            "prerequisites": ["m-rc-tutor"], "outcomes": ["out-circuit"], "objectives": ["受控扫频"], "deliverable": "实验记录表",
+        },
+        {
+            "id": "m-exam", "title": "应试模拟示例", "week": 6, "estimated_hours": 1.5,
+            "form": "exam-prep", "recommended_skill": "exam-prep-coach",
+            "prerequisites": ["m-opt-diag"], "outcomes": ["out-repro"], "objectives": ["计时模考"], "deliverable": "分诊报告",
+        },
+    ])
+    assert not validate_curriculum.validate_curriculum(all7)["errors"], validate_curriculum.validate_curriculum(all7)["errors"]
+    html7 = build_roadmap.build_roadmap_html(all7)
+    assert "explorable-articles" in html7 and "virtual-lab-workbench" in html7 and "exam-prep-coach" in html7
+
+    print("Curriculum validator + 7 forms + 6 negative controls PASS")
 
 
 def test_browser_offline() -> None:

@@ -14,10 +14,13 @@ if str(_SCRIPT_DIR) not in sys.path:
 from validate_curriculum import validate_curriculum  # noqa: E402
 
 FORM_META = {
-    "courseware": {"label": "交互课件", "color": "#175cd3", "bg": "#eff5ff"},
-    "tutor-practice": {"label": "诊断辅导", "color": "#087f5b", "bg": "#ecfdf5"},
-    "paper-repro": {"label": "论文复现", "color": "#c2410c", "bg": "#fff7ed"},
-    "project": {"label": "综合项目", "color": "#334155", "bg": "#f1f5f9"},
+    "courseware": {"label": "交互课件", "color": "#175cd3", "bg": "#eff5ff", "skill": "create-interactive-courseware"},
+    "explorable-article": {"label": "交互长文", "color": "#0284c7", "bg": "#f0f9ff", "skill": "explorable-articles"},
+    "tutor-practice": {"label": "诊断辅导", "color": "#087f5b", "bg": "#ecfdf5", "skill": "socratic-tutor-practice"},
+    "virtual-lab": {"label": "虚拟实验", "color": "#0f766e", "bg": "#f0fdfa", "skill": "virtual-lab-workbench"},
+    "paper-repro": {"label": "论文复现", "color": "#c2410c", "bg": "#fff7ed", "skill": "research-paper-repro"},
+    "project": {"label": "综合项目", "color": "#334155", "bg": "#f1f5f9", "skill": "project-based-learning"},
+    "exam-prep": {"label": "应试复习", "color": "#b42318", "bg": "#fef3f2", "skill": "exam-prep-coach"},
 }
 
 
@@ -69,6 +72,14 @@ def build_roadmap_html(data: dict) -> str:
 </div>"""
         )
 
+    present_forms = [f for f in FORM_META if any(m["form"] == f for m in data["modules"])]
+    filter_btns_html = '<button type="button" data-form="all" class="active">全部形式</button>' + "".join(
+        f'<button type="button" data-form="{f}">{esc(FORM_META[f]["label"])}</button>' for f in present_forms
+    )
+    legend_html = "".join(
+        f'<span><i class="leg-dot" style="background:{FORM_META[f]["color"]}"></i>{esc(FORM_META[f]["label"])} ({esc(FORM_META[f]["skill"])})</span>'
+        for f in present_forms
+    )
     title = esc(data["title"])
     return f"""<!doctype html>
 <html lang="zh-CN">
@@ -316,17 +327,10 @@ def build_roadmap_html(data: dict) -> str:
     <h2>1. 先修依赖拓扑图（DAG）与教学形式路由</h2>
     <p class="sec-sub">点击任意模块节点查看其先修依赖（蓝线）、解锁后续（橙线）以及推荐使用的教学形式 Skill。</p>
     <div class="filter-bar" id="form-filters" role="group" aria-label="按教学形式筛选">
-      <button type="button" data-form="all" class="active">全部形式</button>
-      <button type="button" data-form="courseware">交互课件</button>
-      <button type="button" data-form="tutor-practice">诊断辅导</button>
-      <button type="button" data-form="paper-repro">论文复现</button>
-      <button type="button" data-form="project">综合项目</button>
+      {filter_btns_html}
     </div>
     <div class="legend">
-      <span><i class="leg-dot" style="background:#175cd3"></i>交互课件 (create-interactive-courseware)</span>
-      <span><i class="leg-dot" style="background:#087f5b"></i>诊断辅导 (socratic-tutor-practice)</span>
-      <span><i class="leg-dot" style="background:#c2410c"></i>论文复现 (research-paper-repro)</span>
-      <span><i class="leg-dot" style="background:#334155"></i>综合项目 (custom-project)</span>
+      {legend_html}
     </div>
     <div class="dag-shell">
       <p class="dag-hint">← 左右滑动查看完整拓扑图，或直接点击下方周次模块卡片 →</p>

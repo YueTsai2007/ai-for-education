@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:" />
+<title>相机为什么不能只有一个小孔</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --ink: #16181d;
+    --muted: #525866;
+    --blue: #175cd3;
+    --warm: #c2410c;
+    --ok: #087f5b;
+    --rule: #e2e8f0;
+    --paper: #eff5ff;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17.5px/1.82 "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", Georgia, serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: transparent;
+    z-index: 40;
+    pointer-events: none;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--blue);
+    transition: width 80ms linear;
+  }
+  @media (prefers-reduced-motion: reduce) { .progress-fill { transition: none; } }
+  main {
+    padding: clamp(32px, 6vw, 68px) clamp(14px, 4vw, 24px) 84px;
+  }
+  .prose-col {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  header.essay-head {
+    max-width: 680px;
+    margin: 0 auto 42px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .eyebrow {
+    font: 700 12.5px/1.4 system-ui, "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+    letter-spacing: 0.1em;
+    color: var(--blue);
+  }
+  h1 {
+    font: 700 clamp(28px, 4.4vw, 44px)/1.2 system-ui, "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+    margin: 10px 0 12px;
+    letter-spacing: -0.015em;
+  }
+  .subtitle {
+    margin: 0 0 12px;
+    font-size: 18px;
+    line-height: 1.68;
+    color: var(--muted);
+  }
+  .meta-note {
+    font: 13.5px/1.5 system-ui, "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--muted);
+  }
+  .essay-sec {
+    margin: 48px auto;
+  }
+  h2 {
+    font: 700 clamp(21px, 2.8vw, 27px)/1.3 system-ui, "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .prose-col p {
+    margin: 0 0 16px;
+  }
+  .inline-trigger {
+    font: inherit;
+    color: var(--blue);
+    background: #eff5ff;
+    border: none;
+    border-bottom: 2px dashed var(--blue);
+    border-radius: 3px 3px 0 0;
+    padding: 0 4px;
+    margin: 0 2px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .inline-trigger:hover {
+    background: #dbeafe;
+  }
+  .inline-trigger:focus-visible, .preset-btn:focus-visible, input:focus-visible {
+    outline: 3px solid var(--warm);
+    outline-offset: 2px;
+  }
+  .eq-block {
+    margin: 18px 0 22px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 6px 6px 0;
+  }
+  .eq-label {
+    font: 600 12.5px/1.4 system-ui, "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .eq {
+    overflow-x: auto;
+    text-align: center;
+  }
+  .eq math {
+    width: fit-content;
+    margin: 0 auto;
+    font-size: 1.12em;
+    font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", "DejaVu Math TeX Gyre", serif;
+  }
+  figure.interactive-fig {
+    max-width: 860px;
+    margin: 24px auto 34px;
+    padding: clamp(12px, 2.2vw, 20px);
+    border-top: 1.5px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg);
+    font-family: system-ui, "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+  }
+  .fig-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 14px;
+    margin-bottom: 10px;
+  }
+  .fig-title { font-size: 15px; color: var(--ink); }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .preset-btn {
+    font: 12.5px/1.3 system-ui, "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+    padding: 5px 10px;
+    min-height: 32px;
+    border-radius: 99px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .preset-btn:hover { border-color: var(--blue); background: var(--paper); }
+  .preset-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  .svg-stage {
+    background: #fafcff;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .svg-stage svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .drag-handle { cursor: ew-resize; }
+  .drag-handle-y { cursor: ns-resize; }
+  .controls-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 10px 18px;
+    margin-top: 12px;
+  }
+  .ctrl label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--blue); min-height: 24px; }
+  .readout-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .readout-strip b { color: var(--blue); }
+  figcaption {
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  figcaption .notice { color: var(--ink); }
+  .bounds-sec {
+    max-width: 680px;
+    margin: 56px auto 0;
+    padding-top: 22px;
+    border-top: 1.5px solid var(--ink);
+    font-family: system-ui, "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+    font-size: 14.5px;
+    line-height: 1.7;
+  }
+  .bounds-sec h2 { font-size: 18px; margin-bottom: 10px; }
+  .bounds-sec ul { margin: 6px 0 16px; padding-left: 20px; color: var(--muted); }
+  .bounds-sec .bound-box {
+    background: #fff7ed;
+    border-left: 3px solid var(--warm);
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+  }
+  .bounds-sec .bound-box ul { color: #9a3412; margin-bottom: 0; }
+  footer {
+    max-width: 680px;
+    margin: 34px auto 0;
+    font: 12.5px/1.6 system-ui, "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--muted);
+  }
+  code {
+    font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
+    font-size: 0.9em;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+  table code { white-space: nowrap; overflow-wrap: normal; }
+  @media (max-width: 480px) {
+    body { font-size: 16px; line-height: 1.74; }
+    .eq math { font-size: 0.94em; }
+  }
+</style>
+<div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+<main>
+  <header class="essay-head">
+    <div class="eyebrow">AI for Education · 交互式科学长文（Explorable Article）</div>
+    <h1>相机为什么不能只有一个小孔</h1>
+    <p class="subtitle">从一块裸露的感光传感器出发，每引入一个光学元件，都只为了解决上一步暴露的那一个物理矛盾。</p>
+    <div class="meta-note">预计阅读 6 分钟 · 4 幅可直接拖拽与内联联动的几何光学示意图</div>
+  </header>
+
+  <section id="sec-bare" class="essay-sec">
+  <div class="prose-col">
+    <h2>一、先拿掉镜头：一块裸传感器能拍到什么？</h2>
+    <p>如果把相机镜头彻底拆掉，只剩下一块正对发光物体的感光传感器，它确实能记录到很多光子。问题是，传感器上的每一个像素都没有“挑光线”的能力。</p>
+<p>物体顶端的蓝光点和底端的橙光点都在向四周扇形发光。点击<button type="button" class="inline-trigger" data-fig="fig-bare" data-preset="both-on">同时观察上下两点</button>，你会看到来自两点的光线几乎均匀洒满整块传感器——画面里只会得到一片混合色斑，没有任何轮廓。若<button type="button" class="inline-trigger" data-fig="fig-bare" data-preset="top-only">只点亮顶部物点</button>，整块屏幕依然同时被照亮。</p>
+    
+  </div>
+  <figure class="interactive-fig" id="figwrap-fig-bare" data-fig-id="fig-bare" data-stage="bare-sensor">
+    <div class="fig-top">
+      <strong class="fig-title">无遮挡传感器的光线混叠</strong>
+      <div class="preset-row" role="group" aria-label="快捷状态预设"><button type="button" class="preset-btn" data-fig="fig-bare" data-preset="both-on">上下两点同时发光</button><button type="button" class="preset-btn" data-fig="fig-bare" data-preset="top-only">只留顶部物点</button><button type="button" class="preset-btn" data-fig="fig-bare" data-preset="close-sensor">把传感器推近（s_i = 35 mm）</button></div>
+    </div>
+    <div class="svg-stage">
+      <svg id="svg-fig-bare" viewBox="0 0 760 280" role="img" aria-label="无遮挡传感器的光线混叠"></svg>
+    </div>
+    <div class="controls-bar" id="ctrls-fig-bare"></div>
+    <div class="readout-strip" id="readout-fig-bare" aria-live="polite"></div>
+    <figcaption>
+      <span>蓝色代表物体顶端物点（y = +15 mm），橙色代表底端物点（y = −15 mm）。没有遮挡时，两束光覆盖同一块感光面。</span>
+      <span class="notice"><strong>观察要点：</strong>注意传感器上蓝色与橙色区域几乎 100% 重叠；光通量很高，但空间位置信息完全丢失。</span>
+    </figcaption>
+  </figure>
+</section><section id="sec-pinhole" class="essay-sec">
+  <div class="prose-col">
+    <h2>二、挡住大部分光：针孔换来轮廓，却牺牲了亮度</h2>
+    <p>既然问题出在“每个像素都能看见所有方向”，最直接的办法就是在物体和传感器之间立一块不透明挡板，只留一个小孔。现在顶部光束只能落在传感器下方，底部光束落在上方——倒像出现了。</p>
+<p>试着点击<button type="button" class="inline-trigger" data-fig="fig-pinhole" data-preset="wide-hole">张开大孔（d = 20 mm）</button>，画面亮得很快，但单个物点在传感器上投出的圆斑急剧变宽，轮廓又糊成一片。再点击<button type="button" class="inline-trigger" data-fig="fig-pinhole" data-preset="small-hole">缩小针孔到 4 mm</button>，模糊斑立刻收缩到 6 mm，但集光面积按 d² 骤降到原来的不到 3%。这就是纯小孔相机无法逃脱的「清晰度 vs 亮度」两难。</p>
+    <div class="eq-block">
+  <div class="eq-label">针孔几何模糊斑与相对通量</div>
+  <div class="eq"><math display="block"><mrow><mi>b</mi><mo>=</mo><mi>d</mi><mo>·</mo><mfrac><mrow><msub><mi>s</mi><mi>o</mi></msub><mo>+</mo><msub><mi>s</mi><mi>i</mi></msub></mrow><msub><mi>s</mi><mi>o</mi></msub></mfrac><mo>,</mo><mspace width="1.4em"></mspace><mi>Φ</mi><mo>∝</mo><msup><mi>d</mi><mn>2</mn></msup></mrow></math></div>
+</div>
+  </div>
+  <figure class="interactive-fig" id="figwrap-fig-pinhole" data-fig-id="fig-pinhole" data-stage="pinhole">
+    <div class="fig-top">
+      <strong class="fig-title">针孔孔径的两难权衡</strong>
+      <div class="preset-row" role="group" aria-label="快捷状态预设"><button type="button" class="preset-btn" data-fig="fig-pinhole" data-preset="mid-hole">中等孔径 d = 10 mm</button><button type="button" class="preset-btn" data-fig="fig-pinhole" data-preset="wide-hole">大孔明亮 d = 20 mm</button><button type="button" class="preset-btn" data-fig="fig-pinhole" data-preset="small-hole">小孔锐利 d = 4 mm</button></div>
+    </div>
+    <div class="svg-stage">
+      <svg id="svg-fig-pinhole" viewBox="0 0 760 280" role="img" aria-label="针孔孔径的两难权衡"></svg>
+    </div>
+    <div class="controls-bar" id="ctrls-fig-pinhole"></div>
+    <div class="readout-strip" id="readout-fig-pinhole" aria-live="polite"></div>
+    <figcaption>
+      <span>直接拖拽挡板上的孔径上下边界（橙色圆点）或使用滑块调整 d，实时比较单点模糊斑宽度与相对进光面积。</span>
+      <span class="notice"><strong>观察要点：</strong>在几何光学近似下，孔径缩小一半，模糊斑减半，但相对进光量掉到原来的四分之一（25%）。（真实极小孔还会遇到衍射变糊。）</span>
+    </figcaption>
+  </figure>
+</section><section id="sec-lens" class="essay-sec">
+  <div class="prose-col">
+    <h2>三、把发散光重新弯回去：理想薄透镜与对焦</h2>
+    <p>与其把多出来的光线白白挡掉，不如用一块折射介质把从同一个物点出发、穿过整个大孔径的光锥重新折回同一点。这就是凸透镜的核心作用：同时拥有大孔径的亮度与尖锐的聚焦。</p>
+<p>先在<button type="button" class="inline-trigger" data-fig="fig-lens" data-preset="at-2f">物距等于 2f（100 mm）处对准</button>，传感器同样放在 100 mm 处，三条主光线与边缘光线精准交汇于一点，弥散圆为 0 mm。现在保持传感器不动，<button type="button" class="inline-trigger" data-fig="fig-lens" data-preset="far-defocus">把物体推远到 200 mm</button>：像面立刻缩近到 66.7 mm，原先贴在 100 mm 处的传感器截到了发散光锥，图像变得模糊。再<button type="button" class="inline-trigger" data-fig="fig-lens" data-preset="refocused-far">把传感器拉回 66.7 mm</button>，画面重新合焦——这就是「对焦」在物理上真正做的事情。</p>
+    <div class="eq-block">
+  <div class="eq-label">高斯薄透镜成像公式</div>
+  <div class="eq"><math display="block"><mrow><mfrac><mn>1</mn><msub><mi>s</mi><mi>o</mi></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>s</mi><mi>i</mi></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>f</mi></mfrac><mo>,</mo><mspace width="1.4em"></mspace><mi>m</mi><mo>=</mo><mo>-</mo><mfrac><msub><mi>s</mi><mi>i</mi></msub><msub><mi>s</mi><mi>o</mi></msub></mfrac></mrow></math></div>
+</div>
+  </div>
+  <figure class="interactive-fig" id="figwrap-fig-lens" data-fig-id="fig-lens" data-stage="thin-lens">
+    <div class="fig-top">
+      <strong class="fig-title">理想薄透镜（f = 50 mm）光路与对焦</strong>
+      <div class="preset-row" role="group" aria-label="快捷状态预设"><button type="button" class="preset-btn" data-fig="fig-lens" data-preset="at-2f">2f 处精确合焦</button><button type="button" class="preset-btn" data-fig="fig-lens" data-preset="far-defocus">物点推远但未对焦</button><button type="button" class="preset-btn" data-fig="fig-lens" data-preset="refocused-far">移动传感器重新合焦</button></div>
+    </div>
+    <div class="svg-stage">
+      <svg id="svg-fig-lens" viewBox="0 0 760 280" role="img" aria-label="理想薄透镜（f = 50 mm）光路与对焦"></svg>
+    </div>
+    <div class="controls-bar" id="ctrls-fig-lens"></div>
+    <div class="readout-strip" id="readout-fig-lens" aria-live="polite"></div>
+    <figcaption>
+      <span>拖拽左侧物点（s_o）或右侧传感器平面（s_sensor）。绿色虚线标记理论像面 s_i，二者重合时弥散圆归零。</span>
+      <span class="notice"><strong>观察要点：</strong>物体越远，真实像面越靠近焦点 f = 50 mm；只要传感器偏离 s_i，光束截出的弥散圆直径 c 就随偏离距离线性增长。</span>
+    </figcaption>
+  </figure>
+</section><section id="sec-aperture" class="essay-sec">
+  <div class="prose-col">
+    <h2>四、既然透镜总有失焦，光圈叶片是怎么管住景深的？</h2>
+    <p>现实场景里不可能所有物体都在同一个距离上。传感器一旦锁死在对焦距离 s_o = 120 mm（对应 s_sensor ≈ 85.7 mm），位于 220 mm 的背景物点必定落在传感器前方。</p>
+<p>比较<button type="button" class="inline-trigger" data-fig="fig-dof" data-preset="wide-f2">大光圈 f/2.0 浅景深</button>和<button type="button" class="inline-trigger" data-fig="fig-dof" data-preset="stop-f11">小光圈 f/11.0 深景深</button>：收小光圈叶片并没有改变背景像面 s_i 的位置，而是截掉了最外侧倾角陡峭的边缘光线，使光锥变细、在传感器上切出的弥散圆从约 8.1 mm 缩到约 1.5 mm；代价则是相对进光量暴跌到不足原来的 4%。</p>
+    <div class="eq-block">
+  <div class="eq-label">弥散圆直径（景深核心关系）</div>
+  <div class="eq"><math display="block"><mrow><mi>c</mi><mo>=</mo><mfrac><mi>f</mi><mi>N</mi></mfrac><mo>·</mo><mfrac><mrow><mo>|</mo><msub><mi>s</mi><mtext>sensor</mtext></msub><mo>-</mo><msub><mi>s</mi><mi>i</mi></msub><mo>|</mo></mrow><msub><mi>s</mi><mi>i</mi></msub></mfrac></mrow></math></div>
+</div>
+  </div>
+  <figure class="interactive-fig" id="figwrap-fig-dof" data-fig-id="fig-dof" data-stage="aperture-dof">
+    <div class="fig-top">
+      <strong class="fig-title">可变光圈与背景弥散圆（锁定对焦 s_o = 120 mm）</strong>
+      <div class="preset-row" role="group" aria-label="快捷状态预设"><button type="button" class="preset-btn" data-fig="fig-dof" data-preset="wide-f2">大光圈 f/2.0（浅景深）</button><button type="button" class="preset-btn" data-fig="fig-dof" data-preset="mid-f56">中等光圈 f/5.6</button><button type="button" class="preset-btn" data-fig="fig-dof" data-preset="stop-f11">小光圈 f/11（深景深）</button></div>
+    </div>
+    <div class="svg-stage">
+      <svg id="svg-fig-dof" viewBox="0 0 760 280" role="img" aria-label="可变光圈与背景弥散圆（锁定对焦 s_o = 120 mm）"></svg>
+    </div>
+    <div class="controls-bar" id="ctrls-fig-dof"></div>
+    <div class="readout-strip" id="readout-fig-dof" aria-live="polite"></div>
+    <figcaption>
+      <span>传感器已固定在对焦面。拖拽背景物点（橙色）或调节光圈值 N = f/D，观察光锥粗细、弥散圆 c 与相对进光量的此消彼长。</span>
+      <span class="notice"><strong>观察要点：</strong>缩小光圈不移动像面（绿虚线不动），只把光锥变窄；所以背景不是“重新对准焦距”，而是变得“足够细小以至于人眼不易察觉模糊”。</span>
+    </figcaption>
+  </figure>
+</section>
+
+  <section class="bounds-sec" id="boundaries">
+    <h2>模型假设与诚实边界</h2>
+    <p>本文所有光路和读数均由浏览器内联的解析几何光学公式实时计算：</p>
+    <ul><li>全篇采用近轴几何光线光学近似：光线沿直线传播，只在理想薄透镜平面发生一次折射。</li><li>薄透镜焦距固定为 f = 50 mm，忽略透镜玻璃厚度与内部多次反射。</li><li>相对进光量仅按有效通光孔径面积 D² 比例计算，用于横向比较不同设定。</li></ul>
+    <div class="bound-box">
+      <strong>明确忽略的物理效应（不要过度外推）：</strong>
+      <ul><li>未模拟波动衍射（艾里斑）：真实小孔缩至亚毫米级时会因衍射重新变模糊，而本几何模型会单调给出模糊斑趋于零。</li><li>未模拟球差、彗差、畸变与色差：真实镜头需要多片复合镜组校正，不是单片理想薄透镜。</li><li>未模拟快门曝光时间、传感器噪声或渐晕，光圈数字变化只体现瞬时相对光通量差异。</li></ul>
+    </div>
+  </section>
+
+  <footer>
+    本长文为严格离线自包含 HTML（零外部字体、脚本或网络请求）。所有预设数值在构建阶段均经过 <code>validate_article.py</code> 解析公式对拍。
+  </footer>
+</main>
+<script>
+(() => {
+  const DATA = {"schema": 1, "id": "camera-optics-progressive", "title": "相机为什么不能只有一个小孔", "subtitle": "从一块裸露的感光传感器出发，每引入一个光学元件，都只为了解决上一步暴露的那一个物理矛盾。", "reading_minutes": 6, "model_assumptions": ["全篇采用近轴几何光线光学近似：光线沿直线传播，只在理想薄透镜平面发生一次折射。", "薄透镜焦距固定为 f = 50 mm，忽略透镜玻璃厚度与内部多次反射。", "相对进光量仅按有效通光孔径面积 D² 比例计算，用于横向比较不同设定。"], "model_boundaries": ["未模拟波动衍射（艾里斑）：真实小孔缩至亚毫米级时会因衍射重新变模糊，而本几何模型会单调给出模糊斑趋于零。", "未模拟球差、彗差、畸变与色差：真实镜头需要多片复合镜组校正，不是单片理想薄透镜。", "未模拟快门曝光时间、传感器噪声或渐晕，光圈数字变化只体现瞬时相对光通量差异。"], "sections": [{"id": "sec-bare", "heading": "一、先拿掉镜头：一块裸传感器能拍到什么？", "paragraphs": ["如果把相机镜头彻底拆掉，只剩下一块正对发光物体的感光传感器，它确实能记录到很多光子。问题是，传感器上的每一个像素都没有“挑光线”的能力。", "物体顶端的蓝光点和底端的橙光点都在向四周扇形发光。点击[同时观察上下两点](trigger:fig-bare:both-on)，你会看到来自两点的光线几乎均匀洒满整块传感器——画面里只会得到一片混合色斑，没有任何轮廓。若[只点亮顶部物点](trigger:fig-bare:top-only)，整块屏幕依然同时被照亮。"], "figure": {"id": "fig-bare", "stage_kind": "bare-sensor", "title": "无遮挡传感器的光线混叠", "caption": "蓝色代表物体顶端物点（y = +15 mm），橙色代表底端物点（y = −15 mm）。没有遮挡时，两束光覆盖同一块感光面。", "what_to_notice": "注意传感器上蓝色与橙色区域几乎 100% 重叠；光通量很高，但空间位置信息完全丢失。", "direct_controls": ["拖动左侧物点上下位置或切换光源开关", "拖动右侧传感器远近观察照度覆盖"], "presets": [{"id": "both-on", "label": "上下两点同时发光", "params": {"so_mm": 120, "si_mm": 60, "top_on": 1, "bottom_on": 1}}, {"id": "top-only", "label": "只留顶部物点", "params": {"so_mm": 120, "si_mm": 60, "top_on": 1, "bottom_on": 0}}, {"id": "close-sensor", "label": "把传感器推近（s_i = 35 mm）", "params": {"so_mm": 120, "si_mm": 35, "top_on": 1, "bottom_on": 1}}]}}, {"id": "sec-pinhole", "heading": "二、挡住大部分光：针孔换来轮廓，却牺牲了亮度", "paragraphs": ["既然问题出在“每个像素都能看见所有方向”，最直接的办法就是在物体和传感器之间立一块不透明挡板，只留一个小孔。现在顶部光束只能落在传感器下方，底部光束落在上方——倒像出现了。", "试着点击[张开大孔（d = 20 mm）](trigger:fig-pinhole:wide-hole)，画面亮得很快，但单个物点在传感器上投出的圆斑急剧变宽，轮廓又糊成一片。再点击[缩小针孔到 4 mm](trigger:fig-pinhole:small-hole)，模糊斑立刻收缩到 6 mm，但集光面积按 d² 骤降到原来的不到 3%。这就是纯小孔相机无法逃脱的「清晰度 vs 亮度」两难。"], "equation": {"label": "针孔几何模糊斑与相对通量", "mathml": "<math display=\"block\"><mrow><mi>b<\/mi><mo>=<\/mo><mi>d<\/mi><mo>·<\/mo><mfrac><mrow><msub><mi>s<\/mi><mi>o<\/mi><\/msub><mo>+<\/mo><msub><mi>s<\/mi><mi>i<\/mi><\/msub><\/mrow><msub><mi>s<\/mi><mi>o<\/mi><\/msub><\/mfrac><mo>,<\/mo><mspace width=\"1.4em\"><\/mspace><mi>Φ<\/mi><mo>∝<\/mo><msup><mi>d<\/mi><mn>2<\/mn><\/msup><\/mrow><\/math>"}, "figure": {"id": "fig-pinhole", "stage_kind": "pinhole", "title": "针孔孔径的两难权衡", "caption": "直接拖拽挡板上的孔径上下边界（橙色圆点）或使用滑块调整 d，实时比较单点模糊斑宽度与相对进光面积。", "what_to_notice": "在几何光学近似下，孔径缩小一半，模糊斑减半，但相对进光量掉到原来的四分之一（25%）。（真实极小孔还会遇到衍射变糊。）", "direct_controls": ["拖动挡板开口边缘调整孔径 d", "拖动传感器平面观察投影缩放"], "presets": [{"id": "mid-hole", "label": "中等孔径 d = 10 mm", "params": {"so_mm": 120, "si_mm": 60, "d_mm": 10}, "expect": {"blur_mm": 15.0, "rel_flux": 0.1736}}, {"id": "wide-hole", "label": "大孔明亮 d = 20 mm", "params": {"so_mm": 120, "si_mm": 60, "d_mm": 20}, "expect": {"blur_mm": 30.0, "rel_flux": 0.6944}}, {"id": "small-hole", "label": "小孔锐利 d = 4 mm", "params": {"so_mm": 120, "si_mm": 60, "d_mm": 4}, "expect": {"blur_mm": 6.0, "rel_flux": 0.0278}}]}}, {"id": "sec-lens", "heading": "三、把发散光重新弯回去：理想薄透镜与对焦", "paragraphs": ["与其把多出来的光线白白挡掉，不如用一块折射介质把从同一个物点出发、穿过整个大孔径的光锥重新折回同一点。这就是凸透镜的核心作用：同时拥有大孔径的亮度与尖锐的聚焦。", "先在[物距等于 2f（100 mm）处对准](trigger:fig-lens:at-2f)，传感器同样放在 100 mm 处，三条主光线与边缘光线精准交汇于一点，弥散圆为 0 mm。现在保持传感器不动，[把物体推远到 200 mm](trigger:fig-lens:far-defocus)：像面立刻缩近到 66.7 mm，原先贴在 100 mm 处的传感器截到了发散光锥，图像变得模糊。再[把传感器拉回 66.7 mm](trigger:fig-lens:refocused-far)，画面重新合焦——这就是「对焦」在物理上真正做的事情。"], "equation": {"label": "高斯薄透镜成像公式", "mathml": "<math display=\"block\"><mrow><mfrac><mn>1<\/mn><msub><mi>s<\/mi><mi>o<\/mi><\/msub><\/mfrac><mo>+<\/mo><mfrac><mn>1<\/mn><msub><mi>s<\/mi><mi>i<\/mi><\/msub><\/mfrac><mo>=<\/mo><mfrac><mn>1<\/mn><mi>f<\/mi><\/mfrac><mo>,<\/mo><mspace width=\"1.4em\"><\/mspace><mi>m<\/mi><mo>=<\/mo><mo>-<\/mo><mfrac><msub><mi>s<\/mi><mi>i<\/mi><\/msub><msub><mi>s<\/mi><mi>o<\/mi><\/msub><\/mfrac><\/mrow><\/math>"}, "figure": {"id": "fig-lens", "stage_kind": "thin-lens", "title": "理想薄透镜（f = 50 mm）光路与对焦", "caption": "拖拽左侧物点（s_o）或右侧传感器平面（s_sensor）。绿色虚线标记理论像面 s_i，二者重合时弥散圆归零。", "what_to_notice": "物体越远，真实像面越靠近焦点 f = 50 mm；只要传感器偏离 s_i，光束截出的弥散圆直径 c 就随偏离距离线性增长。", "direct_controls": ["直接拖拽物点调整物距 s_o", "直接拖拽传感器垂直线进行对焦"], "presets": [{"id": "at-2f", "label": "2f 处精确合焦", "params": {"f_mm": 50, "so_mm": 100, "sensor_mm": 100, "f_number": 2.8}, "expect": {"si_mm": 100.0, "magnification": -1.0, "coc_mm": 0.0}}, {"id": "far-defocus", "label": "物点推远但未对焦", "params": {"f_mm": 50, "so_mm": 200, "sensor_mm": 100, "f_number": 2.8}, "expect": {"si_mm": 66.67, "magnification": -0.33, "coc_mm": 8.93}}, {"id": "refocused-far", "label": "移动传感器重新合焦", "params": {"f_mm": 50, "so_mm": 200, "sensor_mm": 66.7, "f_number": 2.8}, "expect": {"si_mm": 66.67, "magnification": -0.33, "coc_mm": 0.01}}]}}, {"id": "sec-aperture", "heading": "四、既然透镜总有失焦，光圈叶片是怎么管住景深的？", "paragraphs": ["现实场景里不可能所有物体都在同一个距离上。传感器一旦锁死在对焦距离 s_o = 120 mm（对应 s_sensor ≈ 85.7 mm），位于 220 mm 的背景物点必定落在传感器前方。", "比较[大光圈 f/2.0 浅景深](trigger:fig-dof:wide-f2)和[小光圈 f/11.0 深景深](trigger:fig-dof:stop-f11)：收小光圈叶片并没有改变背景像面 s_i 的位置，而是截掉了最外侧倾角陡峭的边缘光线，使光锥变细、在传感器上切出的弥散圆从约 8.1 mm 缩到约 1.5 mm；代价则是相对进光量暴跌到不足原来的 4%。"], "equation": {"label": "弥散圆直径（景深核心关系）", "mathml": "<math display=\"block\"><mrow><mi>c<\/mi><mo>=<\/mo><mfrac><mi>f<\/mi><mi>N<\/mi><\/mfrac><mo>·<\/mo><mfrac><mrow><mo>|<\/mo><msub><mi>s<\/mi><mtext>sensor<\/mtext><\/msub><mo>-<\/mo><msub><mi>s<\/mi><mi>i<\/mi><\/msub><mo>|<\/mo><\/mrow><msub><mi>s<\/mi><mi>i<\/mi><\/msub><\/mfrac><\/mrow><\/math>"}, "figure": {"id": "fig-dof", "stage_kind": "aperture-dof", "title": "可变光圈与背景弥散圆（锁定对焦 s_o = 120 mm）", "caption": "传感器已固定在对焦面。拖拽背景物点（橙色）或调节光圈值 N = f/D，观察光锥粗细、弥散圆 c 与相对进光量的此消彼长。", "what_to_notice": "缩小光圈不移动像面（绿虚线不动），只把光锥变窄；所以背景不是“重新对准焦距”，而是变得“足够细小以至于人眼不易察觉模糊”。", "direct_controls": ["拖动背景物点改变前后景位置", "拖动滑块改变光圈值 f/N（1.4 – 16）"], "presets": [{"id": "wide-f2", "label": "大光圈 f/2.0（浅景深）", "params": {"f_mm": 50, "focus_so_mm": 120, "test_so_mm": 220, "f_number": 2.0}, "expect": {"coc_mm": 8.12, "rel_flux": 0.49}}, {"id": "mid-f56", "label": "中等光圈 f/5.6", "params": {"f_mm": 50, "focus_so_mm": 120, "test_so_mm": 220, "f_number": 5.6}, "expect": {"coc_mm": 2.9, "rel_flux": 0.0625}}, {"id": "stop-f11", "label": "小光圈 f/11（深景深）", "params": {"f_mm": 50, "focus_so_mm": 120, "test_so_mm": 220, "f_number": 11.0}, "expect": {"coc_mm": 1.48, "rel_flux": 0.0162}}]}}]};
+  const NS = "http://www.w3.org/2000/svg";
+  const W = 760, H = 280, AXIS_Y = 140, BARRIER_X = 430;
+  const PX_PER_MM_X = 1.55;
+  const PX_PER_MM_Y = 2.6;
+
+  function el(tag, attrs = {}, text = "") {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  // Reading progress bar
+  const pFill = document.getElementById("progress-fill");
+  function updateProgress() {
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    pFill.style.width = `${Math.min(100, Math.max(0, (window.scrollY / max) * 100)).toFixed(1)}%`;
+  }
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  updateProgress();
+
+  // State store per figure
+  const figMeta = {};
+  const figState = {};
+  const figRender = {};
+
+  function drawCommonAxis(svg) {
+    svg.appendChild(el("line", { x1: 20, x2: W - 20, y1: AXIS_Y, y2: AXIS_Y, stroke: "#cbd5e1", "stroke-dasharray": "5,5", "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: W - 24, y: AXIS_Y - 8, "font-size": 10.5, fill: "#64748b", "text-anchor": "end" }, "光轴"));
+  }
+
+  function drawSensor(svg, sx, label, blurRanges = []) {
+    svg.appendChild(el("rect", { x: sx - 3, y: AXIS_Y - 96, width: 6, height: 192, rx: 2, fill: "#1e293b" }));
+    blurRanges.forEach(([y1, y2, col]) => {
+      const ya = Math.max(AXIS_Y - 95, Math.min(y1, y2));
+      const yb = Math.min(AXIS_Y + 95, Math.max(y1, y2));
+      svg.appendChild(el("line", { x1: sx - 6, x2: sx - 6, y1: ya, y2: Math.max(ya + 2, yb), stroke: col, "stroke-width": 5, "stroke-linecap": "round", opacity: 0.78 }));
+    });
+    svg.appendChild(el("text", { x: sx, y: AXIS_Y + 114, "font-size": 11.5, fill: "#1e293b", "font-weight": 600, "text-anchor": "middle" }, label));
+    const handle = el("circle", { cx: sx, cy: AXIS_Y - 102, r: 7, fill: "#eff5ff", stroke: "#175cd3", "stroke-width": 2, class: "drag-handle" });
+    handle.setAttribute("data-handle", "sensor");
+    svg.appendChild(handle);
+    return handle;
+  }
+
+  function attachDrag(svg, onMove) {
+    let active = null;
+    svg.addEventListener("pointerdown", (e) => {
+      const h = e.target.closest("[data-handle]");
+      if (!h) return;
+      active = h.dataset.handle;
+      svg.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    svg.addEventListener("pointermove", (e) => {
+      if (!active) return;
+      const r = svg.getBoundingClientRect();
+      const vx = ((e.clientX - r.left) / r.width) * W;
+      const vy = ((e.clientY - r.top) / r.height) * H;
+      onMove(active, vx, vy);
+    });
+    const end = () => { active = null; };
+    svg.addEventListener("pointerup", end);
+    svg.addEventListener("pointercancel", end);
+  }
+
+  function setReadout(fid, pairs) {
+    const box = document.getElementById("readout-" + fid);
+    box.innerHTML = "";
+    pairs.forEach(([k, v]) => {
+      const span = document.createElement("span");
+      span.textContent = k + "：";
+      const b = document.createElement("b");
+      b.textContent = v;
+      span.appendChild(b);
+      box.appendChild(span);
+    });
+  }
+
+  function makeSlider(container, label, min, max, step, val, fmt, onInput) {
+    const wrap = document.createElement("div");
+    wrap.className = "ctrl";
+    const lab = document.createElement("label");
+    const spL = document.createElement("span");
+    spL.textContent = label;
+    const spR = document.createElement("span");
+    spR.textContent = fmt(val);
+    lab.appendChild(spL);
+    lab.appendChild(spR);
+    const inp = document.createElement("input");
+    inp.type = "range";
+    inp.min = String(min);
+    inp.max = String(max);
+    inp.step = String(step);
+    inp.value = String(val);
+    inp.addEventListener("input", () => {
+      const nv = parseFloat(inp.value);
+      spR.textContent = fmt(nv);
+      onInput(nv);
+    });
+    wrap.appendChild(lab);
+    wrap.appendChild(inp);
+    container.appendChild(wrap);
+    return {
+      sync(nv) {
+        inp.value = String(nv);
+        spR.textContent = fmt(nv);
+      },
+    };
+  }
+
+  function markActivePreset(fid, pid) {
+    document.querySelectorAll(`.preset-btn[data-fig="${fid}"]`).forEach((b) => {
+      b.classList.toggle("active", b.dataset.preset === pid);
+    });
+  }
+
+  DATA.sections.forEach((sec) => {
+    const fig = sec.figure;
+    const fid = fig.id;
+    figMeta[fid] = fig;
+    figState[fid] = { ...fig.presets[0].params };
+    const svg = document.getElementById("svg-" + fid);
+    const ctrls = document.getElementById("ctrls-" + fid);
+    markActivePreset(fid, fig.presets[0].id);
+
+    if (fig.stage_kind === "bare-sensor") {
+      const sSi = makeSlider(ctrls, "传感器距离 s_i", 30, 120, 1, figState[fid].si_mm, (v) => `${v.toFixed(0)} mm`, (v) => {
+        figState[fid].si_mm = v; markActivePreset(fid, ""); figRender[fid]();
+      });
+      const toggleRow = document.createElement("div");
+      toggleRow.className = "ctrl";
+      toggleRow.style.display = "flex";
+      toggleRow.style.gap = "8px";
+      toggleRow.style.alignItems = "flex-end";
+      const bTop = document.createElement("button");
+      bTop.type = "button"; bTop.className = "preset-btn";
+      const bBot = document.createElement("button");
+      bBot.type = "button"; bBot.className = "preset-btn";
+      bTop.addEventListener("click", () => { figState[fid].top_on = figState[fid].top_on ? 0 : 1; markActivePreset(fid, ""); figRender[fid](); });
+      bBot.addEventListener("click", () => { figState[fid].bottom_on = figState[fid].bottom_on ? 0 : 1; markActivePreset(fid, ""); figRender[fid](); });
+      toggleRow.appendChild(bTop); toggleRow.appendChild(bBot);
+      ctrls.appendChild(toggleRow);
+
+      figRender[fid] = () => {
+        const st = figState[fid];
+        sSi.sync(st.si_mm);
+        bTop.classList.toggle("active", !!st.top_on);
+        bTop.textContent = st.top_on ? "顶部物点：开" : "顶部物点：关";
+        bBot.classList.toggle("active", !!st.bottom_on);
+        bBot.textContent = st.bottom_on ? "底部物点：开" : "底部物点：关";
+        svg.innerHTML = "";
+        drawCommonAxis(svg);
+        const ox = BARRIER_X - st.so_mm * PX_PER_MM_X;
+        const sx = BARRIER_X + st.si_mm * PX_PER_MM_X;
+        const yTop = AXIS_Y - 16 * PX_PER_MM_Y;
+        const yBot = AXIS_Y + 16 * PX_PER_MM_Y;
+        const targets = [-78, -39, 0, 39, 78];
+        if (st.top_on) {
+          targets.forEach((dy) => svg.appendChild(el("line", { x1: ox, y1: yTop, x2: sx - 3, y2: AXIS_Y + dy, stroke: "#175cd3", "stroke-width": 1.3, opacity: 0.45 })));
+          svg.appendChild(el("circle", { cx: ox, cy: yTop, r: 6, fill: "#175cd3" }));
+        }
+        if (st.bottom_on) {
+          targets.forEach((dy) => svg.appendChild(el("line", { x1: ox, y1: yBot, x2: sx - 3, y2: AXIS_Y + dy, stroke: "#c2410c", "stroke-width": 1.3, opacity: 0.45 })));
+          svg.appendChild(el("circle", { cx: ox, cy: yBot, r: 6, fill: "#c2410c" }));
+        }
+        svg.appendChild(el("text", { x: ox, y: AXIS_Y + 112, "font-size": 11.5, fill: "#334155", "text-anchor": "middle" }, "物体 (无挡板)"));
+        const bands = [];
+        if (st.top_on) bands.push([AXIS_Y - 82, AXIS_Y + 82, "#175cd3"]);
+        if (st.bottom_on) bands.push([AXIS_Y - 80, AXIS_Y + 80, "#c2410c"]);
+        drawSensor(svg, sx, `传感器 (s_i=${st.si_mm.toFixed(0)}mm)`, bands);
+        setReadout(fid, [
+          ["空间分辨", st.top_on && st.bottom_on ? "完全混叠（0%）" : "单点铺满全屏"],
+          ["相对进光量", "100%（无遮挡）"],
+          ["提示", "点击蓝色/橙色开关或拖动传感器圆柄"],
+        ]);
+      };
+      attachDrag(svg, (h, vx) => {
+        if (h === "sensor") {
+          figState[fid].si_mm = Math.round(Math.max(30, Math.min(120, (vx - BARRIER_X) / PX_PER_MM_X)));
+          markActivePreset(fid, ""); figRender[fid]();
+        }
+      });
+    } else if (fig.stage_kind === "pinhole") {
+      const sD = makeSlider(ctrls, "针孔直径 d", 2, 24, 0.5, figState[fid].d_mm, (v) => `${v.toFixed(1)} mm`, (v) => {
+        figState[fid].d_mm = v; markActivePreset(fid, ""); figRender[fid]();
+      });
+      const sSi = makeSlider(ctrls, "像距 s_i", 30, 120, 1, figState[fid].si_mm, (v) => `${v.toFixed(0)} mm`, (v) => {
+        figState[fid].si_mm = v; markActivePreset(fid, ""); figRender[fid]();
+      });
+      figRender[fid] = () => {
+        const st = figState[fid];
+        sD.sync(st.d_mm); sSi.sync(st.si_mm);
+        svg.innerHTML = "";
+        drawCommonAxis(svg);
+        const ox = BARRIER_X - st.so_mm * PX_PER_MM_X;
+        const sx = BARRIER_X + st.si_mm * PX_PER_MM_X;
+        const yTop = AXIS_Y - 16 * PX_PER_MM_Y;
+        const yBot = AXIS_Y + 16 * PX_PER_MM_Y;
+        const halfHolePx = (st.d_mm / 2) * PX_PER_MM_Y;
+
+        // Rays from top & bottom points through aperture edges
+        function rayEndY(y0, yHole) {
+          return y0 + ((yHole - y0) * (sx - ox)) / (BARRIER_X - ox);
+        }
+        const ty1 = rayEndY(yTop, AXIS_Y - halfHolePx);
+        const ty2 = rayEndY(yTop, AXIS_Y + halfHolePx);
+        const by1 = rayEndY(yBot, AXIS_Y - halfHolePx);
+        const by2 = rayEndY(yBot, AXIS_Y + halfHolePx);
+
+        svg.appendChild(el("polygon", { points: `${ox},${yTop} ${BARRIER_X},${AXIS_Y - halfHolePx} ${sx - 3},${ty1} ${sx - 3},${ty2} ${BARRIER_X},${AXIS_Y + halfHolePx}`, fill: "#175cd3", opacity: 0.22 }));
+        svg.appendChild(el("polygon", { points: `${ox},${yBot} ${BARRIER_X},${AXIS_Y - halfHolePx} ${sx - 3},${by1} ${sx - 3},${by2} ${BARRIER_X},${AXIS_Y + halfHolePx}`, fill: "#c2410c", opacity: 0.2 }));
+
+        // Baffle plates
+        svg.appendChild(el("rect", { x: BARRIER_X - 4, y: 26, width: 8, height: Math.max(4, AXIS_Y - halfHolePx - 26), fill: "#334155" }));
+        svg.appendChild(el("rect", { x: BARRIER_X - 4, y: AXIS_Y + halfHolePx, width: 8, height: Math.max(4, H - 26 - (AXIS_Y + halfHolePx)), fill: "#334155" }));
+        const dh = el("circle", { cx: BARRIER_X, cy: AXIS_Y - halfHolePx, r: 6.5, fill: "#fff7ed", stroke: "#c2410c", "stroke-width": 2, class: "drag-handle-y" });
+        dh.setAttribute("data-handle", "hole");
+        svg.appendChild(dh);
+        svg.appendChild(el("text", { x: BARRIER_X, y: 18, "font-size": 11, fill: "#334155", "text-anchor": "middle" }, `挡板 d=${st.d_mm.toFixed(1)}mm`));
+
+        svg.appendChild(el("circle", { cx: ox, cy: yTop, r: 5.5, fill: "#175cd3" }));
+        svg.appendChild(el("circle", { cx: ox, cy: yBot, r: 5.5, fill: "#c2410c" }));
+        svg.appendChild(el("text", { x: ox, y: AXIS_Y + 112, "font-size": 11, fill: "#334155", "text-anchor": "middle" }, `物距 s_o=${st.so_mm}mm`));
+
+        drawSensor(svg, sx, `传感器 (s_i=${st.si_mm.toFixed(0)}mm)`, [[ty1, ty2, "#175cd3"], [by1, by2, "#c2410c"]]);
+        const blur = st.d_mm * (st.so_mm + st.si_mm) / st.so_mm;
+        const flux = Math.pow(st.d_mm / 24.0, 2) * 100;
+        setReadout(fid, [
+          ["孔径 d", `${st.d_mm.toFixed(1)} mm`],
+          ["单点模糊斑 b", `${blur.toFixed(2)} mm`],
+          ["相对集光通量", `${flux.toFixed(1)}%`],
+          ["交互", "可上下拖橙色孔缘圆点"],
+        ]);
+      };
+      attachDrag(svg, (h, vx, vy) => {
+        if (h === "hole") {
+          figState[fid].d_mm = Math.round(Math.max(2, Math.min(24, (Math.abs(AXIS_Y - vy) / PX_PER_MM_Y) * 2)) * 2) / 2;
+          markActivePreset(fid, ""); figRender[fid]();
+        } else if (h === "sensor") {
+          figState[fid].si_mm = Math.round(Math.max(30, Math.min(120, (vx - BARRIER_X) / PX_PER_MM_X)));
+          markActivePreset(fid, ""); figRender[fid]();
+        }
+      });
+    } else if (fig.stage_kind === "thin-lens") {
+      const sSo = makeSlider(ctrls, "物距 s_o", 75, 250, 1, figState[fid].so_mm, (v) => `${v.toFixed(0)} mm`, (v) => {
+        figState[fid].so_mm = v; markActivePreset(fid, ""); figRender[fid]();
+      });
+      const sSen = makeSlider(ctrls, "传感器位置 s_sensor", 55, 160, 0.5, figState[fid].sensor_mm, (v) => `${v.toFixed(1)} mm`, (v) => {
+        figState[fid].sensor_mm = v; markActivePreset(fid, ""); figRender[fid]();
+      });
+      figRender[fid] = () => {
+        const st = figState[fid];
+        sSo.sync(st.so_mm); sSen.sync(st.sensor_mm);
+        const f = st.f_mm, D = f / st.f_number;
+        const si = (f * st.so_mm) / (st.so_mm - f);
+        const mag = -si / st.so_mm;
+        const coc = D * Math.abs(st.sensor_mm - si) / si;
+
+        svg.innerHTML = "";
+        drawCommonAxis(svg);
+        const lx = BARRIER_X;
+        const ox = lx - st.so_mm * PX_PER_MM_X;
+        const ix = Math.min(W - 22, lx + si * PX_PER_MM_X);
+        const sx = Math.min(W - 22, lx + st.sensor_mm * PX_PER_MM_X);
+        const objH = 18 * PX_PER_MM_Y;
+        const oy = AXIS_Y - objH;
+        const iy = AXIS_Y - objH * mag;
+        const halfLens = (D / 2) * 2.1;
+
+        // Focal points
+        [lx - f * PX_PER_MM_X, lx + f * PX_PER_MM_X].forEach((fx, idx) => {
+          svg.appendChild(el("circle", { cx: fx, cy: AXIS_Y, r: 3.5, fill: "#087f5b" }));
+          svg.appendChild(el("text", { x: fx, y: AXIS_Y + 18, "font-size": 10.5, fill: "#087f5b", "text-anchor": "middle" }, idx === 0 ? "F" : "F'"));
+        });
+
+        // Rays from object tip through lens top/center/bottom to image point
+        function yAtSensor(yLens) {
+          return yLens + ((iy - yLens) * (sx - lx)) / Math.max(1, ix - lx);
+        }
+        const syTop = yAtSensor(AXIS_Y - halfLens);
+        const syBot = yAtSensor(AXIS_Y + halfLens);
+        svg.appendChild(el("polygon", { points: `${ox},${oy} ${lx},${AXIS_Y - halfLens} ${sx},${syTop} ${sx},${syBot} ${lx},${AXIS_Y + halfLens}`, fill: "#175cd3", opacity: 0.16 }));
+        [AXIS_Y - halfLens, AXIS_Y, AXIS_Y + halfLens].forEach((yl) => {
+          svg.appendChild(el("line", { x1: ox, y1: oy, x2: lx, y2: yl, stroke: "#175cd3", "stroke-width": 1.35 }));
+          svg.appendChild(el("line", { x1: lx, y1: yl, x2: Math.max(ix, sx), y2: yl + ((iy - yl) * (Math.max(ix, sx) - lx)) / Math.max(1, ix - lx), stroke: coc < 0.25 ? "#087f5b" : "#c2410c", "stroke-width": 1.35 }));
+        });
+
+        // Thin lens glass shape
+        svg.appendChild(el("path", { d: `M${lx},${AXIS_Y - halfLens - 8} Q${lx + 16},${AXIS_Y} ${lx},${AXIS_Y + halfLens + 8} Q${lx - 16},${AXIS_Y} ${lx},${AXIS_Y - halfLens - 8}Z`, fill: "#e0f2fe", stroke: "#0284c7", "stroke-width": 2 }));
+        svg.appendChild(el("text", { x: lx, y: AXIS_Y - halfLens - 16, "font-size": 11, fill: "#0369a1", "text-anchor": "middle" }, `薄透镜 f=${f}mm`));
+
+        // Theoretical image plane dashed line
+        svg.appendChild(el("line", { x1: ix, x2: ix, y1: 30, y2: H - 30, stroke: "#087f5b", "stroke-dasharray": "4,4", "stroke-width": 1.6 }));
+        svg.appendChild(el("text", { x: ix, y: 22, "font-size": 10.5, fill: "#087f5b", "text-anchor": "middle" }, `像面 s_i=${si.toFixed(1)}`));
+
+        // Object arrow + draggable handle
+        svg.appendChild(el("line", { x1: ox, x2: ox, y1: AXIS_Y, y2: oy, stroke: "#175cd3", "stroke-width": 3 }));
+        const oh = el("circle", { cx: ox, cy: oy, r: 7, fill: "#175cd3", stroke: "#fff", "stroke-width": 2, class: "drag-handle" });
+        oh.setAttribute("data-handle", "obj");
+        svg.appendChild(oh);
+        svg.appendChild(el("text", { x: ox, y: AXIS_Y + 112, "font-size": 11, fill: "#175cd3", "text-anchor": "middle" }, `s_o=${st.so_mm.toFixed(0)}mm`));
+
+        drawSensor(svg, sx, `传感器 (${st.sensor_mm.toFixed(1)}mm)`, [[syTop, syBot, coc < 0.25 ? "#087f5b" : "#c2410c"]]);
+        setReadout(fid, [
+          ["理论像距 s_i", `${si.toFixed(2)} mm`],
+          ["放大率 m", `${mag.toFixed(2)}`],
+          ["弥散圆 c", `${coc.toFixed(2)} mm`],
+          ["合焦状态", coc < 0.25 ? "清晰合焦" : "失焦弥散"],
+        ]);
+      };
+      attachDrag(svg, (h, vx) => {
+        if (h === "obj") {
+          figState[fid].so_mm = Math.round(Math.max(75, Math.min(250, (BARRIER_X - vx) / PX_PER_MM_X)));
+          markActivePreset(fid, ""); figRender[fid]();
+        } else if (h === "sensor") {
+          figState[fid].sensor_mm = Math.round(Math.max(55, Math.min(160, (vx - BARRIER_X) / PX_PER_MM_X)) * 2) / 2;
+          markActivePreset(fid, ""); figRender[fid]();
+        }
+      });
+    } else if (fig.stage_kind === "aperture-dof") {
+      const sN = makeSlider(ctrls, "光圈值 N (f/N)", 1.4, 16, 0.2, figState[fid].f_number, (v) => `f/${v.toFixed(1)}`, (v) => {
+        figState[fid].f_number = v; markActivePreset(fid, ""); figRender[fid]();
+      });
+      const sObj = makeSlider(ctrls, "背景物点距离 s_o", 75, 260, 1, figState[fid].test_so_mm, (v) => `${v.toFixed(0)} mm`, (v) => {
+        figState[fid].test_so_mm = v; markActivePreset(fid, ""); figRender[fid]();
+      });
+      figRender[fid] = () => {
+        const st = figState[fid];
+        sN.sync(st.f_number); sObj.sync(st.test_so_mm);
+        const f = st.f_mm;
+        const senMm = (f * st.focus_so_mm) / (st.focus_so_mm - f);
+        const si = (f * st.test_so_mm) / (st.test_so_mm - f);
+        const D = f / st.f_number;
+        const coc = D * Math.abs(senMm - si) / si;
+        const flux = Math.pow(1.4 / st.f_number, 2) * 100;
+
+        svg.innerHTML = "";
+        drawCommonAxis(svg);
+        const lx = BARRIER_X;
+        const maxLensPx = 76;
+        const openHalfPx = Math.max(5, Math.min(maxLensPx, (D / (f / 1.4)) * maxLensPx));
+        const ox = lx - st.test_so_mm * PX_PER_MM_X;
+        const fxObj = lx - st.focus_so_mm * PX_PER_MM_X;
+        const ix = Math.min(W - 22, lx + si * PX_PER_MM_X);
+        const sx = Math.min(W - 22, lx + senMm * PX_PER_MM_X);
+        const yLensTop = AXIS_Y - openHalfPx, yLensBot = AXIS_Y + openHalfPx;
+        const syTop = yLensTop + ((AXIS_Y - yLensTop) * (sx - lx)) / Math.max(1, ix - lx);
+        const syBot = yLensBot + ((AXIS_Y - yLensBot) * (sx - lx)) / Math.max(1, ix - lx);
+
+        // Background cone
+        svg.appendChild(el("polygon", { points: `${ox},${AXIS_Y} ${lx},${yLensTop} ${sx},${syTop} ${sx},${syBot} ${lx},${yLensBot}`, fill: "#c2410c", opacity: 0.2 }));
+        svg.appendChild(el("line", { x1: ox, y1: AXIS_Y, x2: lx, y2: yLensTop, stroke: "#c2410c", "stroke-width": 1.3 }));
+        svg.appendChild(el("line", { x1: ox, y1: AXIS_Y, x2: lx, y2: yLensBot, stroke: "#c2410c", "stroke-width": 1.3 }));
+        svg.appendChild(el("line", { x1: lx, y1: yLensTop, x2: sx, y2: syTop, stroke: "#c2410c", "stroke-width": 1.3 }));
+        svg.appendChild(el("line", { x1: lx, y1: yLensBot, x2: sx, y2: syBot, stroke: "#c2410c", "stroke-width": 1.3 }));
+
+        // Lens + iris blades
+        svg.appendChild(el("path", { d: `M${lx},${AXIS_Y - maxLensPx} Q${lx + 15},${AXIS_Y} ${lx},${AXIS_Y + maxLensPx} Q${lx - 15},${AXIS_Y} ${lx},${AXIS_Y - maxLensPx}Z`, fill: "#e0f2fe", stroke: "#0284c7", "stroke-width": 1.8 }));
+        svg.appendChild(el("rect", { x: lx - 10, y: AXIS_Y - maxLensPx - 6, width: 20, height: Math.max(0, maxLensPx - openHalfPx + 6), fill: "#1e293b", rx: 2 }));
+        svg.appendChild(el("rect", { x: lx - 10, y: AXIS_Y + openHalfPx, width: 20, height: Math.max(0, maxLensPx - openHalfPx + 6), fill: "#1e293b", rx: 2 }));
+        svg.appendChild(el("text", { x: lx, y: 24, "font-size": 11, fill: "#1e293b", "text-anchor": "middle" }, `光圈 f/${st.f_number.toFixed(1)} (D=${D.toFixed(1)}mm)`));
+
+        // Focus reference point
+        svg.appendChild(el("circle", { cx: fxObj, cy: AXIS_Y, r: 4.5, fill: "#087f5b" }));
+        svg.appendChild(el("text", { x: fxObj, y: AXIS_Y + 20, "font-size": 10.5, fill: "#087f5b", "text-anchor": "middle" }, "对焦点(120mm)"));
+
+        // Theoretical image plane of test object
+        svg.appendChild(el("line", { x1: ix, x2: ix, y1: 42, y2: H - 36, stroke: "#c2410c", "stroke-dasharray": "4,4", "stroke-width": 1.4 }));
+        svg.appendChild(el("text", { x: ix, y: 36, "font-size": 10, fill: "#c2410c", "text-anchor": "middle" }, `s_i=${si.toFixed(1)}`));
+
+        // Draggable test object
+        const oh = el("circle", { cx: ox, cy: AXIS_Y, r: 7, fill: "#c2410c", stroke: "#fff", "stroke-width": 2, class: "drag-handle" });
+        oh.setAttribute("data-handle", "testobj");
+        svg.appendChild(oh);
+        svg.appendChild(el("text", { x: ox, y: AXIS_Y - 14, "font-size": 11, fill: "#c2410c", "text-anchor": "middle" }, `背景点 ${st.test_so_mm}mm`));
+
+        // Fixed sensor (no drag needed here)
+        svg.appendChild(el("rect", { x: sx - 3, y: AXIS_Y - 90, width: 6, height: 180, rx: 2, fill: "#1e293b" }));
+        svg.appendChild(el("line", { x1: sx - 6, x2: sx - 6, y1: Math.min(syTop, syBot), y2: Math.max(Math.min(syTop, syBot) + 2, Math.max(syTop, syBot)), stroke: "#c2410c", "stroke-width": 5, "stroke-linecap": "round" }));
+        svg.appendChild(el("text", { x: sx, y: AXIS_Y + 110, "font-size": 11, fill: "#1e293b", "font-weight": 600, "text-anchor": "middle" }, `锁定传感器 (${senMm.toFixed(1)}mm)`));
+
+        setReadout(fid, [
+          ["光圈 f/N", `f/${st.f_number.toFixed(1)}`],
+          ["通光直径 D", `${D.toFixed(2)} mm`],
+          ["背景弥散圆 c", `${coc.toFixed(2)} mm`],
+          ["相对进光量", `${flux.toFixed(1)}%`],
+        ]);
+      };
+      attachDrag(svg, (h, vx) => {
+        if (h === "testobj") {
+          figState[fid].test_so_mm = Math.round(Math.max(75, Math.min(260, (BARRIER_X - vx) / PX_PER_MM_X)));
+          markActivePreset(fid, ""); figRender[fid]();
+        }
+      });
+    }
+
+    figRender[fid]();
+  });
+
+  function applyPreset(fid, pid, scroll) {
+    const fig = figMeta[fid];
+    if (!fig) return;
+    const pr = fig.presets.find((x) => x.id === pid);
+    if (!pr) return;
+    figState[fid] = { ...pr.params };
+    markActivePreset(fid, pid);
+    figRender[fid]();
+    if (scroll) {
+      const wrap = document.getElementById("figwrap-" + fid);
+      if (wrap) wrap.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const trig = e.target.closest(".inline-trigger");
+    if (trig) {
+      applyPreset(trig.dataset.fig, trig.dataset.preset, true);
+      return;
+    }
+    const pb = e.target.closest(".preset-btn[data-fig][data-preset]");
+    if (pb) {
+      applyPreset(pb.dataset.fig, pb.dataset.preset, false);
+    }
+  });
+})();
+</script>
+</html>

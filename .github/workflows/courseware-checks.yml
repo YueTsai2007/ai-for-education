@@ -241,4 +241,12 @@ jobs:
         run: python skills/research-paper-repro/tests/test_paper_repro.py
       - name: Test curriculum-designer
         run: python skills/curriculum-designer/tests/test_curriculum.py
+      - name: Test explorable-articles
+        run: python skills/explorable-articles/tests/test_explorable_article.py
+      - name: Test virtual-lab-workbench
+        run: python skills/virtual-lab-workbench/tests/test_virtual_lab.py
+      - name: Test project-based-learning
+        run: python skills/project-based-learning/tests/test_pbl.py
+      - name: Test exam-prep-coach
+        run: python skills/exam-prep-coach/tests/test_exam_prep.py
 

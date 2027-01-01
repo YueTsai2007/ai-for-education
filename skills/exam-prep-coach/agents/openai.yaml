@@ -1,0 +1,13 @@
+interface:
+  display_name: 期末与专题应试复习教练
+  short_description: 分值蓝图校验 + 计时模拟与题眼排雷双模式 + 失分超时优先级分诊
+  default_prompt: 使用该技能构建带分值蓝图校验、自动/自评双轨计分与考前复习优先级排序的单文件离线模拟卷 HTML。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

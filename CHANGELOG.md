@@ -4,9 +4,16 @@
 
 ## v4.0 扩展分支（`v4-education-forms`）· 多教学形式 Skill
 
-- 在不改动 `skills/create-interactive-courseware/` 的前提下，新增三个可独立安装、仅依赖 Python 3.10+ 标准库构建的 Skill：`socratic-tutor-practice`（误区诊断辅导与无提示迁移练习）、`research-paper-repro`（论文精读与强制实测对拍/超界反例复现）、`curriculum-designer`（先修 DAG 与周学时校验、教学形式路由）。
-- 新增 `scripts/build_v4_demos.py` 与三份严格 CSP 单文件离线示例（`examples/tutor-practice-demo.html`、`examples/paper-repro-demo.html`、`examples/curriculum-roadmap-demo.html`），并在 `.github/workflows/courseware-checks.yml` 中增加独立的 `v4-education-forms` 回归任务。
-- 边界声明：示例验证均在本地样例与 Chromium 离线视口完成，不代表真实学生学习效果、非凸/SGD 完整论文复现或跨浏览器全部兼容性。
+- 在不改动 `skills/create-interactive-courseware/` 的前提下（并同步合并最新 `v2.7.1-release-gates` 首屏回归修复），新增七个可独立安装、仅依赖 Python 3.10+ 标准库构建、输出严格离线 CSP 单文件 HTML 的教育 Skill：
+  - `socratic-tutor-practice`（误区诊断辅导与无提示迁移练习）
+  - `research-paper-repro`（论文精读与强制实测对拍/超界反例复现）
+  - `curriculum-designer`（先修 DAG 与周学时校验、支持全部七类教学形式路由）
+  - `explorable-articles`（Bartosz 式交互式科学长文：单栏阅读、内联状态触发与可拖拽光学图）
+  - `virtual-lab-workbench`（虚拟仿真实验台：预习预测、表笔原理图、双踪示波器、先散点后理论与控制变量混淆审计）
+  - `project-based-learning`（项目驱动学习：里程碑 DAG、ADR 权衡、非平凡 Starter vs Reference 自动验收与双轨量规）
+  - `exam-prep-coach`（期末/专题应试复习：蓝图分值校验、计时模拟隐藏提示、双轨计分与失分超时优先级分诊）
+- `scripts/build_v4_demos.py` 统一构建并逐字节校验 `examples/` 下全部七份离线示例 HTML；`.github/workflows/courseware-checks.yml` 的 `v4-education-forms` 任务运行七套负例与三视口离线 Chromium 回归。
+- 边界声明：示例验证均在本地合成/玩具模型与 Chromium 离线视口完成，不代表真实学生学习效果、完整物理仿真/工业现场可靠性、非凸/SGD 论文复现或真实考场成绩预测。
 
 ## v2.7.1 · 前置质量门禁
 

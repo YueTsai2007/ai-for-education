@@ -40,33 +40,45 @@ python scripts/build.py out/rc.json out/lesson.html
 
 ## v4.0 扩展分支：其他教学形式（`v4-education-forms`）
 
-在保留现有 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 不变的前提下，本分支新增三个可独立安装、零第三方运行依赖（Python 3.10+ 标准库构建、严格 CSP 离线单文件 HTML）的教育 Skill：
+在保留现有 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 不变的前提下（已同步合入最新 `v2.7.1-release-gates` 首屏回归修复），本分支新增七个可独立安装、零第三方运行依赖（Python 3.10+ 标准库构建、严格 CSP 离线单文件 HTML）的教育 Skill：
 
 | 教学形式 Skill | 核心机制 | 离线示例 HTML |
 |---|---|---|
+| [explorable-articles](skills/explorable-articles/SKILL.md) | Bartosz 式单栏交互长文：暴露缺陷→逐个引入部件→内联状态触发→可拖拽几何光学图 | [相机为什么不能只有一个小孔（HTML）](examples/explorable-article-demo.html) |
+| [virtual-lab-workbench](skills/virtual-lab-workbench/SKILL.md) | 预习预测 → 可切换表笔原理图与双踪示波器 → 先散点后理论 → 控制变量混淆审计 | [RLC 串联谐振虚拟实验台（HTML）](examples/virtual-lab-demo.html) |
 | [socratic-tutor-practice](skills/socratic-tutor-practice/SKILL.md) | 误区诊断探查 → 最小反例纠偏 → 提示使用透明记账 → 无提示改条件迁移验证 | [跨学科诊断练习（HTML）](examples/tutor-practice-demo.html) |
-| [research-paper-repro](skills/research-paper-repro/SKILL.md) | 论文定位与符号词典 → 强制本地脚本实测对拍（SHA-256 + `match`/`bound`）→ 必须含超界反例 → 未复现缺口诚实标 `gap` | [Polyak 1964 重球动量精读简报（HTML）](examples/paper-repro-demo.html) |
-| [curriculum-designer](skills/curriculum-designer/SKILL.md) | 逆向目标与里程碑设计 → 先修 DAG 无环与周学时上限校验 → 按认知任务路由至上述三种 Skill 或项目 | [6 周信号与一阶优化学习路线图（HTML）](examples/curriculum-roadmap-demo.html) |
+| [research-paper-repro](skills/research-paper-repro/SKILL.md) | 论文定位与符号词典 → 强制本地脚本实测对拍（SHA-256 + `match`/`bound`）→ 必须含超界反例 → 缺口诚实标 `gap` | [Polyak 1964 重球动量精读简报（HTML）](examples/paper-repro-demo.html) |
+| [project-based-learning](skills/project-based-learning/SKILL.md) | 里程碑 DAG + ADR 权衡 + 非平凡 Starter/Reference 可执行验收对拍 + 自动/自评双轨量规 | [1D 因果传感滤波项目工作台（HTML）](examples/pbl-studio-demo.html) |
+| [exam-prep-coach](skills/exam-prep-coach/SKILL.md) | 分值蓝图校验（100 分）+ 计时模拟隐藏题眼 + 客观/按步自评双轨 + 失分超时优先级分诊 | [线性代数期末专题模拟排雷卷（HTML）](examples/exam-prep-demo.html) |
+| [curriculum-designer](skills/curriculum-designer/SKILL.md) | 逆向目标与里程碑设计 → 先修 DAG 无环与周学时上限校验 → 支持全部七类教学形式路由 | [6 周信号与一阶优化学习路线图（HTML）](examples/curriculum-roadmap-demo.html) |
 
-安装任一新 Skill（同样不会覆盖已有目录）：
+安装任一新 Skill（不会覆盖已有目录）：
 
 ```sh
 mkdir -p ~/.agents/skills
+cp -R skills/explorable-articles ~/.agents/skills/
+cp -R skills/virtual-lab-workbench ~/.agents/skills/
 cp -R skills/socratic-tutor-practice ~/.agents/skills/
 cp -R skills/research-paper-repro ~/.agents/skills/
+cp -R skills/project-based-learning ~/.agents/skills/
+cp -R skills/exam-prep-coach ~/.agents/skills/
 cp -R skills/curriculum-designer ~/.agents/skills/
 ```
 
-维护者可在仓库根目录校验生成产物一致性并运行三套回归（含负例与三视口离线 Chromium 检查）：
+维护者可在仓库根目录校验生成产物一致性并运行全部七套回归（含负例与三视口离线 Chromium 检查）：
 
 ```sh
-python scripts/build_v4_demos.py --check
-python skills/socratic-tutor-practice/tests/test_tutor_practice.py
-python skills/research-paper-repro/tests/test_paper_repro.py
-python skills/curriculum-designer/tests/test_curriculum.py
+python3 -W error scripts/build_v4_demos.py --check
+python3 -W error skills/explorable-articles/tests/test_explorable_article.py
+python3 -W error skills/virtual-lab-workbench/tests/test_virtual_lab.py
+python3 -W error skills/socratic-tutor-practice/tests/test_tutor_practice.py
+python3 -W error skills/research-paper-repro/tests/test_paper_repro.py
+python3 -W error skills/project-based-learning/tests/test_pbl.py
+python3 -W error skills/exam-prep-coach/tests/test_exam_prep.py
+python3 -W error skills/curriculum-designer/tests/test_curriculum.py
 ```
 
-**诚实边界**：诊断状态机区分「提示辅助」与「无提示迁移」，但不等同于跨时间真实掌握；论文精读示例仅在二维病态二次函数上运行复现脚本，非凸与随机小批量 SGD 已显式标为 `gap`；课程路线图的周学时为规划估算值，未经真实学习者队列实证。
+**诚实边界**：交互式光学长文忽略衍射与像差；RLC 实验台忽略电感 ESR、寄生参数与上电暂态；诊断状态机不代表跨时间真实掌握；论文精读仅在二维病态二次函数上运行复现（非凸与 SGD 标为 `gap`）；PBL 基准为合成波形，不代表工业现场可靠性；应试模拟卷不预测真实考场分数；课程路线图周学时为规划估算值。
 
 ## v2.7.1：把返工提前解决
 

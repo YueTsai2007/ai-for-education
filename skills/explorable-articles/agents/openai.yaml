@@ -1,0 +1,13 @@
+interface:
+  display_name: Bartosz 式交互式科学长文
+  short_description: 单栏深度阅读 + 宽幅嵌入式直接操作插图 + 正文内联触发状态联动
+  default_prompt: 使用该技能按「先暴露难题再逐个引入部件」的叙事结构创作单文件离线交互式科学长文 HTML。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

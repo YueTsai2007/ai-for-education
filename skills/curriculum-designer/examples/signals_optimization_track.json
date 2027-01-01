@@ -152,7 +152,7 @@
       "week": 6,
       "estimated_hours": 6.0,
       "form": "project",
-      "recommended_skill": "custom-project",
+      "recommended_skill": "project-based-learning",
       "prerequisites": ["m-opt-diag"],
       "outcomes": ["out-project", "out-repro", "out-freq"],
       "objectives": [

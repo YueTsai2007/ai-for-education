@@ -10,11 +10,14 @@ from pathlib import Path
 
 ALLOWED_FORMS = {
     "courseware": "create-interactive-courseware",
+    "explorable-article": "explorable-articles",
     "tutor-practice": "socratic-tutor-practice",
+    "virtual-lab": "virtual-lab-workbench",
     "paper-repro": "research-paper-repro",
-    "project": None,  # accepts explicit non-empty custom skill/workflow label
+    "project": None,  # accepts project-based-learning or custom non-empty workflow label
+    "exam-prep": "exam-prep-coach",
 }
-ALLOWED_EVIDENCE = {"independent", "transfer", "repro", "project"}
+ALLOWED_EVIDENCE = {"independent", "transfer", "repro", "project", "lab", "exam"}
 
 
 def _prose(v: object) -> bool:

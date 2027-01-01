@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "rlc-series-resonance",
+  "title": "RLC 串联谐振虚拟实验台",
+  "subtitle": "频率响应、品质因数 Q 与带宽测量：先做预习预测与单变量扫频记录，再叠加理论曲线核对误差",
+  "defaults": {
+    "v_source": 5.0,
+    "f_hz": 1200.0,
+    "r_ohm": 50.0,
+    "l_mh": 20.0,
+    "c_uf": 0.5
+  },
+  "r_options": [20, 50, 100, 200],
+  "model_assumptions": [
+    "电源为理想正弦交流源 Vs = 5.0 Vrms，电路已进入正弦稳态。",
+    "电阻 R、电感 L 与电容 C 均为理想线性集总参数元件，无相互电磁耦合。",
+    "开启“模拟 1.5% 示值噪声”时采用固定伪随机函数生成读数扰动，便于体会实验误差与理论曲线的偏离。"
+  ],
+  "model_boundaries": [
+    "忽略电感线圈直流电阻（ESR）与电容介质损耗：真实实验台谐振电流峰通常低于 Vs/R，实测 Q 值偏低。",
+    "忽略高频寄生电容、引线电感与磁芯非线性，不适用于射频或大功率饱和场景。",
+    "忽略示波器/万用表探头负载效应与上电暂态振荡。",
+    "安全提醒：在真实高压或高 Q 实验台上，谐振时 VL = VC = Q·Vs 可能远高于电源电压（默认 R=50 Ω 时达 20 Vrms）。"
+  ],
+  "prelab_prediction": {
+    "prompt": "在 R = 50 Ω、L = 20 mH、C = 0.5 μF、电源 Vs = 5.0 Vrms 的串联谐振点附近，电感两端电压有效值 VL 与电源电压 Vs 相比会如何？",
+    "options": [
+      "始终小于 Vs，因为串联分压不可能超过总电压",
+      "恰好等于 Vs，因为电感和电容完全抵消",
+      "可以远大于 Vs（约 Q·Vs = 20 Vrms），因为 VL 与 VC 反相抵消后总压降仍等于 Vs",
+      "趋近于 0 V，因为谐振时总阻抗最小"
+    ],
+    "answer_index": 2,
+    "explanation": "谐振时 XL = XC，两者压降幅度相等但相位相差 180° 相互抵消，使 V_LC ≈ 0、回路电流达到最大 I = Vs/R；此时单个电感或电容上的有效压降可达到 Q·Vs（默认 Q = 4.0，即 20 Vrms）。"
+  },
+  "variables": [
+    { "id": "f_hz", "label": "信号源频率 f (Hz)", "role": "independent" },
+    { "id": "r_ohm", "label": "电阻 R (Ω)", "role": "control" },
+    { "id": "l_mh", "label": "电感 L (mH)", "role": "control" },
+    { "id": "c_uf", "label": "电容 C (μF)", "role": "control" },
+    { "id": "i_ma", "label": "回路电流 I (mA)", "role": "measured" },
+    { "id": "phi_deg", "label": "阻抗相角 φ (°)", "role": "measured" },
+    { "id": "v_l", "label": "电感电压 VL (Vrms)", "role": "measured" },
+    { "id": "v_c", "label": "电容电压 VC (Vrms)", "role": "measured" }
+  ],
+  "tasks": [
+    {
+      "id": "task-sweep-f",
+      "title": "任务一：单变量扫频测谐振峰与相角过零",
+      "description": "保持 R、L、C 不变，在 200–3000 Hz 范围内手动记录至少 5 个频点（需同时覆盖谐振点左侧与右侧），观察 I(f) 峰值与相角 φ 符号翻转。",
+      "min_trials": 5,
+      "varied_variable": "f_hz",
+      "held_constants": ["r_ohm", "l_mh", "c_uf"],
+      "target_metric": "f0_hz",
+      "tolerance": 150.0
+    }
+  ]
+}
