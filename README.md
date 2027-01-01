@@ -40,7 +40,7 @@ python scripts/build.py out/rc.json out/lesson.html
 
 ## v2.7.1：把返工提前解决
 
-正式交付执行[前置质量关卡](skills/create-interactive-courseware/references/release-gates.md)：资料与教案先核，模块边做边查，成品按六个视角独立复核、修复并复测。可选 `python scripts/release_gate.py path/to/release.json`（在 Skill 目录运行）验证审核记录完整性、文件摘要与阻断问题关闭；不会替代真实课堂、科学或视觉审查。
+正式交付执行[前置质量关卡](skills/create-interactive-courseware/references/release-gates.md)：资料与教案先核，模块边做边查，成品按六个视角独立复核、修复并复测。可选 `python scripts/release_gate.py path/to/release.json`（在 Skill 目录运行）验证审核记录完整性、文件摘要、[八类历史缺陷复验](skills/create-interactive-courseware/references/regression-catalog.md)与阻断问题关闭；不会替代真实课堂、科学或视觉审查。
 
 ## v2.7：为知识设计准确且可读的科学图解
 

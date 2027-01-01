@@ -10,6 +10,10 @@ from pathlib import Path
 CHECKS = ("scope", "pedagogy", "science", "assessment", "visual",
           "interaction", "packaging", "regression")
 NA_ALLOWED = {"assessment", "interaction"}
+REGRESSION_CASES = ("scope-coverage", "content-consistency", "math-model",
+                    "figure-labels", "layout-states", "navigation-interaction",
+                    "assessment-feedback", "print-offline-delivery")
+CASE_NA_ALLOWED = {"math-model", "figure-labels", "assessment-feedback"}
 SHA = re.compile(r"[a-f0-9]{64}\Z")
 
 
@@ -102,6 +106,33 @@ def validate(record: object, base: Path) -> list[str]:
             else:
                 errors.append(f"{label}: invalid status")
     require(seen == set(CHECKS), "missing checks: " + ", ".join(sorted(set(CHECKS) - seen)))
+
+    # Prevent a generic "regression passed" from hiding old, applicable failure classes.
+    cases = record.get("regression_cases")
+    case_ids: set[str] = set()
+    if require(isinstance(cases, list), "regression_cases must be an array"):
+        for i, row in enumerate(cases):
+            label = f"regression_case[{i}]"
+            if not require(isinstance(row, dict), label + ": invalid case"):
+                continue
+            key = row.get("id")
+            if not require(isinstance(key, str) and key in REGRESSION_CASES, label + ": unknown id"):
+                continue
+            label = key
+            require(key not in case_ids, key + ": duplicate case")
+            case_ids.add(key)
+            fields(row, ("observation",), label)
+            status = row.get("status")
+            if status == "pass":
+                require(actual is not None and row.get("artifact_sha256") == actual, label + ": stale/missing candidate binding")
+                evidence(row.get("evidence"), label, artifact)
+            elif status == "na":
+                require(key in CASE_NA_ALLOWED, label + ": recurring mandatory risk cannot be N/A")
+                require(prose(row.get("reason")), label + ": N/A requires a concrete reason")
+            else:
+                errors.append(label + ": unverified, failed or invalid regression status")
+    require(case_ids == set(REGRESSION_CASES), "missing historical regression cases: " +
+            ", ".join(sorted(set(REGRESSION_CASES) - case_ids)))
 
     issues = record.get("issues")
     finding_ids: set[str] = set()

@@ -33,6 +33,8 @@ G0–G3 是预防性质量，G4–G6 是成品质量。发现能自己解决的�
 
 ## 3. 风险与复验矩阵
 
+每次开始制作与发布前都核对[真实缺陷复盘与防复发清单](regression-catalog.md)。所有历史类风险逐项匹配当前功能：适用就写实际检验和证据；不适用写清楚依据。新发现的错误应补入对应类别、复现和正负回归。
+
 - 对教材与内容：每个规定的核心知识点、原题、练习答案、重要推导要有明确检查；大批低风险重复题可按同组规则自动核算，但不得用抽样替代核心答案核对。
 - 对运行：巡检所有页面/正常推进状态，关键交互分别运行正常、前后切换、边界、无效输入、答案隐藏、移动端触控等适用状态；覆盖首尾章、最密页、最复杂实验、较长公式及多种视口。用 [真实浏览器验收](review-release.md) 的具体工具。无法运行的事项是 blocked，不是 pass。
 - 对视觉与图文：真实截图与数据复算一起审查；不能单靠无 JS 错误、DOM 几何或图数判定可读。查画面中的标签、线、刻度、数字、单位以及实际含义；同条件前后对照。
@@ -49,6 +51,7 @@ G0–G3 是预防性质量，G4–G6 是成品质量。发现能自己解决的�
 
 - `schema`: 1；`artifact`: 最终 HTML 文件路径及 `sha256`。
 - `checks`: 8 个唯一 ID：`scope`, `pedagogy`, `science`, `assessment`, `visual`, `interaction`, `packaging`, `regression`。各项 `status` 为 pass/fail/blocked/na，`reviewer` 和 `method`、`coverage`、`observation` 是具体文字；`artifact_sha256` 绑定被检查的候选；pass 需要至少一份真实 `evidence` 文件（path/sha256）。仅确实不涉及考核/交互的任务允许 assessment/interaction 为 na，并说明依据，不得以没时间或没浏览器规避。浏览器仍为视觉/包装验收所需。
+- `regression_cases`: 固定 8 类历史风险（见[清单](regression-catalog.md)），每类一条 `id`、`status`、`observation`；pass 需要当前 `artifact_sha256` 和真实 `evidence`，na 只允许不涉及数学模型、科学插图、评测等特定功能并说明 reason。其余必须实际检查；fail/blocked 不可通过。
 - `issues`: 每个问题 id、severity（P0/P1/P2）、status（closed/open）、location、finding；closed 要有 `verified_on`（最终 artifact SHA）、`verification`（实际复验事实）、`evidence`；P2 open 应说明保留原因。不要删除旧问题让记录看似全通过。
 - `review_mode`: independent 或 separate-pass。独立代理和真实身份由实际工作记录确认，脚本不鉴别作者。独立审查不可用时分步、换视角检查并写明限制。
 - `limitations`: 不适用/现实设备未测等具体范围列表；不要写“零问题”掩盖未测。浏览器环境不可用、科学依据缺失或其它关键风险应当使相应检查为 blocked 而非仅仅备注。

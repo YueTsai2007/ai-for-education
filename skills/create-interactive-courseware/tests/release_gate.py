@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 # This test file shares a basename with the script; import path is intentionally first.
-from release_gate import CHECKS, validate  # noqa: E402
+from release_gate import CHECKS, REGRESSION_CASES, validate  # noqa: E402
 
 
 def sha(data):
@@ -32,6 +32,9 @@ class ReleaseGateTests(unittest.TestCase):
                         "method": "fixture", "coverage": "fixture", "observation": "fixture",
                         "artifact_sha256": artifact["sha256"], "evidence": [self.ref]}
                        for key in CHECKS],
+            "regression_cases": [{"id": key, "status": "pass", "observation": "synthetic fixture",
+                                  "artifact_sha256": artifact["sha256"], "evidence": [self.ref]}
+                                 for key in REGRESSION_CASES],
             "issues": [{"id": "A", "location": "fixture", "finding": "fixture", "severity": "P1",
                         "status": "closed", "verified_on": artifact["sha256"], "verification": "fixture",
                         "evidence": [self.ref]}]
@@ -47,6 +50,10 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertEqual(validate(self.good, self.base), [])
         self.good["checks"][0].update(status="na", reason="not checked")
         self.assertTrue(validate(self.good, self.base))
+
+    def test_applicable_regression(self):
+        self.good["regression_cases"][2].update(status="na", reason="No mathematical model is used in the requested lesson.")
+        self.assertEqual(validate(self.good, self.base), [])
 
     def test_negative_cases(self):
         def variants():
@@ -67,6 +74,15 @@ class ReleaseGateTests(unittest.TestCase):
             yield lambda r: r["issues"][0].update(evidence=[])
             yield lambda r: r["issues"].append(r["issues"][0])
             yield lambda r: r.update(review_mode="unknown")
+            yield lambda r: r["regression_cases"].pop()
+            yield lambda r: r["regression_cases"].append(r["regression_cases"][0])
+            yield lambda r: r["regression_cases"][0].update(status="na", reason="not reviewed")
+            yield lambda r: r["regression_cases"][2].update(status="na")
+            yield lambda r: r["regression_cases"][0].update(status="blocked")
+            yield lambda r: r["regression_cases"][0].update(status="fail")
+            yield lambda r: r["regression_cases"][0].update(artifact_sha256="0"*64)
+            yield lambda r: r["regression_cases"][0].update(evidence=[])
+            yield lambda r: r["regression_cases"][0].update(observation="  ")
         for i, mutate in enumerate(variants()):
             with self.subTest(i=i):
                 r = copy.deepcopy(self.good)
