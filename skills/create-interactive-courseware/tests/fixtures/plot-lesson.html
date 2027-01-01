@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>读图时，什么真的变了？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#162328;font:16px/1.65 system-ui,-apple-system,"Noto Sans CJK SC",sans-serif}main{margin:0 auto;max-width:1020px;padding:clamp(18px,4vw,50px)}h1{font-size:clamp(28px,5vw,48px);line-height:1.16;letter-spacing:-.04em;margin:0 0 .32em}p{margin:.45em 0}header>p{max-width:46em;color:#41535c}nav,.controls{display:flex;flex-wrap:wrap;gap:8px}nav{margin:1.3rem 0 1rem;border-bottom:1px solid #c7d2d6;padding-bottom:.7rem}button{background:#fff;border:1px solid #bdc8cc;color:#263a41;font:inherit;font-size:.9em;border-radius:5px;min-height:44px;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{color:#fff;background:#214a50;border-color:#214a50}button:focus-visible{outline:3px solid #126396;outline-offset:2px}.eyebrow{color:#12696d;font:650 .78em/1.5 system-ui;letter-spacing:.09em;margin-bottom:.65em}h2{font-size:clamp(20px,2.8vw,28px);margin:0 0 .3em}h3{font-size:1em;margin:0}article{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(220px,1fr);gap:clamp(20px,4vw,45px);align-items:start}article[hidden]{display:none}.plotwrap{width:100%;border-block:1px solid #d5dfe1;margin:1rem 0 .75rem;background:#fff}.plotwrap.narrow{width:76%}.plotwrap svg{display:block;width:100%;height:270px}aside{border-left:2px solid #a7c5bf;padding-left:16px;margin-top:12px}.big{font-size:2.25rem;line-height:1.3;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:.2em 0}.mini{font-size:.88em;color:#48595f}.k{color:#00666b;font-weight:650}.controls{margin:.8rem 0 .4rem}.caption{line-height:1.5;font-size:.9em}.formula{font-family:Georgia,"Times New Roman",serif;font-size:1.2em}.data-actions{margin-top:1.2em}noscript p{border:1px solid #cbd1d2;padding:1rem}html:not(.enhanced) .js-required{display:none}@media(max-width:710px){article{grid-template-columns:1fr;gap:12px}aside{margin-top:0}.plotwrap svg{height:232px}main{padding:18px 16px}.big{font-size:1.8rem}}@media print{nav,button,.controls{display:none}article,article[hidden]{display:block;break-inside:avoid}aside{margin-bottom:1em}.plotwrap svg{height:220px}}
+</style><main><header><p class="eyebrow">科学读图笔记　/　两次对照</p><h1>读图时，什么真的变了？</h1><p>有些变化发生在对象上，有些只发生在纸面上。先猜，再动一下；把屏幕上的变化和你能断言的事实分开。</p></header>
+<noscript><p>横向加宽画框不改变两向量的直角；把它们的横坐标都乘以 2，夹角是 arccos(3/5) ≈ 53.13°。第二例在 0、1、4、5 秒才有样本；模型可以预测 2 秒处的值，但那里没有测量。</p></noscript>
+<nav class="js-required" aria-label="选择比较"><button id="show-geo" aria-pressed="true">01　角度与画框</button><button id="show-gap" aria-pressed="false">02　样本与模型</button></nav>
+<article id="geometry"><div><p class="eyebrow">01　/　几何</p><h2>画框变宽，直角就变小吗？</h2><p>从同一起点向右上、右下各走一步。试试只换画框，再把两支箭头的横坐标都乘以 2。</p>
+<div class="plotwrap" id="geo-frame"><svg id="geo" xmlns="http://www.w3.org/2000/svg"></svg></div><p class="caption"><b class="k">u</b> 指向右上，<b>v</b> 指向右下。辅助圆以原点为圆心；只换画框时，它不该变成椭圆。</p>
+<div class="controls js-required"><button id="window" aria-pressed="false">切换画框宽度</button><button id="matrix" aria-pressed="false">横坐标 ×2</button></div></div>
+<aside aria-label="角度的数值核对"><h3>两支箭头的夹角</h3><p class="big" id="geo-read" aria-live="polite">90.00°</p><p class="formula" id="coords">u = (1, 1), v = (1, −1)</p><p id="geo-proof">点积 1 − 1 = 0，所以两支箭头垂直。画框再宽，这两个坐标也没有变。</p></aside></article>
+<article id="gap" hidden><div><p class="eyebrow">02　/　数据</p><h2>没有采样的两秒，能读出电压吗？</h2><p>假想记录仪每秒计划读一次。第 2、3 秒没有记录；现在手里只有四个电压值。</p>
+<div class="plotwrap"><svg id="data" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<p class="caption"><b class="k">空心点</b>：合成样本；横帽线：设定的读数容差 ±0.0002 V，不是统计置信区间。<span id="model-caption" hidden><b>实线</b>：作者假设的线性模型，不是补测值。</span></p>
+<div class="controls js-required"><button id="model" aria-pressed="false">叠加线性模型</button></div></div>
+<aside><h3>第 2 秒测得了多少？</h3><p class="big">未测</p><p id="gap-proof" aria-live="polite">图中没有这个点。即使前后读数接近，也不能由此断言中间走的是直线。</p><p class="mini">合成教学数据，不代表真实仪器或实验结果。</p></aside></article>
+</main><!--PLOT-RUNTIME-->
+<script>
+(function(){
+ const P=ScientificPlot, $=id=>document.getElementById(id), ns='http://www.w3.org/2000/svg';
+ const state={matrix:false,narrow:false,model:false,gap:false};document.documentElement.classList.add('enhanced');
+ const nsEl=(el,tag,props,text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(props))n.setAttribute(k,v);if(text)n.textContent=text;el.append(n);return n;};
+ function size(el){const r=el.getBoundingClientRect();return {width:Math.max(200,Math.round(r.width)),height:Math.max(180,Math.round(r.height))};}
+ function geo(){
+   const el=$('geo'), t=state.matrix?2:1, a=[t,1],b=[t,-1], phi=Math.atan2(1,t), degrees=P.angle(a,b).toFixed(2);
+   const F=P.draw(el,{...size(el),title:'同一画框中的两支向量',description:'纵横每一坐标单位的屏幕长度相同。两向量夹角 '+degrees+' 度。',xDomain:[-1.3,2.75],yDomain:[-1.5,1.5],equal:true,margin:{left:26,right:21,top:26,bottom:40},xAxis:{name:'横坐标 x',unit:'',count:5},yAxis:{name:'纵坐标 y',unit:'',count:4}});
+   const [ox,oy]=F.map([0,0]), r=.46*F.sx, curve=nsEl(el,'g',{'data-part':'vectors'});nsEl(curve,'circle',{cx:ox,cy:oy,r:F.sx,fill:'none',stroke:'#acb8b9','stroke-dasharray':'3 4'});
+   nsEl(curve,'path',{d:'M '+ox+' '+oy+' l '+r*Math.cos(phi)+' '+(-r*Math.sin(phi))+' A '+r+' '+r+' 0 0 1 '+(ox+r*Math.cos(phi))+' '+(oy+r*Math.sin(phi))+' Z',fill:'#e0efee',stroke:'#91b7b8'});
+   [[a,'u','#00676b'],[b,'v','#3c455b']].forEach(([v,n,c])=>{const [x,y]=F.map(v), dx=x-ox,dy=y-oy,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+      nsEl(curve,'line',{'data-vector':n,x1:ox,y1:oy,x2:x,y2:y,stroke:c,'stroke-width':2.5});
+      nsEl(curve,'polygon',{points:[[x,y],[x-ux*9-uy*3.8,y-uy*9+ux*3.8],[x-ux*9+uy*3.8,y-uy*9-ux*3.8]].map(p=>p.join(',')).join(' '),fill:c});
+      nsEl(curve,'text',{x:x+8,y:y+(v[1]>0?-5:10),fill:c,'font-family':'serif','font-style':'italic','font-size':17},n);
+   });
+   $('geo-read').textContent=degrees+'°';$('coords').textContent='u = ('+t+', 1), v = ('+t+', −1)';
+   $('geo-proof').textContent=state.matrix?'点积为 4 − 1 = 3，两支箭头的长度都是 √5。夹角余弦是 3/5，直角确实变小了。':'点积 1 − 1 = 0，所以两支箭头垂直。画框再宽，这两个坐标也没有变。';
+ }
+ function data(){
+   const points=[[0,.0006],[1,.0012],null,[4,.0025],[5,.0032]],series=[];
+   if(state.model)series.push({kind:'model',name:'线性假设 U = 0.0006 + 0.0005 t（单位 V，t 取秒数）',points:[[0,.0006],[5,.0031]]});
+   series.push({kind:'samples',name:'合成读数',points,errors:points.filter(Boolean).map(([x,y])=>[x,y,y-.0002,y+.0002]),errorMeaning:'设定的读数容差 ±0.0002 V，非统计置信区间'});
+   P.draw($('data'),{...size($('data')),xDomain:[-.3,5.35],yDomain:[0,.004],margin:{left:50,right:16,top:26,bottom:43},title:'间断的合成读数',description:'空心点位于第 0、1、4、5 秒；第 2、3 秒无样本。'+(state.model?'实线只是模型。':''),xAxis:{name:'时间',unit:'s',count:7},yAxis:{name:'电压',unit:'V',count:5},series});
+   $('model-caption').hidden=!state.model;
+   $('gap-proof').textContent=state.model?'模型在第 2 秒预测 0.0016 V。它解释了一种可能的经过，却不能替记录仪补出一次测量。':'图中没有这个点。即使前后读数接近，也不能由此断言中间走的是直线。';
+ }
+ const render=()=>state.gap?data():geo(),toggle=(el,val)=>el.setAttribute('aria-pressed',String(val));
+ function tab(g){state.gap=g;$('gap').hidden=!g;$('geometry').hidden=g;toggle($('show-gap'),g);toggle($('show-geo'),!g);render();}
+ $('show-geo').onclick=()=>tab(false);$('show-gap').onclick=()=>tab(true);
+ $('matrix').onclick=()=>{state.matrix=!state.matrix;toggle($('matrix'),state.matrix);geo();};
+ $('window').onclick=()=>{state.narrow=!state.narrow;$('geo-frame').classList.toggle('narrow',state.narrow);toggle($('window'),state.narrow);geo();};
+ $('model').onclick=()=>{state.model=!state.model;toggle($('model'),state.model);data();};
+ render(); if(typeof ResizeObserver!=='undefined'){let widths=new Map();const ro=new ResizeObserver(entries=>{let dirty=false;for(const e of entries){const w=e.contentRect.width;if(w>0&&widths.get(e.target)!==w){widths.set(e.target,w);dirty=true;}}if(dirty)render();});for(const s of [$('geo'),$('data')])ro.observe(s);}else window.addEventListener('resize',render);
+ window.addEventListener('beforeprint',()=>{geo();data();});window.addEventListener('afterprint',render);
+})();
+</script></html>

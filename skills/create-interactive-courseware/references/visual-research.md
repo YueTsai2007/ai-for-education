@@ -46,6 +46,36 @@
 | [IBM · Type scale](https://www.ibm.com/design/language/typography/type-scale/) | 字号与行高配套 | 用同一段中文和一行带上下标的公式检查行距。系统字体替换后重测 |
 | [Observable Plot · Marks](https://observablehq.com/plot/features/marks) | 曲线、区域、标记可以分层组合 | 依次画参考线、面积、曲线、游标和读数。关掉颜色后检查实虚线、基线和文字是否仍能表达关系 |
 
+
+## 七、图的重点不是边框，而是一次读图动作
+
+以下读到的是具体原作而非某种必用布局。制作之前可只比较一到两种与本题相关的画法；没有证据的部分不扩写成所谓视觉规律。
+
+| 原作观察 | 值得迁移的设计思想 | 核查时的提问 |
+|---|---|---|
+| [Bartosz · Mechanical Watch](https://ciechanow.ski/mechanical-watch/)：整枚机芯可旋转与剖看，接着将计时机制的七件主要零件排开，正文以对应色提醒零件身份。 | 复杂整体先交代位置，再选一条真实的功能链。二维剖面可能比三维旋转更能回答问题；拆解时别丢掉部件身份和原位对应。 | 看见拆出的零件，还找得到它在原装状态的位置吗？示意的尺寸、表面与真实部件区分了吗？ |
+| [3Blue1Brown · The Essence of Calculus，Unraveling rings](https://www.3blue1brown.com/lessons/essence-of-calculus/#unraveling-rings)：薄圆环展开，周长与径向厚度成为近似条带的两维；正文指出实际展开并非精确矩形。 | 把推导中仍是同一对象的符号放在对应几何部位；动画展示近似时标出条件，不把近似变形成等号。 | 展开后的宽与高到底对应原图什么量？把薄层改厚，等式还成立吗？ |
+| [Distill · Feature Visualization，Diversity](https://distill.pub/2017/feature-visualization/#diversity)：把同一单元的单一优化图、四幅不同形态的优化图和真实数据照片并列。 | 同一视觉变量可以在模型与样本间对照；不要用第一幅漂亮结果证明普遍性。对科学图明确是实测、理论计算还是示意。 | 图中哪些只是合成现象，哪些是实际观测？还缺哪种反证条件？ |
+| [Red Blob Games · Hexagonal Grids，Neighbors](https://www.redblobgames.com/grids/hexagons/#neighbors)：网格类型、邻接偏移与其查表实现联动，说明偏移坐标中奇偶行/列为何不同。 | 如果一个算法操作同时改变图和代码，用同一快照生成对应高亮；不要增添不相关状态卡片。 | 当前格子、移动方向、查表行是否是同一个判断？ |
+| [IBM · Data visualization](https://www.ibm.com/design/language/data-visualization/design/basics/) 和 [Technical diagrams](https://www.ibm.com/design/language/infographics/technical-diagrams/design/)：直接标注、必要刻度、颜色加形状/线型冗余编码、对齐连接锚点。 | 用类型、线型与局部标注区分量的身份，顺序色标用于有序数量；对齐为组织关系服务，不强制 IBM 的品牌网格。参见 [Observable Plot · Legends](https://observablehq.com/plot/features/legends) 对色彩、符号和透明度图例的区分。 | 不看颜色还能追踪当前量和旧条件吗？数字靠近的那根线真是它代表的量吗？ |
+
+### 合辑的小改动：把「看得清」和「看得对」分开
+
+旧版的 [正弦对照桌面图](https://github.com/YueTsai2007/ai-for-education/blob/c9609511984521b9c84ba1c5693a1b890299ef6f/examples/layout-preview.jpg) 和 [手机图](https://github.com/YueTsai2007/ai-for-education/blob/c9609511984521b9c84ba1c5693a1b890299ef6f/examples/mobile-preview.jpg) 里，同一竖线上的三处采样点已经对齐；可是蓝、橙同时被用于两条信号以及乘积面积的正负，而且当时画面没有标出整个积分窗口的时间端点。200 ms 时右侧的 0.559 是瞬时乘积，不能直接当成一秒内积。无需改变模型或添加动画，可给三条轨迹标同一个 0–1 s 时间轴；右侧显式说明是瞬时值，乘积区域用中性实填充/斜纹加正负、上下方文字另作编码。不要在读者提交预测前直接显示积分答案。
+
+旧版的 [特征方向图](https://github.com/YueTsai2007/ai-for-education/blob/c9609511984521b9c84ba1c5693a1b890299ef6f/examples/eigen-preview.jpg) 问反向是否仍算特征方向，初始图却展示斜向且两向量不共线。这个状态在数学上正确，和题干的比较对象却不匹配。于是保留初始斜向对照，题干明确指明切到「沿轴反向」再判断。类似地 RC 页区分固定 63.2% 阈值横虚线与点击「留作对照」后出现的旧曲线和空心采样标记。真实模型和例题参数都没有因此改变。
+
+改完后用真实浏览器保存桌面、窄屏的初始状态与关键操作后状态；同一个游标位置、图题状态或电阻值比较旧新画面。用具体问题检验：「0.559 是点值还是面积？」「请指出哪根箭头反向」「哪条线是阈值，哪一条是旧测量条件？」先看未缩放的页面，再按需要用 200% 或打印检查刻度、公式上下标和关键标注是否仍可辨识。几何重叠、遮挡、错误图例及答案泄露可以客观复现；整页构图是否更有说服力，需要实际看图和陈述理由，不能由截图相似度、规则通过率或审美总分得出。没有真实学习者数据时，评审记录只说明读图证据是否支持这一次判断。
+
+合辑新增的定点浏览器检查命令（可选示例，不要求每门课制作同类实验）：
+
+```bash
+python examples/course.py out
+python tests/visual_editorial_figures.py out/all.html --evidence out/figure-screens
+```
+
+运行器将记录实际状态 PNG，另由人与教学作者进行读图审查。不能启动真实浏览器就明确报告未捕获，不用 DOM 或仿真图冒充截图；较复杂的独立前后对照沿用[现有视觉编辑审核](visual-editorial-review.md)。
+
 ## 把作品里的做法带回自己的课
 
 不要写成“本章参考了某某风格”。说清借它来解决哪个困难，以及哪一处有意不用。例如教移位寄存器，想借连续运动表现“一位从哪来到哪去”，却不该把一次时钟沿画成从左到右先后更新。换初值时若错误的逐级更新和正确的同时采样恰好给出相同结果，就换一组能区分它们的初值。最后拿掉动画，留一道纸上能做的新题。这些是设计取舍，不是新的必填分镜或审美评分。如需实现与验收，见[设计系统](design-system.md)和[排版验收](layout.md)。

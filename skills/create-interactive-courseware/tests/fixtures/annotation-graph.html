@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>标注验证：第一次入队 ≠ 最短路径</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;background:white;color:#141820;margin:0;padding:clamp(8px,3vw,28px)}main{max-width:820px;margin:auto}h1{font-size:1.65rem;line-height:1.22;margin:0 0 .5em}p{margin:.4em 0}button{font:inherit;padding:.4em .75em;background:white;border:1px solid #7d8592;border-radius:6px;color:#182431}button:focus-visible{outline:3px solid #1976ac}
+figure{margin:1em 0}.frame{position:relative;width:100%;aspect-ratio:5/3;border:0;background:#fff;isolation:isolate}.frame>svg{position:absolute;inset:0;width:100%;height:100%;display:block}.ink{position:absolute;inset:0;pointer-events:none;overflow:visible}.ink .tag{position:absolute;left:0;top:0;width:max-content;white-space:nowrap;font:600 15px/1.35 system-ui,sans-serif;color:#152434;padding:2px 4px;background:white}.ink .number{font-weight:700;padding:1px 5px;min-width:1.35em;text-align:center;color:#155679;border:1px solid #8bb0c7;border-radius:5px}.ink .measure{visibility:hidden}.ink .naive{background:#ffe9d9;opacity:.92}
+.legend{margin:.7em 0;padding-left:2em}.legend:empty{display:none}.legend li{padding:.1em .2em}.diagnostic{color:#862900}.answer{font-variant-numeric:tabular-nums;color:#173f5a}.subtle{font-size:.9em;color:#4b5663}
+@media print{body{padding:0}button,.subtle{display:none}.ink{print-color-adjust:exact}}
+</style>
+<main>
+<h1>第一次入队，不代表路径已经最短</h1>
+<p>边权固定且非负。先预测 A 的暂定距离是否会被更新，再从最小暂定距离继续搜索。</p>
+<figure>
+<div class="frame" id="frame">
+<svg id="structure" viewBox="0 0 500 300" role="img" aria-label="S 到 A 的直接边权为五，S 到 B 的边权为一，B 到 A 的边权为二。">
+ <defs><marker id="arr" markerHeight="6" markerWidth="7" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L6 3L0 6Z" fill="#435568"/></marker></defs>
+ <g id="graph" transform="translate(16 8)">
+ <g fill="none" stroke="#435568" stroke-width="2" marker-end="url(#arr)">
+ <line id="SA" x1="85" y1="127" x2="354" y2="67"/>
+ <line id="SB" x1="84" y1="137" x2="221" y2="207"/>
+ <line id="BA" x1="244" y1="204" x2="357" y2="77"/>
+ </g>
+ <g font-size="17" font-weight="650" fill="#243648" stroke="white" stroke-width="5" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">
+ <text id="wSA" x="219" y="87">5</text><text id="wSB" x="148" y="186">1</text><text id="wBA" x="316" y="151">2</text>
+ </g>
+ <g fill="#edf5fa" stroke="#456984" stroke-width="1.5">
+ <circle id="S" cx="72" cy="130" r="13"/><circle id="B" cx="232" cy="213" r="13"/><circle id="A" cx="367" cy="64" r="13"/>
+ </g>
+ <g font-size="14" text-anchor="middle" font-weight="700" fill="#123953">
+ <text x="72" y="135">S</text><text x="232" y="218">B</text><text x="367" y="69">A</text>
+ </g>
+ </g>
+</svg>
+<svg id="leaders" aria-hidden="true"></svg>
+<div class="ink" id="ink"></div>
+</div>
+<ol class="legend" id="legend" aria-label="图中编号的完整文字"></ol>
+<p class="diagnostic" id="diagnostic" aria-live="polite" hidden></p>
+<figcaption class="answer" id="reading">S 已处理；待处理：B = 1，A = 5。A 的 5 仍是暂定值。</figcaption>
+</figure>
+<button id="advance">取出最小暂定距离的节点</button>
+<p class="subtle">验证图使用固定结点和边，只重新安放注释。实际课程可以选择其他任何解释或插图。</p>
+</main>
+<!--ANNOTATION-RUNTIME-->
+<script>
+const frame=document.querySelector("#frame"), graph=document.querySelector("#graph"), ink=document.querySelector("#ink"), leaders=document.querySelector("#leaders"),
+  legend=document.querySelector("#legend"), diagnostic=document.querySelector("#diagnostic");
+const names=["S","A","B"];
+let step=0, sequence=0, current=null;
+const descriptions=() => ({
+ S:"起点，d(S) = 0",
+ A:step===0?"A 暂定：5（第一次入队，不可在此结束）":step===1?"A 更新：1 + 2 = 3，暂定值变小":"A 出队：最短距离 3，路径 S → B → A",
+ B:step===0?"B 暂定：1": "B 已出队：1"
+});
+function node(name,text,number=false){
+ const span=document.createElement("span");span.className="tag measure"+(number?" number":"");
+ span.textContent=text;span.dataset.id=name;ink.append(span);return span;
+}
+function line(a,b,key){
+ const el=document.createElementNS("http://www.w3.org/2000/svg","line");
+ el.setAttribute("x1",a.x);el.setAttribute("y1",a.y);el.setAttribute("x2",b.x);el.setAttribute("y2",b.y);
+ el.setAttribute("stroke","#627c8e");el.setAttribute("stroke-width","1.2");el.setAttribute("data-label-leader",key);leaders.append(el);
+}
+async function draw(naive=false){
+ const revision=++sequence, text=descriptions(), temp=names.map((name,i)=>({name,
+  full:node(name,text[name]),short:node(name,String(i+1),true)}));
+ const R=frame.getBoundingClientRect(), {x,y,width,height}=R;
+ leaders.setAttribute("viewBox",["0","0",width,height].join(" "));
+ const rects=await Promise.all(names.map(async name=>({id:"node-"+name,
+   anchorId:name,rect:await CourseLabels.measureBox(document.getElementById(name))})));
+ for(const id of ["wSA","wSB","wBA"])rects.push({id,rect:await CourseLabels.measureBox(document.getElementById(id))});
+ const segments=["SA","SB","BA"].map(id=>{
+  const el=document.getElementById(id),mp=(a,b)=>CourseLabels.mapSvgPoint(el,{x:Number(el.getAttribute(a)),y:Number(el.getAttribute(b))});
+  return {id,a:mp("x1","y1"),b:mp("x2","y2"),strokeWidth:3*width/500};
+ });
+ const labels=await Promise.all(temp.map(async ({name,full,short},i)=>{
+   const el=document.getElementById(name);
+   const anchor=CourseLabels.mapSvgPoint(el,{x:el.cx.baseVal.value,y:el.cy.baseVal.value});
+   const m=await CourseLabels.measureBox(full),n=await CourseLabels.measureBox(short);
+   const nodeBox=rects.find(o=>o.id==="node-"+name).rect;
+   const pad=Math.max(nodeBox.width,nodeBox.height)/2+10;
+   const options=v=>[["NE",pad,-pad-v.height],["NW",-pad-v.width,-pad-v.height],["SE",pad,pad],["SW",-pad-v.width,pad],["N",-v.width/2,-pad-v.height],["S",-v.width/2,pad],["E",pad,-v.height/2],["W",-pad-v.width,-v.height/2]].map(([key,dx,dy])=>({key,dx,dy}));
+   return {id:name,anchorId:name,anchor,text:text[name],width:m.width,height:m.height,priority:name==="A"?10:5,candidates:options(m),
+     legend:{number:i+1,width:n.width,height:n.height,candidates:options(n)}};
+ }));
+ temp.forEach(t=>{t.full.remove();t.short.remove()});
+ if(revision!==sequence)return;
+ const input={bounds:{x,y,width,height},gap:2,leaderWidth:1.2,rects,segments,labels};
+ const out=CourseLabels.placeLabels(input);
+ ink.replaceChildren();leaders.replaceChildren();legend.replaceChildren();
+ if(naive){
+  labels.forEach((l,i)=>{
+   const n=node(l.id,l.text);n.classList.remove("measure");n.classList.add("naive");
+   // Deliberately bad ablation: a fixed offset placing long text over semantic geometry.
+   n.style.left=((l.anchor.x-x+(i===1?-40:0))/width*100)+"%";n.style.top=((l.anchor.y-y-7)/height*100)+"%";
+  });
+ }else{
+  for(const p of out.placements){
+   if(p.status==="unresolved")continue;
+   const n=node(p.id,p.status==="legend"?String(p.number):p.text,p.status==="legend");
+   n.dataset.status=p.status;n.classList.remove("measure");
+   n.style.left=((p.box.x-x)/width*100)+"%";n.style.top=((p.box.y-y)/height*100)+"%";
+   p.leader.forEach(s=>line({x:s.a.x-x,y:s.a.y-y},{x:s.b.x-x,y:s.b.y-y},p.id));
+  }
+ }
+ out.legend.forEach(item=>{
+  const li=document.createElement("li");li.value=item.number;li.textContent=item.text;legend.append(li);
+ });
+ // Diagnostic is visible and keeps every unresolved statement. A missing marker is
+ // never described as a completed callout; the author must change the composition.
+ diagnostic.hidden=out.complete;
+ diagnostic.textContent=out.unresolved.map(u=>"未能在图上安放 "+u.id+"："+u.text).join("；");
+ current={input,out,step,naive};
+}
+const reading=document.querySelector("#reading"),advance=document.querySelector("#advance");
+window.annotationState=()=>current;window.annotationReady=()=>draw();
+window.showNaive=()=>draw(true);
+advance.onclick=()=>{
+ step++;
+ if(step===1){reading.textContent="B 出队，A 的暂定距离由 5 更新为 3（1 + 2）。A 尚未出队。";advance.textContent="取出 A，确认最短路径";}
+ else {reading.textContent="A 出队，最短距离为 3，路径 S → B → A。";advance.disabled=true;advance.textContent="已确认";}
+ window.annotationReady();
+};
+let timer=null;
+new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>window.annotationReady(),40)}).observe(frame);
+window.annotationReady();
+</script></html>

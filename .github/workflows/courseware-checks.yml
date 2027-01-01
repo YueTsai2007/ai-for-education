@@ -161,6 +161,38 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python scripts/editorial_review.py pack "$COURSEWARE_QA_EVIDENCE" --source "$RUNNER_TEMP/course-build/rc.html" --plan tests/state_audit/rc.plan.json --revision "$GITHUB_SHA"
+      - name: v2.7 scientific plot numerical oracle
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          node tests/plot_numeric.cjs
+      - name: v2.7 scientific plot DOM and negative controls
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          node tests/plot_dom.cjs
+      - name: v2.7 scientific plot screen geometry and evidence
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python tests/plot_browser.py --chromium "$(command -v chromium)" --evidence "$COURSEWARE_QA_EVIDENCE/v27/plots"
+      - name: v2.7 engineering figure numerical and topology checks
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          node tests/engineering_figure.cjs
+      - name: v2.7 engineering figure browser states
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python tests/engineering_figure.py --browser --chromium "$(command -v chromium)" --shots "$COURSEWARE_QA_EVIDENCE/v27/engineering"
+      - name: v2.7 immutable figure annotation layout
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          node tests/annotation_layout.cjs
+      - name: v2.7 annotation browser and fixed-offset contrast
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python tests/annotation_browser.py --chromium "$(command -v chromium)" --screenshots "$COURSEWARE_QA_EVIDENCE/v27/annotation"
+      - name: v2.7 actual course visual editorial figure states
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python tests/visual_editorial_figures.py "$RUNNER_TEMP/course-build/all.html" --evidence "$COURSEWARE_QA_EVIDENCE/v27/editorial"
       - name: Retain generated reports, PNGs, and print PDFs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

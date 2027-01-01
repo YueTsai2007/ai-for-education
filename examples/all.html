@@ -832,7 +832,57 @@ article:has(.panorama) h1 {
 }
 .traces {
   position: relative;
-  padding-block: var(--space-2);
+  padding-block: 0;
+}
+.wave-plate .trace-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: .9em;
+}
+.wave-plate .point-heading {
+  text-align: right;
+}
+.wave-plate .trace-axis {
+  display: grid;
+  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+  align-items: baseline;
+  color: var(--muted);
+  line-height: 1.2;
+}
+.wave-plate .axis-ticks {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #77869a;
+  min-width: 0;
+  padding-top: 2px;
+}
+.wave-plate .area-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 12px;
+  margin: .4em 0 .45em;
+  line-height: 1.3;
+  font-size: .9em;
+  color: var(--muted);
+}
+.wave-plate .area-key strong { color: var(--ink); }
+.wave-plate .area-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.wave-plate .area-key i {
+  display: inline-block;
+  width: 1.2em;
+  height: .75em;
+  border: 1px solid #77869a;
+}
+.wave-plate .positive-key i { background: #c5cdd8; }
+.wave-plate .negative-key i {
+  background: repeating-linear-gradient(32deg,#eef2f6 0 4px,#77869a 4px 5px);
 }
 .trace-row {
   display: grid;
@@ -844,7 +894,7 @@ article:has(.panorama) h1 {
   font-weight: 600;
 }
 .trace-row svg {
-  height: clamp(60px, 10.8vh, 120px);
+  height: clamp(54px, 9.4vh, 106px);
   width: 100%;
   touch-action: pan-y;
   cursor: ew-resize;
@@ -883,6 +933,9 @@ article:has(.panorama) h1 {
   fill: var(--warm);
   opacity: 0.28;
 }
+/* The sample's sign encoding is independent of the two wave identities. */
+.wave-plate .product .above { fill: #c5cdd8; opacity: 1; }
+.wave-plate .product .below { fill: url(#wave-negative-fill); opacity: 1; }
 .traces i {
   position: absolute;
   inset: 0 var(--right) 0 var(--left);
@@ -942,12 +995,12 @@ article:has(.panorama) h1 {
     margin-bottom: var(--space-2);
   }
   .wave-plate {
-    --left: 5.9em;
-    --right: 3.9em;
+    --left: 5.7em;
+    --right: 3.65em;
     font-size: 14px;
   }
   .trace-row svg {
-    height: clamp(52px, 9vh, 84px);
+    height: clamp(52px, 8.1vh, 78px);
   }
   .trace-row .wave {
     stroke-width: 2;
@@ -1104,7 +1157,7 @@ div[data-equation-number] > .katex-display {flex:1 0 auto}
     <div class="transport"><button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select></div>
     <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
-    <small>理想串联 RC。橙点标记当前时刻，虚灰线保留对照轨迹。kΩ × μF = ms。</small></div></article></section><section id="rc-test"><article><div class="phase">04　独立练习</div><h1>用时间常数预测电压</h1><div class="rhythm practice"><div><h2>算一算</h2><form data-answer="6" data-tolerance="0.01" data-low="时间偏小了，确认是否把 R 和 C 相乘而不是相加。" data-high="时间偏大了，注意 kΩ × μF 直接得到 ms，不必再乘 1000。" data-hint="令 t = RC，再检查单位。" data-hint2="t = RC = 2 kΩ × 3 μF = 6 ms，此时 1 − e⁻¹ ≈ 63.2%。">
+    <small>理想串联 RC。横虚线标出 63.2% 阈值，橙点是当前读数。留作对照后出现灰色旧曲线及空心标记。kΩ × μF = ms。</small></div></article></section><section id="rc-test"><article><div class="phase">04　独立练习</div><h1>用时间常数预测电压</h1><div class="rhythm practice"><div><h2>算一算</h2><form data-answer="6" data-tolerance="0.01" data-low="时间偏小了，确认是否把 R 和 C 相乘而不是相加。" data-high="时间偏大了，注意 kΩ × μF 直接得到 ms，不必再乘 1000。" data-hint="令 t = RC，再检查单位。" data-hint2="t = RC = 2 kΩ × 3 μF = 6 ms，此时 1 − e⁻¹ ≈ 63.2%。">
     <label>R = 2 kΩ，C = 3 μF。求到达终值约 63.2% 的时间，单位 ms。<br><input required type="number" step="any" aria-label="数值答案"></label>
     <button class="primary">核对结果</button><p role="status"></p></form>
     <details><summary>一点提示</summary><p>把题目中的 R 和 C 代入时间常数 τ 的定义，并核对 kΩ × μF 的量纲。</p></details><details><summary>参考解答</summary><p>1 − exp(−1) ≈ 0.632，所以 t ≈ 2 × 3 = 6 ms。</p></details></div>
@@ -1152,7 +1205,7 @@ div[data-equation-number] > .katex-display {flex:1 0 auto}
         <p>仍取上述负载，瞬时输入为 +3 mV。</p>
         <label>有符号电压增益 <input type="number" step="any" required></label>
         <label>瞬时输出 / mV <input type="number" step="any" required></label>
-        <button class="primary">逐步检查</button><p role="status"></p></form></details></article></section><section id="eigen-start"><article><div class="phase">01　先做预测</div><h1>哪些向量留在原来的直线上？</h1><div class="grid opening"><p>把横坐标乘以 a，纵坐标不变。切换图下的三个例子，比较蓝色向量 x 和变换结果 Ax。</p><figure><svg viewBox="0 0 500 260" role="img" aria-label="横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？" font-size="20"><path d="M50 18V242" stroke="#e4eaf1"/><path d="M90 18V242" stroke="#e4eaf1"/><path d="M130 18V242" stroke="#e4eaf1"/><path d="M170 18V242" stroke="#e4eaf1"/><path d="M210 18V242" stroke="#e4eaf1"/><path d="M250 18V242" stroke="#e4eaf1"/><path d="M290 18V242" stroke="#e4eaf1"/><path d="M330 18V242" stroke="#e4eaf1"/><path d="M370 18V242" stroke="#e4eaf1"/><path d="M410 18V242" stroke="#e4eaf1"/><path d="M450 18V242" stroke="#e4eaf1"/><path d="M30 40H470" stroke="#e4eaf1"/><path d="M30 80H470" stroke="#e4eaf1"/><path d="M30 120H470" stroke="#e4eaf1"/><path d="M30 160H470" stroke="#e4eaf1"/><path d="M30 200H470" stroke="#e4eaf1"/><path d="M30 240H470" stroke="#e4eaf1"/>
+        <button class="primary">逐步检查</button><p role="status"></p></form></details></article></section><section id="eigen-start"><article><div class="phase">01　先做预测</div><h1>哪些向量留在原来的直线上？</h1><div class="grid opening"><p>把横坐标乘以 a，纵坐标不变。先看斜向，再切换图下的状态，比较 x 与 Ax。</p><figure><svg viewBox="0 0 500 260" role="img" aria-label="横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？" font-size="20"><path d="M50 18V242" stroke="#e4eaf1"/><path d="M90 18V242" stroke="#e4eaf1"/><path d="M130 18V242" stroke="#e4eaf1"/><path d="M170 18V242" stroke="#e4eaf1"/><path d="M210 18V242" stroke="#e4eaf1"/><path d="M250 18V242" stroke="#e4eaf1"/><path d="M290 18V242" stroke="#e4eaf1"/><path d="M330 18V242" stroke="#e4eaf1"/><path d="M370 18V242" stroke="#e4eaf1"/><path d="M410 18V242" stroke="#e4eaf1"/><path d="M450 18V242" stroke="#e4eaf1"/><path d="M30 40H470" stroke="#e4eaf1"/><path d="M30 80H470" stroke="#e4eaf1"/><path d="M30 120H470" stroke="#e4eaf1"/><path d="M30 160H470" stroke="#e4eaf1"/><path d="M30 200H470" stroke="#e4eaf1"/><path d="M30 240H470" stroke="#e4eaf1"/>
             <path d="M30 200H470M130 18V242" stroke="#77869a"/>
             <g data-vectors><path d="M90 240L307 23" stroke="#67798c" stroke-width="2" stroke-dasharray="5 5"/>
             <path d="M250 80H370" stroke="#77869a" stroke-dasharray="4 4"/>
@@ -1160,7 +1213,7 @@ div[data-equation-number] > .katex-display {flex:1 0 auto}
             <path d="M130 200L250 80m-4 17 4-17-17 4" stroke="#175cd3" stroke-width="4" fill="none"/>
             <text x="208" y="76" fill="#175cd3">x</text><text x="379" y="76" fill="#c2410c">Ax</text></g></svg><figcaption>横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？</figcaption><div class="directions" role="group" aria-label="比较横向变换">
             <button aria-pressed="true">斜向</button><button aria-pressed="false">沿轴反向</button><button aria-pressed="false">压到原点</button>
-            </div></figure><div class="choices" data-topic="eigen"><h2>向量恰好反向，算特征方向吗？</h2><button data-correct="true" data-feedback="对，负特征值对应反向。">算</button><button data-correct="false" data-feedback="共线允许反向。试把 a 设为 −2，方向取 0°。">不算</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="eigen-proof"><article><div class="phase">02　分步推导</div><h1>用面积判断两个向量是否共线</h1><div class="grid proof"><div><details data-build><summary>1　用角度描述单位向量</summary><div class="eq"><math display="block"><mi mathvariant="bold">x</mi><mo>=</mo><msup><mrow><mo>(</mo><mi>cos</mi><mi>θ</mi><mo>,</mo><mspace width="0.2em"/><mi>sin</mi><mi>θ</mi><mo>)</mo></mrow><mi mathvariant="normal">T</mi></msup></math></div><p>x 非零。变换得到 Ax = (a cos θ, sin θ)ᵀ。</p></details><details data-build><summary>2　用面积检查共线</summary><div class="eq"><math display="block"><mi>det</mi><mrow><mo>[</mo><mi mathvariant="bold">x</mi><mo>,</mo><mspace width="0.2em"/><mi>A</mi><mi mathvariant="bold">x</mi><mo>]</mo></mrow><mo>=</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo>)</mo></mrow><mi>cos</mi><mi>θ</mi><mi>sin</mi><mi>θ</mi></math></div><p>两列向量生成的平行四边形有向面积为零，等价于 Ax = λx。Ax 为零时 λ = 0 也成立。</p></details><details data-build><summary>3　找出全部方向</summary><div class="eq"><math display="block"><mi>a</mi><mo>≠</mo><mn>1</mn><mo>⇒</mo><mi>cos</mi><mi>θ</mi><mi>sin</mi><mi>θ</mi><mo>=</mo><mn>0</mn></math></div><p>此时只有两条坐标轴。a = 1 时每个非零向量都满足条件。</p></details></div><figure><svg viewBox="0 0 500 260" role="img" aria-label="横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？" font-size="20"><path d="M50 18V242" stroke="#e4eaf1"/><path d="M90 18V242" stroke="#e4eaf1"/><path d="M130 18V242" stroke="#e4eaf1"/><path d="M170 18V242" stroke="#e4eaf1"/><path d="M210 18V242" stroke="#e4eaf1"/><path d="M250 18V242" stroke="#e4eaf1"/><path d="M290 18V242" stroke="#e4eaf1"/><path d="M330 18V242" stroke="#e4eaf1"/><path d="M370 18V242" stroke="#e4eaf1"/><path d="M410 18V242" stroke="#e4eaf1"/><path d="M450 18V242" stroke="#e4eaf1"/><path d="M30 40H470" stroke="#e4eaf1"/><path d="M30 80H470" stroke="#e4eaf1"/><path d="M30 120H470" stroke="#e4eaf1"/><path d="M30 160H470" stroke="#e4eaf1"/><path d="M30 200H470" stroke="#e4eaf1"/><path d="M30 240H470" stroke="#e4eaf1"/>
+            </div></figure><div class="choices" data-topic="eigen"><h2>切到「沿轴反向」：仍算特征方向吗？</h2><button data-correct="true" data-feedback="对，负特征值对应反向。">算</button><button data-correct="false" data-feedback="共线允许反向。试把 a 设为 −2，方向取 0°。">不算</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="eigen-proof"><article><div class="phase">02　分步推导</div><h1>用面积判断两个向量是否共线</h1><div class="grid proof"><div><details data-build><summary>1　用角度描述单位向量</summary><div class="eq"><math display="block"><mi mathvariant="bold">x</mi><mo>=</mo><msup><mrow><mo>(</mo><mi>cos</mi><mi>θ</mi><mo>,</mo><mspace width="0.2em"/><mi>sin</mi><mi>θ</mi><mo>)</mo></mrow><mi mathvariant="normal">T</mi></msup></math></div><p>x 非零。变换得到 Ax = (a cos θ, sin θ)ᵀ。</p></details><details data-build><summary>2　用面积检查共线</summary><div class="eq"><math display="block"><mi>det</mi><mrow><mo>[</mo><mi mathvariant="bold">x</mi><mo>,</mo><mspace width="0.2em"/><mi>A</mi><mi mathvariant="bold">x</mi><mo>]</mo></mrow><mo>=</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo>)</mo></mrow><mi>cos</mi><mi>θ</mi><mi>sin</mi><mi>θ</mi></math></div><p>两列向量生成的平行四边形有向面积为零，等价于 Ax = λx。Ax 为零时 λ = 0 也成立。</p></details><details data-build><summary>3　找出全部方向</summary><div class="eq"><math display="block"><mi>a</mi><mo>≠</mo><mn>1</mn><mo>⇒</mo><mi>cos</mi><mi>θ</mi><mi>sin</mi><mi>θ</mi><mo>=</mo><mn>0</mn></math></div><p>此时只有两条坐标轴。a = 1 时每个非零向量都满足条件。</p></details></div><figure><svg viewBox="0 0 500 260" role="img" aria-label="横坐标加倍，纵坐标不变。橙色箭头还沿着虚线吗？" font-size="20"><path d="M50 18V242" stroke="#e4eaf1"/><path d="M90 18V242" stroke="#e4eaf1"/><path d="M130 18V242" stroke="#e4eaf1"/><path d="M170 18V242" stroke="#e4eaf1"/><path d="M210 18V242" stroke="#e4eaf1"/><path d="M250 18V242" stroke="#e4eaf1"/><path d="M290 18V242" stroke="#e4eaf1"/><path d="M330 18V242" stroke="#e4eaf1"/><path d="M370 18V242" stroke="#e4eaf1"/><path d="M410 18V242" stroke="#e4eaf1"/><path d="M450 18V242" stroke="#e4eaf1"/><path d="M30 40H470" stroke="#e4eaf1"/><path d="M30 80H470" stroke="#e4eaf1"/><path d="M30 120H470" stroke="#e4eaf1"/><path d="M30 160H470" stroke="#e4eaf1"/><path d="M30 200H470" stroke="#e4eaf1"/><path d="M30 240H470" stroke="#e4eaf1"/>
             <path d="M30 200H470M130 18V242" stroke="#77869a"/>
             <g data-vectors><path d="M90 240L307 23" stroke="#67798c" stroke-width="2" stroke-dasharray="5 5"/>
             <path d="M250 80H370" stroke="#77869a" stroke-dasharray="4 4"/>
@@ -1178,7 +1231,8 @@ div[data-equation-number] > .katex-display {flex:1 0 auto}
     <button class="primary">核对结果</button><p role="status"></p></form>
     <details><summary>一点提示</summary><p>把 Ax 的每一分量写成 λ 乘 x 的对应分量，不要漏掉方向是否反转。</p></details><details><summary>参考解答</summary><p>Ax = (−6, 0)ᵀ = −2x。</p></details></div>
     <div><h2>换个条件</h2><p>若 a = 0，横轴上的非零向量还可以作为特征向量吗？</p><details><summary>对照自己的解释</summary><p>可以。Ax = 0，特征值为 0。不能取零的是 x。</p></details>
-    <p><a href="#eigen-lab">返回实验验证</a></p></div></div></article></section><section id="fourier-start"><article><div class="phase">01　先做预测</div><h1>如何识别波形中的频率？</h1><div class="opening panorama"><p>拖动竖线，看同一时刻的两个数相乘。对一秒内的乘积积分，正负面积会怎样？</p><figure class="wave-plate" data-no-advance>
+    <p><a href="#eigen-lab">返回实验验证</a></p></div></div></article></section><section id="fourier-start"><article><div class="phase">01　先做预测</div><h1>如何识别波形中的频率？</h1><div class="opening panorama"><p>拖动竖线，看同一时刻的乘积。内积却要把整秒内的有符号面积相加。</p><figure class="wave-plate" data-no-advance>
+        <div class="trace-heading"><span>固定积分窗口</span><span class="point-heading">瞬时值</span></div>
         <div class="traces"><div class="trace-row signal">
           <span>信号 · 3 Hz</span>
           <svg viewBox="0 0 800 100" preserveAspectRatio="none" role="img" aria-label="信号 · 3 Hz">
@@ -1190,11 +1244,21 @@ div[data-equation-number] > .katex-display {flex:1 0 auto}
             <path class="guides" d="M0 50H800 M200 0V100 M400 0V100 M600 0V100"/>
             <path class="above"/><path class="below"/><path class="wave"/>
           </svg><b></b></div><div class="trace-row product">
-          <span>乘积</span>
-          <svg viewBox="0 0 800 100" preserveAspectRatio="none" role="img" aria-label="乘积">
+          <span>瞬时乘积</span>
+          <svg viewBox="0 0 800 100" preserveAspectRatio="none" role="img" aria-label="瞬时乘积"><defs><pattern id="wave-negative-fill" width="18" height="12" patternUnits="userSpaceOnUse">
+            <rect width="18" height="12" fill="#eef2f6"/>
+            <path d="M-9 6L9 18M0 0L18 12M9 -6L27 6" stroke="#77869a" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          </pattern></defs>
             <path class="guides" d="M0 50H800 M200 0V100 M400 0V100 M600 0V100"/>
             <path class="above"/><path class="below"/><path class="wave"/>
           </svg><b></b></div><i aria-hidden="true"></i></div>
+        <div class="trace-axis" aria-label="三条曲线共用时间轴，从零到一秒">
+          <span>时间 / s</span><div class="axis-ticks"><span>0</span><span>1</span></div><span></span>
+        </div>
+        <p class="area-key"><strong>整段面积：</strong>
+          <span class="positive-key"><i aria-hidden="true"></i>上方 (+)</span>
+          <span class="negative-key"><i aria-hidden="true"></i>下方 (−)</span>
+        </p>
         <figcaption><label>取样时刻 <input type="range" min="0" max="1000" step="1" value="200" aria-label="取样时刻，毫秒"></label>
         <output></output></figcaption></figure><div class="choices" data-topic="fourier"><h2>这两条正弦波在一秒内的内积是多少？</h2><button data-correct="false" data-feedback="试把乘积拆成两个余弦。它们的均值分别是多少？">必定为正</button><button data-correct="true" data-feedback="对。3 Hz 和 4 Hz 的差频与和频都在一秒内走完整周期。">为零</button><p role="status">选一个判断，看看理由。</p></div></div></article></section><section id="fourier-proof"><article><div class="phase">02　分步推导</div><h1>两个正弦波相乘后，哪些项会抵消？</h1><div class="grid proof"><div><details data-build><summary>1　构造投影</summary><div class="eq"><math display="block"><mi>b</mi><mo>(</mo><mi>f</mi><mo>)</mo><mo>=</mo><mn>2</mn><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>sin</mi><mo>(</mo><mn>2</mn><mi>π</mi><mi>k</mi><mi>t</mi><mo>)</mo><mspace width="0.2em"/><mi>sin</mi><mo>(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo>)</mo><mspace width="0.2em"/><mi mathvariant="normal">d</mi><mi>t</mi></math></div><p>时间用秒，频率用 Hz。单位正整数频率正弦的平方积分为 1/2，故乘 2。</p></details><details data-build><summary>2　用积化和差</summary><div class="eq"><math display="block"><mtable><mtr><mtd><mn>2</mn><mi>sin</mi><mi>A</mi><mi>sin</mi><mi>B</mi></mtd></mtr><mtr><mtd><mo>=</mo><mi>cos</mi><mo>(</mo><mi>A</mi><mo>−</mo><mi>B</mi><mo>)</mo><mo>−</mo><mi>cos</mi><mo>(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo>)</mo></mtd></mtr></mtable></math></div><p>分别积分。定义 S(x) = sin(2πx)/(2πx)，连续延拓 S(0)=1。</p></details><details data-build><summary>3　得到响应</summary><div class="eq"><math display="block"><mi>b</mi><mo>(</mo><mi>f</mi><mo>)</mo><mo>=</mo><mi>S</mi><mo>(</mo><mi>k</mi><mo>−</mo><mi>f</mi><mo>)</mo><mo>−</mo><mi>S</mi><mo>(</mo><mi>k</mi><mo>+</mo><mi>f</mi><mo>)</mo></math></div><p>若正整数 k=f，第一项为 1，第二项为 0。完整复频谱还需要余弦分量。</p></details></div><figure><svg viewBox="0 0 500 260" role="img" aria-label="一秒内，蓝线振荡三次，橙线振荡四次。对齐同一时刻看正负。" font-size="20"><path d="M76 72H476M76 188H476M226 14V246" stroke="#96a8be" stroke-dasharray="5 4"/><text x="10" y="78" fill="#175cd3">3 Hz</text><polyline points="76,72.00 77,69.83 78,67.67 79,65.52 80,63.38 81,61.26 82,59.17 83,57.10 84,55.07 85,53.07 86,51.12 87,49.21 88,47.35 89,45.55 90,43.81 91,42.13 92,40.51 93,38.97 94,37.49 95,36.10 96,34.79 97,33.55 98,32.41 99,31.35 100,30.38 101,29.50 102,28.72 103,28.03 104,27.45 105,26.96 106,26.57 107,26.28 108,26.09 109,26.01 110,26.02 111,26.14 112,26.36 113,26.68 114,27.11 115,27.63 116,28.25 117,28.97 118,29.78 119,30.69 120,31.69 121,32.78 122,33.95 123,35.21 124,36.56 125,37.98 126,39.47 127,41.04 128,42.68 129,44.38 130,46.14 131,47.97 132,49.84 133,51.76 134,53.73 135,55.74 136,57.79 137,59.86 138,61.97 139,64.09 140,66.23 141,68.39 142,70.56 143,72.72 144,74.89 145,77.05 146,79.20 147,81.33 148,83.44 149,85.53 150,87.58 151,89.60 152,91.59 153,93.52 154,95.42 155,97.26 156,99.04 157,100.76 158,102.42 159,104.01 160,105.53 161,106.98 162,108.35 163,109.63 164,110.84 165,111.96 166,112.99 167,113.92 168,114.77 169,115.52 170,116.17 171,116.73 172,117.19 173,117.54 174,117.80 175,117.95 176,118.00 177,117.95 178,117.80 179,117.54 180,117.19 181,116.73 182,116.17 183,115.52 184,114.77 185,113.92 186,112.99 187,111.96 188,110.84 189,109.63 190,108.35 191,106.98 192,105.53 193,104.01 194,102.42 195,100.76 196,99.04 197,97.26 198,95.42 199,93.52 200,91.59 201,89.60 202,87.58 203,85.53 204,83.44 205,81.33 206,79.20 207,77.05 208,74.89 209,72.72 210,70.56 211,68.39 212,66.23 213,64.09 214,61.97 215,59.86 216,57.79 217,55.74 218,53.73 219,51.76 220,49.84 221,47.97 222,46.14 223,44.38 224,42.68 225,41.04 226,39.47 227,37.98 228,36.56 229,35.21 230,33.95 231,32.78 232,31.69 233,30.69 234,29.78 235,28.97 236,28.25 237,27.63 238,27.11 239,26.68 240,26.36 241,26.14 242,26.02 243,26.01 244,26.09 245,26.28 246,26.57 247,26.96 248,27.45 249,28.03 250,28.72 251,29.50 252,30.38 253,31.35 254,32.41 255,33.55 256,34.79 257,36.10 258,37.49 259,38.97 260,40.51 261,42.13 262,43.81 263,45.55 264,47.35 265,49.21 266,51.12 267,53.07 268,55.07 269,57.10 270,59.17 271,61.26 272,63.38 273,65.52 274,67.67 275,69.83 276,72.00 277,74.17 278,76.33 279,78.48 280,80.62 281,82.74 282,84.83 283,86.90 284,88.93 285,90.93 286,92.88 287,94.79 288,96.65 289,98.45 290,100.19 291,101.87 292,103.49 293,105.03 294,106.51 295,107.90 296,109.21 297,110.45 298,111.59 299,112.65 300,113.62 301,114.50 302,115.28 303,115.97 304,116.55 305,117.04 306,117.43 307,117.72 308,117.91 309,117.99 310,117.98 311,117.86 312,117.64 313,117.32 314,116.89 315,116.37 316,115.75 317,115.03 318,114.22 319,113.31 320,112.31 321,111.22 322,110.05 323,108.79 324,107.44 325,106.02 326,104.53 327,102.96 328,101.32 329,99.62 330,97.86 331,96.03 332,94.16 333,92.24 334,90.27 335,88.26 336,86.21 337,84.14 338,82.03 339,79.91 340,77.77 341,75.61 342,73.44 343,71.28 344,69.11 345,66.95 346,64.80 347,62.67 348,60.56 349,58.47 350,56.42 351,54.40 352,52.41 353,50.48 354,48.58 355,46.74 356,44.96 357,43.24 358,41.58 359,39.99 360,38.47 361,37.02 362,35.65 363,34.37 364,33.16 365,32.04 366,31.01 367,30.08 368,29.23 369,28.48 370,27.83 371,27.27 372,26.81 373,26.46 374,26.20 375,26.05 376,26.00 377,26.05 378,26.20 379,26.46 380,26.81 381,27.27 382,27.83 383,28.48 384,29.23 385,30.08 386,31.01 387,32.04 388,33.16 389,34.37 390,35.65 391,37.02 392,38.47 393,39.99 394,41.58 395,43.24 396,44.96 397,46.74 398,48.58 399,50.48 400,52.41 401,54.40 402,56.42 403,58.47 404,60.56 405,62.67 406,64.80 407,66.95 408,69.11 409,71.28 410,73.44 411,75.61 412,77.77 413,79.91 414,82.03 415,84.14 416,86.21 417,88.26 418,90.27 419,92.24 420,94.16 421,96.03 422,97.86 423,99.62 424,101.32 425,102.96 426,104.53 427,106.02 428,107.44 429,108.79 430,110.05 431,111.22 432,112.31 433,113.31 434,114.22 435,115.03 436,115.75 437,116.37 438,116.89 439,117.32 440,117.64 441,117.86 442,117.98 443,117.99 444,117.91 445,117.72 446,117.43 447,117.04 448,116.55 449,115.97 450,115.28 451,114.50 452,113.62 453,112.65 454,111.59 455,110.45 456,109.21 457,107.90 458,106.51 459,105.03 460,103.49 461,101.87 462,100.19 463,98.45 464,96.65 465,94.79 466,92.88 467,90.93 468,88.93 469,86.90 470,84.83 471,82.74 472,80.62 473,78.48 474,76.33 475,74.17 476,72.00" stroke="#175cd3" stroke-width="3" fill="none"/><text x="10" y="194" fill="#c2410c">4 Hz</text><polyline points="76,188.00 77,185.11 78,182.23 79,179.38 80,176.56 81,173.79 82,171.07 83,168.41 84,165.84 85,163.35 86,160.96 87,158.68 88,156.51 89,154.47 90,152.56 91,150.79 92,149.16 93,147.69 94,146.38 95,145.23 96,144.25 97,143.45 98,142.81 99,142.36 100,142.09 101,142.00 102,142.09 103,142.36 104,142.81 105,143.45 106,144.25 107,145.23 108,146.38 109,147.69 110,149.16 111,150.79 112,152.56 113,154.47 114,156.51 115,158.68 116,160.96 117,163.35 118,165.84 119,168.41 120,171.07 121,173.79 122,176.56 123,179.38 124,182.23 125,185.11 126,188.00 127,190.89 128,193.77 129,196.62 130,199.44 131,202.21 132,204.93 133,207.59 134,210.16 135,212.65 136,215.04 137,217.32 138,219.49 139,221.53 140,223.44 141,225.21 142,226.84 143,228.31 144,229.62 145,230.77 146,231.75 147,232.55 148,233.19 149,233.64 150,233.91 151,234.00 152,233.91 153,233.64 154,233.19 155,232.55 156,231.75 157,230.77 158,229.62 159,228.31 160,226.84 161,225.21 162,223.44 163,221.53 164,219.49 165,217.32 166,215.04 167,212.65 168,210.16 169,207.59 170,204.93 171,202.21 172,199.44 173,196.62 174,193.77 175,190.89 176,188.00 177,185.11 178,182.23 179,179.38 180,176.56 181,173.79 182,171.07 183,168.41 184,165.84 185,163.35 186,160.96 187,158.68 188,156.51 189,154.47 190,152.56 191,150.79 192,149.16 193,147.69 194,146.38 195,145.23 196,144.25 197,143.45 198,142.81 199,142.36 200,142.09 201,142.00 202,142.09 203,142.36 204,142.81 205,143.45 206,144.25 207,145.23 208,146.38 209,147.69 210,149.16 211,150.79 212,152.56 213,154.47 214,156.51 215,158.68 216,160.96 217,163.35 218,165.84 219,168.41 220,171.07 221,173.79 222,176.56 223,179.38 224,182.23 225,185.11 226,188.00 227,190.89 228,193.77 229,196.62 230,199.44 231,202.21 232,204.93 233,207.59 234,210.16 235,212.65 236,215.04 237,217.32 238,219.49 239,221.53 240,223.44 241,225.21 242,226.84 243,228.31 244,229.62 245,230.77 246,231.75 247,232.55 248,233.19 249,233.64 250,233.91 251,234.00 252,233.91 253,233.64 254,233.19 255,232.55 256,231.75 257,230.77 258,229.62 259,228.31 260,226.84 261,225.21 262,223.44 263,221.53 264,219.49 265,217.32 266,215.04 267,212.65 268,210.16 269,207.59 270,204.93 271,202.21 272,199.44 273,196.62 274,193.77 275,190.89 276,188.00 277,185.11 278,182.23 279,179.38 280,176.56 281,173.79 282,171.07 283,168.41 284,165.84 285,163.35 286,160.96 287,158.68 288,156.51 289,154.47 290,152.56 291,150.79 292,149.16 293,147.69 294,146.38 295,145.23 296,144.25 297,143.45 298,142.81 299,142.36 300,142.09 301,142.00 302,142.09 303,142.36 304,142.81 305,143.45 306,144.25 307,145.23 308,146.38 309,147.69 310,149.16 311,150.79 312,152.56 313,154.47 314,156.51 315,158.68 316,160.96 317,163.35 318,165.84 319,168.41 320,171.07 321,173.79 322,176.56 323,179.38 324,182.23 325,185.11 326,188.00 327,190.89 328,193.77 329,196.62 330,199.44 331,202.21 332,204.93 333,207.59 334,210.16 335,212.65 336,215.04 337,217.32 338,219.49 339,221.53 340,223.44 341,225.21 342,226.84 343,228.31 344,229.62 345,230.77 346,231.75 347,232.55 348,233.19 349,233.64 350,233.91 351,234.00 352,233.91 353,233.64 354,233.19 355,232.55 356,231.75 357,230.77 358,229.62 359,228.31 360,226.84 361,225.21 362,223.44 363,221.53 364,219.49 365,217.32 366,215.04 367,212.65 368,210.16 369,207.59 370,204.93 371,202.21 372,199.44 373,196.62 374,193.77 375,190.89 376,188.00 377,185.11 378,182.23 379,179.38 380,176.56 381,173.79 382,171.07 383,168.41 384,165.84 385,163.35 386,160.96 387,158.68 388,156.51 389,154.47 390,152.56 391,150.79 392,149.16 393,147.69 394,146.38 395,145.23 396,144.25 397,143.45 398,142.81 399,142.36 400,142.09 401,142.00 402,142.09 403,142.36 404,142.81 405,143.45 406,144.25 407,145.23 408,146.38 409,147.69 410,149.16 411,150.79 412,152.56 413,154.47 414,156.51 415,158.68 416,160.96 417,163.35 418,165.84 419,168.41 420,171.07 421,173.79 422,176.56 423,179.38 424,182.23 425,185.11 426,188.00 427,190.89 428,193.77 429,196.62 430,199.44 431,202.21 432,204.93 433,207.59 434,210.16 435,212.65 436,215.04 437,217.32 438,219.49 439,221.53 440,223.44 441,225.21 442,226.84 443,228.31 444,229.62 445,230.77 446,231.75 447,232.55 448,233.19 449,233.64 450,233.91 451,234.00 452,233.91 453,233.64 454,233.19 455,232.55 456,231.75 457,230.77 458,229.62 459,228.31 460,226.84 461,225.21 462,223.44 463,221.53 464,219.49 465,217.32 466,215.04 467,212.65 468,210.16 469,207.59 470,204.93 471,202.21 472,199.44 473,196.62 474,193.77 475,190.89 476,188.00" stroke="#c2410c" stroke-width="3" fill="none"/></svg><figcaption>一秒内，蓝线振荡三次，橙线振荡四次。对齐同一时刻看正负。</figcaption></figure></div></article></section><section id="fourier-lab"><article><div class="phase">03　动手验证</div><h1>把试探频率从 3 Hz 调到 4 Hz</h1><div class="grid" data-lab><p>拖动竖线，跟踪同一时刻。蓝色信号与橙色试探波同号时，乘积在横轴上方。改为 4 Hz，看看哪些面积抵消了。</p>
     <p class="prediction-echo note" data-echo="fourier" hidden></p>

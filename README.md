@@ -38,6 +38,21 @@ python scripts/build.py out/rc.json out/lesson.html
 
 默认构建仅需 Python 3.10+ 标准库，原生 MathML 不需要 Node。已有课照常可用。选用 TeX 预渲染才需要构建机有 Node 和本地 KaTeX；选用 Reveal.js 需要它的本地发行目录；Playwright、Pillow、jsdom 属于相应的开发测试，不是发给学生的依赖。只编译可信的课程源，因为构建器会原样内嵌作者的 HTML 和脚本。具体参数见[运行接口](skills/create-interactive-courseware/references/runtime.md)。
 
+## v2.7：为知识设计准确且可读的科学图解
+
+绘图不是在教材里装饰一个结论。纸张拉宽时，原本垂直的向量仍应垂直；交换万用表表笔能让读数变号，却不一定改变电路中的电流；缺测位置出现预测曲线，也不代表那里有实测点。这一版用这些可判别的差异改进插图方法。编写其他学科课件时应自行发现该课值得表现的关系，不必复制示例。
+
+| 哪个表达难点 | 可选方法和工具 |
+|---|---|
+| 数学几何与数据的精确读取 | [数学与数据图](skills/create-interactive-courseware/references/math-data-illustration.md)：`ScientificPlot.draw`、`frame`、`ticks`、`segments`、`angle` 辅助等比例几何、明确单位和定义域、样本/模型及缺测的区分。 |
+| 工程原理图与结构 | [工程插图](skills/create-interactive-courseware/references/engineering-illustration.md)：从端口及电气网络恢复导线几何，区分交叉与连接；`SchematicFigure.compile` 检查所描述的拓扑，`readVoltage` 与 `seriesDivider` 供指定理想分压器教学使用。 |
+| 标注拥挤但对象不能随意挪动 | [可选标注布局](skills/create-interactive-courseware/assets/runtime/figure-label-layout.js)：独立于对象本身布置文字和引线，必要时保留编号及对应图例；在实际窄屏复查读序，不压缩到难辨。 |
+| 从教材推导出专业、准确的视觉语言 | [学科绘图判断依据](skills/create-interactive-courseware/references/discipline-figure-standards.md)、[作品拆解](skills/create-interactive-courseware/references/visual-research.md)：借鉴 Bartosz 的结构与读数联读、3Blue1Brown 的几何构建、Distill 的证据与解释、Red Blob Games 的算法状态，以及 Observable Plot、Penrose、CircuiTikZ、Mafs 和 IBM 的具体方法。 |
+
+这些是作者可按需内嵌的小工具和写作指南，不是通用仿真求解器、自动绘制任意电路的 CAD 工具、科学正确性保证或强制版式。原有默认构建仍然可用。复杂定量模型与教学证据仍由作者提供并独立检验；标注排布不得通过移动本应固定的几何对象“修好”重叠。
+
+六课合辑中的正弦投影、特征方向和 RC 对照图也用于审查读序、方向、尺度与符号。这一轮新增图形和模型的独立数值、DOM 和真实 Chromium 回归；运行结果及 PNG 请在对应提交的 [Actions](https://github.com/YueTsai2007/ai-for-education/actions/workflows/courseware-checks.yml) 核对（`courseware-state-evidence/v27/`）。没有看到实际图的状态仍需检查，不能把脚本存在当成已通过，也不能由截图推断实际学习效果。
+
 ## v2.6：改讲法，而不只是换外观
 
 同一张 RC 充电图，可以拿来背公式，也可以问：“电阻翻倍，最后两只电容都会充到电源电压。只看终点，能认出哪个电阻更大吗？”对于接到同一正直流电源、从零电压起充的相同理想电容，比较**充电途中同一时刻**的电压就能分辨：电压较低的那一路电阻较大。这种改动不用新组件，却把学生从看答案变成了选择证据。若初始电压本就等于电源，两条曲线始终重合，这个实验不再能判别。

@@ -41,6 +41,7 @@ description: 根据教材、教师课件、试卷或项目资料设计、制作�
 |---|---|---|
 | 选知识、写教案、组织自测 | [学习活动](references/activities.md) 与 [教材](references/teaching.md) | 用原资料的具体位置核对关键结论和适用条件；再用一道没有答案提示的新题检查学生需要独立做什么 |
 | 新建或调整页面 | [设计系统](references/design-system.md)、[可组合构图](references/composition-recipes.md)；[排版验收](references/layout.md)与[作品拆解](references/visual-research.md)供深入参考 | 先试排最密页面，再用桌面和手机截图检查阅读顺序、主图、公式与反馈 |
+| 专业插图与数据表达 | [学科绘图判断依据](references/discipline-figure-standards.md) | 几何、节点或数据读取与独立模型一致；重新排布后关键信息仍准确可读 |
 | 模型、实验、电路 | [科学模型](references/models.md)、[动态科学图解与稳定场景](references/scientific-illustration.md) | 照片、剖面和曲线指向同一对象或标出差异；区分换视角、移动探针与改变物理条件 |
 | 数学排版、公式与图联动 | [数学与页内定位](references/math-and-links.md) | 公式等价、符号语义、式号与图的对应关系 |
 | 离线实现、复用示例 | [开发和验收](references/runtime.md) | 可编辑源、独立 HTML、测试结果 |

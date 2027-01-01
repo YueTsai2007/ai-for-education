@@ -13,15 +13,29 @@ lessons = []
 def wave_plate():
     """One common time axis. HTML handles type, SVG handles only geometry."""
     rows = []
-    for label, role in [("信号 · 3 Hz", "signal"), ("试探 · 4 Hz", "probe"), ("乘积", "product")]:
+    for label, role in [("信号 · 3 Hz", "signal"), ("试探 · 4 Hz", "probe"), ("瞬时乘积", "product")]:
+        # Positive/negative area is a different visual variable from signal
+        # identity. Use neutral solid/hatch fills with a signed text key.
+        area_defs = """<defs><pattern id="wave-negative-fill" width="18" height="12" patternUnits="userSpaceOnUse">
+            <rect width="18" height="12" fill="#eef2f6"/>
+            <path d="M-9 6L9 18M0 0L18 12M9 -6L27 6" stroke="#77869a" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          </pattern></defs>""" if role == "product" else ""
         rows.append(f"""<div class="trace-row {role}">
           <span>{label}</span>
-          <svg viewBox="0 0 800 100" preserveAspectRatio="none" role="img" aria-label="{label}">
+          <svg viewBox="0 0 800 100" preserveAspectRatio="none" role="img" aria-label="{label}">{area_defs}
             <path class="guides" d="M0 50H800 M200 0V100 M400 0V100 M600 0V100"/>
             <path class="above"/><path class="below"/><path class="wave"/>
           </svg><b></b></div>""")
     return f"""<figure class="wave-plate" data-no-advance>
+        <div class="trace-heading"><span>固定积分窗口</span><span class="point-heading">瞬时值</span></div>
         <div class="traces">{''.join(rows)}<i aria-hidden="true"></i></div>
+        <div class="trace-axis" aria-label="三条曲线共用时间轴，从零到一秒">
+          <span>时间 / s</span><div class="axis-ticks"><span>0</span><span>1</span></div><span></span>
+        </div>
+        <p class="area-key"><strong>整段面积：</strong>
+          <span class="positive-key"><i aria-hidden="true"></i>上方 (+)</span>
+          <span class="negative-key"><i aria-hidden="true"></i>下方 (−)</span>
+        </p>
         <figcaption><label>取样时刻 <input type="range" min="0" max="1000" step="1" value="200" aria-label="取样时刻，毫秒"></label>
         <output></output></figcaption></figure>"""
 
@@ -222,7 +236,7 @@ lesson(
         ),
     ],
     "先留作对照，再把 R 调到 2。将 t 调到新的 RC，比较两次读数。",
-    "理想串联 RC。橙点标记当前时刻，虚灰线保留对照轨迹。kΩ × μF = ms。",
+    "理想串联 RC。横虚线标出 63.2% 阈值，橙点是当前读数。留作对照后出现灰色旧曲线及空心标记。kΩ × μF = ms。",
     "R = 2 kΩ，C = 3 μF。求到达终值约 63.2% 的时间，单位 ms。",
     6,
     0.01,
@@ -285,8 +299,8 @@ lesson(
     "eigen",
     "第 3 章 · 特征值与特征方向",
     "哪些向量留在原来的直线上？",
-    "把横坐标乘以 a，纵坐标不变。切换图下的三个例子，比较蓝色向量 x 和变换结果 Ax。",
-    "向量恰好反向，算特征方向吗？",
+    "把横坐标乘以 a，纵坐标不变。先看斜向，再切换图下的状态，比较 x 与 Ax。",
+    "切到「沿轴反向」：仍算特征方向吗？",
     [
         ("算", "对，负特征值对应反向。", True),
         ("不算", "共线允许反向。试把 a 设为 −2，方向取 0°。", False),
@@ -329,7 +343,7 @@ lesson(
     "fourier",
     "第 4 章 · 傅里叶正弦投影",
     "如何识别波形中的频率？",
-    "拖动竖线，看同一时刻的两个数相乘。对一秒内的乘积积分，正负面积会怎样？",
+    "拖动竖线，看同一时刻的乘积。内积却要把整秒内的有符号面积相加。",
     "这两条正弦波在一秒内的内积是多少？",
     [
         ("必定为正", "试把乘积拆成两个余弦。它们的均值分别是多少？", False),
