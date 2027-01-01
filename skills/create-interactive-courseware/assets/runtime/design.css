@@ -88,6 +88,10 @@ article:has(.panorama) h1 {
 }
 /* Treat the unit conversion as one short statement instead of an orphaned = ms. */
 #rc-lab .rc-units { white-space: nowrap; display: inline-block; }
+/* The saved conditions are read beside the save/reset controls, not by
+   extending the plot. On a phone they follow the same controls in DOM order. */
+#rc-lab .instruments .saved { text-align: left; margin: 8px 0 0; }
+#rc-lab .saved:empty { display: none; }
 .directions {
   display: flex;
   justify-content: center;
@@ -322,6 +326,24 @@ article:has(.panorama) h1 {
   }
   body:not(.reading) #fourier-start .panorama .choices {
     padding-top: 8px;
+  }
+}
+
+/* Retain both desktop columns' readable notes on shorter screens.
+   Do not change chart size, typography, or the mobile reading order. */
+@media screen and (min-width: 901px) and (max-height: 800px) {
+  body:not(.reading) #rc-lab article {
+    padding-block: 10px 6px;
+  }
+  body:not(.reading) #rc-lab article h1 {
+    margin-bottom: 10px;
+  }
+  body:not(.reading) #rc-lab .grid[data-lab] {
+    row-gap: 4px;
+  }
+  body:not(.reading) #rc-lab .chart output,
+  body:not(.reading) #rc-lab .instruments .saved {
+    margin-top: 4px;
   }
 }
 

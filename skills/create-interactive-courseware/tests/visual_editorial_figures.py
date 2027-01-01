@@ -24,6 +24,37 @@ def take(page, evidence, name):
     page.screenshot(path=str(evidence / (name + ".png")), animations="disabled")
 
 
+def rc_first_screen(page, width, height, state):
+    if width < 1200:
+        return
+    assert page.evaluate("main.scrollHeight <= main.clientHeight + 1"), (
+        width, height, state, "RC lesson requires scrolling"
+    )
+    clipped = page.locator("#rc-lab").evaluate("""section => {
+      const viewport = document.querySelector('main').getBoundingClientRect();
+      const important = [
+        ['title', 'h1'], ['chart', '.chart svg'], ['readout', '.chart output'],
+        ['note', 'small'], ['unit conversion', '.rc-units'],
+        ['sliders', '.fields input'], ['save/reset', '.instruments button'],
+        ['playback', '.transport button, .transport select']
+      ];
+      if(section.querySelector('.saved').textContent.trim()) {
+        important.push(['saved comparison', '.saved']);
+      }
+      return important.flatMap(([name, selector]) => {
+        const items=[...section.querySelectorAll(selector)];
+        if(!items.length) return [name+' missing'];
+        return items.filter(e=>{
+          const r=e.getBoundingClientRect();
+          return r.height<=0 || r.width<=0 || r.top<viewport.top-1 ||
+            r.bottom>viewport.bottom+1 || r.left<viewport.left-1 ||
+            r.right>viewport.right+1;
+        }).map(e=>name+' '+(e.getAttribute('aria-label')||e.textContent.slice(0,30)));
+      });
+    }""")
+    assert not clipped, (width, height, state, clipped)
+
+
 def check(path, browser, width, height, evidence):
     page = browser.new_page(
         viewport={"width": width, "height": height}, offline=True,
@@ -120,14 +151,26 @@ def check(path, browser, width, height, evidence):
         threshold = rc.locator('svg path[stroke-dasharray="5 4"]')
         ghost = rc.locator('svg polyline[stroke-dasharray="6 4"]')
         assert threshold.count() == 1 and ghost.count() == 0
+        saved = rc.locator(".instruments .saved")
+        assert saved.count() == 1 and rc.locator(".chart .saved").count() == 0
+        assert not saved.is_visible(), "empty comparison should consume no room"
         take(page, evidence, "rc-before-baseline")
+        rc_first_screen(page, width, height, "before baseline")
         rc.locator(".save").click()
         rc.locator(".fields input").nth(1).fill("2")
         assert rc.locator("[data-lab]").get_attribute("data-has-baseline") == "1"
         assert threshold.count() == 1 and ghost.count() == 1
         assert rc.locator('svg circle[fill="white"][stroke="#64748b"]').count() == 1
-        assert "对照组" in rc.locator(".saved").inner_text()
+        assert "对照组" in saved.inner_text()
+        assert saved.is_visible()
+        assert all(x in saved.inner_text() for x in ("3.161 V", "1.839 mA", "1 ms"))
+        assert saved.evaluate(
+            """e => e.getBoundingClientRect().top >=
+                  e.parentElement.querySelector('.reset').getBoundingClientRect().bottom-1
+                  && e.scrollWidth<=e.clientWidth+2"""
+        ), "saved comparison overlaps controls or overflows"
         take(page, evidence, "rc-after-baseline")
+        rc_first_screen(page, width, height, "after baseline")
         assert not errors, errors
     finally:
         page.close()

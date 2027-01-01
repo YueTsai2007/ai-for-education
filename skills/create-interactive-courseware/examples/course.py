@@ -127,13 +127,17 @@ def lesson(
             <button aria-pressed="true">斜向</button><button aria-pressed="false">沿轴反向</button><button aria-pressed="false">压到原点</button>
             </div></figure>""")
     proof = f'<div class="grid proof"><div>{proof}</div>{drawing}</div>'
+    saved = '<p class="saved note"></p>'
+    # RC's short-desktop plot and playback should retain their size when a
+    # baseline is captured. The saved conditions belong under their controls.
+    chart_saved = "" if slug == "rc" else saved
+    instruments_saved = saved if slug == "rc" else ""
     lab = f"""<div class="grid" data-lab><p>{task}</p>
     <p class="prediction-echo note" data-echo="{slug}" hidden></p>
-    <div class="chart"><svg viewBox="0 0 500 260" role="img" aria-label="{title}参数关系图"></svg><output></output>
-    <p class="saved note"></p></div>
+    <div class="chart"><svg viewBox="0 0 500 260" role="img" aria-label="{title}参数关系图"></svg><output></output>{chart_saved}</div>
     <div class="transport"><button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select></div>
-    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
+    <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button>{instruments_saved}</div>
     <small>{scope}</small></div>"""
     extra = " ".join(f'{k}="{v}"' for k, v in hint_attrs.items())
     practice = f"""<div class="rhythm practice"><div><h2>算一算</h2><form data-answer="{answer}" data-tolerance="{tol}" {extra}>
@@ -236,7 +240,7 @@ lesson(
         ),
     ],
     "先留作对照，再把 R 调到 2。将 t 调到新的 RC，比较两次读数。",
-    "理想串联 RC。横虚线是 63.2% 阈值，橙点是当前读数；留作对照后用灰色曲线及空心标记表示旧条件。<span class=\"rc-units\">kΩ × μF = ms。</span>",
+    "理想串联 RC。横虚线：63.2% 阈值。橙点：当前值。保存后灰虚曲线、空心标记表示旧条件。<span class=\"rc-units\">kΩ × μF = ms。</span>",
     "R = 2 kΩ，C = 3 μF。求到达终值约 63.2% 的时间，单位 ms。",
     6,
     0.01,
