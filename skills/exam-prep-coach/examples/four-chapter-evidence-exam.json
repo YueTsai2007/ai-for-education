@@ -39,7 +39,8 @@
       "points": 3,
       "target_minutes": 1,
       "kind": "numeric",
-      "prompt": "一行分块 [U　V] 与一列分块 [W；Z] 相乘（上块 W、下块 Z）。U 是 2×3，V 是 2×1，W 是 3×4。Z 必须有几行？",
+      "prompt": "如图 1，两个分块矩阵相乘。U 是 2×3，V 是 2×1，W 是 3×4。Z 必须有几行？",
+      "block_product": [[["U","V"]],[["W"],["Z"]]],
       "explanation": "VZ 的内维必须配对：V 只有 1 列，所以 Z 有 1 行；它的完整尺寸是 1×4。",
       "method_cue": "沿两个分块相接的边读内维。",
       "common_traps": [

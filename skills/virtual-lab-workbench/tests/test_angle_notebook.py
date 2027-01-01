@@ -43,6 +43,9 @@ def test_model_and_browser():
             assert '22°' not in page.locator('main').inner_text()
             assert not page.locator('.right').is_visible() and not page.locator('.run-controls').is_visible()
             assert page.locator('.tape').is_visible() and page.locator('#lock').is_visible()
+            assert '小角公式预测' in page.locator('.intro').inner_text()
+            assert '同一方向' in page.locator('figure.tape figcaption').inner_text()
+            assert page.locator('figure.tape #stamp1').count()==page.locator('figure.tape #stamp2').count()==1
             inspect(page,w,'blank')
             def key(id):
                 page.locator('#'+id).focus();page.keyboard.press('Enter')

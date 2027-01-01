@@ -18,7 +18,14 @@
   id('route-label').textContent='此刻先做　/　'+r.budget+' 分钟'+name;
   id('next-title').textContent=m?m.title+' · '+m.minutes+' 分':(blocked?'先补入口，再交完整出口':'已无待推荐站，回看记录');
   id('next-action').textContent=m?m.objectives[0]:(blocked?'先把增广行读成等式，再做入口的换行校验。丙站与完整出口仍待办。':state.first?'看出口记录，决定下回先复查哪一行。':'没有出口首答，还不能核验这次复习。');
+  if(k==='entry'){
+   const row=document.createElement('span');row.className='equation-row';row.textContent='[0　0｜3]';
+   id('next-action').replaceChildren('不查书，读出增广矩阵的这一行：',row,'把它念成等式。全部方程能同时成立吗？');
+  }
   id('jump').href=m&&k!=='exit'?'#stop-'+k:(blocked&&!m?'#entry-probe':'#exit-sheet');
+  const current=id('mark-current');current.checked=false;current.dataset.current=k||'';
+  id('paper-check').hidden=!m||k==='exit';id('paper-task').hidden=!m||k==='exit';
+  id('paper-task').textContent=k==='entry'?'在纸上写：________，因此 ________。':m?'在纸上留下：'+m.deliverable:'';
   const track=id('minute-track');track.replaceChildren();
   keys.forEach(z=>{const i=document.createElement('i');i.className=M[z].route_role==='support'?'support':(['exit','flex'].includes(z)?'tail':'');
     i.style.setProperty('--minutes',M[z].minutes);track.append(i)});
@@ -47,6 +54,7 @@
  // Read support on demand. This switch deliberately does not touch state or save().
  const example=id('once-example').querySelector('button');
  example.onclick=()=>{const p=id('example-copy');p.hidden=!p.hidden;example.setAttribute('aria-expanded',String(!p.hidden))};
+ id('mark-current').onchange=e=>{const k=e.target.dataset.current;if(!k||!e.target.checked)return;state.done[k]=true;save();render()};
  D.routes.forEach(r=>id(r.id).onclick=()=>{state.route=r.id;save();render()});
  document.querySelectorAll('[data-read]').forEach(i=>i.onchange=()=>{state.done[i.dataset.read]=i.checked;save();render()});
  document.querySelectorAll('[data-probe]').forEach(b=>b.onclick=()=>{if(state.probe)return;state.probe=b.dataset.probe;save();render()});

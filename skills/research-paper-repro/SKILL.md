@@ -30,3 +30,5 @@ python3 skills/research-paper-repro/scripts/build_reading_brief.py skills/resear
 [采样与截断](examples/nyquist_evidence/README.md)从相同离散点开始，分别改变两个条件，看哪次观察能区分解释。原理、原始表行和本例推论不能指向同一条泛泛引用。小残差可放大但要标比例，换图不换数。
 
 跑[通用精读测试](tests/test_paper_repro.py)和[采样证据测试](tests/test_nyquist_evidence.py)。换组后用键盘回查对应行；对“增大窗口总更准”，用同输入、同参考但误差上升的数值反驳。没有实测、数据来自另一面板、把查看快照写成“重现原实验”，都要退回。
+
+选图前先比较两种不同的证据组织方式，写明弃案的教学代价；正文先提出要观察的问题，再把交互当作带图注的教材插图。见 [证据构图约定](references/reading-protocol.md)。

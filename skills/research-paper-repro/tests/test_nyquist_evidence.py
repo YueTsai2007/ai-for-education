@@ -136,7 +136,7 @@ def study_hash(field="sha256"):
 
 
 def test_browser():
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright, expect
     with tempfile.TemporaryDirectory() as td, sync_playwright() as pw:
         artifact = os.environ.get("EVIDENCE_ARTIFACT")
         path = Path(artifact).resolve() if artifact else Path(td) / "evidence.html"
@@ -157,9 +157,12 @@ def test_browser():
             if shots:
                 d = Path(shots); d.mkdir(parents=True, exist_ok=True)
                 page.screenshot(path=str(d / f"opening-{width}.png"))
+            assert '仅显示实线' in page.locator('#witness-key').inner_text()
             page.locator('[data-tone="2"]').focus();page.keyboard.press('Enter')
             assert page.locator('[data-tone="2"]').get_attribute("aria-pressed")=="true"
+            assert '仅显示虚线' in page.locator('#witness-key').inner_text()
             page.click('[data-tone=both]')
+            assert '叠加实线' in page.locator('#witness-key').inner_text()
             assert page.locator('#witness polyline').count()==2
             assert page.locator('#witness').evaluate("""s => [...s.querySelectorAll('circle')].every(c =>
                 [...s.querySelectorAll('polyline')].every(p => [...p.points].some(q =>
@@ -168,10 +171,11 @@ def test_browser():
             page.locator('details.prediction summary').click()
             page.locator('[data-bet=both]').click()
             assert "7 Hz" in page.locator('#bet-note').inner_text()
+            page.locator('#rate-wrap summary').click()
             page.select_option('#fixed-fs','7')
             assert page.locator('.metric b').all_text_contents()==["0.997509","0.996111"]
             page.select_option('#new-k','80')
-            assert page.locator('.metric b').nth(1).inner_text()=="0.995009", (page.locator('.metric b').all_text_contents(), page.locator('#new-k').input_value(), errors)
+            expect(page.locator('.metric b').nth(1)).to_have_text("0.995009")
             page.click('[data-mode=rate]'); assert page.locator('#fixed-k').is_visible()
             assert page.locator('.metric b').all_text_contents()==["0.001481","0.996111"]
             points=page.locator('.panel').first.locator('svg').last.locator('polyline')

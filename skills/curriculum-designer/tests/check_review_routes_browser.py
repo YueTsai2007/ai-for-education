@@ -14,6 +14,8 @@ with sync_playwright() as p:
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,page.url)
   loc=page.locator
   page.goto((root/'linalg-review-routes.html').as_uri());page.evaluate('document.fonts.ready');fit();page.screenshot(path=str(out/f'route-{w}-start.png'))
+  row=loc('#next-action .equation-row')
+  assert row.inner_text()=='[0　0｜3]' and row.evaluate("""e=>{let r=document.createRange();r.selectNodeContents(e);return r.getClientRects().length===1 && getComputedStyle(e).display==='block'}""")
   assert '3 分' in loc('#next-title').inner_text() and '入口' in loc('#next-title').inner_text()
   assert loc('.schedule li:visible').count()==7
   assert not loc('.time-ledger').evaluate('e=>e.open')
@@ -78,6 +80,14 @@ with sync_playwright() as p:
  page.goto((root/'linalg-review-routes.html').as_uri());loc('#entry-probe summary').click();loc('[data-probe=unsure]').click()
  assert '原因未定' in loc('#probe-result').inner_text() and '相符' not in loc('#probe-decision').inner_text()
  assert loc('#jump').get_attribute('href')=='#stop-entry' and '暂缓' not in loc('#probe-decision').inner_text()
+ ctx.close()
+ # Writing a line at the recommendation records only that stop, never an exam attempt.
+ ctx=b.new_context(offline=True,viewport={'width':320,'height':740})
+ page=ctx.new_page();page.goto((root/'linalg-review-routes.html').as_uri());loc=page.locator
+ station=loc('#mark-current').get_attribute('data-current');assert station=='entry'
+ loc('#mark-current').press('Space')
+ assert loc('[data-read=entry]').is_checked() and loc('#mark-current').get_attribute('data-current')!=station
+ page.reload();assert loc('[data-read=entry]').is_checked() and '未提交' in loc('#progress').inner_text()
  ctx.close()
  b.close()
 print('PASS: offline browser and static fallback; evidence:',out)

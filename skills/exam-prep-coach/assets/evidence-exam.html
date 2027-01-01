@@ -11,6 +11,20 @@
 .show-solution{border:0;background:transparent;color:var(--dark);text-decoration:underline;text-underline-offset:3px;padding:4px 0;min-height:38px}.note-solution{margin:4px 0 12px;border-left:2px solid var(--line);padding-left:10px}
 @media print{.print-review .note-solution[hidden]{display:block!important}}
 @page{size:A4;margin:14mm 15mm}@media print{html{background:#fff;color:#111;font-size:10pt}main{max-width:none;padding:0}.hero{margin:10px 0}.hero h1{font-size:26pt}.stamp strong{font-size:24pt}.bar,.footbar,.scope,.study,.review,#status,footer,.noprint,.controls textarea,.controls input[type=number]{display:none!important}.sheet h2{margin:10px 0}.sheet:nth-of-type(2),#written{break-before:page}.grid{display:block}.sheet article{padding:3mm 0}.writing{display:block;height:9mm;border-bottom:1px dotted #999}#written .writing{height:16mm}.controls{margin-top:3px}.option{display:inline-block;margin-right:10px}.controls label{font-size:9pt}.qn b{font-size:15pt}.hero p,.sheet p{margin:3px 0}.formulas{margin:3px 0}.controls input[type=radio]{display:none!important}.option::before{content:"";display:inline-block;width:8pt;height:8pt;border:1px solid #333;border-radius:50%;vertical-align:middle;margin-right:2pt}.print-review .sheet,.print-review .hero{display:none}.print-review .review{display:block!important;border:0;padding:0}.print-review .review details,.print-review .review button,.print-review .review select,.print-review .review textarea{display:none}.print-review .rub{break-inside:avoid}.print-review .split>div{background:none;border:1px solid #777}}
+
+.block-product{margin:.3em 0 .55em}.block-product>div{display:flex;align-items:center;gap:.45em}
+.block-matrix{position:relative;padding:1px 8px;display:inline-grid;gap:1px;border-left:1px solid;border-right:1px solid;background:linear-gradient(currentColor,currentColor) left top/5px 1px no-repeat,linear-gradient(currentColor,currentColor) left bottom/5px 1px no-repeat,linear-gradient(currentColor,currentColor) right top/5px 1px no-repeat,linear-gradient(currentColor,currentColor) right bottom/5px 1px no-repeat}
+.block-row{display:flex;justify-content:center;gap:.7em}.block-row i{font:italic 1.12em/1.18 Georgia,serif}.block-product figcaption{font-size:.82em;color:var(--slate);margin-top:4px}
+@media screen{
+ html{background:#fbfaf6}.hero{margin:1.3rem 0 .75rem}.hero h1{font-size:clamp(2rem,4vw,3rem)}
+ main{max-width:48rem}.grid{display:block}.sheet article{padding:1rem 0}
+ .sheet article p,.review>p{font:normal 1.05rem/1.75 "Noto Serif CJK SC",serif}.qn b{font-size:1.48rem;color:var(--ink)}
+ .bar{background:none;color:var(--ink);border-bottom:1px solid var(--line);padding:.35rem 0;gap:.65rem}.clock{font-size:1.05rem}.clock small{color:var(--slate)}
+ .primary,.bar button.primary{background:#f1f2ec!important;color:var(--ink);border:1px solid var(--line)}
+ .review{background:none}.split{display:block}.split>div{background:none;color:var(--ink);padding:0;margin:.3em 0}.split .score{display:inline;margin-left:.65em;font-size:1.1em;color:var(--ink)}
+ .bar button,.footbar button{border-radius:2px}.controls input,.controls textarea{background:white}
+}
+@media print{.block-product{display:flex;align-items:center;gap:8pt;margin:0}.block-product figcaption{font-size:8pt}.block-row i{font-size:10pt}}
 </style><main>
 <div class="mast"><span>线性代数　／　练习卷 A</span><span>前四章</span></div>
 <header class="hero"><div><h1>三十分钟练习卷</h1><p>8 题，40 分。先独立作答，解答题留下算式。</p></div></header>
@@ -19,7 +33,7 @@
 <details id="paper-tools" class="entryway noprint"><summary>需要起步练习、速查或其他工具？</summary><div class="toolbox"><p>先学不计入卷分；交卷会注明用过学习支持。</p><button id="warmA">① 看懂矩阵尺寸</button> <button id="warmB">② 从一个解到所有解</button> <button id="warmMap">四章识题地图</button> <button id="study" aria-controls="guide" aria-expanded="false">看速查</button></div><button id="hand">提前交卷并锁定</button></details>
 <section id="warm" class="study noprint" hidden aria-label="零基础起步页"></section>
 <section id="guide" class="study" hidden><h2 id="guide-title" tabindex="-1">速查笺</h2><p>已打开过速查，本次作答会标为辅助练习。收起不会清除看过的记录。</p><div id="cues"></div><button id="close">收起速查</button></section>
-<section id="report" class="review" hidden aria-labelledby="report-title"><div class="k">AFTER THE BELL　／　核卷页</div><h2 id="report-title" tabindex="-1">这一行，证据在哪？</h2><p id="mode"></p><div class="split"><div>客观自动判分<div id="auto" class="score"></div></div><div>步骤自评（非机器阅卷）<div id="self" class="score"></div></div></div><p>锁定的答卷保留在下方。逐条自评：还没核对的步骤不算作失分。只看到错误数值时，错因仍未定位。</p><div class="note" id="priority"></div><section class="clinic noprint" id="clinic" hidden aria-label="卷外一步补练"></section><div id="feedback"></div><div class="footbar"><button id="printreview">打印解析与量规</button></div><details><summary>查看本页复盘记录（JSON）</summary><textarea id="log" aria-label="复盘记录" readonly rows="7"></textarea></details></section>
+<section id="report" class="review" hidden aria-labelledby="report-title"><div class="k">练习卷 A　·　核对与补练</div><h2 id="report-title" tabindex="-1">这一行，证据在哪？</h2><p id="mode"></p><div class="split"><div>客观自动判分<div id="auto" class="score"></div></div><div>步骤自评（非机器阅卷）<div id="self" class="score"></div></div></div><p>锁定的答卷保留在下方。逐条自评：还没核对的步骤不算作失分。只看到错误数值时，错因仍未定位。</p><div class="note" id="priority"></div><section class="clinic noprint" id="clinic" hidden aria-label="卷外一步补练"></section><div id="feedback"></div><div class="footbar"><button id="printreview">打印解析与量规</button></div><details><summary>查看本页复盘记录（JSON）</summary><textarea id="log" aria-label="复盘记录" readonly rows="7"></textarea></details></section>
 <section class="sheet"><h2>一　短答与判断 <span>4 题 ／ 12 分</span></h2><div class="grid">@@OBJ@@</div></section>
 <section class="sheet" id="written"><h2>二　写出过程 <span>4 题 ／ 28 分</span></h2><div class="grid">@@WORK@@</div></section>
 <div class="footbar"><button id="hand2" class="primary">交卷并锁定首答</button><button id="printpaper">打印空白题本</button><small>打印题本不含速查、解析和任何已选答案。</small></div>

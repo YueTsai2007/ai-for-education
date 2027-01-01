@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 
-from playwright.sync_api import sync_playwright, TimeoutError as BrowserTimeout
+from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 DEFAULT = HERE.parents[3] / "examples" / "column-space-3d-view.html"
@@ -93,15 +93,12 @@ def run_browser(browser,html,width,screens):
         # Attack the observation, not the world: keep the marker in precisely the
         # correct screen position but transplant a different trial's provenance.
         el('#geometry [data-role=b]').evaluate("e=>e.dataset.frame='section:0'")
+        # details.open changes before the queued toggle handlers update the evidence.
+        # Wait for that actual event independently of whether the evidence is correct.
+        el('#point-note').evaluate("d=>{d.dataset.observedOpen='0';d.addEventListener('toggle',()=>{if(d.open)d.dataset.observedOpen='1'},{once:true})}")
         el('#point-note summary').press('Enter')
-        # The native <details> toggle event is queued; wait for its actual
-        # teaching output, not just for the keyboard action or the open flag.
-        try:
-            p.wait_for_function("""()=>document.querySelector('#point-note').open &&
-                document.querySelector('#camnote').innerText.includes('未核实') &&
-                document.querySelector('#point-reading').innerText.includes('不沿用')""", timeout=3000)
-        except BrowserTimeout as exc:
-            raise AssertionError('stale frame presented as current') from exc
+        el('#point-note[data-observed-open="1"]').wait_for(state="attached", timeout=3000)
+        require('未核实' in el('#camnote').inner_text() and '不沿用' in el('#point-reading').inner_text(),'stale frame presented as current')
         el('#qRead').fill('1');el('#bRead').fill('2');el('#bRead').press('Enter')
         require(el('#height').is_disabled() and '不能确认' in el('#readMsg').inner_text(),'stale frame accepted')
         # Missing marker is equally unknowable. No camera change earns a correct answer.

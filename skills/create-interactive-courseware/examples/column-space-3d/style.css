@@ -21,3 +21,25 @@
 @media print{.page-turns,.page-turn{display:none!important}}
 
 @media screen{html[data-slide]{scroll-snap-type:none}html[data-slide=output] #inputs,html[data-slide=output] #paper,html[data-slide=inputs] .hero,html[data-slide=inputs] #output-slide,html[data-slide=inputs] #paper,html[data-slide=paper] .hero,html[data-slide=paper] #bench,html[data-slide=paper] #static,html[data-slide=inputs] #static{display:none!important}html[data-slide] .input-part,html[data-slide] .paper{min-height:0}html[data-slide=output] .station{min-height:0}html[data-slide] #paper-back{margin-inline-start:1em}html[data-slide] .mast{height:40px}}
+
+/* A chapter page, not a permanently open instrument panel. */
+@media screen{
+ :root{--cream:#fbfaf6;--ink:#222c29;--line:#d1d2c9}
+ main{width:min(46rem,calc(100% - 2.25rem))}.hero{padding:1.6rem 0 .7rem}
+ .hero h1{font-size:clamp(2rem,3.5vw,2.9rem)}.hero .small{display:none}
+ .hero .lead,.hero>p.lead:last-child{display:block;margin:.65em 0;color:var(--ink);font:normal clamp(16px,1.28vw,19px)/1.75 var(--serif)}
+ .hero .focus-question{margin-bottom:0}.station{display:block}.station .instrument{margin:0;border:0}
+ .instrument .stage{background:#f1f4ed}.instrument .stage svg{max-height:clamp(150px,30vh,245px)}
+ #output-caption,.input-fig figcaption{justify-content:flex-start;background:none;color:var(--ink);border:0;padding:.5em 0 .1em;font-size:.92rem}
+ #output-caption span,.input-fig figcaption span{font:600 .92rem/1.5 var(--serif);letter-spacing:0}
+ .legend{border:0;padding:0;gap:1em}.inquiry{padding:.8rem 0 0}.inquiry .prediction-title{font-size:1rem;margin:0}
+ .preds{display:flex;flex-wrap:wrap;gap:.5rem;margin:.4em 0}.preds button::before{content:none!important}
+ .reply{border:0;padding:0;color:var(--muted)}.camera{margin-top:.7em;padding:.7em 0 0}.camera .label{text-transform:none}
+ .facts,.map{background:none;padding:.6em 0}.input-fig{border:0}.input-fig p{padding:0}
+ .station .inquiry .reveal{margin:.65rem 0}
+}
+@media screen and (max-width:740px){
+ .hero{padding:.8rem 0 .3rem}.hero>p.lead,.hero>p.lead:last-child{display:block;font-size:16px}
+ .instrument .stage svg{max-height:clamp(138px,23vh,188px)}
+ .preds{display:grid;grid-template-columns:1fr}.preds button{font-size:15px}
+}

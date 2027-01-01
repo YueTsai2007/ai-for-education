@@ -14,6 +14,12 @@ section.audit{border-top:1px solid var(--ink);padding-top:16px;margin-top:34px}.
 @media(max-width:600px){.claims{grid-template-columns:1fr}.mast{padding:12px 0 9px}.kicker{margin-top:17px}small,.folio{letter-spacing:0}.lead{margin-bottom:14px}td,th{padding:6px;font-size:13px}}
 @media print{body{background:white}main{max-width:none}.actions,button,input,select,.downloads{display:none!important}section{break-inside:auto}figure,article,tr{break-inside:avoid}details::details-content{display:block;content-visibility:visible}}
 tr:target{outline:2px solid var(--teal);outline-offset:-2px;background:#e6ecdf}tr[id]{scroll-margin-block:3rem}
+
+:root{--sheet:#fffefa;--ink:#242b29;--rule:#d8dbd4;--soft:#505852;--accent:#764327;--teal:#345d51}
+body{font-family:var(--serif);line-height:1.78}main{max-width:58rem;padding:0 clamp(16px,4vw,40px) 4rem}.mast{font-size:.78rem;font-weight:500;border-bottom:1px solid var(--rule)}
+h1{font-size:clamp(28px,3.5vw,43px);line-height:1.35;letter-spacing:0}h2{font-size:clamp(23px,2.5vw,31px);letter-spacing:0}.lead,.exposition{max-width:39em;font-size:clamp(16px,1.5vw,19px);color:var(--ink)}
+h3{font-family:var(--serif)}.claims{display:block}.claims article{padding:0;border:0;margin:1.4em 0;max-width:42em}.claims p,details p{font-size:1rem}
+button,select,input,.download,summary,table{font-family:system-ui,sans-serif}section.audit{border-top:1px solid var(--rule)}.downloads a{background:none;border:0;padding:.3em 0;text-decoration:underline;min-height:30px}.downloads{column-gap:1.2em}
 </style></head><body><main>
 <header><div class="mast"><span>复现实验刊 </span><span class="folio">NO. $edition</span></div>
 <h1 style="margin-top:18px">$title</h1><p class="lead">$subtitle</p></header>

@@ -26,24 +26,22 @@ h3{font-size:15px}.notebook{margin-top:16px}table{width:100%;border-collapse:col
 .spread[data-stage=predict] .tape{margin:0}
 .spread[data-stage=predict] .setup>details{grid-column:1/-1}
 @media(max-width:780px){.spread[data-stage=predict]>.setup{display:block;padding-inline:5%}.spread[data-stage=predict] .tape{margin-top:16px}}
+body{background:#fffefa;font:17px/1.78 var(--serif)}main{max-width:50rem;margin:auto;border:none;box-shadow:none;background:transparent;padding:clamp(15px,3vw,38px)}header,footer,section,.spread[data-stage=predict]>.setup{padding:0}.mast{border:0;padding:0;font-size:.81rem;color:#637064}.intro{display:block;padding:.65rem 0 1rem}.intro h1{font-size:clamp(1.75rem,4.1vw,2.55rem);letter-spacing:0;margin:.3rem 0 1rem}.intro p,.prep>p,.tape figcaption{margin:.55rem 0}.spread,.spread[data-stage=predict]>.setup{display:block}.right{border:0;background:transparent;margin:2.3rem 0}.sectiontop{margin-bottom:.5rem}h2{font-size:1.35rem}.guess,.claim{background:transparent;border:0;padding:.5rem 0}.tape,.spread[data-stage=predict] .tape{border:0;border-radius:0;background:transparent;margin:1.1rem 0}.tape figcaption{font-size:.9rem;line-height:1.6;color:#43534a}.figuretop,.events{border:0;padding:.3rem 0;justify-content:flex-start;gap:1rem}.device{background:#f2f4ee;grid-template-columns:minmax(130px,1.1fr) minmax(110px,.9fr)}.device svg{max-height:170px}.meter{padding:8px}.plotbox{border:0}.right .notebook{margin:1rem 0}.spread[data-stage=predict]>.setup{padding:0}.stepnum,.tag{font-family:inherit}.run-controls{margin:0 0 1.2rem}button{font:inherit;font-size:.93rem;border-radius:3px;padding:.23em .7em}footer{margin-top:2rem;border-top:1px solid var(--edge)}@media(max-width:450px){body{font-size:16px}.intro p{margin:.6rem 0}.intro h1{line-height:1.4}.right{margin-top:1.5rem}.events{gap:.55rem}.meter .clock{font-size:17px}}@media print{body{background:white}main{max-width:100%;padding:0}.tape,.plotbox{break-inside:avoid}}
 </style></head>
 <body><main><header>
-<div class="mast"><span>力学实验手记　/　单摆</span><span class="folio">FIELD NOTES · 01</span></div>
-<div class="intro"><div><h1><small>摆角多大时，</small>误差超过 <i>1%</i>？</h1></div><p class="abstract">先猜一个角度范围，再给单摆计时。<strong>两个相邻测点，能把分界夹多紧？</strong></p></div>
-<div class="specs"><b>本页固定</b><span>摆长 L = 1 m</span><span>重力 g = 9.81 m/s²</span><span>理想模拟 · 无阻尼 · 静止释放 · 示值无噪声</span></div>
+<div class="mast">力学实验　／　周期与近似</div>
+<div class="intro"><h1>摆角多大时，小角公式不再够准？</h1><p>一根长 1 m 的无阻尼理想单摆，每次从静止释放。小角公式预测：只要摆长和重力不变，周期就不变。把摆球拉远一些，这个预测还可靠吗？</p><p>把小角公式给出的周期记为 T₀，把图 1 的模拟时钟测得的周期记为 T。这里约定：两者的差超过 T 的 <strong>1%</strong>，才算超差。重力取 g = 9.81 m/s²。</p></div>
 </header><div class="spread" id="spread" data-stage="predict"><section class="setup"><div class="prep">
-<div class="sectiontop"><h2><span class="stepnum">01 /</span>猜一段，再动手</h2></div>
-<p class="contract preflight"><b>先约定：差多少算超差？</b><br>把小角公式的周期和模拟精确周期相比：相差量除以精确周期，超过 1% 才算超差，等于不算。</p>
-<form class="guess" id="predictForm"><p>你猜误差恰好为 1% 的摆角落在哪段？</p>
+<h2>先给出你的预测</h2><p>暂时不看数据。先写下一个可能的分界区间，再用两个测点把它缩小。</p><form class="guess" id="predictForm"><p>你猜误差恰好为 1% 的摆角落在哪段？</p>
 <div class="line"><input id="guessL" aria-label="预测左端角度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required> ° 至 <input id="guessH" aria-label="预测右端角度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required> ° <button class="primary" id="lock">锁定预测</button></div>
 <div id="predictStatus" class="status" role="status">填 1–90° 内的整数。初猜可以很宽，不计对错。</div></form></div>
-<div class="tape"><div class="figuretop"><span>图 A · 中线过零计时器</span><span id="state" role="status"></span></div><div class="device">
-<svg viewBox="0 0 280 145" role="img" aria-label="单摆从竖直线右侧静止释放，同向向左越过中线两次构成一周期"><path d="M38 26H242 M140 26V132" stroke="#738989" stroke-dasharray="3 4" fill="none"/><path d="M48 26A92 92 0 0 0 232 26" stroke="#97aba7" fill="none"/><path d="M122 20H158M122 16l-4 4m13-4-4 4m13-4-4 4m13-4-4 4m13-4-4 4" fill="none" stroke="#29495c" stroke-width="2"/><line id="releaseRod" x1="140" y1="26" stroke="#59797a" stroke-dasharray="3 3"/><path id="angleArc" fill="none" stroke="#9c3b26" stroke-width="1.8"/><circle id="releaseMark" r="6" stroke="#59797a" fill="none"/><line id="rod" x1="140" y1="26" x2="164" y2="115" stroke="#29495c" stroke-width="2.5"/><circle cx="140" cy="26" r="3.5" fill="#29495c"/><circle id="bob" cx="164" cy="115" r="7" fill="#a9462e" stroke="#693322"/><path d="M152 131H126l5-3m-5 3 5 3" fill="none" stroke="#9c3b26" stroke-width="1.5"/></svg>
-<div class="meter"><b>模拟时钟</b><span class="clock" id="simclock" aria-live="off">0.0000 s</span><span class="hint">释放角 <span id="theta"></span></span></div></div>
-<div class="events"><span>① 向左 <output id="stamp1">—</output></span><span>② 向左 <output id="stamp2">—</output></span></div></div>
+<figure class="tape"><div class="figuretop"><span>图 1　同向过线计时</span><span id="state" role="status"></span></div><div class="device">
+<svg viewBox="0 0 280 145" role="img" aria-label="单摆从竖直线右侧静止释放，同向向左越过中线两次构成一周期"><path d="M38 26H242 M140 26V132" stroke="#738989" stroke-dasharray="3 4" fill="none"/><path d="M48 26A92 92 0 0 0 232 26" stroke="#97aba7" fill="none"/><path d="M122 20H158M122 16l-4 4m13-4-4 4m13-4-4 4m13-4-4 4m13-4-4 4" fill="none" stroke="#29495c" stroke-width="2"/><line id="releaseRod" x1="140" y1="26" x2="164" y2="115" stroke="#59797a" stroke-dasharray="3 3"/><path id="angleArc" fill="none" stroke="#9c3b26" stroke-width="1.8"/><circle id="releaseMark" cx="164" cy="115" r="6" stroke="#59797a" fill="none"/><line id="rod" x1="140" y1="26" x2="164" y2="115" stroke="#29495c" stroke-width="2.5"/><circle cx="140" cy="26" r="3.5" fill="#29495c"/><circle id="bob" cx="164" cy="115" r="7" fill="#a9462e" stroke="#693322"/><path d="M152 131H126l5-3m-5 3 5 3" fill="none" stroke="#9c3b26" stroke-width="1.5"/></svg>
+<div class="meter"><b>模拟时钟</b><span class="clock" id="simclock" aria-live="off">0.0000 s</span><span class="hint">释放角 <span id="theta">15°</span></span></div></div>
+<div class="events"><span>① 向左 <output id="stamp1">—</output></span><span>② 向左 <output id="stamp2">—</output></span></div><figcaption>当球向左越过中线时计时。要等它回到同一位置、沿同一方向运动，才走完一个周期：T = ② − ①。</figcaption></figure>
 <div class="run-controls"><div class="angleline"><label for="dial">待测角</label><input id="dial" type="range" min="1" max="90" value="15" disabled><span><input id="angle" aria-label="释放角整数度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="15" disabled> °</span></div>
 <div class="actions"><button id="play" disabled>播放到第一道刻痕</button><button id="step" disabled>步进至第一道刻痕</button></div>
-<p class="hint">虚线保留释放位置。① 与 ② 之间还会向右过线一次，不计时标。步进和播放读的是同一台模拟时钟。</p>
+<p class="hint">向右过线不计。播放和步进都读取图 1 的同一台模拟时钟。</p>
 <div class="line"><strong>本轮 T = ② − ①</strong><output id="reading">—</output></div>
 <p class="hint" id="last-shot">上次完整计时：尚无。</p>
 <button class="primary" id="log" disabled>记录本次读数</button>
@@ -52,7 +50,7 @@ h3{font-size:15px}.notebook{margin-top:16px}table{width:100%;border-collapse:col
 </section><section class="right">
 <div class="sectiontop"><h2><span class="stepnum">02 /</span>用测点夹住边界</h2></div>
 <p class="contract"><b>ε = 100 × |T − T₀| / T</b><br>分母是模拟精确周期 T。小角公式 T₀ = 2π√(L/g) = <output id="t0"></output>。</p>
-<div class="plotbox"><div class="key"><span class="figlabel">图 B · 本人测点</span><label><input id="zoom" type="checkbox"> 放大边界附近</label></div>
+<div class="plotbox"><div class="key"><span class="figlabel">图 2　把每次计时画成一个点</span><label><input id="zoom" type="checkbox"> 放大边界附近</label></div>
 <svg id="graph" class="chart" viewBox="0 0 480 186" role="img" aria-label="本人模拟测点的角度与误差散点图，虚线是百分之一；同一数据在下方记录表"></svg>
 <p class="caption" id="scope" aria-live="polite"></p><div class="key"><span><i class="marker" aria-hidden="true"></i> 不超过 1%　<i class="marker over" aria-hidden="true"></i> 超过 1%</span><span>空白 = 未测</span></div></div>
 <div class="notebook"><div class="spreadhead"><h3>测量记录</h3><span class="tag">本人 <span id="nmanual">0</span> 点</span></div>
@@ -62,6 +60,6 @@ h3{font-size:15px}.notebook{margin-top:16px}table{width:100%;border-collapse:col
 <form class="claim" id="claimForm"><h3>我的区间结论</h3><p class="hint">左端不超差，右端超差。用相邻的两个整数角填空。</p>
 <div class="line"><input id="boundL" aria-label="结论左端角度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required> ° 至 <input id="boundH" aria-label="结论右端角度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required> ° <button id="check" disabled>核对证据</button></div><p class="status" id="claimResult" role="status">待提交本人记录。</p><p class="hint boundary">仅限本模型：误差随释放角连续、严格递增。若不单调，两点不能确定唯一分界。</p></form>
 <div class="detailsline"><button id="download" disabled>导出记录 CSV ↓</button></div>
-</section></div><footer><span>实验手记　/　理想单摆 · 模拟实验</span><span>刷新前请导出 CSV　/　角度分辨率 1°</span></footer></main><noscript>请启用 JavaScript 进行离线测量。页面不访问网络。</noscript><script>
+</section></div><footer><span>实验手记　/　理想单摆 · 模拟实验</span><span>刷新前请导出 CSV　/　角度分辨率 1°</span></footer></main><noscript>静态读图：图 1 画的是从 15° 处静止释放的摆球。若两次向左过线的时刻分别为 0.50 s 和 2.52 s，这一周期是 2.02 s（示例时标，并非实测）。启用 JavaScript 后可更改摆角、记录自己的模拟读数。</noscript><script>
 /*__PENDULUM_NOTEBOOK__*/
 </script></body></html>

@@ -30,7 +30,7 @@ def test_oracles():
     assert (sum(x>0 for x in (-3,0)),sum(x<0 for x in (-3,0)),all(x<0 for x in (-3,0)))==(0,1,False)
     assert grade_and_triage(DATA,{'answers':{'q1':1.00000000001}})['auto_earned']==0
     s=grade_and_triage(DATA,{'answers':{'q1':1,'q2':4,'q3':1,'q4':1},'rubric_checked':{'q7':[2]}});assert (s['auto_earned'],s['self_earned'])==(12,2)
-    for mutate in (lambda d:d.update(total_points=100),lambda d:d['items'][0].update(target_minutes=9),lambda d:d['items'][4]['rubric_steps'][0].update(points=6),lambda d:d['items'][4]['rubric_steps'][0].pop('route')):
+    for mutate in (lambda d:d['items'][0].update(block_product=[[['U','V']],[['W','Z']]]),lambda d:d.update(total_points=100),lambda d:d['items'][0].update(target_minutes=9),lambda d:d['items'][4]['rubric_steps'][0].update(points=6),lambda d:d['items'][4]['rubric_steps'][0].pop('route')):
         b=copy.deepcopy(DATA);mutate(b)
         try:build(b)
         except ValueError:pass
@@ -46,6 +46,9 @@ def test_browser():
             p.on('pageerror',lambda e:fault.append(str(e)));p.on('request',lambda r:net.append(r.url) if not r.url.startswith('file:') else None)
             p.goto(html.as_uri());p.evaluate('document.fonts.ready')
             def fits():assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            coords=p.locator('.block-matrix i').evaluate_all("es=>Object.fromEntries(es.map(e=>{const {x,y,width,height}=e.getBoundingClientRect();return [e.textContent,[x+width/2,y+height/2]]}))")
+            u,v,w1,z=(coords[k] for k in 'UVWZ')
+            assert abs(u[1]-v[1])<1 and u[0]<v[0] and abs(w1[0]-z[0])<1 and w1[1]<z[1], 'matrix row/column geometry was lost'
             fits(); assert p.locator('#start').is_visible() and p.locator('#study').is_hidden() and p.locator('#hand').is_hidden()
             assert p.locator('#report').is_hidden() and p.locator('#guide').is_hidden()
             for key in [q['explanation'] for q in DATA['items']]+[f['answer'] for f in DATA['followups']]:
@@ -158,4 +161,4 @@ def test_equal_scores_different_repairs():
             assert not net and not err,(net,err);ctx.close()
         assert pairs[0][:2]==pairs[1][:2] and pairs[0][2]!=pairs[1][2]
         br.close()
-if __name__=='__main__':test_oracles();test_browser();test_equal_scores_different_repairs();print('PASS: score oracles, 4 malformed blueprints, deadline/lock, transfer, 320px, 2-page print, same-score divergent repairs, 3 repair negatives.')
+if __name__=='__main__':test_oracles();test_browser();test_equal_scores_different_repairs();print('PASS: score oracles, 5 malformed blueprints, deadline/lock, transfer, 320px, 2-page print, same-score divergent repairs, 3 repair negatives.')

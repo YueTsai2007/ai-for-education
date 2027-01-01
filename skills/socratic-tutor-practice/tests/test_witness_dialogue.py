@@ -23,6 +23,9 @@ def test_dialogue():
             def vec(x,y):p.fill('#x',x);p.fill('#y',y);click('commit')
             def log():return json.loads(p.locator('.log').input_value())
             fits()
+            fig=p.locator('#body figure.first-example')
+            assert fig.count()==1 and '(2, 2)' in fig.locator('figcaption').inner_text()
+            assert not p.locator('.plot').count() and p.locator('#body p').first.inner_text().startswith('从方格纸')
             def enter(id):
                 p.locator('#'+id).focus();p.keyboard.press('Enter');fits()
             assert p.locator('#learn').is_visible() and p.locator('#begin').is_hidden()

@@ -17,11 +17,17 @@ with sync_playwright() as p:
   loc=page.locator
   assert not loc('.calculation').evaluate('e=>e.open')
   loc('.calculation summary').press('Enter');page.evaluate('scrollTo(0,0)')
-  fixed=loc('[data-part=pin]').bounding_box(),loc('[data-part=curve]').bounding_box()
+  # Keyboard/locator actions may legitimately scroll the document to the local control.
+  # Compare document-space, pixel-identical physical geometry, not viewport scroll.
+  def paper_geometry():
+   return page.evaluate("""() => ['pin','curve'].map(k => {let r=document.querySelector('[data-part='+k+']').getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]})""")
+  fixed=paper_geometry()
   for t in (0,22.5,45,-45):
    loc('.presets [data-angle="'+str(t)+'"]').click();assert loc('#angle').input_value()==str(t)
-   assert (loc('[data-part=pin]').bounding_box(),loc('[data-part=curve]').bounding_box())==fixed
+   assert paper_geometry()==fixed,(w,t,fixed,paper_geometry())
    c,s=math.cos(math.radians(t)),math.sin(math.radians(t))
+   assert abs(float(loc('#mix-tip').get_attribute('cx'))-(46+90*(2+2*c*s)))<1e-6
+   assert abs(float(loc('#mix-tip').get_attribute('cy'))-(76-42*(c*c-s*s)))<1e-6
    def nums(sel):return [float(z) for z in loc(sel).inner_text().strip('()[]').replace('−','-').replace(';',',').split(',')]
    for seen,want in zip(nums('#coord')+nums('#matrix')+nums('#cross')+nums('#rebuilt')+nums('#value'),[2*c,-2*s,2+2*c*s,c*c-s*s,c*c-s*s,2-2*c*s,2*(c*c-s*s),2,0,8]):
     assert abs(seen-want)<0.00051,(seen,want)

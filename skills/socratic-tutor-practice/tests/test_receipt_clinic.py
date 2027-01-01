@@ -1,7 +1,7 @@
 """Browser file transfer, refusal, exact numeric proof, assistance and independent outcomes."""
 from pathlib import Path
 import os, shutil, tempfile, json, sys
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 S=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(S/'scripts'))
 from build_witness_dialogue import build
@@ -14,8 +14,26 @@ with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
         raw=p.evaluate("""via=>{const a=EduReceiptV1,r=a.make('exam.q3',{verdict:'rejected'});return a.text(via==='plan'?a.make('plan.rank',{parent:r}):r)}""",via)
         def upload(s): L('#tutor-receipt-file').set_input_files({'name':'local.json','mimeType':'application/json','buffer':s.encode()})
         upload('{"name":"no"}');p.wait_for_function("document.querySelector('#tutor-incoming').textContent.length>0");assert not L('#tutor-review').is_visible()
-        upload(raw);L('#tutor-cancel').click();assert not L('#tutor-station').is_visible()
-        upload(raw);L('#tutor-import').focus();p.keyboard.press('Enter');assert L('#tutor-wx').is_visible() and not L('#tutor-download').count()
+        def ready():
+            # File.text() is asynchronous; wait for the validated preview, not
+            # for set_input_files() to return or a stale live-status message.
+            expect(L('#tutor-review')).to_be_visible()
+            expect(L('#tutor-import')).to_be_enabled()
+        upload(raw);ready();L('#tutor-cancel').click();assert not L('#tutor-station').is_visible()
+        # Deliberately hold the browser read to prove the pending state cannot
+        # be confirmed and exercise the same keyboard route on a slow machine.
+        p.evaluate("""() => {const original=File.prototype.text; let release;
+          const gate=new Promise(resolve=>{release=resolve;}); window.releaseRead=release;
+          File.prototype.text=async function(){ await gate; return original.call(this); };
+        }""")
+        upload(raw);expect(L('#tutor-review')).to_be_hidden()
+        L('#tutor-receipt-file').focus();p.keyboard.press('Tab')
+        expect(L('#tutor-import')).not_to_be_focused()
+        assert not L('#tutor-station').is_visible() and not L('#tutor-download').count()
+        p.evaluate('window.releaseRead()');ready()
+        L('#tutor-receipt-file').focus();p.keyboard.press('Tab')
+        expect(L('#tutor-import')).to_be_focused();p.keyboard.press('Enter')
+        expect(L('#tutor-wx')).to_be_visible();assert not L('#tutor-download').count()
         L('#tutor-wx').fill('0');L('#tutor-wy').fill('0');L('#tutor-witness').click();assert '两边都' in L('#tutor-page').inner_text()
         L('#tutor-page summary').click();L('#tutor-wx').fill('-1/3');L('#tutor-witness').click()
         def read_receipt():

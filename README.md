@@ -12,7 +12,7 @@ The [v4.3–v5.0 roadmap (中文)](docs/roadmap-v4.3-v5.md) uses one working bra
 
 ## A learning thread · v4.4 candidate
 
-[The file-based learning journey (中文)](docs/v4.4-learning-linkage.md) connects exam, planning and tutoring only when the learner chooses to export and import a minimal receipt. Returned evidence is a source report alongside the original work, never a rewritten score.
+[The file-based learning journey (中文)](docs/v4.4-learning-linkage.md) connects exam, planning and tutoring only when the learner chooses to export and import a minimal receipt. Returned evidence is a source report alongside the original work, never a rewritten score. The [eight-work editorial revision (中文)](docs/v4.4-editorial-retrospective.md) traces which mechanisms from excellent examples actually appear in the redesigned textbook pages, what changed, and what still remains below the benchmark.
 
 ## Eight offline works to try · v4.3 candidate
 

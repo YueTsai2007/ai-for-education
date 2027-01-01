@@ -90,7 +90,7 @@ def test_interaction():
             errors=[];requests=[]
             p.on("pageerror",lambda e:errors.append(str(e)));p.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
             p.on("request",lambda r:requests.append(r.url) if r.url.startswith(("http:","https:")) else None)
-            p.goto(page_path.as_uri());assert p.locator("h1").inner_text()=="故障收据"
+            p.goto(page_path.as_uri());assert p.locator("h1").inner_text()=="滤掉尖峰之后，误差去了哪里？"
             assert "0.8836" in p.locator('.observation:visible .big').inner_text()
             assert p.evaluate("document.documentElement.scrollWidth-innerWidth")==0
             svg=p.locator(".observation:visible .scope-svg:visible")

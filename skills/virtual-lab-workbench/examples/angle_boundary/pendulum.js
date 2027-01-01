@@ -160,12 +160,12 @@ function draw() {
   const px=x=>66+(x-xmin)/(xmax-xmin)*384,py=y=>136-(y-ymin)/(yy-ymin)*106;
   const line=(x1,y1,x2,y2,cls)=>mark('line',{x1,y1,x2,y2,class:cls},plot);
   const txt=(x,y,label,attrs={})=>mark('text',{x,y,...attrs},plot,label);
-  txt(11,17,'误差 ε / %');line(66,30,66,136,'axis');line(66,136,450,136,'axis');
+  txt(11,23,'误差 ε / %');line(66,30,66,136,'axis');line(66,136,450,136,'axis');
   txt(61,140,String(ymin),{'text-anchor':'end'});txt(61,34,String(yy),{'text-anchor':'end'});
-  line(66,py(1),450,py(1),'limit');line(308,13,340,13,'limit');txt(347,17,'容差 1%',{class:'threshold'});
+  line(66,py(1),450,py(1),'limit');line(308,13,340,13,'limit');txt(347,23,'容差 1%',{class:'threshold'});
   let ticks=[xmin,Math.round(xmin+(xmax-xmin)/3),Math.round(xmin+2*(xmax-xmin)/3),xmax];
   for(const t of new Set(ticks)){line(px(t),136,px(t),141,'axis');txt(px(t),157,t+'°',{'text-anchor':'middle'})}
-  txt(248,178,'释放角 θ₀',{'text-anchor':'middle'});
+  txt(248,174,'释放角 θ₀',{'text-anchor':'middle'});
   for(const r of visible){
     const x=px(r.angle),y=py(r.err);
     const el=mark('circle',{cx:x,cy:y,r:r.id===focusId?7:5,'data-rid':r.id,class:r.err>1?'filled':'hollow'},plot);

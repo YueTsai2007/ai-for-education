@@ -23,22 +23,44 @@
 @media print{.page-turns,.page-turn{display:none!important}}
 
 @media screen{html[data-slide]{scroll-snap-type:none}html[data-slide=output] #inputs,html[data-slide=output] #paper,html[data-slide=inputs] .hero,html[data-slide=inputs] #output-slide,html[data-slide=inputs] #paper,html[data-slide=paper] .hero,html[data-slide=paper] #bench,html[data-slide=paper] #static,html[data-slide=inputs] #static{display:none!important}html[data-slide] .input-part,html[data-slide] .paper{min-height:0}html[data-slide=output] .station{min-height:0}html[data-slide] #paper-back{margin-inline-start:1em}html[data-slide] .mast{height:40px}}
+
+/* A chapter page, not a permanently open instrument panel. */
+@media screen{
+ :root{--cream:#fbfaf6;--ink:#222c29;--line:#d1d2c9}
+ main{width:min(46rem,calc(100% - 2.25rem))}.hero{padding:1.6rem 0 .7rem}
+ .hero h1{font-size:clamp(2rem,3.5vw,2.9rem)}.hero .small{display:none}
+ .hero .lead,.hero>p.lead:last-child{display:block;margin:.65em 0;color:var(--ink);font:normal clamp(16px,1.28vw,19px)/1.75 var(--serif)}
+ .hero .focus-question{margin-bottom:0}.station{display:block}.station .instrument{margin:0;border:0}
+ .instrument .stage{background:#f1f4ed}.instrument .stage svg{max-height:clamp(150px,30vh,245px)}
+ #output-caption,.input-fig figcaption{justify-content:flex-start;background:none;color:var(--ink);border:0;padding:.5em 0 .1em;font-size:.92rem}
+ #output-caption span,.input-fig figcaption span{font:600 .92rem/1.5 var(--serif);letter-spacing:0}
+ .legend{border:0;padding:0;gap:1em}.inquiry{padding:.8rem 0 0}.inquiry .prediction-title{font-size:1rem;margin:0}
+ .preds{display:flex;flex-wrap:wrap;gap:.5rem;margin:.4em 0}.preds button::before{content:none!important}
+ .reply{border:0;padding:0;color:var(--muted)}.camera{margin-top:.7em;padding:.7em 0 0}.camera .label{text-transform:none}
+ .facts,.map{background:none;padding:.6em 0}.input-fig{border:0}.input-fig p{padding:0}
+ .station .inquiry .reveal{margin:.65rem 0}
+}
+@media screen and (max-width:740px){
+ .hero{padding:.8rem 0 .3rem}.hero>p.lead,.hero>p.lead:last-child{display:block;font-size:16px}
+ .instrument .stage svg{max-height:clamp(138px,23vh,188px)}
+ .preds{display:grid;grid-template-columns:1fr}.preds button{font-size:15px}
+}
 </style>
-<body><main><header class="mast"><span><b class="logo">⌖</b> 空间观测室</span><span>LINEAR ALGEBRA　/　03</span></header>
+<body><main><header class="mast"><span>线性代数</span><span>第三章　·　列空间</span></header>
 <section class="hero"><h1>影子重合，<br class="small">就有解吗？</h1>
-<p>看这枚圆环。它和实点在同一个位置，还是只在这张图上重合？</p></section>
+<p class="lead">矩阵能产生哪些输出？把它们画在空间里，这一例恰好铺成一个平面。图 1 的<strong>实点 q</strong> 在这个平面上，<strong>圆环 b</strong> 是想要到达的目标。</p><p class="lead focus-question">先看俯视图：圆环正好套住实点。仅凭这幅图，能断定目标也在平面上吗？</p></section>
 <noscript><style>#bench,.paper{display:none!important}</style><p class="notice">当前未启用脚本。下方「纸上观测」保留对照图、模型与迁移题，可以完整作答。</p></noscript>
-<div id="bench"><section class="station" id="output-slide" tabindex="-1"><div class="instrument"><div class="inst-head"><span><i></i> 输出空间 V</span><span>PLATE　01</span></div><div class="stage">
+<div id="bench"><section class="station" id="output-slide" tabindex="-1"><figure class="instrument" aria-labelledby="output-caption"><div class="stage">
 <svg id="world" viewBox="54 0 380 255" role="img" aria-labelledby="stageTitle"><title id="stageTitle">俯视：输出目标与平面参照点的投影重合</title><g id="geometry"><polygon class="plane" points="104.4,213.4 322.8,213.4 322.8,41.8 104.4,41.8"/><line class="grid-line" x1="146" y1="213.4" x2="146" y2="41.8" /><line class="grid-line" x1="198" y1="213.4" x2="198" y2="41.8" /><line class="grid-line" x1="250" y1="213.4" x2="250" y2="41.8" /><line class="grid-line" x1="302" y1="213.4" x2="302" y2="41.8" /><line class="grid-line" x1="104.4" y1="177" x2="322.8" y2="177" /><line class="grid-line" x1="104.4" y1="125" x2="322.8" y2="125" /><line class="grid-line" x1="104.4" y1="73" x2="322.8" y2="73" /><line class="axis" x1="95.56" y1="177" x2="387.8" y2="177" /><polygon class="arrow" points="380.8,174 387.8,177 380.8,180"/><text class="axis-label" x="392.8" y="181">b₁</text><line class="axis" x1="146" y1="219.64" x2="146" y2="19.96" /><polygon class="arrow" points="143,26.96 146,19.96 149,26.96"/><text class="axis-label" x="153" y="26.96">b₂</text><text class="tick" x="194" y="195">1</text><text class="tick" x="246" y="195">2</text><text class="tick" x="298" y="195">3</text><text class="tick" x="127" y="129">1</text><text class="tick" x="127" y="77">2</text><text class="axis-label" x="129" y="194">O</text><circle class="q-dot" data-role="q" data-frame="top:2" cx="250" cy="125" r="5"/><circle class="b-ring" data-role="b" data-frame="top:2" cx="250" cy="125" r="9"/><text class="point-label" x="266" y="112">b、q 的投影</text></g></svg></div>
-<div class="legend"><span><b class="ring"></b>目标 b</span><span><b class="dot"></b>参照 q</span><span><b id="surfaceKey" class="swatch"></b><span id="surfaceText">可达面（局部）</span></span></div>
-<div class="camera" id="camera-tools" hidden><span class="label">观察方向</span><div class="buttons" id="cams"><button type="button" data-v="top" aria-pressed="true">① 俯视</button><button type="button" data-v="oblique" disabled aria-pressed="false">② 斜视</button><button type="button" data-v="side" disabled aria-pressed="false">③ 侧视整面</button><button type="button" data-v="section" disabled aria-pressed="false">④ 正视剖面</button></div><p id="camnote" aria-live="polite">沿 b₃ 轴往下看，只留下 (b₁, b₂)。</p><details id="point-note" class="distance" hidden><summary>两枚标记，看起来是同一点吗？</summary><p id="point-reading"></p></details></div></div>
-<div class="inquiry"><div id="question"><p class="eyebrow">第 1 页　/　先预测</p><h2>请先预测。</h2><p>圆环 b 和实点 q 都落在 <strong>(2, 1)</strong>。仅凭俯视，你选哪一个判断？</p>
-<div id="preds" class="preds"><button type="button" data-p="yes">能，两点已经对齐</button><button type="button" data-p="no">不能，这张图还不够</button></div><p class="reply" id="predmsg" aria-live="polite">选一个判断，再换视角。</p></div><section class="reveal" id="observation" hidden><div><p class="eyebrow">第 1 页　/　找证据</p><h2>在同一个横坐标，读两个高度。</h2>
+<figcaption id="output-caption"><span>图 1　目标与可达平面</span></figcaption><div class="legend"><span><b class="ring"></b>目标 b</span><span><b class="dot"></b>面上的 q</span><span><b id="surfaceKey" class="swatch"></b><span id="surfaceText">可达面（局部）</span></span></div>
+<div class="camera" id="camera-tools" hidden><span class="label">观察方向</span><div class="buttons" id="cams"><button type="button" data-v="top" aria-pressed="true">① 俯视</button><button type="button" data-v="oblique" disabled aria-pressed="false">② 斜视</button><button type="button" data-v="side" disabled aria-pressed="false">③ 侧视整面</button><button type="button" data-v="section" disabled aria-pressed="false">④ 正视剖面</button></div><p id="camnote" aria-live="polite">沿 b₃ 轴往下看，只留下 (b₁, b₂)。</p><details id="point-note" class="distance" hidden><summary>两枚标记，看起来是同一点吗？</summary><p id="point-reading"></p></details></div></figure>
+<div class="inquiry"><div id="question"><h2 class="prediction-title">你的判断</h2>
+<div id="preds" class="preds"><button type="button" data-p="yes">能，两点已经对齐</button><button type="button" data-p="no">不能，这张图还不够</button></div><p class="reply" id="predmsg" aria-live="polite">先留下预测，再用另一个方向的图检验。</p></div><section class="reveal" id="observation" hidden><div><p class="eyebrow">第 1 页　/　找证据</p><h2>在同一个横坐标，读两个高度。</h2>
 <p>选「正视剖面」，沿 b₁ = 2 的竖线读 q 和 b。</p></div>
 <div class="facts"><form id="heightCheck" hidden><fieldset><legend>先读剖面 · 初始目标</legend><div class="read-pair"><label>参照 q 的高度<input id="qRead" inputmode="numeric" autocomplete="off"></label><label>目标 b 的高度<input id="bRead" inputmode="numeric" autocomplete="off"></label></div><button type="submit">核对两次读数</button><p id="readMsg" aria-live="polite"></p></fieldset></form><div id="height-tools" hidden><label class="label" for="height">改目标高度 s（改变方程右端）</label><select id="height" disabled><option value="0">s = 0</option><option value="1">s = 1</option><option value="2" selected>s = 2</option></select><p id="heightHint">先看一次正视剖面，再改高度。</p><output id="mem" aria-live="polite"></output></div></div></section><a id="next-input" class="page-turn" href="#inputs" hidden>下一页：解在哪里？ →</a></div></section>
 <section class="input-part" id="inputs" tabindex="-1" hidden><div class="input-copy"><p class="eyebrow">第 2 页　/　追问来处</p><h2>目标在 V；解却在 U。</h2><p>矩阵 A 把<strong>输入系数 u</strong> 送到输出 b。前两行给出 b₁ = u₁ + u₃、b₂ = u₂ + 2u₃，第三行是前两行之差。因此每个输出都满足 b₃ = b₁ − b₂；反过来，取 u₃ = 0 就能到达该面上任一点。</p>
 <details class="distance"><summary>为什么竖直差不是垂距？</summary><p>Δ 沿 b₃ 轴量，从面上的 q 竖直到 b；该轴并不垂直于斜面。面法向量为 (−1, 1, 1)，长度 √3，所以点到面的最短距离为 |Δ|/√3，不带正负号。</p></details><p class="formula" id="rule"></p><label for="param" class="label">改变输入参数 t</label><select id="param"><option value="-1">t = −1</option><option selected value="0">t = 0</option><option value="1">t = 1</option></select><output id="inputval" aria-live="polite"></output></div>
-<figure class="input-fig"><figcaption><span>输入空间 U</span><span>PLATE　02</span></figcaption><svg viewBox="54 0 380 255" role="img" aria-label="输入空间中产生目标的系数集合"><g id="inGeo"></g></svg><p>这不是输出平面里的另一条线。两幅图的轴不同。</p></figure><nav class="page-turns" aria-label="输入空间翻页"><a href="#output-slide">← 回到输出图</a>　<a href="#paper">下一页：离图验算 →</a></nav></section></div>
+<figure class="input-fig"><figcaption><span>图 2　产生同一目标的输入</span></figcaption><svg viewBox="54 0 380 255" role="img" aria-label="输入空间中产生目标的系数集合"><g id="inGeo"></g></svg><p>这不是输出平面里的另一条线。两幅图的轴不同。</p></figure><nav class="page-turns" aria-label="输入空间翻页"><a href="#output-slide">← 回到输出图</a>　<a href="#paper">下一页：离图验算 →</a></nav></section></div>
 <section class="paper" id="paper" tabindex="-1"><p class="eyebrow">第 3 页　/　无图迁移</p><h2>换一枚目标，自己找两条来路。</h2><p>现在 <strong>b = (−1, 2, s)</strong>，矩阵不变。不看观测台，算出相容高度，再给两组<strong>不同的整数输入</strong>，并判断俯视图能否辨认高度变化。</p>
 <div class="map">A u = (u₁ + u₃, u₂ + 2u₃, u₁ − u₂ − u₃)</div><button id="paperStart" class="dark" type="button">开始作答 →</button> <a class="page-turn" id="paper-back" href="#inputs">← 上一页</a>
 <form id="quiz" hidden><label>相容高度 s<input id="ansS" inputmode="text" placeholder="一个整数"></label><label>第一组输入 u<input id="ansU" placeholder="三个整数，以逗号分开"></label><label>第二组输入 v<input id="ansV" placeholder="不同于第一组"></label><label>仅凭俯视能辨认高度改变吗？<select id="ansEye"><option value="">请选择</option><option value="yes">能</option><option value="no">不能</option></select></label><button type="submit" class="dark">核对我的证据</button></form><p id="quizmsg" aria-live="polite"></p></section>
