@@ -31,3 +31,11 @@
 5. 下次开始制作时先读这份清单，选出相关风险并在 G2/G3 提前测；G6 再在最终版本重新检验。有用户明确偏好的不同呈现方式，就遵循用户偏好，不能用历史例题规定未来视觉风格。
 
 已有测试入口（按课件实际使用功能选择）：`tests/layout.py` 与 `tests/visual_editorial_figures.py` 针对实际课堂开头、保存对照状态和手机图文；`tests/visual_audit.py --browser`、`scripts/audit.py --state-plan ...` 检查指定状态；`tests/plot_numeric.cjs`、`tests/plot_dom.cjs`、`tests/engineering_figure.cjs`、`tests/annotation_layout.cjs` 针对计算/拓扑/标注反例；`tests/stress.py` 检查长课程；`references/visual-editorial-review.md` 记录同条件视觉关闭。它们是工具回归和研究例，不能替代当前课件自有测试用例。
+
+## 连续场景、空间表达与审稿流程新增反例
+
+- navigation-interaction · 播到中间立刻反向、暂停再跳页、切换减少动画。等待超过原动画时长，旧回调不能回写。直接进入下一页时也要有正确终态。见 tests/timeline.cjs 与 tests/scene_tools.py。
+- figure-labels · 正看轴端时轴向切割可能完全不可见。切到斜视再示范，并保留同一截面参照；镜头改变时图例不能误报物理量变化。检查设备丢失 WebGL 后的替代视图。见 tests/fiber_studio.py。
+- math-model · 两个候选预测的误差区间相接，不能宣称可靠区分。检查显示精度、噪声和量纲。见 tests/skill_decisions.py。
+- print-offline-delivery · 不为浏览器测试放宽成品 CSP。若测试器动态求值被禁止，改用页面可见状态与原生定位器。核对工作流的证据输出和打包目录一致，不能把路径错误登记成视觉通过。
+- content-consistency · 修正文案后旧截图与旧哈希均失效。漏掉初学者视角、使用未列入检查的证据、把未经验证的 P1 归档都应被拒绝。

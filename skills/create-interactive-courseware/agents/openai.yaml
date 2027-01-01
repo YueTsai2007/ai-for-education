@@ -1,7 +1,7 @@
 interface:
   display_name: 交互式数字教材制作
   short_description: 依据教材制作直观严谨、精美流畅且可独立学习的交互式课件
-  default_prompt: 使用该技能根据教材、学习目标和考试范围，设计、制作并验收交互式 HTML 学习课件。
+  default_prompt: 依据我的材料和学习目标，找出最容易误解的一步，选择能解释它的文字、公式、图形或交互，制作可独立学习的课件，并在交付前复算、读图和实测。
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

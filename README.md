@@ -2,6 +2,31 @@
 
 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 是一个制作交互式自学课件的 Agent Skill，也附有能生成离线 HTML 的构建器。输入可以是教材、教师讲义、试卷或项目代码；输出的目的不是让学生把一串动画看完，而是让他在换一道题后，仍能解释自己的判断。
 
+## v3.1 · 遇到新教材怎样决定讲法
+
+从 [Skill 入口](skills/create-interactive-courseware/SKILL.md) 开始。先用真实题目定位学生需要独立作出的判断，比较两种解释，选能区分它们的证据，再决定表现形式。制作端按需调用下列工具。既有课件无需更换引擎。
+
+| 遇到的问题 | 先读 | 可执行核验 |
+|---|---|---|
+| 公式、器件或路径跨页后认不出来 | [连续推演](skills/create-interactive-courseware/references/continuous-scenes.md) | 对象身份、反向拖动、切页中断和离散拓扑 |
+| 旋转模型看不出到底改了什么 | [空间模型](skills/create-interactive-courseware/references/spatial-models.md) | 镜头独立、剖面读数、WebGL 降级 |
+| 学生可以用错误理由答对 | [自主教学设计](skills/create-interactive-courseware/references/teaching-design.md) | 比较区间、分类预测和迁移条件 |
+| 返修后旧截图被当作新版本证据 | [六视角复核](skills/create-interactive-courseware/references/review-cycle.md) | 绑定候选、发现漏项、排列复验任务并核对证据 |
+
+[光纤单模边界](examples/fiber-studio.html) 是一个离线验证片段。先改变视角，再改变半径，最后保持半径换波长。它采用 SVG 正交投影，独立的 Three.js 适配器用最小几何测试验证。这个示例没有求解真实光场，也不规定其他课程的画面。
+
+在技能目录可运行以下命令。交付流程见[审稿说明](skills/create-interactive-courseware/references/review-cycle.md)。示例测试不会代替新教材自身的验收。
+
+```bash
+node tests/timeline.cjs
+python tests/skill_decisions.py
+python scripts/contrast.py tests/fixtures/contrast.json
+python scripts/build_studio.py ../../examples/fiber-studio.html --check
+python tests/fiber_studio.py ../../examples/fiber-studio.html
+```
+
+浏览器测试使用 Playwright 与 PATH 中的 Chromium。可选空间测试另需在 NODE_PATH 下安装 three@0.180.0，运行 `python tests/scene_tools.py`。所有新增能力均从 v2.7.1 的发布检查延伸而来。
+
 ## 从教材里的一处难点开始
 
 例如，学生会背“电容电压不能突变”，却觉得把已充电的理想电容断开后，电压会立刻变为零。这时最有用的不是一部三维大片，而是请他画出**开关刚断开后，电荷可以沿哪条闭合路径离开**。开路与接入放电电阻的结果不同；把相同初始电压下的两种电路和曲线对照，方程才有了要解释的对象。若课程讨论实际电容，再明确漏电路径，不把理想模型的结论推到现实。
