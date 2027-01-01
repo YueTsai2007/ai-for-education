@@ -16,11 +16,48 @@ from build_practice import build_html
 from diagnostic_engine import evaluate_session, recommend_next, validate_bank
 
 
+def check_paths(bank: dict) -> None:
+    """Enumerate each example concept separately, using representative numeric errors."""
+    for concept in bank["concepts"]:
+        cid = concept["id"]
+        items = {it["id"]: it for it in bank["items"] if it["concept"] == cid}
+        single = dict(bank, concepts=[concept], items=list(items.values()),
+                      misconceptions=[m for m in bank["misconceptions"] if m["concept"] == cid])
+        pending = [[]]
+        outcomes = set()
+        while pending:
+            history = pending.pop()
+            report = evaluate_session(single, history)
+            rec = recommend_next(single, report)
+            iid = rec["item_id"]
+            if iid is None:
+                outcomes.add(rec["action"])
+                if rec["action"] == "complete":
+                    last = report["attempts"][-1]
+                    assert last["stage"] == "transfer" and last["correct"] and not last["used_hints"]
+                    assert any(a["stage"] != "transfer" and a["correct"] and not a["used_hints"]
+                               for a in report["attempts"][:-1])
+                    assert not report["concepts"][cid]["active_misconceptions"]
+                continue
+            assert iid not in {a["item_id"] for a in history}
+            item = items[iid]
+            if item["kind"] == "choice":
+                values = range(len(item["options"]))
+            else:
+                values = [item["answer"], 177] + [r.get("target", -item["answer"]) for r in item["rules"]]
+            for value in values:
+                for hints in ([0] if item["stage"] == "transfer" else [0, 1]):
+                    pending.append(history + [dict(item_id=iid, response=value, used_hints=hints)])
+        assert outcomes == {"complete", "needs_new_items"}, cid
+
+
 def main() -> None:
     bank_path = ROOT / "examples/cross_discipline_bank.json"
     bank = json.loads(bank_path.read_text(encoding="utf-8"))
     errs = validate_bank(bank)
     assert not errs, errs
+
+    check_paths(bank)
 
     # Independent arithmetic verification of Simpson's paradox example
     assert math.isclose(18 / 20, 0.90) and math.isclose(85 / 100, 0.85)
@@ -29,7 +66,12 @@ def main() -> None:
     assert math.isclose((85 + 8) / (100 + 20), 93 / 120)
     assert 68 / 120 < 93 / 120
     # Independent RC transfer arithmetic check: 5 - 3/e ≈ 3.8964
-    assert abs((5 - 3 / math.e) - 3.90) <= 0.02
+    items = {it["id"]: it for it in bank["items"]}
+    assert round(5 - 3 / math.e, 2) == items["charge-transfer"]["answer"]
+    assert items["rc-transfer"]["answer"] == 1.8
+    assert items["eig-transfer"]["answer"] == -9 / 3 == 6 / -2
+    assert items["sim-transfer"]["options"][0]["correct"]
+    assert math.isclose(.3 * 98 + .7 * 78, 84) and math.isclose(.3 * 96 + .7 * 76, 82)
 
     # Adaptive session flow check:
     # 1) Wrong answer on rc-diag -> misconception_active -> recommends rc-rem-zero

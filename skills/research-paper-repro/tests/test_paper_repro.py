@@ -28,6 +28,7 @@ def test_math_and_verifier() -> None:
     assert math.isclose(m["alpha_hb_opt"], 1 / 9, rel_tol=1e-9)
     assert math.isclose(m["beta_hb_opt"], 4 / 9, rel_tol=1e-9)
     assert math.isclose(m["alpha_max_for_beta_opt"], 26 / 225, rel_tol=1e-9)
+    assert math.isclose(m["gd_step40_rel"], (12 / 13) ** 40, rel_tol=1e-9)
     assert m["hb_step40_rel"] < 1e-5
     assert m["divergent_step30_norm"] > 1e6
 
