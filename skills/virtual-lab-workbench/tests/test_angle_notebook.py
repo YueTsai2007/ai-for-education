@@ -75,7 +75,7 @@ def test_model_and_browser():
             assert page.locator('#log').is_disabled() and page.inner_text('#reading')=='—'
             page.fill('#angle','0')
             assert page.locator('#step').is_disabled() and page.locator('#auto').is_disabled()
-            page.locator('summary').focus();page.keyboard.press('Enter')
+            page.locator('summary:visible').focus();page.keyboard.press('Enter')
             assert page.inner_text('#last-shot')==last and page.inner_text('#nmanual')=='0'
             assert page.locator('#records tr').count()==0 and page.inner_text('#predictStatus').startswith('已封存：8°')
             page.keyboard.press('Enter')
@@ -85,7 +85,7 @@ def test_model_and_browser():
             assert page.locator('#records tr').count()==1 and '重复' in page.inner_text('#notice')
             inspect(page,w,'one-side')
             measure(22);assert '没有从' in claim(10,22)
-            angle(23);page.locator('summary').click();key('auto')
+            angle(23);page.locator('summary:visible').click();key('auto')
             assert page.locator('#graph circle').count()==2 and '缺少' in claim(22,23)
             # In this exact example every trace point uses the same units; no silent clipping.
             measure(60);assert '在中间补测' in claim(22,60)
@@ -97,7 +97,7 @@ def test_model_and_browser():
             assert '严格递增' in page.locator('.boundary').inner_text()
             assert '不是精确临界角' in page.inner_text('#claimResult')
             assert page.locator('#graph polyline, #graph path').count()==0
-            page.locator('summary').click();page.locator('#zoom').check()
+            page.locator('summary:visible').click();page.locator('#zoom').check()
             assert '2 / 4' in page.inner_text('#scope')
             inspect(page,w,'bracket')
             page.locator('#row-1 button').click()
@@ -151,6 +151,16 @@ def test_model_and_browser():
         expect(page.locator('#stamp1')).not_to_have_text('—')
         page.click('#play');expect(page.locator('#log')).to_be_enabled()
         assert page.inner_text('#stamp2')!='—'
+        ctx.close()
+        ctx=browser.new_context(java_script_enabled=False,offline=True,viewport={'width':320,'height':800})
+        page=ctx.new_page();page.goto(built.as_uri())
+        page.locator('#static-reading summary').focus();page.keyboard.press('Enter')
+        table=page.locator('#static-reading table');assert table.is_visible()
+        for row in table.locator('tbody tr').all():
+            d,t1,t2,e=row.locator('th,td').all_text_contents()
+            t,err=reference(int(d[:-1]))
+            assert abs(float(t2)-float(t1)-t)<1.1e-6 and abs(float(e)-err)<6e-7
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         ctx.close();browser.close()
         print('normal motion: both direction-sensitive event stamps + reading OK')
 

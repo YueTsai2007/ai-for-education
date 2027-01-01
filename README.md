@@ -10,6 +10,10 @@ Build offline lessons, experiments and practice sessions from lecture notes, pap
 
 The [v4.3–v5.0 roadmap (中文)](docs/roadmap-v4.3-v5.md) uses one working branch, `astra/v4.2`, throughout.
 
+## Quality and accessibility · v4.6 candidate
+
+[Accessibility and evaluation status (中文)](docs/v4.6-status.md): browser task checks and a creative teaching rubric are distinct from teacher/learner evidence. The consented-pilot package contains empty records; no human learning effects are claimed.
+
 ## Start reading · v4.5 candidate
 
 Open the [English reading shelf](examples/index.en.html) or [中文读本目录](examples/index.html) from a local checkout. The three-chapter [learning path](examples/learning-path.en.html) opens independent works without transferring data. The works themselves are primarily Chinese. For authors, use the [installation and independent build guide](docs/v4.5-installation.en.md). A reader ZIP contains only public lesson files, not the Skill sources.

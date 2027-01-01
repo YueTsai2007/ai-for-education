@@ -18,12 +18,18 @@ function initial(){head('同样只有一个方向，就一定是同一条线吗�
 const x=input('横坐标 x','tutor-wx'),y=input('纵坐标 y','tutor-wy'),msg=feedback();
 btn('核对这个见证','tutor-witness',()=>{const a=num(x.value),b=num(y.value);if(!a||!b){msg.textContent='两项均请填整数或分数，分母不能为零。';return;}
 if(eq(a,0)||!eq(b,0)){corrected=true;msg.textContent=eq(a,0)&&eq(b,0)?'零向量两边都能生成，不能区分两条线。试一个只属于甲的点。':'核对两件事：它在横轴上吗？它也在纵轴上吗？';return;}
+noteExposure(exposure.takeRecords());exposure.disconnect();
 same=record('tutor.same',hinted||corrected?'hint':'none-reported','accepted');head('这个向量区分了两条线');append('p','纵坐标为零，所以它在横轴上；横坐标不为零，所以它不在纵轴上。两条线同为一维，却不是同一条线。这是给原命题补证，不是新题。');btn('换到三维，不看图再试一次','tutor-new',novel);offer(same);});
 const hint=make('details');hint.append(make('summary','“能生成”是什么意思？'),make('p','图上看：两条轴线只在原点相交。换成算式：横轴上的点形如 a(1,0,0)，纵轴上的点形如 b(0,1,0)。要区分它们，就不要停在交点。'));// A fixed, local diagram of the same point used in the coefficient explanation.
 const fig=make('figure'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
 svg.setAttribute('viewBox','0 0 240 130');svg.setAttribute('aria-hidden','true');svg.style.cssText='display:block;width:100%;max-width:20em;height:auto';
 for(const [tag,attrs,txt] of [['path',{d:'M12 85H222',stroke:'#244968','stroke-width':'2'},''],['path',{d:'M65 9V120',stroke:'#7d492e','stroke-width':'2','stroke-dasharray':'5 3'},''],['circle',{cx:155,cy:85,r:5,fill:'#173f63'},''],['text',{x:145,y:72},'P'],['text',{x:207,y:106},'甲'],['text',{x:73,y:24},'乙'],['text',{x:48,y:105},'0']]){const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));n.textContent=txt;svg.append(n);}
 fig.append(svg,make('figcaption','黑点 P = (2,0,0) 在实线甲上、不在虚线乙上；换成系数，P = 2(1,0,0)，却不是 (0,1,0) 的倍数。'));hint.append(fig);
+// Native toggle notifications can be coalesced. A real absent -> present
+// change of the boolean open attribute records exposure; canceled clicks do not.
+const noteExposure=changes=>{if(changes.some(m=>m.oldValue===null))hinted=true;};
+const exposure=new MutationObserver(noteExposure);
+exposure.observe(hint,{attributes:true,attributeFilter:['open'],attributeOldValue:true});
 hint.ontoggle=()=>{if(hint.open)hinted=true;};page.append(hint);}
 function novel(){head('换一个空间：前两项对得上，就够了吗？');append('p','u = (1, −2, 3)，v = (−2, 4, 6)。两向量都非零。若两条线相同，必须有同一个非零的 k，使 v = ku。');
 const k=input('先看前两项，需要 k =','tutor-k'),z=input('按这个 k 算，ku 的第三项 =','tutor-z'),l=make('label','我的判断 '),sel=make('select',undefined,'tutor-choice');for(const [value,t] of [['','请选择'],['same','同一条线'],['different','不同的线']]){const o=make('option',t);o.value=value;sel.append(o);}l.append(sel);page.append(l);const msg=feedback();

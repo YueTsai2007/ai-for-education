@@ -83,7 +83,7 @@
     if(location.hash===a.hash)present(a.hash);
     else {present(a.hash);location.hash=a.hash;}
   });});
-  window.addEventListener('hashchange',()=>present(location.hash));
+  window.addEventListener('hashchange',()=>{if(location.hash==='#predict-title'){present('#output-slide',false);$('predict-title').focus()}else present(location.hash)});
   $('paperStart').addEventListener('click',()=>{
     writing=!writing;$('bench').hidden=writing;$('quiz').hidden=!writing;$('paper-back').hidden=writing;
     $('paperStart').textContent=writing?'回看输出图':'开始作答 →';$('static').hidden=writing;$('quizmsg').textContent='';

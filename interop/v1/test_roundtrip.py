@@ -13,7 +13,12 @@ PAGES = ("evidence-exam-30.html", "linalg-review-routes.html", "vector-witness-d
 
 def click(page, selector):
     item = page.locator(selector)
+    # File.text() and native disclosure events may finish after selection.
+    # Keyboard must act on the actual ready, visible control, not a hidden target.
+    expect(item).to_be_visible()
+    expect(item).to_be_enabled()
     item.focus()
+    expect(item).to_be_focused()
     item.press("Enter")
 
 

@@ -311,6 +311,18 @@ jobs:
           python scripts/build_v45_shelf.py --check
           python scripts/test_v45_shelf.py
           python scripts/test_v45_reader_bundle.py
+      - name: Verify v4.6 accessibility tasks and cross-discipline lesson
+        if: ${{ !cancelled() && steps.v4deps.outcome == 'success' && steps.node3d.outcome == 'success' }}
+        run: |
+          python docs/research/v4.6/check_learning.py
+          python skills/research-paper-repro/tests/test_v46_sample_access.py
+          python evals/v4.6-quality/verify_terrain.py
+      - name: Validate the empty consented pilot package and invalid-record controls
+        if: ${{ !cancelled() }}
+        run: |
+          cd evals/v4.6
+          python -B validate.py roster.csv responses.csv
+          python -B -m unittest -v test_validate
       - name: Retain the review PDF for visual inspection
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

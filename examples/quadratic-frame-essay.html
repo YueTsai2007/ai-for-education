@@ -13,7 +13,8 @@ body{background:#fffdf8;color:#282923}main{max-width:53rem;padding:clamp(16px,3v
 }
 @media screen and (max-width:640px){.work{display:block}.work svg{max-height:210px}.read figcaption{margin-top:4px}.read .controls{margin-top:.3rem}header{margin-bottom:0}}
 @media screen{article button.intext{background:transparent;color:var(--rust);border:0;border-bottom:1px solid currentColor;padding:0 .15em;font:inherit}}
-</style></head><body><main><div class="folio">第四章　·　坐标与二次型</div><header><h1><span>转动尺子，</span><span>钉子去哪了？</span></h1><p>在纸上画一条椭圆，把一枚钉子按在它的右边。现在只许转尺子，不许动纸。图 1 中，先猜一猜：会变的是钉子的位置，还是你报出的两个数？</p></header>
+.reader-jump{position:absolute;left:1rem;top:0;transform:translateY(-150%);z-index:50;background:white;color:#182a35;padding:.6em 1em}.reader-jump:focus{transform:none;outline:3px solid currentColor}:where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid currentColor;outline-offset:2px}@media print{.reader-jump{display:none!important}}
+</style></head><body><main><a class="reader-jump" href="#essay-text">跳至正文</a><div class="folio">第四章　·　坐标与二次型</div><header><h1><span>转动尺子，</span><span>钉子去哪了？</span></h1><p>在纸上画一条椭圆，把一枚钉子按在它的右边。现在只许转尺子，不许动纸。图 1 中，先猜一猜：会变的是钉子的位置，还是你报出的两个数？</p></header>
 <figure class="instrument" id="pin-figure"><div class="work"><div><svg viewBox="0 0 390 316" role="img" aria-label="固定椭圆经过黑点 P；虚线表示新坐标轴，点划折线表示两段坐标。">
     <g fill="none" stroke="#e4ded1" stroke-width=".8"><path d="M49 13v284 M31 23h304"/><path d="M94 13v284 M31 68h304"/><path d="M139 13v284 M31 113h304"/><path d="M184 13v284 M31 158h304"/><path d="M229 13v284 M31 203h304"/><path d="M274 13v284 M31 248h304"/><path d="M319 13v284 M31 293h304"/></g>
     <g stroke="#a49f94" stroke-width="1.3"><path d="M25 158h340m-181 141V14"/></g>
@@ -49,7 +50,7 @@ body{background:#fffdf8;color:#282923}main{max-width:53rem;padding:clamp(16px,3v
     <circle cx="274" cy="158" r="5.8" stroke="#fff" stroke-width="1.5" fill="#212821"/>
     <g font-weight="bold" fill="#212821" font-size="16"><text x="281" y="148">P</text></g>
     </svg><figcaption>p′ = (√2, −√2)，交叉项系数 0，q = 8。</figcaption></figure></div></div>
-<article><section><span class="kicker">一　·　位置与读数</span><h2>两条路，走到同一枚钉子</h2><p>图 1 的折线换了一条走法，终点却没换。只看椭圆的外形，看不出这件事。试着把折线真正走一遍：从原点向右走 2 步，旧坐标是 (2, 0)。把尺子逆时针转 45°，沿新横轴走 √2 步，再沿新纵轴倒退 √2 步。两段位移的竖直分量刚好抵消，水平分量各贡献 1 步。你还是站在 (2, 0)。<button data-angle="45" class="intext" aria-controls="pin-figure">回图版看折线 ↗</button></p><p>把新尺两根单位轴按列装进 R。乘 R 就是把沿新轴走的两段相加；反过来，在新轴上读旧向量的投影，用 Rᵀ。因为两轴垂直且都是单位向量，RᵀR = RRᵀ = I。</p><p class="derive">读数：p′ = Rᵀp。　走回：p = Rp′。</p></section>
+<article id="essay-text" tabindex="-1"><section><span class="kicker">一　·　位置与读数</span><h2>两条路，走到同一枚钉子</h2><p>图 1 的折线换了一条走法，终点却没换。只看椭圆的外形，看不出这件事。试着把折线真正走一遍：从原点向右走 2 步，旧坐标是 (2, 0)。把尺子逆时针转 45°，沿新横轴走 √2 步，再沿新纵轴倒退 √2 步。两段位移的竖直分量刚好抵消，水平分量各贡献 1 步。你还是站在 (2, 0)。<button data-angle="45" class="intext" aria-controls="pin-figure">回图版看折线 ↗</button></p><p>把新尺两根单位轴按列装进 R。乘 R 就是把沿新轴走的两段相加；反过来，在新轴上读旧向量的投影，用 Rᵀ。因为两轴垂直且都是单位向量，RᵀR = RRᵀ = I。</p><p class="derive">读数：p′ = Rᵀp。　走回：p = Rp′。</p></section>
 <section><span class="kicker">02　/　消失的项</span><h2>椭圆没变，哪一个数变成了零？</h2><p>旧尺下的式子是 q(x, y) = 2x² + 2xy + 2y²。写成矩阵 A = [2, 1; 1, 2] 时，两个非对角的 1 各贡献一个 xy。代入黑钉的旧读数，得 2 × 2² = 8。</p><p>新尺下不能仅把 x、y 的名字加撇。把旧坐标用 Rp′ 代进同一个式子，矩阵两侧各多出一个因子：</p><p class="derive">q = (Rp′)ᵀA(Rp′) = p′ᵀ(RᵀAR)p′。<br>新矩阵 A′ = RᵀAR。</p><p>这个式子解释了怎么换矩阵，却还没解释：为什么有的方向没有交叉项？把目光从黑钉移到转过的尺子。图 2 把这把尺摆正给你看：图 1 标 x′ 的方向现在朝右，单位向量叫 u；标 y′ 的方向朝上，单位向量叫 v。现在不再读钉子的位置，只看新横轴上的一支单位箭头 u。让 A 作用一次，把得到的 Au 沿新尺拆开。</p>
 <figure class="inset" id="mix-figure"><span class="kicker">图 2　·　只把 Au 分成两段</span><svg viewBox="0 0 400 148" role="img" aria-label="横轴为 u，纵轴为 v。Au 的纵向分量就是混入另一轴的量 b。"><path d="M35 76h326m-315 60V11" fill="none" stroke="#908f80"/><g font-size="14" fill="#444b45"><text x="361" y="93">u</text><text x="29" y="17">v</text><text x="31" y="96">O</text></g><path d="M46 76h90" stroke="#b4a58d" stroke-width="4"/><path id="mix-foot" d="M46 76H226V34" fill="none" stroke="#266773" stroke-width="3" stroke-dasharray="3 4"/><path id="mix-ray" d="M46 76L226 34" stroke="#833e2a" stroke-width="3"/><circle id="mix-tip" cx="226" cy="34" r="5" fill="#833e2a"/><text id="mix-label" x="236" y="32" fill="#833e2a" font-size="16">Au</text><text x="282" y="136" id="mix-fig-angle" fill="#666" font-size="14">尺角 0°</text><text id="mix-b" x="56" y="136" fill="#205b64" font-size="15">沿 v：b = 1</text></svg><div class="controls"><label for="mix-angle">沿用图版 01 的转角 <output id="mix-read">0°</output></label><input id="mix-angle" type="range" min="-45" max="90" step=".5" value="0"><div class="mix-presets"><button data-angle="0">从旧尺看</button><button data-angle="45">对准主轴</button><button data-angle="90">继续转到 90°</button></div></div><figcaption>这次纸面仍没有转，<b>观察坐标改成了新尺本身</b>。横、纵显示比例不同，请比较投影数值而非画面角度。横虚线读出留在 u 方向的分量 a = uᵀAu；竖虚线的有向高度 b = vᵀAu，在 0°、45°、90° 依次为 +1、0、−1。对称性使另外半边 uᵀAv 也等于 b，两半合成 2b x′y′。<span class="return-note" id="return-mix" hidden><span></span> <button type="button"></button></span></figcaption></figure><p>在 45°，Au 就落在 u 上：A 不再把横向混进纵向。两条新轴是特征方向，伸长倍率分别是 3 和 1，于是 q = 3x′² + y′²。沿相反方向转到 −45° 也能消项，区别只是 1 与 3 换了顺序。<button data-angle="22.5" class="intext" aria-controls="mix-figure">回到 22.5° 检查 ↗</button></p></section>
 <section><span class="kicker">03　/　故意配错一次</span><h2>同一枚钉子，怎么能算出 12？</h2><p>停在 45°。把旧读数留在新式子里，相当于从原点沿新横轴走两步：你算的是另一个点。下面三次代入，只有第一行用了一套相配的尺和读数。</p>
@@ -69,7 +70,7 @@ body{background:#fffdf8;color:#282923}main{max-width:53rem;padding:clamp(16px,3v
     const u=[c,s], v=[-s,c], p=[2,0], a=dot(u,A(u)), b=dot(u,A(v)), d=dot(v,A(v));
     const x=dot(p,u), y=dot(p,v);
     const total=a*x*x+2*b*x*y+d*y*y;
-    id('angle').value=val; id('read-angle').textContent=fmt(val)+'°';
+    id('angle').value=val;id('angle').setAttribute('aria-valuetext',fmt(val)+' 度'); id('read-angle').textContent=fmt(val)+'°';
     id('coord').textContent=pair(x,y); id('matrix').textContent='['+[fmt(a), fmt(b)].join(', ')+'; '+[fmt(b),fmt(d)].join(', ')+']';
     id('cross').textContent=fmt(2*b); id('value').textContent=fmt(total);
     id('rebuilt').textContent=pair(x*c-y*s,x*s+y*c);
@@ -80,7 +81,7 @@ body{background:#fffdf8;color:#282923}main{max-width:53rem;padding:clamp(16px,3v
     }
     part('legs').setAttribute('d','M184 158 L'+(184+45*x*c)+' '+(158-45*x*s)+' L274 158');
     const F=46+90*a,G=76-42*b;
-    id('mix-fig-angle').textContent='尺角 '+fmt(val)+'°';id('mix-angle').value=val;id('mix-read').textContent=fmt(val)+'°';
+    id('mix-fig-angle').textContent='尺角 '+fmt(val)+'°';id('mix-angle').value=val;id('mix-angle').setAttribute('aria-valuetext',fmt(val)+' 度');id('mix-read').textContent=fmt(val)+'°';
     id('mix-foot').setAttribute('d','M46 76H'+F+'V'+G);
     id('mix-ray').setAttribute('d','M46 76L'+F+' '+G);
     for (const [key,x,y] of [['mix-tip',F,G],['mix-label',F+10,G-3]]) {

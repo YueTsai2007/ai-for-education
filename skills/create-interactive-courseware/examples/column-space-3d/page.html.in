@@ -1,7 +1,8 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<title>影子重合，就有解吗？｜空间观测室</title><style>@@STYLE@@</style>
-<body><main><header class="mast"><span>线性代数</span><span>第三章　·　列空间</span></header>
+<title>影子重合，就有解吗？｜空间观测室</title><style>@@STYLE@@.reader-jump{position:absolute;left:1rem;top:0;transform:translateY(-150%);z-index:50;background:white;color:#182a35;padding:.6em 1em}.reader-jump:focus{transform:none;outline:3px solid currentColor}:where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid currentColor;outline-offset:2px}@media print{.reader-jump{display:none!important}}
+</style>
+<body><main><a class="reader-jump" href="#predict-title">跳至读图预测</a><header class="mast"><span>线性代数</span><span>第三章　·　列空间</span></header>
 <section class="hero"><h1>影子重合，<br class="small">就有解吗？</h1>
 <p class="lead">矩阵能产生哪些输出？把它们画在空间里，这一例恰好铺成一个平面。图 1 的<strong>实点 q</strong> 在这个平面上，<strong>圆环 b</strong> 是想要到达的目标。</p><p class="lead focus-question">先看俯视图：圆环正好套住实点。仅凭这幅图，能断定目标也在平面上吗？</p></section>
 <noscript><style>#bench,.paper{display:none!important}</style><p class="notice">当前未启用脚本。下方「纸上观测」保留对照图、模型与迁移题，可以完整作答。</p></noscript>
@@ -9,7 +10,7 @@
 <svg id="world" viewBox="54 0 380 255" role="img" aria-labelledby="stageTitle"><title id="stageTitle">俯视：输出目标与平面参照点的投影重合</title><g id="geometry">@@TOP@@</g></svg></div>
 <figcaption id="output-caption"><span>图 1　目标与可达平面</span></figcaption><div class="legend"><span><b class="ring"></b>目标 b</span><span><b class="dot"></b>面上的 q</span><span><b id="surfaceKey" class="swatch"></b><span id="surfaceText">可达面（局部）</span></span></div>
 <div class="camera" id="camera-tools" hidden><span class="label">观察方向</span><div class="buttons" id="cams"><button type="button" data-v="top" aria-pressed="true">① 俯视</button><button type="button" data-v="oblique" disabled aria-pressed="false">② 斜视</button><button type="button" data-v="side" disabled aria-pressed="false">③ 侧视整面</button><button type="button" data-v="section" disabled aria-pressed="false">④ 正视剖面</button></div><p id="camnote" aria-live="polite">沿 b₃ 轴往下看，只留下 (b₁, b₂)。</p><details id="point-note" class="distance" hidden><summary>两枚标记，看起来是同一点吗？</summary><p id="point-reading"></p></details></div></figure>
-<div class="inquiry"><div id="question"><h2 class="prediction-title">你的判断</h2>
+<div class="inquiry"><div id="question"><h2 class="prediction-title" id="predict-title" tabindex="-1">你的判断</h2>
 <div id="preds" class="preds"><button type="button" data-p="yes">能，两点已经对齐</button><button type="button" data-p="no">不能，这张图还不够</button></div><p class="reply" id="predmsg" aria-live="polite">先留下预测，再用另一个方向的图检验。</p></div><section class="reveal" id="observation" hidden><div><p class="eyebrow">第 1 页　/　找证据</p><h2>在同一个横坐标，读两个高度。</h2>
 <p>选「正视剖面」，沿 b₁ = 2 的竖线读 q 和 b。</p></div>
 <div class="facts"><form id="heightCheck" hidden><fieldset><legend>先读剖面 · 初始目标</legend><div class="read-pair"><label>参照 q 的高度<input id="qRead" inputmode="numeric" autocomplete="off"></label><label>目标 b 的高度<input id="bRead" inputmode="numeric" autocomplete="off"></label></div><button type="submit">核对两次读数</button><p id="readMsg" aria-live="polite"></p></fieldset></form><div id="height-tools" hidden><label class="label" for="height">改目标高度 s（改变方程右端）</label><select id="height" disabled><option value="0">s = 0</option><option value="1">s = 1</option><option value="2" selected>s = 2</option></select><p id="heightHint">先看一次正视剖面，再改高度。</p><output id="mem" aria-live="polite"></output></div></div></section><a id="next-input" class="page-turn" href="#inputs" hidden>下一页：解在哪里？ →</a></div></section>

@@ -10,6 +10,10 @@
 
 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 是一个制作交互式自学课件的 Agent Skill，也附有能生成离线 HTML 的构建器。输入可以是教材、教师讲义、试卷或项目代码；输出的目的不是让学生把一串动画看完，而是让他在换一道题后，仍能解释自己的判断。
 
+## v4.6 候选｜可访问性与真实评估
+
+[当前验证与真人试读状态](docs/v4.6-status.md)将键盘、浏览器可访问树、数值、编辑审稿和学习增益证据分开。试读包仍为零真人记录，不将 AI 评分或功能测试当成学习效果。
+
 ## v4.5 候选｜像一本书那样开始阅读
 
 在本地仓库直接打开[中文读本目录](examples/index.html)或 [English shelf](examples/index.en.html)；按学习问题选读八篇，也可以顺着[三章学习路线](examples/learning-path.html)继续。作者参考[独立安装与构建指南](docs/v4.5-installation.md)。阅读包只含公开作品，不含 Skill 源码，也不自动传送学习数据。

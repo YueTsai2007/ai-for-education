@@ -15,6 +15,7 @@ const P = (() => {
   return {L,g,t0,period,error,side,shot};
 })();
 const $=id=>document.getElementById(id);
+$('static-reading').hidden=true;
 let lastShot=null, draftValid=true;
 let prediction=null, phase=0, deg=15, clock=0, raf=0, rows=[], focusId=0, missingClaim=false;
 function rad(x) {return x*Math.PI/180}
@@ -61,7 +62,7 @@ function resetShot() {
 }
 function setAngle(x) {
   if(!prediction||raf||!angleOk(x))return;
-  draftValid=true; deg=x; $('angle').value=$('dial').value=x; resetShot(); notify(deg+'° 已重新布置；从第一道刻痕开始。此前的记录保留在手记中。');
+  draftValid=true; deg=x; $('angle').value=$('dial').value=x; $('dial').setAttribute('aria-valuetext',x+' 度'); resetShot(); notify(deg+'° 已重新布置；从第一道刻痕开始。此前的记录保留在手记中。');
 }
 $('angle').oninput=()=>{
   const raw=$('angle').value.trim(), x=Number(raw);

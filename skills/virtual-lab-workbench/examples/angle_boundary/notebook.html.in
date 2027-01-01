@@ -38,18 +38,18 @@ body{background:#fffefa;font:17px/1.78 var(--serif)}main{max-width:50rem;margin:
 <figure class="tape"><div class="figuretop"><span>图 1　同向过线计时</span><span id="state" role="status"></span></div><div class="device">
 <svg viewBox="0 0 280 145" role="img" aria-label="单摆从竖直线右侧静止释放，同向向左越过中线两次构成一周期"><path d="M38 26H242 M140 26V132" stroke="#738989" stroke-dasharray="3 4" fill="none"/><path d="M48 26A92 92 0 0 0 232 26" stroke="#97aba7" fill="none"/><path d="M122 20H158M122 16l-4 4m13-4-4 4m13-4-4 4m13-4-4 4m13-4-4 4" fill="none" stroke="#29495c" stroke-width="2"/><line id="releaseRod" x1="140" y1="26" x2="164" y2="115" stroke="#59797a" stroke-dasharray="3 3"/><path id="angleArc" fill="none" stroke="#9c3b26" stroke-width="1.8"/><circle id="releaseMark" cx="164" cy="115" r="6" stroke="#59797a" fill="none"/><line id="rod" x1="140" y1="26" x2="164" y2="115" stroke="#29495c" stroke-width="2.5"/><circle cx="140" cy="26" r="3.5" fill="#29495c"/><circle id="bob" cx="164" cy="115" r="7" fill="#a9462e" stroke="#693322"/><path d="M152 131H126l5-3m-5 3 5 3" fill="none" stroke="#9c3b26" stroke-width="1.5"/></svg>
 <div class="meter"><b>模拟时钟</b><span class="clock" id="simclock" aria-live="off">0.0000 s</span><span class="hint">释放角 <span id="theta">15°</span></span></div></div>
-<div class="events"><span>① 向左 <output id="stamp1">—</output></span><span>② 向左 <output id="stamp2">—</output></span></div><figcaption>当球向左越过中线时计时。要等它回到同一位置、沿同一方向运动，才走完一个周期：T = ② − ①。</figcaption></figure>
-<div class="run-controls"><div class="angleline"><label for="dial">待测角</label><input id="dial" type="range" min="1" max="90" value="15" disabled><span><input id="angle" aria-label="释放角整数度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="15" disabled> °</span></div>
+<div class="events"><span>① 向左 <output aria-label="第一次向左过零的时刻，秒" id="stamp1">—</output></span><span>② 向左 <output aria-label="第二次向左过零的时刻，秒" id="stamp2">—</output></span></div><figcaption>当球向左越过中线时计时。要等它回到同一位置、沿同一方向运动，才走完一个周期：T = ② − ①。</figcaption></figure>
+<div class="run-controls"><div class="angleline"><label for="dial">待测角</label><input id="dial" aria-valuetext="15 度" type="range" min="1" max="90" value="15" disabled><span><input id="angle" aria-label="释放角整数度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="15" disabled> °</span></div>
 <div class="actions"><button id="play" disabled>播放到第一道刻痕</button><button id="step" disabled>步进至第一道刻痕</button></div>
 <p class="hint">向右过线不计。播放和步进都读取图 1 的同一台模拟时钟。</p>
-<div class="line"><strong>本轮 T = ② − ①</strong><output id="reading">—</output></div>
+<div class="line"><strong>本轮 T = ② − ①</strong><output aria-label="两次过零的时间差：本轮周期，秒" id="reading">—</output></div>
 <p class="hint" id="last-shot">上次完整计时：尚无。</p>
 <button class="primary" id="log" disabled>记录本次读数</button>
 <p class="status" id="notice" role="status">记录完成后，换一个角度再试。</p><a class="jump" id="toClaim" href="#boundL" hidden>去填写区间结论 ↓</a>
 </div><details><summary>模型边界与演示记录</summary><p>这是理想质点摆的模拟时钟，不是实物测量。无质量定长悬线、均匀重力、无阻尼；忽略空气阻力、摆球尺寸和支点摩擦。周期由完全椭圆积分的算术–几何平均求得。运动画面近似积分，不参与计时。</p><p>演示可生成当前角的一条参考记录，不能代替你的计时、散点或结论。</p><button type="button" id="auto" disabled>把当前角记为自动演示</button></details>
 </section><section class="right">
 <div class="sectiontop"><h2><span class="stepnum">02 /</span>用测点夹住边界</h2></div>
-<p class="contract"><b>ε = 100 × |T − T₀| / T</b><br>分母是模拟精确周期 T。小角公式 T₀ = 2π√(L/g) = <output id="t0"></output>。</p>
+<p class="contract"><b>ε = 100 × |T − T₀| / T</b><br>分母是模拟精确周期 T。小角公式 T₀ = 2π√(L/g) = <output aria-label="小角近似周期，秒" id="t0"></output>。</p>
 <div class="plotbox"><div class="key"><span class="figlabel">图 2　把每次计时画成一个点</span><label><input id="zoom" type="checkbox"> 放大边界附近</label></div>
 <svg id="graph" class="chart" viewBox="0 0 480 186" role="img" aria-label="本人模拟测点的角度与误差散点图，虚线是百分之一；同一数据在下方记录表"></svg>
 <p class="caption" id="scope" aria-live="polite"></p><div class="key"><span><i class="marker" aria-hidden="true"></i> 不超过 1%　<i class="marker over" aria-hidden="true"></i> 超过 1%</span><span>空白 = 未测</span></div></div>
@@ -60,6 +60,6 @@ body{background:#fffefa;font:17px/1.78 var(--serif)}main{max-width:50rem;margin:
 <form class="claim" id="claimForm"><h3>我的区间结论</h3><p class="hint">左端不超差，右端超差。用相邻的两个整数角填空。</p>
 <div class="line"><input id="boundL" aria-label="结论左端角度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required> ° 至 <input id="boundH" aria-label="结论右端角度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required> ° <button id="check" disabled>核对证据</button></div><p class="status" id="claimResult" role="status">待提交本人记录。</p><p class="hint boundary">仅限本模型：误差随释放角连续、严格递增。若不单调，两点不能确定唯一分界。</p></form>
 <div class="detailsline"><button id="download" disabled>导出记录 CSV ↓</button></div>
-</section></div><footer><span>实验手记　/　理想单摆 · 模拟实验</span><span>刷新前请导出 CSV　/　角度分辨率 1°</span></footer></main><noscript>静态读图：图 1 画的是从 15° 处静止释放的摆球。若两次向左过线的时刻分别为 0.50 s 和 2.52 s，这一周期是 2.02 s（示例时标，并非实测）。启用 JavaScript 后可更改摆角、记录自己的模拟读数。</noscript><script>
+</section></div><footer><span>实验手记　/　理想单摆 · 模拟实验</span><span>刷新前请导出 CSV　/　角度分辨率 1°</span></footer><section id="static-reading"><p>静态读图：图 1 画的是从 15° 处静止释放的摆球。若两次向左过线的时刻分别为 0.50 s 和 2.52 s，这一周期是 2.02 s（示例时标，并非实测）。启用 JavaScript 后可更改摆角、记录自己的模拟读数。</p><details><summary>不用动画，比较相邻两次实验</summary><p>以下是同一理想模型的参考读数，不是你的观测。两次向左过零时刻相减就是周期。哪两个相邻整数角夹住 1% 界限？</p><table><caption>静态参考：时刻单位为秒，误差分母为模型周期</caption><thead><tr><th>释放角</th><th>第一次</th><th>第二次</th><th>相对误差 / %</th></tr></thead><tbody><tr><th scope="row">21°</th><td>0.505760</td><td>2.528801</td><td>0.839022</td></tr><tr><th scope="row">22°</th><td>0.506177</td><td>2.530887</td><td>0.920770</td></tr><tr><th scope="row">23°</th><td>0.506615</td><td>2.533074</td><td>1.006309</td></tr><tr><th scope="row">24°</th><td>0.507072</td><td>2.535362</td><td>1.095638</td></tr></tbody></table></details></section></main><script>
 /*__PENDULUM_NOTEBOOK__*/
 </script></body></html>

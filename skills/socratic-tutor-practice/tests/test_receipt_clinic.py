@@ -34,13 +34,21 @@ with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
         L('#tutor-receipt-file').focus();p.keyboard.press('Tab')
         expect(L('#tutor-import')).to_be_focused();p.keyboard.press('Enter')
         expect(L('#tutor-wx')).to_be_visible();assert not L('#tutor-download').count()
-        L('#tutor-wx').fill('0');L('#tutor-wy').fill('0');L('#tutor-witness').click();assert '两边都' in L('#tutor-page').inner_text()
-        L('#tutor-page summary').click();L('#tutor-wx').fill('-1/3');L('#tutor-witness').click()
+        if width==1366:
+            L('#tutor-wx').fill('0');L('#tutor-wy').fill('0');L('#tutor-witness').click();assert '两边都' in L('#tutor-page').inner_text()
+        L('#tutor-wx').fill('-1/3');L('#tutor-wy').fill('0')
+        # Synchronous activation deliberately preempts delayed/coalesced toggle.
+        p.evaluate("""w=>{const s=document.querySelector('#tutor-page summary');
+            if(w===320)s.addEventListener('click',e=>e.preventDefault(),{once:true});
+            s.click();
+            if(w===390){if(!s.parentElement.open)throw Error('hint not open');s.click();}
+            document.querySelector('#tutor-witness').click();
+        }""",width)
         def read_receipt():
             L('#tutor-page summary').click()
             with p.expect_download() as dl:L('#tutor-download').click()
             return json.loads(dl.value.path().read_text())
-        corr=read_receipt();assert corr['task']=='tutor.same' and corr['help']=='hint' and corr['verdict']=='accepted'
+        corr=read_receipt();assert corr['task']=='tutor.same' and corr['help']==('none-reported' if width==320 else 'hint') and corr['verdict']=='accepted'
         L('#tutor-new').click();assert not L('#tutor-download').count();L('#tutor-submit').click();assert not L('#tutor-download').count()
         L('#tutor-k').fill('-4/2');L('#tutor-z').fill('-6' if good else '6');L('#tutor-choice').select_option('different');L('#tutor-submit').click()
         new=read_receipt();assert (new['task'],new['help'],new['verdict'])==('tutor.different','none-reported','accepted' if good else 'rejected')

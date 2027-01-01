@@ -18,7 +18,7 @@ window.PAPER_LAB_MOUNT = function(root, D) {
   <div class="witness"><p class="exposition">图 1 的八个圆点是同一秒内留下的记录。先沿实线读一遍，再换成另一条候选曲线：究竟是哪一个圆点移动了？</p><figure>
   <svg id="witness" role="img" aria-label="7 Hz 的八个固定采样点与所选的连续候选波"></svg>
   <figcaption><b>图 1</b>　横轴为时间（秒），纵轴为归一化幅度。○ 是固定样本；<span id="witness-key" aria-live="polite">当前仅显示实线：5 Hz 原波。</span></figcaption>
-  <div class="actions" id="tones" aria-label="连续候选波"><button data-tone="5" aria-pressed="true">5 Hz 原波</button><button data-tone="2" aria-pressed="false">2 Hz 候选</button><button data-tone="both" aria-pressed="false">叠看两条</button></div></figure>
+  <div class="actions" id="tones" role="group" aria-label="连续候选波"><button data-tone="5" aria-pressed="true">5 Hz 原波</button><button data-tone="2" aria-pressed="false">2 Hz 候选</button><button data-tone="both" aria-pressed="false">叠看两条</button></div><details><summary>逐点核对图 1</summary><div class="scroll"><table><caption>八个采样时刻：两条连续候选波的幅度（无量纲，保留六位小数）</caption><thead><tr><th scope="col">时刻 / 秒</th><th scope="col">5 Hz 原波</th><th scope="col">2 Hz 候选</th></tr></thead><tbody id="witness-data"></tbody></table></div></details></figure>
   <aside><p>在采样时刻，两条波经过同一点；在两点之间，它们走过的起伏次数不同。仅靠这八个点，不能判断是哪一条。</p><p id="witness-note" aria-live="polite"></p></aside></div>
   <div class="strip"><small>SHANNON / 1949　·　独立示例，未运行原作者代码</small><a href="#claims">核对原文与推论 ↓</a></div>
   <section class="worktop"><small>02　/　控制变量</small><h2>多加几项，能把原波找回来吗？</h2>
@@ -71,6 +71,7 @@ window.PAPER_LAB_MOUNT = function(root, D) {
       .concat(E.samples.slice(1,-1)).sort((a,b)=>a[0]-b[0]);
     if(tone!=='2')f.path(points.map(r=>[r[0],r[1]]),'#96401e','',2.3);
     if(tone!=='5')f.path(points.map(r=>[r[0],r[2]]),'#1e6159','6 4',2.4);
+    $('#witness-data').replaceChildren(...E.samples.map(([t,a,b],i)=>{const r=document.createElement('tr');for(const [j,v] of [i+'/7',a.toFixed(6),b.toFixed(6)].entries()){const c=document.createElement(j?'td':'th');if(!j)c.scope='row';c.textContent=v;r.append(c);}return r;}));
     E.samples.forEach(([t,y])=>elem(svg,'circle',{cx:f.x(t),cy:f.y(y),r:4.4,fill:'#fffefa',stroke:'#23372f','stroke-width':2}));
     $('#witness-key').textContent=tone==='5'?'当前仅显示实线：5 Hz 原波。':tone==='2'?'当前仅显示虚线：2 Hz 候选。':'当前叠加实线（5 Hz 原波）与虚线（2 Hz 候选）。';
     $('#witness-note').textContent=tone==='5'?'':tone==='2'?'八个点都没动。叠看两条线，再看点与点之间。':'不止这两条。试想 9 Hz：每隔 1/7 秒，它比 2 Hz 恰好多走一整圈。';
