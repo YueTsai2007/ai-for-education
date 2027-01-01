@@ -10,6 +10,10 @@ Build offline lessons, experiments and practice sessions from lecture notes, pap
 
 The [v4.3–v5.0 roadmap (中文)](docs/roadmap-v4.3-v5.md) uses one working branch, `astra/v4.2`, throughout.
 
+## Technical integration candidate · v5 (not a release)
+
+[Readiness ledger](docs/v5-readiness.md) and [integration gate](docs/v5-integration-runner.md) separate deterministic engineering checks from textbook design approval and genuine human learning evidence. Current editorial direction remains open for further revision; the public artifacts are not a claim of artistic parity or educational efficacy.
+
 ## Quality and accessibility · v4.6 candidate
 
 [Accessibility and evaluation status (中文)](docs/v4.6-status.md): browser task checks and a creative teaching rubric are distinct from teacher/learner evidence. The consented-pilot package contains empty records; no human learning effects are claimed.

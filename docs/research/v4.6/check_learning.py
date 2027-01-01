@@ -17,6 +17,9 @@ with sync_playwright() as pw:
             assert p.locator(':focus').get_attribute('class') == 'reader-jump'
             p.keyboard.press('Enter')
             p.wait_for_selector('#' + target + ':focus', timeout=2500)
+            if work == 'column-space-3d-view':
+                # A native hashchange must not be queued to steal the next Tab.
+                assert p.evaluate("location.hash !== '#predict-title'"), 'skip queued a slide hash transition'
 
             # Check the actual tab stop after the skip destination; .focus() would
             # mask off-screen controls, DOM order regressions and broken skip targets.

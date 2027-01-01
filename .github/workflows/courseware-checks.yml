@@ -323,6 +323,9 @@ jobs:
           cd evals/v4.6
           python -B validate.py roster.csv responses.csv
           python -B -m unittest -v test_validate
+      - name: Verify integrated public candidate and fixed historical evidence
+        if: ${{ !cancelled() && steps.node3d.outcome == 'success' }}
+        run: python scripts/verify_v5.py
       - name: Retain the review PDF for visual inspection
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

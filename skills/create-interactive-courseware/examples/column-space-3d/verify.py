@@ -172,7 +172,14 @@ def run_browser(browser,html,width,screens):
 def static_check(browser,html,tmp,screens):
     ctx=browser.new_context(java_script_enabled=False,offline=True,viewport={'width':390,'height':840})
     try:
-        p=ctx.new_page();p.goto(html.resolve().as_uri());p.locator('#static summary').focus();p.keyboard.press('Enter')
+        p=ctx.new_page();p.goto(html.resolve().as_uri())
+        p.keyboard.press('Tab')
+        assert p.locator('.static-jump:focus').count()==1, 'first no-JS tab must skip to static content'
+        p.keyboard.press('Enter')
+        p.wait_for_selector('#static-title:focus')
+        assert p.url.endswith('#static-title')
+        # Fragment navigation may already open the containing disclosure.
+        if p.locator('#static').get_attribute('open') is None:p.keyboard.press('Enter')
         assert not p.locator('#bench').is_visible() and p.locator('.static-pair svg:visible').count()==3
         assert p.locator('.static-pair .plane').count()==2 and p.locator('.static-pair [data-role=section-line]').count()==1
         if screens:p.locator('#static article').screenshot(path=screens/'no-js.png')

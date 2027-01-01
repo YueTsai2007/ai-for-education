@@ -83,6 +83,15 @@
     if(location.hash===a.hash)present(a.hash);
     else {present(a.hash);location.hash=a.hash;}
   });});
+  // A skip link is a focus movement, not an asynchronous slide transition.
+  // Replacing the address synchronously avoids a queued hashchange stealing
+  // focus back from the learner's very next Tab.
+  document.querySelector('a.reader-jump[href="#predict-title"]').addEventListener('click',e=>{
+    e.preventDefault();
+    present('#output-slide',false);
+    if(location.hash && location.hash!=='#output-slide')history.replaceState(null,'','#output-slide');
+    $('predict-title').focus();
+  });
   window.addEventListener('hashchange',()=>{if(location.hash==='#predict-title'){present('#output-slide',false);$('predict-title').focus()}else present(location.hash)});
   $('paperStart').addEventListener('click',()=>{
     writing=!writing;$('bench').hidden=writing;$('quiz').hidden=!writing;$('paper-back').hidden=writing;
