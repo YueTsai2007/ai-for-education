@@ -1,0 +1,13 @@
+interface:
+  display_name: 误区诊断辅导与自适应练习
+  short_description: 定位具体误区、推送最小反例、记录提示使用并做无提示迁移验证
+  default_prompt: 使用该技能为指定知识点构建误区诊断题库与单文件离线自适应练习 HTML，区分提示辅助与独立迁移证据。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

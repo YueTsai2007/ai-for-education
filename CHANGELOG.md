@@ -2,6 +2,12 @@
 
 版本名对应仓库中的功能批次，不代表已发布同名 Git 标签、软件包或通过了后续版本的测试。查验某一修订时，以提交及其对应的 CI 运行为准。
 
+## v4.0 扩展分支（`v4-education-forms`）· 多教学形式 Skill
+
+- 在不改动 `skills/create-interactive-courseware/` 的前提下，新增三个可独立安装、仅依赖 Python 3.10+ 标准库构建的 Skill：`socratic-tutor-practice`（误区诊断辅导与无提示迁移练习）、`research-paper-repro`（论文精读与强制实测对拍/超界反例复现）、`curriculum-designer`（先修 DAG 与周学时校验、教学形式路由）。
+- 新增 `scripts/build_v4_demos.py` 与三份严格 CSP 单文件离线示例（`examples/tutor-practice-demo.html`、`examples/paper-repro-demo.html`、`examples/curriculum-roadmap-demo.html`），并在 `.github/workflows/courseware-checks.yml` 中增加独立的 `v4-education-forms` 回归任务。
+- 边界声明：示例验证均在本地样例与 Chromium 离线视口完成，不代表真实学生学习效果、非凸/SGD 完整论文复现或跨浏览器全部兼容性。
+
 ## v2.7.1 · 前置质量门禁
 
 - 从备课、教案、模块初验、整合冻结、六个审稿视角到修复复验，避免把用户当最终测试者。按风险适配，不规定视觉模板、代理数量或教学成果评分。

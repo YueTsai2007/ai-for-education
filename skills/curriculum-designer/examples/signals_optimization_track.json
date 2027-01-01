@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "id": "signals-opt-6w",
+  "title": "信号分析与一阶优化：从线性代数直觉到论文复现",
+  "subtitle": "6 周大学自学路线示例：按认知任务串联交互课件、误区诊断辅导、论文最小复现与综合小项目",
+  "target_learner": "具备微积分与基础线性代数计算能力、希望转向信号处理或机器学习优化的工科本科生",
+  "total_hours_budget": 30,
+  "max_hours_per_week": 6,
+  "scope_note": "本路线为逆向课程设计示例；周学时为规划估算值，不代表对所有学习者的实测耗时。实际推进前建议结合前测动态调整先修模块。",
+  "constraints": [
+    "每周投入上限 6 小时，避免连续两周安排高密度推导",
+    "先通过交互课件建立几何直觉，再做误区排雷与无提示迁移，最后进入论文复现",
+    "每个核心阶段必须产出可核验的独立证据（无提示解题 / 可运行脚本 / 实验短报告）"
+  ],
+  "outcomes": [
+    {
+      "id": "out-geom",
+      "statement": "能够从几何与线性变换视角解释特征值、特征向量及负/零特征值的含义",
+      "assessment_type": "无提示迁移题与几何辨析"
+    },
+    {
+      "id": "out-circuit",
+      "statement": "能够区分 RC 稳态与暂态响应边界，准确判断开路/短路近似的适用条件",
+      "assessment_type": "诊断排雷与条件改变题"
+    },
+    {
+      "id": "out-freq",
+      "statement": "能够说明时域信号分解到频域的物理直觉及常见误解",
+      "assessment_type": "波形与频谱联动解释"
+    },
+    {
+      "id": "out-repro",
+      "statement": "能够独立运行一阶动量法最小复现脚本、核对收敛率并构造超界发散反例",
+      "assessment_type": "verify_repro 实测对拍"
+    },
+    {
+      "id": "out-project",
+      "statement": "能够把二阶条件数与步长稳定性知识迁移到一个开放小数据集并诚实报告局限",
+      "assessment_type": "代码与短报告评审"
+    }
+  ],
+  "modules": [
+    {
+      "id": "m-eigen-cw",
+      "title": "特征值与特征向量的几何直觉",
+      "week": 1,
+      "estimated_hours": 3.5,
+      "form": "courseware",
+      "recommended_skill": "create-interactive-courseware",
+      "prerequisites": [],
+      "outcomes": ["out-geom"],
+      "objectives": [
+        "在平面网格变形中识别不离开原直线的向量",
+        "区分正特征值拉伸、负特征值反向与零特征值降维"
+      ],
+      "deliverable": "完成交互课件观察记录，总结 3 类特殊特征方向"
+    },
+    {
+      "id": "m-rc-cw",
+      "title": "RC 电路暂态响应与等效建模",
+      "week": 1,
+      "estimated_hours": 2.5,
+      "form": "courseware",
+      "recommended_skill": "create-interactive-courseware",
+      "prerequisites": [],
+      "outcomes": ["out-circuit"],
+      "objectives": [
+        "建立时间常数 τ=RC 与充电曲线切线斜率的对应关系",
+        "识别稳态直流开路近似的成立条件"
+      ],
+      "deliverable": "完成 RC 交互实验预测—观察—解释三步记录"
+    },
+    {
+      "id": "m-eigen-tutor",
+      "title": "特征谱误区排雷与无提示迁移",
+      "week": 2,
+      "estimated_hours": 2.5,
+      "form": "tutor-practice",
+      "recommended_skill": "socratic-tutor-practice",
+      "prerequisites": ["m-eigen-cw"],
+      "outcomes": ["out-geom"],
+      "objectives": [
+        "纠偏「反向向量不算特征向量」与「λ=0 不存在非零特征向量」误解",
+        "在无提示下完成 1 道条件改变的矩阵特征值判断"
+      ],
+      "deliverable": "通过离线诊断练习的无提示迁移题（记录是否用过提示）"
+    },
+    {
+      "id": "m-rc-tutor",
+      "title": "RC 稳态与条件混淆自适应练习",
+      "week": 2,
+      "estimated_hours": 2.5,
+      "form": "tutor-practice",
+      "recommended_skill": "socratic-tutor-practice",
+      "prerequisites": ["m-rc-cw"],
+      "outcomes": ["out-circuit"],
+      "objectives": [
+        "辨析高频交流与直流稳态下电容阻抗差异",
+        "用最小反例排除混淆条件导致的误判"
+      ],
+      "deliverable": "完成 RC 概念诊断并消除活跃误区标签"
+    },
+    {
+      "id": "m-freq-cw",
+      "title": "时域—频域分解与正交基直觉",
+      "week": 3,
+      "estimated_hours": 4.0,
+      "form": "courseware",
+      "recommended_skill": "create-interactive-courseware",
+      "prerequisites": ["m-eigen-tutor", "m-rc-tutor"],
+      "outcomes": ["out-freq"],
+      "objectives": [
+        "将滤波与频响视作不同频率特征方向上的缩放",
+        "观察采样或参数变化对频谱主峰的影响"
+      ],
+      "deliverable": "用自有示例对比低通前后两幅频谱并说明能量衰减"
+    },
+    {
+      "id": "m-polyak-repro",
+      "title": "Polyak (1964) 重球动量精读与反例复现",
+      "week": 4,
+      "estimated_hours": 4.5,
+      "form": "paper-repro",
+      "recommended_skill": "research-paper-repro",
+      "prerequisites": ["m-eigen-tutor"],
+      "outcomes": ["out-repro", "out-geom"],
+      "objectives": [
+        "将 Hessian 条件数 κ=L/μ 与矩阵特征谱联系起来",
+        "实测最优 GD 与 Heavy Ball 收敛比，验证 α≥2(1+β)/L 发散反例",
+        "明确标记非凸与随机小批量噪声情形为未复现缺口"
+      ],
+      "deliverable": "通过 verify_repro.py 校验的 study.json 与精读简报 HTML"
+    },
+    {
+      "id": "m-opt-diag",
+      "title": "病态曲率与稳定边界诊断自测",
+      "week": 5,
+      "estimated_hours": 2.5,
+      "form": "tutor-practice",
+      "recommended_skill": "socratic-tutor-practice",
+      "prerequisites": ["m-polyak-repro", "m-freq-cw"],
+      "outcomes": ["out-repro", "out-freq"],
+      "objectives": [
+        "在未见过的病态二次问题上独立判断步长越界与重根瞬态现象",
+        "区分「合成二次实验证据」与「一般深度学习泛化断言」"
+      ],
+      "deliverable": "完成无提示综合诊断记录"
+    },
+    {
+      "id": "m-capstone",
+      "title": "综合小项目：病态信号去噪优化对比实验",
+      "week": 6,
+      "estimated_hours": 6.0,
+      "form": "project",
+      "recommended_skill": "custom-project",
+      "prerequisites": ["m-opt-diag"],
+      "outcomes": ["out-project", "out-repro", "out-freq"],
+      "objectives": [
+        "构造一个带噪一维信号正则化最小二乘目标并计算条件数",
+        "对比 GD 与动量法实测收敛曲线及超界失稳行为",
+        "在报告中诚实写出参数选择、运行环境与未覆盖场景"
+      ],
+      "deliverable": "可复现 Python 脚本、误差曲线图与 2 页实验短报告"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "ms-foundations",
+      "title": "M1：几何与电路双基础排雷",
+      "week": 2,
+      "module_ids": ["m-eigen-tutor", "m-rc-tutor"],
+      "evidence_type": "transfer",
+      "criteria": "两个基础概念均出现至少 1 次无提示独立迁移答对记录，且无未解决活跃误区。"
+    },
+    {
+      "id": "ms-repro",
+      "title": "M2：论文最小复现与反例核验",
+      "week": 4,
+      "module_ids": ["m-polyak-repro"],
+      "evidence_type": "repro",
+      "criteria": "verify_repro.py 对拍全部通过，含至少 1 个超界发散反例，且非凸/SGD 边界已显式标为 gap。"
+    },
+    {
+      "id": "ms-capstone",
+      "title": "M3：综合去噪优化项目交付",
+      "week": 6,
+      "module_ids": ["m-opt-diag", "m-capstone"],
+      "evidence_type": "project",
+      "criteria": "提交可独立运行的去噪实验代码、实测图表及明确适用边界声明。"
+    }
+  ]
+}

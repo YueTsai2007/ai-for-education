@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:" />
+<title>重球动量法精读简报：二阶加速与稳定边界</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f7f9fc;
+    --ink: #111827;
+    --muted: #525866;
+    --blue: #175cd3;
+    --warm: #c2410c;
+    --ok: #087f5b;
+    --bad: #b42318;
+    --rule: #dde3ea;
+    --paper: #eff5ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.68 system-ui, "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  main {
+    max-width: 1080px;
+    margin: auto;
+    padding: clamp(20px, 4vw, 44px) clamp(14px, 3.5vw, 32px) 64px;
+  }
+  header {
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+  }
+  .eyebrow {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--blue);
+    text-transform: uppercase;
+  }
+  h1 {
+    font-size: clamp(24px, 3.4vw, 38px);
+    line-height: 1.22;
+    margin: 8px 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 16px;
+    margin: 0 0 12px;
+  }
+  .paper-meta {
+    background: var(--surface);
+    border-left: 3px solid var(--blue);
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .paper-meta div + div { margin-top: 3px; }
+  .scope-note {
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 18px 0 28px;
+  }
+  .kpi {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--blue);
+    padding: 10px 12px;
+    background: var(--bg);
+  }
+  .kpi.gap { border-top-color: var(--warm); }
+  .kpi.ok { border-top-color: var(--ok); }
+  .kpi .val { font-size: 24px; font-weight: 700; line-height: 1.2; }
+  .kpi .lbl { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  section {
+    margin-top: 34px;
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
+  }
+  h2 {
+    font-size: clamp(19px, 2.2vw, 24px);
+    margin: 0 0 6px;
+    line-height: 1.3;
+  }
+  .sec-sub {
+    font-size: 14.5px;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+  h3 { font-size: 17px; margin: 6px 0 8px; }
+  code {
+    font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  table code {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  .claim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
+  }
+  .claim-card {
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--ok);
+    padding: 14px 16px;
+    background: var(--bg);
+  }
+  .claim-card.status-gap { border-left-color: var(--warm); background: #fffbf7; }
+  .claim-card.status-claimed_only { border-left-color: var(--muted); }
+  .claim-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    border: 1px solid currentColor;
+  }
+  .badge.reproduced { color: var(--ok); background: #ecfdf5; }
+  .badge.gap { color: var(--warm); background: #fff7ed; }
+  .badge.claimed_only { color: var(--muted); background: var(--surface); }
+  .badge.cx { color: var(--bad); background: #fef3f2; }
+  .locator { font-size: 12.5px; color: var(--muted); }
+  .claim-stmt { margin: 0 0 8px; font-weight: 500; }
+  .assump-list { margin: 0 0 8px; padding-left: 18px; font-size: 14px; color: var(--muted); }
+  .claim-meta, .gap-reason { margin: 0; font-size: 13.5px; }
+  .gap-reason { color: #9a3412; }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .filter-bar input[type="search"] {
+    font: inherit;
+    font-size: 14.5px;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    min-height: 40px;
+    flex: 1 1 200px;
+    max-width: 320px;
+  }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  button {
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 38px;
+    padding: 5px 11px;
+  }
+  button:hover { background: var(--paper); border-color: var(--blue); }
+  button.active { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--warm); outline-offset: 2px; }
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+    min-width: 560px;
+  }
+  th, td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; white-space: nowrap; font-size: 13.5px; }
+  .kind-tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 4px;
+  }
+  .kind-tag.exp { background: var(--paper); color: var(--blue); }
+  .kind-tag.cx { background: #fef3f2; color: var(--bad); }
+  .pass-dot { color: var(--ok); font-weight: 700; white-space: nowrap; }
+  .note-cell { color: var(--muted); font-size: 13.5px; }
+  .eq-list { display: flex; flex-direction: column; gap: 12px; }
+  .eq-item {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 12px 16px;
+    background: var(--bg);
+  }
+  .eq-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .eq {
+    overflow-x: auto;
+    padding: 8px 4px;
+    text-align: center;
+    background: var(--surface);
+    border-radius: 4px;
+  }
+  .eq math {
+    width: fit-content;
+    margin: 0 auto;
+    font-size: 1.08em;
+    font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", "DejaVu Math TeX Gyre", serif;
+  }
+  .eq-note { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+  .sha-foot { margin-top: 10px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .lab-shell {
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: clamp(14px, 2.5vw, 22px);
+    background: var(--bg);
+  }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .slider-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .ctrl label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--blue); min-height: 28px; }
+  .stability-banner {
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-bottom: 14px;
+    border-left: 4px solid var(--ok);
+    background: #ecfdf5;
+    color: #065f46;
+  }
+  .stability-banner.divergent {
+    border-left-color: var(--bad);
+    background: #fef3f2;
+    color: var(--bad);
+    font-weight: 600;
+  }
+  .plot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .plot-box {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 10px 10px 8px;
+    background: var(--bg);
+  }
+  .plot-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+  .plot-box svg { width: 100%; height: auto; display: block; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-swatch { width: 16px; height: 0; border-top: 2.5px solid var(--ink); display: inline-block; }
+  .leg-swatch.gd { border-top-color: var(--blue); border-top-style: dashed; }
+  .leg-swatch.hb { border-top-color: var(--warm); border-top-style: dashed; }
+  .leg-swatch.cur-bad { border-top-color: var(--bad); }
+  .readout-bar {
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-radius: 6px;
+    font-size: 13.5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    color: var(--ink);
+  }
+  .cx-card {
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--bad);
+    background: #fef8f8;
+    padding: 14px 16px;
+    border-radius: 6px;
+  }
+  .cx-card p { margin: 6px 0 0; font-size: 14.5px; }
+  .quiz-list { display: flex; flex-direction: column; gap: 16px; }
+  .quiz-item {
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: var(--bg);
+  }
+  .quiz-q { margin: 0 0 10px; font-weight: 600; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opts button { text-align: left; padding: 8px 12px; min-height: 42px; }
+  .quiz-opts button.correct { border-color: var(--ok); background: #ecfdf5; color: #065f46; font-weight: 600; }
+  .quiz-opts button.wrong { border-color: var(--bad); background: #fef3f2; color: var(--bad); }
+  .quiz-fb {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    background: var(--surface);
+    border-left: 3px solid var(--muted);
+  }
+  .quiz-fb.ok { border-left-color: var(--ok); background: #ecfdf5; color: #065f46; }
+  .quiz-fb.bad { border-left-color: var(--bad); background: #fef3f2; color: var(--bad); }
+  footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  @media (max-width: 480px) {
+    body { font-size: 15.5px; }
+    .eq math { font-size: 0.9em; }
+    table { min-width: 480px; font-size: 13.5px; }
+  }
+</style>
+<main>
+  <header>
+    <div class="eyebrow">AI for Education · 科研论文精读与复现简报</div>
+    <h1>重球动量法精读简报：二阶加速与稳定边界</h1>
+    <p class="subtitle">以二维病态二次函数最小化为例，核验 Polyak (1964) 收敛率公式、超界发散反例与未复现边界</p>
+    <div class="paper-meta">
+      <div><strong>原论文：</strong>Some methods of speeding up the convergence of iteration methods — B. T. Polyak（USSR Computational Mathematics and Mathematical Physics, 4(5):1–17, 1964）</div>
+      <div><strong>直观参考：</strong>Gabriel Goh, &quot;Why Momentum Really Works&quot;, Distill, 2017 (几何与特征谱直观讲解)</div>
+      <div><strong>测试设定：</strong>最小化强凸二次函数 f(x, y) = 0.5 · (μx² + Ly²)，取 μ = 1，L = 25（条件数 κ = 25），初始点 (x₀, y₀) = (1, 1)。</div>
+    </div>
+    <p class="scope-note"><strong>适用范围与诚实边界：</strong>本简报仅在确定性二维病态二次函数上运行复现脚本；不涉及一般非凸目标、随机小批量梯度噪声（SGD）或深度学习训练曲线。</p>
+  </header>
+
+  <div class="kpi-strip">
+    <div class="kpi ok"><div class="val">3</div><div class="lbl">已运行复现主张</div></div>
+    <div class="kpi gap"><div class="val">1</div><div class="lbl">诚实标记缺口 (gap)</div></div>
+    <div class="kpi"><div class="val">0</div><div class="lbl">仅声明未验证</div></div>
+    <div class="kpi ok"><div class="val">10/10</div><div class="lbl">数值断言通过</div></div>
+  </div>
+
+  <section id="claims">
+    <h2>1. 核心主张、假设与未复现缺口</h2>
+    <p class="sec-sub">区分哪些结论已被本地脚本实际核验，哪些因超出模型范围而诚实标为 <code>gap</code>。</p>
+    <div class="claim-grid">
+      <article class="claim-card status-reproduced">
+  <div class="claim-head">
+    <span class="badge reproduced">已运行复现</span>
+    <span class="locator">Polyak 1964, §1</span>
+  </div>
+  <p class="claim-stmt">在 κ = 25 的强凸二次目标上，最优步长梯度下降每步误差收缩率精确等于 (κ−1)/(κ+1) = 12/13。</p>
+  <ul class="assump-list"><li>目标函数为确定性二次强凸函数 f(x, y) = 0.5(x² + 25y²)</li><li>精确梯度，无随机噪声</li><li>固定步长 α = 2/(L+μ)</li></ul>
+  <p class="claim-meta">关联实测：<code>exp-quadratic-compare</code></p>
+</article><article class="claim-card status-reproduced">
+  <div class="claim-head">
+    <span class="badge reproduced">已运行复现</span>
+    <span class="locator">Polyak 1964, Theorem 9</span>
+  </div>
+  <p class="claim-stmt">最优重球参数 (α*=1/9, β*=4/9) 将渐近收缩率从 12/13 降至 2/3，40 步后相对误差比最优 GD 低约四个数量级。</p>
+  <ul class="assump-list"><li>二次强凸且已知精确 μ 与 L</li><li>初始化 x₀ = x₋₁ = (1, 1)</li><li>有限步存在重根多项式因子，因此第 40 步单步比略大于 2/3</li></ul>
+  <p class="claim-meta">关联实测：<code>exp-quadratic-compare</code></p>
+</article><article class="claim-card status-reproduced">
+  <div class="claim-head">
+    <span class="badge reproduced">已运行复现</span>
+    <span class="locator">Goh 2017, §2</span>
+  </div>
+  <p class="claim-stmt">保持 β = 4/9 但将步长增至 α = 0.14（超出稳定上界 26/225 ≈ 0.1156）时，迭代在 30 步内发散至误差范数 &gt; 10⁶。</p>
+  <ul class="assump-list"><li>违反稳定条件 α &lt; 2(1+β)/L</li></ul>
+  <p class="claim-meta">关联实测：<code>cx-oversize-alpha</code></p>
+</article><article class="claim-card status-gap">
+  <div class="claim-head">
+    <span class="badge gap">未复现缺口 (gap)</span>
+    <span class="locator">现代延伸问题（超出 Polyak 1964 强凸局部定理范围）</span>
+  </div>
+  <p class="claim-stmt">重球动量在一般非凸光滑函数或随机小批量梯度噪声（SGD）下仍保证全局加速到 O((√κ−1)/(√κ+1))。</p>
+  <ul class="assump-list"><li>非二次局部曲率变化或梯度含零均值方差噪声</li></ul>
+  <p class="gap-reason"><strong>缺口说明：</strong>本最小脚本仅测试确定性二维二次函数；非凸强光滑与随机小批量情形在理论上未必维持无振荡单调加速，且本环境未开展神经网络数据集实验，故诚实标记为未复现缺口。</p>
+</article>
+    </div>
+  </section>
+
+  <section id="equations">
+    <h2>2. 关键公式与论文定位</h2>
+    <p class="sec-sub">使用原生 MathML 离线排印，每条公式均标注对应论文位置与几何意义。</p>
+    <div class="eq-list">
+      <div class="eq-item">
+  <div class="eq-head">
+    <strong>二次测试目标与迭代格式</strong>
+    <span class="locator">Polyak 1964, §1–§2 (Heavy Ball 递推)</span>
+  </div>
+  <div class="eq"><math display="block"><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>-</mo><mi>α</mi><mo>∇</mo><mi>f</mi><mo>(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>)</mo><mo>+</mo><mi>β</mi><mo>(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>-</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>-</mo><mn>1</mn></mrow></msub><mo>)</mo></mrow></math></div>
+  <p class="eq-note">当 β = 0 时退化为普通梯度下降（GD）；β &gt; 0 时叠加前一步的惯性位移。</p>
+</div><div class="eq-item">
+  <div class="eq-head">
+    <strong>梯度下降最优步长与收敛率</strong>
+    <span class="locator">Polyak 1964, §1（对比基准）</span>
+  </div>
+  <div class="eq"><math display="block"><mrow><msubsup><mi>α</mi><mtext>GD</mtext><mo>*</mo></msubsup><mo>=</mo><mfrac><mn>2</mn><mrow><mi>L</mi><mo>+</mo><mi>μ</mi></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>13</mn></mfrac><mo>,</mo><mspace width="1em"></mspace><msub><mi>ρ</mi><mtext>GD</mtext></msub><mo>=</mo><mfrac><mrow><mi>κ</mi><mo>-</mo><mn>1</mn></mrow><mrow><mi>κ</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mfrac><mn>12</mn><mn>13</mn></mfrac></mrow></math></div>
+  <p class="eq-note">高曲率与低曲率方向被迫共享同一收缩率，病态时接近 1。</p>
+</div><div class="eq-item">
+  <div class="eq-head">
+    <strong>重球动量最优参数与谱半径</strong>
+    <span class="locator">Polyak 1964, Theorem 9</span>
+  </div>
+  <div class="eq"><math display="block"><mrow><msubsup><mi>α</mi><mtext>HB</mtext><mo>*</mo></msubsup><mo>=</mo><mfrac><mn>4</mn><msup><mrow><mo>(</mo><msqrt><mi>L</mi></msqrt><mo>+</mo><msqrt><mi>μ</mi></msqrt><mo>)</mo></mrow><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>9</mn></mfrac><mo>,</mo><mspace width="0.8em"></mspace><msup><mi>β</mi><mo>*</mo></msup><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mrow><msqrt><mi>L</mi></msqrt><mo>-</mo><msqrt><mi>μ</mi></msqrt></mrow><mrow><msqrt><mi>L</mi></msqrt><mo>+</mo><msqrt><mi>μ</mi></msqrt></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mfrac><mn>4</mn><mn>9</mn></mfrac><mo>,</mo><mspace width="0.8em"></mspace><msub><mi>ρ</mi><mtext>HB</mtext></msub><mo>=</mo><mfrac><mrow><msqrt><mi>κ</mi></msqrt><mo>-</mo><mn>1</mn></mrow><mrow><msqrt><mi>κ</mi></msqrt><mo>+</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac></mrow></math></div>
+  <p class="eq-note">在临界阻尼点出现重特征根 ±2/3，因此有限步瞬态衰减比略高于 2/3，随 k→∞ 逼近 2/3。</p>
+</div><div class="eq-item">
+  <div class="eq-head">
+    <strong>固定 β 下的稳定步长上界</strong>
+    <span class="locator">Goh 2017, §2（2×2 特征矩阵稳定性条件）</span>
+  </div>
+  <div class="eq"><math display="block"><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><msub><mi>α</mi><mtext>max</mtext></msub><mo>(</mo><mi>β</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>2</mn><mo>(</mo><mn>1</mn><mo>+</mo><mi>β</mi><mo>)</mo></mrow><mi>L</mi></mfrac><mo>,</mo><mspace width="1em"></mspace><mn>0</mn><mo>≤</mo><mi>β</mi><mo>&lt;</mo><mn>1</mn></mrow></math></div>
+  <p class="eq-note">一旦 α ≥ α_max(β)，最大曲率方向 y 的伴随矩阵特征根模长超过 1，迭代立即发散。</p>
+</div>
+    </div>
+  </section>
+
+  <section id="symbols">
+    <h2>3. 符号词典</h2>
+    <p class="sec-sub">支持按符号名、含义或类别快速检索，避免阅读推导时混淆曲率、步长与谱半径。</p>
+    <div class="filter-bar">
+      <input type="search" id="sym-search" placeholder="筛选符号或含义（如 α、曲率、稳定）" aria-label="筛选符号或含义" />
+      <div class="chip-group" id="sym-chips" role="group" aria-label="符号类别">
+        <button type="button" data-scope="all" class="active">全部</button>
+        <button type="button" data-scope="problem">问题参数</button>
+        <button type="button" data-scope="gd">梯度下降</button>
+        <button type="button" data-scope="momentum">动量</button>
+        <button type="button" data-scope="bound">收敛/稳定界</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>符号</th><th>物理/数学含义</th><th>单位</th><th>本案例取值</th></tr>
+        </thead>
+        <tbody id="sym-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="verification">
+    <h2>4. 实测数值对拍（预期 vs 实际输出）</h2>
+    <p class="sec-sub">构建本页面前已由 <code>verify_repro.py</code> 真实运行本地复现脚本并校验全部断言。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>指标</th><th>预期 / 阈值</th><th>实测输出</th><th>状态</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+  <td><span class="kind-tag exp">主实验</span> <code>alpha_gd_opt</code></td>
+  <td class="num">0.0769231 ± 1.0000e-06</td>
+  <td class="num"><strong>0.0769231</strong></td>
+  <td><span class="pass-dot">通过</span></td>
+  <td class="note-cell">理论值 1/13</td>
+</tr><tr>
+  <td><span class="kind-tag exp">主实验</span> <code>gd_step20_ratio</code></td>
+  <td class="num">0.923077 ± 1.0000e-06</td>
+  <td class="num"><strong>0.923077</strong></td>
+  <td><span class="pass-dot">通过</span></td>
+  <td class="note-cell">第 20 步 GD 实际缩放比 = 12/13</td>
+</tr><tr>
+  <td><span class="kind-tag exp">主实验</span> <code>alpha_hb_opt</code></td>
+  <td class="num">0.111111 ± 1.0000e-06</td>
+  <td class="num"><strong>0.111111</strong></td>
+  <td><span class="pass-dot">通过</span></td>
+  <td class="note-cell">理论值 1/9</td>
+</tr><tr>
+  <td><span class="kind-tag exp">主实验</span> <code>beta_hb_opt</code></td>
+  <td class="num">0.444444 ± 1.0000e-06</td>
+  <td class="num"><strong>0.444444</strong></td>
+  <td><span class="pass-dot">通过</span></td>
+  <td class="note-cell">理论值 4/9</td>
+</tr><tr>
+  <td><span class="kind-tag exp">主实验</span> <code>hb_step20_rel</code></td>
+  <td class="num">&lt; 0.01</td>
+  <td class="num"><strong>0.0074807</strong></td>
+  <td><span class="pass-dot">通过</span></td>
+  <td class="note-cell">重球第 20 步相对误差 &lt; 1%（GD 仍约 20.2%）</td>
+</tr><tr>
+  <td><span class="kind-tag exp">主实验</span> <code>hb_step40_rel</code></td>
+  <td class="num">&lt; 1.0000e-05</td>
+  <td class="num"><strong>4.4232e-06</strong></td>
+  <td><span class="pass-dot">通过</span></td>
+  <td class="note-cell">重球第 40 步相对误差 &lt; 10⁻⁵（GD 仍约 4.07%）</td>
+</tr><tr>
+  <td><span class="kind-tag exp">主实验</span> <code>hb_step40_ratio</code></td>
+  <td class="num">&lt; 0.72</td>
+  <td class="num"><strong>0.68346</strong></td>
+  <td><span class="pass-dot">通过</span></td>
+  <td class="note-cell">重特征根瞬态略高于渐近值 2/3，但明显低于 GD 的 0.923</td>
+</tr><tr>
+  <td><span class="kind-tag exp">主实验</span> <code>alpha_max_for_beta_opt</code></td>
+  <td class="num">0.115556 ± 1.0000e-06</td>
+  <td class="num"><strong>0.115556</strong></td>
+  <td><span class="pass-dot">通过</span></td>
+  <td class="note-cell">稳定上界 2(1+4/9)/25 = 26/225</td>
+</tr><tr>
+  <td><span class="kind-tag cx">反例</span> <code>divergent_alpha</code></td>
+  <td class="num">&gt; 0.115556</td>
+  <td class="num"><strong>0.14</strong></td>
+  <td><span class="pass-dot">通过</span></td>
+  <td class="note-cell">实测步长确实超过稳定上界</td>
+</tr><tr>
+  <td><span class="kind-tag cx">反例</span> <code>divergent_step30_norm</code></td>
+  <td class="num">&gt; 1.0000e+06</td>
+  <td class="num"><strong>7.7461e+07</strong></td>
+  <td><span class="pass-dot">通过</span></td>
+  <td class="note-cell">第 30 步范数超过 10⁶，确认指数发散</td>
+</tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sha-foot">运行脚本指纹：<code>repro.py</code> SHA-256 <code>4b6a90655ac8…</code></p>
+  </section>
+
+  <section id="lab">
+    <h2>5. 交互式二次函数收敛与超界发散实验</h2>
+    <p class="sec-sub">在浏览器端实时递推同一二维二次目标 f(x, y) = 0.5(x² + 25y²)，亲手拖动步长越过稳定边界 α_max(β)。</p>
+    <div class="lab-shell">
+      <div class="preset-row">
+        <button type="button" id="preset-gd">最优 GD (α=1/13, β=0)</button>
+        <button type="button" id="preset-hb" class="active">最优重球 (α=1/9, β=4/9)</button>
+        <button type="button" id="preset-div">超界发散反例 (α=0.14, β=4/9)</button>
+        <button type="button" id="preset-reset">重置为最优重球</button>
+      </div>
+      <div class="slider-grid">
+        <div class="ctrl">
+          <label for="alpha-slider"><span>步长 α</span><span id="alpha-val">0.1111</span></label>
+          <input id="alpha-slider" type="range" min="0.02" max="0.16" step="0.001" value="0.111" />
+        </div>
+        <div class="ctrl">
+          <label for="beta-slider"><span>动量 β</span><span id="beta-val">0.4444</span></label>
+          <input id="beta-slider" type="range" min="0" max="0.85" step="0.01" value="0.444" />
+        </div>
+      </div>
+      <div id="stability-banner" class="stability-banner" role="status" aria-live="polite"></div>
+      <div class="plot-grid">
+        <div class="plot-box">
+          <p class="plot-title">相对误差对数衰减 log₁₀(‖xₖ‖ / ‖x₀‖)，k = 0…25</p>
+          <svg id="svg-err" viewBox="0 0 420 260" role="img" aria-label="相对误差对数曲线"></svg>
+          <div class="legend">
+            <span class="leg-item"><i class="leg-swatch gd"></i>最优 GD</span>
+            <span class="leg-item"><i class="leg-swatch hb"></i>最优重球</span>
+            <span class="leg-item"><i class="leg-swatch" id="leg-cur"></i>当前参数</span>
+          </div>
+        </div>
+        <div class="plot-box">
+          <p class="plot-title">二维等高线与前 25 步轨迹（x₀=1, y₀=1 → 最优点 0,0）</p>
+          <svg id="svg-traj" viewBox="0 0 420 260" role="img" aria-label="二维等高线优化轨迹"></svg>
+          <div class="legend">
+            <span class="leg-item">细灰椭圆：目标等高线 f(x,y)</span>
+            <span class="leg-item">● 起点 (1,1) · × 最优点 (0,0)</span>
+          </div>
+        </div>
+      </div>
+      <div class="readout-bar" id="readout-bar"></div>
+    </div>
+  </section>
+
+  <section id="counterexamples">
+    <h2>6. 关键反例剖析</h2>
+    <p class="sec-sub">任何复现研究都至少应展示一个打破假设即失效的反例，以明确结论边界。</p>
+    <div class="cx-card">
+  <div class="claim-head">
+    <span class="badge cx">超界反例</span>
+    <code>cx-oversize-alpha</code>
+  </div>
+  <h3>超界步长发散反例（α = 0.14, β = 4/9）</h3>
+  <p><strong>打破的假设：</strong>违反稳定步长上界 α &lt; 2(1+β)/L ≈ 0.115556（高曲率 y 方向伴随矩阵特征根模长大于 1）。</p>
+  <p><strong>实测启示：</strong>动量虽提升低曲率方向推进速度，但若步长跨过 α_max(β)，高曲率方向会呈指数振荡发散，第 30 步误差范数飙升至 &gt; 7.7×10⁷。</p>
+</div>
+  </section>
+
+  <section id="checks">
+    <h2>7. 批判性精读自测</h2>
+    <p class="sec-sub">注：答对自测题仅说明读懂了本简报中的结论与边界，不等同于已具备独立科研复现能力。</p>
+    <div class="quiz-list" id="quiz-list"></div>
+  </section>
+
+  <footer>
+    本页面为严格离线自包含 HTML（零外部字体、脚本或网络请求）。所有「实测数值对拍」均来自构建时执行的本地 Python 脚本输出，交互实验在浏览器端用完全相同的二维二次公式实时计算。
+  </footer>
+</main>
+<script>
+(() => {
+  const DATA = {"study_id": "polyak-heavy-ball-1964", "symbols": [{"symbol": "μ", "meaning": "目标函数的强凸参数（最小曲率 / Hessian 最小特征值）", "unit": "无量纲", "value_in_case": "1", "scope": "problem"}, {"symbol": "L", "meaning": "梯度 Lipschitz 常数（最大曲率 / Hessian 最大特征值）", "unit": "无量纲", "value_in_case": "25", "scope": "problem"}, {"symbol": "κ = L/μ", "meaning": "Hessian 条件数，衡量等高线的扁平/病态程度", "unit": "无量纲", "value_in_case": "25", "scope": "problem"}, {"symbol": "α", "meaning": "梯度步长（学习率）", "unit": "无量纲", "value_in_case": "GD: 1/13；HB: 1/9", "scope": "gd"}, {"symbol": "β", "meaning": "动量衰减系数（前一步位移的保留权重）", "unit": "无量纲", "value_in_case": "0（GD）；4/9（HB）", "scope": "momentum"}, {"symbol": "ρ", "meaning": "迭代矩阵的渐近谱半径（决定长期误差缩放倍数）", "unit": "无量纲", "value_in_case": "GD: 12/13；HB: 2/3", "scope": "bound"}, {"symbol": "α_max(β)", "meaning": "给定动量系数 β 时二次函数保持稳定的步长上界 2(1+β)/L", "unit": "无量纲", "value_in_case": "26/225 ≈ 0.1156（当 β=4/9）", "scope": "bound"}], "comprehension_checks": [{"id": "cc-transient", "prompt": "为什么在最优重球参数 (α*=1/9, β*=4/9) 下，前 2 步相对误差反而略大于 1（先升后降），且第 40 步单步收缩比 0.683 略高于渐近谱半径 2/3 ≈ 0.667？", "options": ["因为数值计算出现浮点溢出", "因为高曲率 y 方向初值在惯性作用下产生过冲，且临界阻尼点存在重特征根，误差按 O(k·ρᵏ) 衰减而非纯 ρᵏ", "因为 Polyak 定理只对 x₀ = 0 成立", "因为最优步长 α* = 1/9 已经略超过稳定上界 26/225"], "answer_index": 1, "explanation": "α*=1/9 ≈ 0.1111 < 26/225 ≈ 0.1156 仍在稳定域内；前几步的瞬态升高源于 y 方向过冲与非正规伴随矩阵放大，重特征根 ±2/3 则带来线性因子 k，使有限步比值从上方缓慢趋近 2/3。"}, {"id": "cc-gap", "prompt": "完成本简报的两个可运行核验后，以下哪一项结论是唯一有直接证据支持的？", "options": ["重球动量在所有深度学习非凸任务上都比 GD 快约一万倍", "只要增大动量 β 到 0.99，任何学习率 α 都能更快收敛", "在确定性二次函数 μ=1, L=25 上，最优重球参数在 40 步显著快于最优 GD，但当 α 超过 2(1+β)/L 时会指数发散", "Polyak 1964 定理已经验证了随机小批量噪声下的全局稳定性"], "answer_index": 2, "explanation": "可运行证据仅覆盖确定性二维二次模型及 α=0.14 的反例；一般非凸与随机梯度噪声已诚实标为 gap，不能越界外推。"}], "traces": {"gd": [{"step": 0, "x": 1.0, "y": 1.0, "norm": 1.4142135623730951, "rel": 1.0}, {"step": 1, "x": 0.9230769230769231, "y": -0.9230769230769231, "norm": 1.3054279037290109, "rel": 0.923076923076923}, {"step": 2, "x": 0.8520710059171598, "y": 0.8520710059171599, "norm": 1.205010372672933, "rel": 0.8520710059171598}, {"step": 3, "x": 0.7865270823850705, "y": -0.7865270823850707, "norm": 1.1123172670827075, "rel": 0.7865270823850705}, {"step": 4, "x": 0.7260249991246804, "y": 0.7260249991246808, "norm": 1.0267544003840379, "rel": 0.7260249991246807}, {"step": 5, "x": 0.6701769222689358, "y": -0.6701769222689362, "norm": 0.9477732926621888, "rel": 0.670176922268936}, {"step": 6, "x": 0.6186248513251715, "y": 0.6186248513251718, "norm": 0.8748676547650973, "rel": 0.6186248513251716}, {"step": 7, "x": 0.5710383243001583, "y": -0.5710383243001587, "norm": 0.8075701428600899, "rel": 0.5710383243001584}, {"step": 8, "x": 0.5271122993539923, "y": 0.5271122993539927, "norm": 0.745449362640083, "rel": 0.5271122993539924}, {"step": 9, "x": 0.4865651994036852, "y": -0.4865651994036857, "norm": 0.6881071039754614, "rel": 0.4865651994036854}, {"step": 10, "x": 0.4491371071418633, "y": 0.4491371071418637, "norm": 0.6351757882850413, "rel": 0.4491371071418635}, {"step": 11, "x": 0.4145880989001815, "y": -0.414588098900182, "norm": 0.5863161122631151, "rel": 0.4145880989001817}, {"step": 12, "x": 0.3826967066770906, "y": 0.3826967066770911, "norm": 0.5412148728582601, "rel": 0.3826967066770908}, {"step": 13, "x": 0.35325849847116053, "y": -0.353258498471161, "norm": 0.4995829595614708, "rel": 0.35325849847116075}, {"step": 14, "x": 0.3260847678195328, "y": 0.3260847678195332, "norm": 0.4611535011336653, "rel": 0.32608476781953294}, {"step": 15, "x": 0.3010013241411072, "y": -0.3010013241411076, "norm": 0.4256801548926142, "rel": 0.30100132414110736}, {"step": 16, "x": 0.2778473761302528, "y": 0.27784737613025323, "norm": 0.39293552759318234, "rel": 0.27784737613025295}, {"step": 17, "x": 0.25647450104331027, "y": -0.2564745010433107, "norm": 0.3627097177783222, "rel": 0.2564745010433105}, {"step": 18, "x": 0.23674569327074793, "y": 0.23674569327074835, "norm": 0.3348089702569128, "rel": 0.23674569327074813}, {"step": 19, "x": 0.218534486096075, "y": -0.2185344860960754, "norm": 0.30905443408330413, "rel": 0.2185344860960752}, {"step": 20, "x": 0.20172414101176156, "y": 0.20172414101176195, "norm": 0.28528101607689615, "rel": 0.20172414101176175}, {"step": 21, "x": 0.18620689939547222, "y": -0.18620689939547258, "norm": 0.26333632253251954, "rel": 0.18620689939547239}, {"step": 22, "x": 0.17188329174966666, "y": 0.17188329174966704, "norm": 0.24307968233771038, "rel": 0.17188329174966685}, {"step": 23, "x": 0.15866150007661536, "y": -0.15866150007661572, "norm": 0.22438124523480957, "rel": 0.15866150007661553}, {"step": 24, "x": 0.1464567693014911, "y": 0.14645676930149143, "norm": 0.2071211494475165, "rel": 0.14645676930149124}, {"step": 25, "x": 0.13519086397060717, "y": -0.13519086397060748, "norm": 0.19118875333616908, "rel": 0.1351908639706073}], "hb": [{"step": 0, "x": 1.0, "y": 1.0, "norm": 1.4142135623730951, "rel": 1.0}, {"step": 1, "x": 0.8888888888888888, "y": -1.7777777777777777, "norm": 1.987615979999813, "rel": 1.4054567378526128}, {"step": 2, "x": 0.7407407407407407, "y": 1.9259259259259258, "norm": 2.0634649299532026, "rel": 1.4590900447105337}, {"step": 3, "x": 0.5925925925925926, "y": -1.7777777777777777, "norm": 1.8739423171368172, "rel": 1.325077319999875}, {"step": 4, "x": 0.46090534979423864, "y": 1.5144032921810702, "norm": 1.5829880204340818, "rel": 1.1193415637860082}, {"step": 5, "x": 0.3511659807956104, "y": -1.2290809327846373, "norm": 1.2782634647845088, "rel": 0.9038687640921377}, {"step": 6, "x": 0.2633744855967078, "y": 0.9657064471879295, "norm": 1.000977053584978, "rel": 0.7077976624020681}, {"step": 7, "x": 0.19509221155311687, "y": -0.7413504039018448, "norm": 0.7665907593847675, "rel": 0.542061524355914}, {"step": 8, "x": 0.14306762180561902, "y": 0.5592643397856021, "norm": 0.5772737185815244, "rel": 0.4081941610097706}, {"step": 9, "x": 0.10404917949499563, "y": -0.41619671797998303, "norm": 0.4290057573167187, "rel": 0.30335288016672207}, {"step": 10, "x": 0.07514662963527462, "y": 0.3063670285130429, "norm": 0.3154485252865399, "rel": 0.22305579134540846}, {"step": 11, "x": 0.05395142640481254, "y": -0.22351305224850931, "norm": 0.22993225292802827, "rel": 0.16258665525890917}, {"step": 12, "x": 0.03853673314629467, "y": 0.16185427921443785, "norm": 0.16637874714522266, "rel": 0.11764754035170887}, {"step": 13, "x": 0.027403899126253982, "y": -0.1164665712865797, "norm": 0.11964713082466229, "rel": 0.0846032975556327}, {"step": 14, "x": 0.0194110952144299, "y": 0.08335352650902277, "norm": 0.08558388282214137, "rel": 0.06051694390381104}, {"step": 15, "x": 0.013701949563126986, "y": -0.059375114773550466, "norm": 0.06093560269828113, "rel": 0.043087977883643866}, {"step": 16, "x": 0.009642112655533802, "y": 0.04212080791627938, "norm": 0.0432103320512827, "rel": 0.030554318810784412}, {"step": 17, "x": 0.006766394845988632, "y": -0.029772137322350088, "norm": 0.03053136518324545, "rel": 0.021588935359955715}, {"step": 18, "x": 0.004736476392192042, "y": 0.020975824022564843, "norm": 0.021503939221440355, "rel": 0.015205581245703842}, {"step": 19, "x": 0.0033080152580388864, "y": -0.014735704331264192, "norm": 0.015102448380506266, "rel": 0.010679043662375773}, {"step": 20, "x": 0.0023055863919664967, "y": 0.010325017320545658, "norm": 0.010579305803330809, "rel": 0.00748069887378141}, {"step": 21, "x": 0.0016038861857158241, "y": -0.007217487835721233, "norm": 0.007393549996822502, "rel": 0.005228029339794968}, {"step": 22, "x": 0.0011138098511915447, "y": 0.005034420527385796, "norm": 0.00515615771977301, "rel": 0.0036459540885188614}, {"step": 23, "x": 0.0007722414968261376, "y": -0.0035047883317493997, "norm": 0.0035888575034106625, "rel": 0.0025377054773739025}, {"step": 24, "x": 0.0005346287285719415, "y": 0.0024355308746055104, "norm": 0.0024935193038296563, "rel": 0.001763184408757509}, {"step": 25, "x": 0.0003696198617287497, "y": -0.0016896907964742808, "norm": 0.0017296455792659574, "rel": 0.0012230441181482925}], "divergent": [{"step": 0, "x": 1.0, "y": 1.0, "norm": 1.4142135623730951, "rel": 1.0}, {"step": 1, "x": 0.86, "y": -2.5000000000000004, "norm": 2.6437851652507627, "rel": 1.8694384183492112}, {"step": 2, "x": 0.6773777777777779, "y": 4.694444444444448, "norm": 4.743063281867796, "rel": 3.3538522102056394}, {"step": 3, "x": 0.5013794567901235, "y": -8.538580246913588, "norm": 8.55328790540071, "rel": 6.048087879349723}, {"step": 4, "x": 0.35296485684499324, "y": 15.465106310013732, "norm": 15.469133698116199, "rel": 10.938329337019299}, {"step": 5, "x": 0.23758773246663625, "y": -27.994460638622193, "norm": 27.99546881868539, "rel": 19.79578584418898}, {"step": 6, "x": 0.15304672797537075, "y": 50.67078850827286, "norm": 50.67101963993877, "rel": 35.82982159703743}, {"step": 7, "x": 0.09404640628492306, "y": -91.71463831650657, "norm": 91.71468653522264, "rel": 64.85207678345446}, {"step": 8, "x": 0.0546575442092793, "y": 166.00418386914225, "norm": 166.00419286724997, "rel": 117.38269048183194}, {"step": 9, "x": 0.02949932709747186, "y": -300.46876092367836, "norm": 300.46876237176616, "rel": 212.4634994078052}, {"step": 10, "x": 0.014187991476355825, "y": 543.8505935123867, "norm": 543.8505936974551, "rel": 384.56044275580035}, {"step": 11, "x": 0.005396634615836662, "y": -984.3734373649381, "norm": 984.3734373797312, "rel": 696.0571327911192}, {"step": 12, "x": 0.0007338360538332346, "y": 1781.7229130224234, "norm": 1781.7229130225746, "rel": 1259.8683539937117}, {"step": 13, "x": -0.0014412559101493858, "y": -3224.931126828343, "norm": 3224.931126828665, "rel": 2280.370668640123}, {"step": 14, "x": -0.002206187622276303, "y": 5837.148243803851, "norm": 5837.148243804268, "rel": 4127.487105985144}, {"step": 15, "x": -0.002237291004991806, "y": -10565.279778117545, "norm": 10565.279778117781, "rel": 7470.780976240185}, {"step": 16, "x": -0.001937893989944288, "y": 19123.231435551017, "norm": 19123.231435551115, "rel": 13522.166626277949}, {"step": 17, "x": -0.0015335234913309683, "y": -34613.18471613596, "norm": 34613.184716136, "rel": 24475.217631242325}, {"step": 18, "x": -0.001139109980938713, "y": 62650.11016736793, "norm": 62650.11016736794, "rel": 44300.31774143013}, {"step": 19, "x": -0.0008043396900996242, "y": -113397.14435908479, "norm": 113397.14435908479, "rel": 80183.8897434987}, {"step": 20, "x": -0.0005429453375571929, "y": 205249.63666373308, "norm": 205249.63666373308, "rel": 145133.40992100068}, {"step": 21, "x": -0.00035075772250254975, "y": -371503.30009363603, "norm": 371503.30009363603, "rel": 262692.502729391}, {"step": 22, "x": -0.00021623492355012916, "y": 672423.6116752597, "norm": 672423.6116752597, "rel": 475475.2956455258}, {"step": 23, "x": -0.00012617412360759083, "y": -1217091.5128464177, "norm": 1217091.5128464177, "rel": 860613.6620582959}, {"step": 24, "x": -6.84827241058444e-05, "y": 2202944.282328632, "norm": 2202944.282328632, "rel": 1557716.8406107079}, {"step": 25, "x": -3.325452073025e-05, "y": -3987344.7968548927, "norm": 3987344.7968548927, "rel": 2819478.544784991}]}, "metrics": {"alpha_gd_opt": 0.07692307692307693, "rho_gd_theory": 0.9230769230769231, "gd_step20_ratio": 0.9230769230769232, "gd_step20_rel": 0.20172414101176175, "gd_step40_rel": 0.040692629066933134, "alpha_hb_opt": 0.1111111111111111, "beta_hb_opt": 0.4444444444444444, "rho_hb_theory": 0.6666666666666666, "hb_step20_rel": 0.00748069887378141, "hb_step40_rel": 4.42323804038521e-06, "hb_step40_ratio": 0.6834602895639782, "alpha_max_for_beta_opt": 0.11555555555555555, "divergent_alpha": 0.14, "divergent_step30_norm": 77461372.3436377}, "sha_summary": [{"script": "repro.py", "sha256": "4b6a90655ac8c7c620bef186475a27145ba8b4f447ca29f185178773c9161955"}]};
+  const MU = 1.0, L = 25.0;
+  const NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs = {}, text = "") {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  // 1. Symbol dictionary filter
+  let symScope = "all";
+  const symSearch = document.getElementById("sym-search");
+  const symBody = document.getElementById("sym-tbody");
+  function renderSymbols() {
+    const q = symSearch.value.trim().toLowerCase();
+    const rows = DATA.symbols.filter((s) => {
+      if (symScope !== "all" && s.scope !== symScope) return false;
+      if (!q) return true;
+      return [s.symbol, s.meaning, s.unit, s.value_in_case].join(" ").toLowerCase().includes(q);
+    });
+    symBody.innerHTML = "";
+    if (!rows.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 4;
+      td.style.color = "#525866";
+      td.textContent = "未找到匹配的符号。";
+      tr.appendChild(td);
+      symBody.appendChild(tr);
+      return;
+    }
+    for (const s of rows) {
+      const tr = document.createElement("tr");
+      [s.symbol, s.meaning, s.unit, s.value_in_case].forEach((val, idx) => {
+        const td = document.createElement("td");
+        if (idx === 0) {
+          const c = document.createElement("code");
+          c.textContent = val;
+          td.appendChild(c);
+        } else {
+          td.textContent = val;
+        }
+        tr.appendChild(td);
+      });
+      symBody.appendChild(tr);
+    }
+  }
+  symSearch.addEventListener("input", renderSymbols);
+  document.getElementById("sym-chips").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-scope]");
+    if (!b) return;
+    symScope = b.dataset.scope;
+    document.querySelectorAll("#sym-chips button").forEach((x) => x.classList.toggle("active", x === b));
+    renderSymbols();
+  });
+  renderSymbols();
+
+  // 2. Interactive quadratic lab
+  const STEPS = 25;
+  function simHB(alpha, beta, steps = STEPS) {
+    let x = 1.0, y = 1.0, px = 1.0, py = 1.0;
+    const norm0 = Math.hypot(x, y);
+    const out = [{ step: 0, x, y, norm: norm0, rel: 1.0 }];
+    for (let k = 1; k <= steps; k++) {
+      const gx = MU * x, gy = L * y;
+      const nx = x - alpha * gx + beta * (x - px);
+      const ny = y - alpha * gy + beta * (y - py);
+      px = x; py = y; x = nx; y = ny;
+      const n = Math.hypot(x, y);
+      out.push({ step: k, x, y, norm: n, rel: n / norm0 });
+    }
+    return out;
+  }
+
+  const alphaGDOpt = 2 / (L + MU);
+  const alphaHBOpt = 4 / Math.pow(Math.sqrt(L) + Math.sqrt(MU), 2);
+  const betaHBOpt = Math.pow((Math.sqrt(L) - Math.sqrt(MU)) / (Math.sqrt(L) + Math.sqrt(MU)), 2);
+
+  const baseGD = simHB(alphaGDOpt, 0);
+  const baseHB = simHB(alphaHBOpt, betaHBOpt);
+
+  const alphaSlider = document.getElementById("alpha-slider");
+  const betaSlider = document.getElementById("beta-slider");
+  const alphaVal = document.getElementById("alpha-val");
+  const betaVal = document.getElementById("beta-val");
+  const banner = document.getElementById("stability-banner");
+  const readout = document.getElementById("readout-bar");
+  const svgErr = document.getElementById("svg-err");
+  const svgTraj = document.getElementById("svg-traj");
+  const legCur = document.getElementById("leg-cur");
+
+  let curAlpha = alphaHBOpt;
+  let curBeta = betaHBOpt;
+
+  function renderErrorPlot(cur, unstable) {
+    svgErr.innerHTML = "";
+    const m = { l: 48, r: 16, t: 14, b: 34 };
+    const w = 420 - m.l - m.r, h = 260 - m.t - m.b;
+    const minLog = -3.2;
+    const maxLog = unstable ? 4.5 : 1.0;
+    const sx = (k) => m.l + (k / STEPS) * w;
+    const sy = (lv) => {
+      const clamped = Math.max(minLog, Math.min(maxLog, lv));
+      return m.t + ((maxLog - clamped) / (maxLog - minLog)) * h;
+    };
+
+    svgErr.appendChild(el("rect", { x: m.l, y: m.t, width: w, height: h, fill: "#fafcff", stroke: "#dde3ea" }));
+    const yTicks = unstable ? [-3, -1, 0, 1, 3, 4] : [-3, -2, -1, 0, 1];
+    for (const t of yTicks) {
+      const y = sy(t);
+      svgErr.appendChild(el("line", { x1: m.l, x2: m.l + w, y1: y, y2: y, stroke: t === 0 ? "#94a3b8" : "#e5eaf1", "stroke-dasharray": t === 0 ? "3,3" : "" }));
+      svgErr.appendChild(el("text", { x: m.l - 7, y: y + 4, "font-size": 11, fill: "#525866", "text-anchor": "end" }, t === 0 ? "0" : String(t)));
+    }
+    for (const k of [0, 5, 10, 15, 20, 25]) {
+      const x = sx(k);
+      svgErr.appendChild(el("line", { x1: x, x2: x, y1: m.t + h, y2: m.t + h + 4, stroke: "#64748b" }));
+      svgErr.appendChild(el("text", { x, y: m.t + h + 18, "font-size": 11, fill: "#525866", "text-anchor": "middle" }, String(k)));
+    }
+    svgErr.appendChild(el("text", { x: m.l + w / 2, y: 254, "font-size": 11.5, fill: "#334155", "text-anchor": "middle" }, "迭代步数 k"));
+    svgErr.appendChild(el("text", { x: 13, y: m.t + h / 2, "font-size": 11.5, fill: "#334155", "text-anchor": "middle", transform: `rotate(-90 13 ${m.t + h / 2})` }, "log₁₀(相对误差)"));
+
+    function linePts(arr) {
+      return arr.map((p) => `${sx(p.step).toFixed(1)},${sy(Math.log10(Math.max(1e-12, p.rel))).toFixed(1)}`).join(" ");
+    }
+    svgErr.appendChild(el("polyline", { points: linePts(baseGD), fill: "none", stroke: "#175cd3", "stroke-width": 1.8, "stroke-dasharray": "5,4" }));
+    svgErr.appendChild(el("polyline", { points: linePts(baseHB), fill: "none", stroke: "#c2410c", "stroke-width": 1.8, "stroke-dasharray": "5,4" }));
+    svgErr.appendChild(el("polyline", { points: linePts(cur), fill: "none", stroke: unstable ? "#b42318" : "#111827", "stroke-width": 2.4 }));
+
+    if (unstable && cur.some((p) => Math.log10(Math.max(1e-12, p.rel)) > maxLog)) {
+      svgErr.appendChild(el("text", { x: m.l + w - 6, y: m.t + 16, "font-size": 11, fill: "#b42318", "font-weight": 700, "text-anchor": "end" }, "↑ 超出纵轴上限（指数发散）"));
+    }
+  }
+
+  function renderTrajPlot(cur, unstable) {
+    svgTraj.innerHTML = "";
+    const m = { l: 38, r: 16, t: 14, b: 34 };
+    const w = 420 - m.l - m.r, h = 260 - m.t - m.b;
+    const xMin = -0.35, xMax = 1.25;
+    const yMin = -2.25, yMax = 2.25;
+    const sx = (x) => m.l + ((x - xMin) / (xMax - xMin)) * w;
+    const sy = (y) => m.t + ((yMax - y) / (yMax - yMin)) * h;
+    const clipId = "traj-clip";
+    const defs = el("defs");
+    const cp = el("clipPath", { id: clipId });
+    cp.appendChild(el("rect", { x: m.l, y: m.t, width: w, height: h }));
+    defs.appendChild(cp);
+    svgTraj.appendChild(defs);
+
+    svgTraj.appendChild(el("rect", { x: m.l, y: m.t, width: w, height: h, fill: "#fafcff", stroke: "#dde3ea" }));
+    const gClip = el("g", { "clip-path": `url(#${clipId})` });
+    // Contours f(x,y) = 0.5*(x^2 + 25 y^2) = c
+    [0.2, 0.8, 3.0, 12.0, 32.0].forEach((c) => {
+      const rx = Math.sqrt(2 * c) * (w / (xMax - xMin));
+      const ry = Math.sqrt((2 * c) / 25) * (h / (yMax - yMin));
+      gClip.appendChild(el("ellipse", { cx: sx(0), cy: sy(0), rx: rx.toFixed(1), ry: ry.toFixed(1), fill: "none", stroke: "#cbd5e1", "stroke-width": 1 }));
+    });
+    // Axes through origin
+    gClip.appendChild(el("line", { x1: m.l, x2: m.l + w, y1: sy(0), y2: sy(0), stroke: "#e2e8f0" }));
+    gClip.appendChild(el("line", { x1: sx(0), x2: sx(0), y1: m.t, y2: m.t + h, stroke: "#e2e8f0" }));
+
+    const pts = cur.map((p) => `${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(" ");
+    gClip.appendChild(el("polyline", { points: pts, fill: "none", stroke: unstable ? "#b42318" : "#111827", "stroke-width": 2 }));
+    for (const p of cur) {
+      if (p.x >= xMin - 0.5 && p.x <= xMax + 0.5 && p.y >= yMin - 1 && p.y <= yMax + 1) {
+        gClip.appendChild(el("circle", { cx: sx(p.x).toFixed(1), cy: sy(p.y).toFixed(1), r: p.step === 0 ? 4.2 : 2.3, fill: p.step === 0 ? "#175cd3" : (unstable ? "#b42318" : "#111827") }));
+      }
+    }
+    // Optimum marker (0,0)
+    const ox = sx(0), oy = sy(0);
+    gClip.appendChild(el("line", { x1: ox - 4.5, x2: ox + 4.5, y1: oy - 4.5, y2: oy + 4.5, stroke: "#087f5b", "stroke-width": 2 }));
+    gClip.appendChild(el("line", { x1: ox - 4.5, x2: ox + 4.5, y1: oy + 4.5, y2: oy - 4.5, stroke: "#087f5b", "stroke-width": 2 }));
+    svgTraj.appendChild(gClip);
+
+    svgTraj.appendChild(el("text", { x: m.l + w / 2, y: 254, "font-size": 11.5, fill: "#334155", "text-anchor": "middle" }, "x（低曲率 μ=1）"));
+    svgTraj.appendChild(el("text", { x: 13, y: m.t + h / 2, "font-size": 11.5, fill: "#334155", "text-anchor": "middle", transform: `rotate(-90 13 ${m.t + h / 2})` }, "y（高曲率 L=25）"));
+    [0, 0.5, 1.0].forEach((xv) => {
+      svgTraj.appendChild(el("text", { x: sx(xv), y: m.t + h + 16, "font-size": 10.5, fill: "#525866", "text-anchor": "middle" }, String(xv)));
+    });
+    [-2, 0, 2].forEach((yv) => {
+      svgTraj.appendChild(el("text", { x: m.l - 6, y: sy(yv) + 4, "font-size": 10.5, fill: "#525866", "text-anchor": "end" }, String(yv)));
+    });
+
+    const escaped = cur.some((p) => p.y > yMax || p.y < yMin || p.x > xMax || p.x < xMin);
+    if (escaped) {
+      svgTraj.appendChild(el("text", { x: m.l + w - 6, y: m.t + 16, "font-size": 11, fill: "#b42318", "font-weight": 700, "text-anchor": "end" }, "轨迹已冲出视窗（被裁切）"));
+    }
+  }
+
+  function setPresetActive(id) {
+    ["preset-gd", "preset-hb", "preset-div"].forEach((k) => {
+      document.getElementById(k).classList.toggle("active", k === id);
+    });
+  }
+
+  function updateLab() {
+    const alphaMax = (2 * (1 + curBeta)) / L;
+    const unstable = curAlpha >= alphaMax;
+    const cur = simHB(curAlpha, curBeta);
+    alphaVal.textContent = curAlpha.toFixed(4);
+    betaVal.textContent = curBeta.toFixed(4);
+    banner.classList.toggle("divergent", unstable);
+    if (unstable) {
+      banner.textContent = `发散警告：当前 α = ${curAlpha.toFixed(4)} ≥ 稳定上界 α_max(β) = ${alphaMax.toFixed(4)}，高曲率方向违反稳定性假设！`;
+    } else {
+      banner.textContent = `稳定收敛：当前 α = ${curAlpha.toFixed(4)} < 稳定上界 α_max(β) = ${alphaMax.toFixed(4)}（余量 ${((alphaMax - curAlpha) * 1000).toFixed(2)}×10⁻³）。`;
+    }
+    legCur.classList.toggle("cur-bad", unstable);
+    renderErrorPlot(cur, unstable);
+    renderTrajPlot(cur, unstable);
+
+    const p20 = cur[20], p25 = cur[25];
+    const fmt = (v) => (!Number.isFinite(v) ? "∞" : (v >= 1e4 || (v > 0 && v < 1e-3) ? v.toExponential(2) : v.toFixed(4)));
+    readout.innerHTML = "";
+    [
+      `第 20 步相对误差：${fmt(p20.rel)}`,
+      `第 25 步范数 ‖x₂₅‖：${fmt(p25.norm)}`,
+      `当前 α_max(β)：${alphaMax.toFixed(4)}`,
+      `状态：${unstable ? "指数发散" : "收敛"}`,
+    ].forEach((t) => {
+      const span = document.createElement("span");
+      span.textContent = t;
+      readout.appendChild(span);
+    });
+  }
+
+  alphaSlider.addEventListener("input", () => {
+    curAlpha = parseFloat(alphaSlider.value);
+    setPresetActive("");
+    updateLab();
+  });
+  betaSlider.addEventListener("input", () => {
+    curBeta = parseFloat(betaSlider.value);
+    setPresetActive("");
+    updateLab();
+  });
+  document.getElementById("preset-gd").addEventListener("click", () => {
+    curAlpha = alphaGDOpt; curBeta = 0;
+    alphaSlider.value = String(curAlpha); betaSlider.value = "0";
+    setPresetActive("preset-gd"); updateLab();
+  });
+  document.getElementById("preset-hb").addEventListener("click", () => {
+    curAlpha = alphaHBOpt; curBeta = betaHBOpt;
+    alphaSlider.value = String(curAlpha); betaSlider.value = String(curBeta);
+    setPresetActive("preset-hb"); updateLab();
+  });
+  document.getElementById("preset-reset").addEventListener("click", () => {
+    curAlpha = alphaHBOpt; curBeta = betaHBOpt;
+    alphaSlider.value = String(curAlpha); betaSlider.value = String(curBeta);
+    setPresetActive("preset-hb"); updateLab();
+  });
+  document.getElementById("preset-div").addEventListener("click", () => {
+    curAlpha = 0.14; curBeta = betaHBOpt;
+    alphaSlider.value = "0.14"; betaSlider.value = String(curBeta);
+    setPresetActive("preset-div"); updateLab();
+  });
+  updateLab();
+
+  // 3. Comprehension self-checks
+  const quizList = document.getElementById("quiz-list");
+  DATA.comprehension_checks.forEach((q, qi) => {
+    const box = document.createElement("div");
+    box.className = "quiz-item";
+    const pq = document.createElement("p");
+    pq.className = "quiz-q";
+    pq.textContent = `Q${qi + 1}. ${q.prompt}`;
+    box.appendChild(pq);
+    const opts = document.createElement("div");
+    opts.className = "quiz-opts";
+    const fb = document.createElement("div");
+    fb.className = "quiz-fb";
+    fb.hidden = true;
+    q.options.forEach((txt, oi) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = txt;
+      btn.addEventListener("click", () => {
+        opts.querySelectorAll("button").forEach((b, bi) => {
+          b.classList.remove("correct", "wrong");
+          if (bi === oi) b.classList.add(oi === q.answer_index ? "correct" : "wrong");
+        });
+        const ok = oi === q.answer_index;
+        fb.hidden = false;
+        fb.className = "quiz-fb " + (ok ? "ok" : "bad");
+        fb.textContent = (ok ? "回答正确。" : "判断有偏差。") + q.explanation;
+      });
+      opts.appendChild(btn);
+    });
+    box.appendChild(opts);
+    box.appendChild(fb);
+    quizList.appendChild(box);
+  });
+})();
+</script>
+</html>

@@ -38,6 +38,36 @@ python scripts/build.py out/rc.json out/lesson.html
 
 默认构建仅需 Python 3.10+ 标准库，原生 MathML 不需要 Node。已有课照常可用。选用 TeX 预渲染才需要构建机有 Node 和本地 KaTeX；选用 Reveal.js 需要它的本地发行目录；Playwright、Pillow、jsdom 属于相应的开发测试，不是发给学生的依赖。只编译可信的课程源，因为构建器会原样内嵌作者的 HTML 和脚本。具体参数见[运行接口](skills/create-interactive-courseware/references/runtime.md)。
 
+## v4.0 扩展分支：其他教学形式（`v4-education-forms`）
+
+在保留现有 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 不变的前提下，本分支新增三个可独立安装、零第三方运行依赖（Python 3.10+ 标准库构建、严格 CSP 离线单文件 HTML）的教育 Skill：
+
+| 教学形式 Skill | 核心机制 | 离线示例 HTML |
+|---|---|---|
+| [socratic-tutor-practice](skills/socratic-tutor-practice/SKILL.md) | 误区诊断探查 → 最小反例纠偏 → 提示使用透明记账 → 无提示改条件迁移验证 | [跨学科诊断练习（HTML）](examples/tutor-practice-demo.html) |
+| [research-paper-repro](skills/research-paper-repro/SKILL.md) | 论文定位与符号词典 → 强制本地脚本实测对拍（SHA-256 + `match`/`bound`）→ 必须含超界反例 → 未复现缺口诚实标 `gap` | [Polyak 1964 重球动量精读简报（HTML）](examples/paper-repro-demo.html) |
+| [curriculum-designer](skills/curriculum-designer/SKILL.md) | 逆向目标与里程碑设计 → 先修 DAG 无环与周学时上限校验 → 按认知任务路由至上述三种 Skill 或项目 | [6 周信号与一阶优化学习路线图（HTML）](examples/curriculum-roadmap-demo.html) |
+
+安装任一新 Skill（同样不会覆盖已有目录）：
+
+```sh
+mkdir -p ~/.agents/skills
+cp -R skills/socratic-tutor-practice ~/.agents/skills/
+cp -R skills/research-paper-repro ~/.agents/skills/
+cp -R skills/curriculum-designer ~/.agents/skills/
+```
+
+维护者可在仓库根目录校验生成产物一致性并运行三套回归（含负例与三视口离线 Chromium 检查）：
+
+```sh
+python scripts/build_v4_demos.py --check
+python skills/socratic-tutor-practice/tests/test_tutor_practice.py
+python skills/research-paper-repro/tests/test_paper_repro.py
+python skills/curriculum-designer/tests/test_curriculum.py
+```
+
+**诚实边界**：诊断状态机区分「提示辅助」与「无提示迁移」，但不等同于跨时间真实掌握；论文精读示例仅在二维病态二次函数上运行复现脚本，非凸与随机小批量 SGD 已显式标为 `gap`；课程路线图的周学时为规划估算值，未经真实学习者队列实证。
+
 ## v2.7.1：把返工提前解决
 
 正式交付执行[前置质量关卡](skills/create-interactive-courseware/references/release-gates.md)：资料与教案先核，模块边做边查，成品按六个视角独立复核、修复并复测。可选 `python scripts/release_gate.py path/to/release.json`（在 Skill 目录运行）验证审核记录完整性、文件摘要与阻断问题关闭；不会替代真实课堂、科学或视觉审查。

@@ -1,0 +1,28 @@
+---
+name: research-paper-repro
+description: 面向高校学生与研究者精读科研论文，建立「问题与假设→符号词典与推导定位→最小可运行复现→超界反例实验→未复现缺口声明」工作流，校验实测数值与论文预期对拍，并生成可离线打开的交互式精读简报 HTML。适用于算法/物理/工程论文精读与复现核验；不把合成演示冒充真实运行结果。
+---
+
+# 科研论文精读与最小可运行复现
+
+## 目标与原则
+
+精读论文不是把摘要翻译一遍，而是让读者**亲自验证哪条核心结论在什么假设下成立、越过哪个边界会失效，以及哪些结论尚未复现**。
+
+- **真运行对拍**：所有标为 `reproduced` 的主张必须关联真实可执行脚本，由 `verify_repro.py` 实际运行并核对 SHA-256 与数值指标（`match` / `bound_lt` / `bound_gt`）。
+- **必须有反例**：至少包含 1 个打破论文关键假设的可运行反例实验（如超出稳定步长上界导致发散）。
+- **诚实标缺口**：受算力、数据或范围限制未复现的部分标为 `gap` 并说明原因，严禁以示意图或估算值冒充实验结果。
+
+详规见 [精读五步法](references/reading-protocol.md) 与 [复现验证与边界](references/repro-verification.md)。
+
+## 工作流程
+
+1. 梳理论文元数据、核心假设、符号词典（单位与含义）与关键公式（记录 `paper_locator` 章节/公式号）。
+2. 编写零依赖（或明确标注环境依赖）的最小复现脚本（例如 `repro.py`），向 stdout 输出结构化 JSON，包含正常收敛与超界反例指标及绘图轨迹。
+3. 编写 `study.json`，把每条核心主张连接到实验 ID 或标为 `gap`，并配批判性理解自测题。
+4. 运行复现校验与简报构建：
+   ```bash
+   python3 skills/research-paper-repro/scripts/verify_repro.py path/to/study.json
+   python3 skills/research-paper-repro/scripts/build_reading_brief.py path/to/study.json out/brief.html
+   ```
+   `build_reading_brief.py` 会强制先运行 `verify_repro.py`；任意数值对拍失败或缺少反例将拒绝构建。

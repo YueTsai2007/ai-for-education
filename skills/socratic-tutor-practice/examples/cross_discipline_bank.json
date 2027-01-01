@@ -1,0 +1,366 @@
+{
+  "schema": 1,
+  "title": "跨学科误区诊断与迁移练习",
+  "concepts": [
+    {
+      "id": "rc-open-circuit",
+      "title": "理想 RC 断路保留与初值迁移",
+      "prerequisites": []
+    },
+    {
+      "id": "eigen-sign-zero",
+      "title": "负特征值、零特征值与非零向量",
+      "prerequisites": []
+    },
+    {
+      "id": "simpson-paradox",
+      "title": "分组混杂与辛普森悖论",
+      "prerequisites": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "rc-drop-zero",
+      "concept": "rc-open-circuit",
+      "label": "误以为断开开关电容电压会立刻归零"
+    },
+    {
+      "id": "rc-ignore-u0",
+      "concept": "rc-open-circuit",
+      "label": "忽略非零初始电压，直接套用零初值公式"
+    },
+    {
+      "id": "rc-confuse-remaining",
+      "concept": "rc-open-circuit",
+      "label": "把剩余电压差误当作电容端电压"
+    },
+    {
+      "id": "eig-no-negative",
+      "concept": "eigen-sign-zero",
+      "label": "误以为反向共线不算特征方向或丢掉负号"
+    },
+    {
+      "id": "eig-ban-zero-lambda",
+      "concept": "eigen-sign-zero",
+      "label": "把禁止零向量误记成禁止零特征值"
+    },
+    {
+      "id": "eig-confuse-coord",
+      "concept": "eigen-sign-zero",
+      "label": "把变换后坐标直接当作伸缩倍数"
+    },
+    {
+      "id": "stat-pooled-only",
+      "concept": "simpson-paradox",
+      "label": "忽略分组权重差异，只看合并总比率下结论"
+    },
+    {
+      "id": "stat-always-reverse",
+      "concept": "simpson-paradox",
+      "label": "误以为只要分组比较就必定发生反转"
+    }
+  ],
+  "items": [
+    {
+      "id": "rc-diag",
+      "concept": "rc-open-circuit",
+      "stage": "diagnostic",
+      "kind": "choice",
+      "prompt": "理想电容已充到 3.0 V，此时将串联开关断开（无漏电、无并联负载）。再等 1 秒，电容两端电压会怎样？",
+      "options": [
+        {
+          "text": "立刻降到 0 V",
+          "correct": false,
+          "misconception": "rc-drop-zero",
+          "feedback": "断开后没有闭合放电回路，电荷无法流走，电压不会跳变到 0 V。"
+        },
+        {
+          "text": "保持在 3.0 V 不变",
+          "correct": true,
+          "feedback": "正确。理想开路电流 i = 0，由 i = C·du/dt 得 du/dt = 0，电压保持 3.0 V。"
+        },
+        {
+          "text": "继续升向 5.0 V",
+          "correct": false,
+          "misconception": "rc-drop-zero",
+          "feedback": "电源支路已断开，没有电流继续向电容补充电荷，电压无法继续上升。"
+        }
+      ],
+      "hints": [
+        "先画开关断开后，极板上的电荷还能沿着哪条闭合路径离开？",
+        "依据电容关系 i = C·du/dt，当开路电流 i = 0 时变化率是多少？"
+      ]
+    },
+    {
+      "id": "rc-rem-zero",
+      "concept": "rc-open-circuit",
+      "stage": "remediation",
+      "targets_misconception": "rc-drop-zero",
+      "kind": "choice",
+      "prompt": "【最小反例】两只完全相同、都充到 3.0 V 的理想电容同时断开电源。甲保持开路，乙两端改接一只 10 kΩ 电阻。哪个电容电压会下降？",
+      "options": [
+        {
+          "text": "两只电容都会立刻降到 0 V",
+          "correct": false,
+          "misconception": "rc-drop-zero",
+          "feedback": "即使是接电阻的乙也是按指数衰减，而甲根本没有放电路径。"
+        },
+        {
+          "text": "只有甲会下降，乙保持 3.0 V",
+          "correct": false,
+          "misconception": "rc-drop-zero",
+          "feedback": "恰恰相反，只有存在闭合回路（乙）时电荷才能泄放。"
+        },
+        {
+          "text": "只有乙会逐步下降，甲保持 3.0 V",
+          "correct": true,
+          "feedback": "正确。甲没有闭合路径故电压不变；乙通过 10 kΩ 构成回路，按指数衰减。"
+        }
+      ],
+      "hints": [
+        "比较甲、乙两端之间是否存在允许电荷移动的导电通路。",
+        "有闭合回路才能形成放电电流；没有漏电的开路电流恒为零。"
+      ]
+    },
+    {
+      "id": "rc-transfer",
+      "concept": "rc-open-circuit",
+      "stage": "transfer",
+      "kind": "numeric",
+      "changed_condition": "初始电压从 0 V 改为 U₀ = 2.0 V",
+      "why_transfer": "不能直接套用零初值公式 5(1−e⁻¹)，必须用剩余电压差 (5−U₀)e⁻¹ 推导。",
+      "prompt": "理想 5.0 V 直流源经单个电阻 R 给初值 U₀ = 2.0 V 的理想电容 C 充电。经过一个时间常数 t = RC 后，电容端电压是多少 V？（保留两位小数）",
+      "answer": 3.9,
+      "tolerance": 0.02,
+      "correct_feedback": "正确。剩余电压差从 3.0 V 衰减到 3/e ≈ 1.10 V，故端电压为 5 − 3/e ≈ 3.90 V。",
+      "rules": [
+        {
+          "match": "near",
+          "target": 3.16,
+          "tolerance": 0.05,
+          "misconception": "rc-ignore-u0",
+          "feedback": "3.16 V 是零初值的结果。当前电容一开始已有 2.0 V，剩余电压差只有 3.0 V。"
+        },
+        {
+          "match": "near",
+          "target": 1.1,
+          "tolerance": 0.05,
+          "misconception": "rc-confuse-remaining",
+          "feedback": "1.10 V 是“距离 5 V 还差多少”（3/e）。题目问的是电容端电压 5 − 3/e。"
+        },
+        {
+          "match": "lt",
+          "bound": 3.88,
+          "misconception": "rc-ignore-u0",
+          "feedback": "数值偏小。先算剩余电压差 d(RC) = (5 − 2)/e，再用 5 减去它。"
+        },
+        {
+          "match": "gt",
+          "bound": 3.92,
+          "misconception": "rc-confuse-remaining",
+          "feedback": "数值偏大。检查 1/e ≈ 0.368，剩余压差约 1.10 V，未满 5 V。"
+        }
+      ],
+      "hints": [
+        "先问：t = 0 时刻电容电压距离 5.0 V 终值还差多少？",
+        "每过一个时间常数，剩余电压差缩小到原来的 1/e ≈ 0.368 倍，最后用 5.0 V 减去新的剩余差。"
+      ]
+    },
+    {
+      "id": "eig-diag",
+      "concept": "eigen-sign-zero",
+      "stage": "diagnostic",
+      "kind": "choice",
+      "prompt": "二维变换把横坐标乘 −2、纵坐标保持不变。对于非零向量 x = (1, 0)ᵀ，下列说法哪项正确？",
+      "options": [
+        {
+          "text": "它仍是特征向量，对应特征值 λ = −2",
+          "correct": true,
+          "feedback": "正确。Ax = (−2, 0)ᵀ = −2x，反向仍共线，符合特征向量定义。"
+        },
+        {
+          "text": "因为方向反转了，它不是特征向量",
+          "correct": false,
+          "misconception": "eig-no-negative",
+          "feedback": "定义 Ax = λx 允许 λ 为负数，反向表示仍留在同一条穿过原点的直线上。"
+        },
+        {
+          "text": "它是特征向量，但特征值应取正值 +2",
+          "correct": false,
+          "misconception": "eig-no-negative",
+          "feedback": "取 +2 会得到 (+2, 0)ᵀ，与实际的 (−2, 0)ᵀ 方向相反。"
+        }
+      ],
+      "hints": [
+        "先把 Ax 的两个分量算出来，看看它是否还落在 x 所在的同一条直线上。",
+        "对比等式 Ax = λx 中符号的作用：标量 λ 可以为负。"
+      ]
+    },
+    {
+      "id": "eig-rem-zero",
+      "concept": "eigen-sign-zero",
+      "stage": "remediation",
+      "targets_misconception": "eig-no-negative",
+      "kind": "choice",
+      "prompt": "【最小反例】矩阵 A 把向量 v = (1, −1)ᵀ 映射到零向量 (0, 0)ᵀ。这是否违背特征向量定义？",
+      "options": [
+        {
+          "text": "违背，因为特征值不能等于 0",
+          "correct": false,
+          "misconception": "eig-ban-zero-lambda",
+          "feedback": "定义禁止的是输入向量 x = 0，并不禁止特征值 λ = 0。"
+        },
+        {
+          "text": "违背，因为任何向零映射的变换都无特征方向",
+          "correct": false,
+          "misconception": "eig-ban-zero-lambda",
+          "feedback": "把非零向量压到原点正对应奇异矩阵的零空间，是合法的 λ = 0 特征方向。"
+        },
+        {
+          "text": "不违背，v 非零且 Av = 0·v，特征值 λ = 0",
+          "correct": true,
+          "feedback": "正确。检验两个条件：v ≠ 0 成立，Av = (0,0)ᵀ = 0·v 成立。"
+        }
+      ],
+      "hints": [
+        "逐字核对特征向量定义里“不能为零”究竟限制的是 x 还是 λ。",
+        "把 Av = 0 改写成标量乘原向量的形式，看看需要什么标量。"
+      ]
+    },
+    {
+      "id": "eig-transfer",
+      "concept": "eigen-sign-zero",
+      "stage": "transfer",
+      "kind": "numeric",
+      "changed_condition": "输入向量长度从单位向量改为 (3, 0)ᵀ",
+      "why_transfer": "检验是否理解特征值是缩放比例而不是变换后的坐标值 −6。",
+      "prompt": "仍取“横坐标乘 −2、纵坐标不变”的变换，若输入非零向量 x = (3, 0)ᵀ，对应的特征值 λ 是多少？",
+      "answer": -2,
+      "tolerance": 0.01,
+      "correct_feedback": "正确。Ax = (−6, 0)ᵀ = −2·(3, 0)ᵀ，特征值描述比例倍数，与向量本身长度无关。",
+      "rules": [
+        {
+          "match": "sign_flip",
+          "misconception": "eig-no-negative",
+          "feedback": "符号反了。变换后向量指向负方向，比例倍数必须保留负号。"
+        },
+        {
+          "match": "near",
+          "target": -6,
+          "tolerance": 0.05,
+          "misconception": "eig-confuse-coord",
+          "feedback": "−6 是输出向量的第一分量，不是它相对于原分量 3 的倍数。"
+        },
+        {
+          "match": "lt",
+          "bound": -2.01,
+          "misconception": "eig-confuse-coord",
+          "feedback": "数值偏小。用输出分量除以输入分量：−6 / 3。"
+        },
+        {
+          "match": "gt",
+          "bound": -1.99,
+          "misconception": "eig-no-negative",
+          "feedback": "数值偏大。确认比较的是 Ax = λx 中的比例系数 λ，且包含反向符号。"
+        }
+      ],
+      "hints": [
+        "先把变换结果 Ax 的两个分量算出来，再与原向量 x 逐分量对比。",
+        "特征值等于 Ax 与 x 对应非零分量之比，不会因为 x 拉长 3 倍而改变。"
+      ]
+    },
+    {
+      "id": "sim-diag",
+      "concept": "simpson-paradox",
+      "stage": "diagnostic",
+      "kind": "choice",
+      "prompt": "两种疗法对比：轻症组甲 18/20 (90%)、乙 85/100 (85%)；重症组甲 50/100 (50%)、乙 8/20 (40%)。合计来看甲 68/120 (56.7%)、乙 93/120 (77.5%)。若已知新患者病情严重程度，仅看本表统计，哪种判断更合理？",
+      "options": [
+        {
+          "text": "直接选合并总治愈率更高的乙疗法 (77.5%)",
+          "correct": false,
+          "misconception": "stat-pooled-only",
+          "feedback": "合并结果受严重程度构成混杂：甲接诊了 100 名重症，而乙接诊了 100 名轻症。"
+        },
+        {
+          "text": "按病情分组比较：无论轻症还是重症，甲的治愈率都更高",
+          "correct": true,
+          "feedback": "正确。轻症 90% > 85%，重症 50% > 40%。这正是分组权重反转导致的辛普森悖论。"
+        },
+        {
+          "text": "两组数据互相矛盾，说明算术一定算错了",
+          "correct": false,
+          "misconception": "stat-pooled-only",
+          "feedback": "算术完全正确：18+50=68，85+8=93，分母均为 120；反转来自权重不均。"
+        }
+      ],
+      "hints": [
+        "分别看轻症组和重症组里，甲和乙各自接诊了多少人？",
+        "加权平均中权重悬殊时，合并后的比率会偏向人数占优势的那个亚组。"
+      ]
+    },
+    {
+      "id": "sim-rem",
+      "concept": "simpson-paradox",
+      "stage": "remediation",
+      "targets_misconception": "stat-pooled-only",
+      "kind": "choice",
+      "prompt": "【最小反例】若把甲、乙在轻症与重症的人数改为完全相同（各 60 名轻症、60 名重症），但各组治愈率不变（轻症甲 90%、乙 85%；重症甲 50%、乙 40%），合并治愈率会怎样？",
+      "options": [
+        {
+          "text": "甲合并治愈率高于乙（70.0% 对 62.5%），反转消失",
+          "correct": true,
+          "feedback": "正确。权重对齐后，甲为 (54+30)/120 = 70.0%，乙为 (51+24)/120 = 62.5%。"
+        },
+        {
+          "text": "乙合并治愈率依然高于甲",
+          "correct": false,
+          "misconception": "stat-pooled-only",
+          "feedback": "原表中乙胜出是因为它轻症占比 100/120；权重相等时不可能出现整体反转。"
+        },
+        {
+          "text": "两人合并治愈率必然完全相等",
+          "correct": false,
+          "misconception": "stat-always-reverse",
+          "feedback": "每组内甲都高于乙，等权平均后甲仍严格高于乙。"
+        }
+      ],
+      "hints": [
+        "各 60 人时，合并治愈率就是轻症率与重症率的普通算术平均。",
+        "分别算出 (90% + 50%)/2 与 (85% + 40%)/2 再做比较。"
+      ]
+    },
+    {
+      "id": "sim-transfer",
+      "concept": "simpson-paradox",
+      "stage": "transfer",
+      "kind": "choice",
+      "changed_condition": "样本分配方式改为严格随机对照试验（轻重症比例自然均衡），且已知存在混杂因素的观测与否需重判",
+      "why_transfer": "检验是否能判断“何时看分组、何时看合并”，而不是机械背诵“永远不能合并”。",
+      "prompt": "若一项大样本测试在分组前已通过严格机制消除构成偏差，两个亚组人数比例完全一致（均为 50% : 50%），此时是否还会出现“两个亚组都是甲更高、但合并后乙更高”？",
+      "options": [
+        {
+          "text": "会，只要有分组就一定可能反转",
+          "correct": false,
+          "misconception": "stat-always-reverse",
+          "feedback": "辛普森反转需要权重分布差异；当各亚组权重相同，加权平均保序。"
+        },
+        {
+          "text": "不会，相同权重下的正加权平均保持严格大小关系",
+          "correct": true,
+          "feedback": "正确。权重 w 相同时，w·a₁+(1−w)·a₂ > w·b₁+(1−w)·b₂ 必然成立。"
+        },
+        {
+          "text": "无法判断，必须把总样本再翻倍",
+          "correct": false,
+          "misconception": "stat-always-reverse",
+          "feedback": "这是权重不等式性质，与样本总数再翻倍无关。"
+        }
+      ],
+      "hints": [
+        "写出两个合并率：w·a₁ + (1−w)·a₂ 和 w·b₁ + (1−w)·b₂。",
+        "当 a₁ > b₁、a₂ > b₂ 且权重 w 相同（0 ≤ w ≤ 1）时，比较两式之差。"
+      ]
+    }
+  ]
+}

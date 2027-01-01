@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "id": "polyak-heavy-ball-1964",
+  "title": "重球动量法精读简报：二阶加速与稳定边界",
+  "subtitle": "以二维病态二次函数最小化为例，核验 Polyak (1964) 收敛率公式、超界发散反例与未复现边界",
+  "paper": {
+    "title": "Some methods of speeding up the convergence of iteration methods",
+    "authors": "B. T. Polyak",
+    "venue_year": "USSR Computational Mathematics and Mathematical Physics, 4(5):1–17, 1964",
+    "companion_reference": "Gabriel Goh, \"Why Momentum Really Works\", Distill, 2017 (几何与特征谱直观讲解)",
+    "problem_setting": "最小化强凸二次函数 f(x, y) = 0.5 · (μx² + Ly²)，取 μ = 1，L = 25（条件数 κ = 25），初始点 (x₀, y₀) = (1, 1)。"
+  },
+  "scope_note": "本简报仅在确定性二维病态二次函数上运行复现脚本；不涉及一般非凸目标、随机小批量梯度噪声（SGD）或深度学习训练曲线。",
+  "symbols": [
+    {
+      "symbol": "μ",
+      "meaning": "目标函数的强凸参数（最小曲率 / Hessian 最小特征值）",
+      "unit": "无量纲",
+      "value_in_case": "1",
+      "scope": "problem"
+    },
+    {
+      "symbol": "L",
+      "meaning": "梯度 Lipschitz 常数（最大曲率 / Hessian 最大特征值）",
+      "unit": "无量纲",
+      "value_in_case": "25",
+      "scope": "problem"
+    },
+    {
+      "symbol": "κ = L/μ",
+      "meaning": "Hessian 条件数，衡量等高线的扁平/病态程度",
+      "unit": "无量纲",
+      "value_in_case": "25",
+      "scope": "problem"
+    },
+    {
+      "symbol": "α",
+      "meaning": "梯度步长（学习率）",
+      "unit": "无量纲",
+      "value_in_case": "GD: 1/13；HB: 1/9",
+      "scope": "gd"
+    },
+    {
+      "symbol": "β",
+      "meaning": "动量衰减系数（前一步位移的保留权重）",
+      "unit": "无量纲",
+      "value_in_case": "0（GD）；4/9（HB）",
+      "scope": "momentum"
+    },
+    {
+      "symbol": "ρ",
+      "meaning": "迭代矩阵的渐近谱半径（决定长期误差缩放倍数）",
+      "unit": "无量纲",
+      "value_in_case": "GD: 12/13；HB: 2/3",
+      "scope": "bound"
+    },
+    {
+      "symbol": "α_max(β)",
+      "meaning": "给定动量系数 β 时二次函数保持稳定的步长上界 2(1+β)/L",
+      "unit": "无量纲",
+      "value_in_case": "26/225 ≈ 0.1156（当 β=4/9）",
+      "scope": "bound"
+    }
+  ],
+  "equations": [
+    {
+      "id": "eq-obj",
+      "label": "二次测试目标与迭代格式",
+      "paper_locator": "Polyak 1964, §1–§2 (Heavy Ball 递推)",
+      "mathml": "<math display=\"block\"><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>-</mo><mi>α</mi><mo>∇</mo><mi>f</mi><mo>(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>)</mo><mo>+</mo><mi>β</mi><mo>(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>-</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>-</mo><mn>1</mn></mrow></msub><mo>)</mo></mrow></math>",
+      "note": "当 β = 0 时退化为普通梯度下降（GD）；β > 0 时叠加前一步的惯性位移。"
+    },
+    {
+      "id": "eq-gd-opt",
+      "label": "梯度下降最优步长与收敛率",
+      "paper_locator": "Polyak 1964, §1（对比基准）",
+      "mathml": "<math display=\"block\"><mrow><msubsup><mi>α</mi><mtext>GD</mtext><mo>*</mo></msubsup><mo>=</mo><mfrac><mn>2</mn><mrow><mi>L</mi><mo>+</mo><mi>μ</mi></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>13</mn></mfrac><mo>,</mo><mspace width=\"1em\"></mspace><msub><mi>ρ</mi><mtext>GD</mtext></msub><mo>=</mo><mfrac><mrow><mi>κ</mi><mo>-</mo><mn>1</mn></mrow><mrow><mi>κ</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mfrac><mn>12</mn><mn>13</mn></mfrac></mrow></math>",
+      "note": "高曲率与低曲率方向被迫共享同一收缩率，病态时接近 1。"
+    },
+    {
+      "id": "eq-hb-opt",
+      "label": "重球动量最优参数与谱半径",
+      "paper_locator": "Polyak 1964, Theorem 9",
+      "mathml": "<math display=\"block\"><mrow><msubsup><mi>α</mi><mtext>HB</mtext><mo>*</mo></msubsup><mo>=</mo><mfrac><mn>4</mn><msup><mrow><mo>(</mo><msqrt><mi>L</mi></msqrt><mo>+</mo><msqrt><mi>μ</mi></msqrt><mo>)</mo></mrow><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>9</mn></mfrac><mo>,</mo><mspace width=\"0.8em\"></mspace><msup><mi>β</mi><mo>*</mo></msup><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mrow><msqrt><mi>L</mi></msqrt><mo>-</mo><msqrt><mi>μ</mi></msqrt></mrow><mrow><msqrt><mi>L</mi></msqrt><mo>+</mo><msqrt><mi>μ</mi></msqrt></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mfrac><mn>4</mn><mn>9</mn></mfrac><mo>,</mo><mspace width=\"0.8em\"></mspace><msub><mi>ρ</mi><mtext>HB</mtext></msub><mo>=</mo><mfrac><mrow><msqrt><mi>κ</mi></msqrt><mo>-</mo><mn>1</mn></mrow><mrow><msqrt><mi>κ</mi></msqrt><mo>+</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac></mrow></math>",
+      "note": "在临界阻尼点出现重特征根 ±2/3，因此有限步瞬态衰减比略高于 2/3，随 k→∞ 逼近 2/3。"
+    },
+    {
+      "id": "eq-bound",
+      "label": "固定 β 下的稳定步长上界",
+      "paper_locator": "Goh 2017, §2（2×2 特征矩阵稳定性条件）",
+      "mathml": "<math display=\"block\"><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><msub><mi>α</mi><mtext>max</mtext></msub><mo>(</mo><mi>β</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>2</mn><mo>(</mo><mn>1</mn><mo>+</mo><mi>β</mi><mo>)</mo></mrow><mi>L</mi></mfrac><mo>,</mo><mspace width=\"1em\"></mspace><mn>0</mn><mo>≤</mo><mi>β</mi><mo>&lt;</mo><mn>1</mn></mrow></math>",
+      "note": "一旦 α ≥ α_max(β)，最大曲率方向 y 的伴随矩阵特征根模长超过 1，迭代立即发散。"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-gd-baseline",
+      "statement": "在 κ = 25 的强凸二次目标上，最优步长梯度下降每步误差收缩率精确等于 (κ−1)/(κ+1) = 12/13。",
+      "paper_locator": "Polyak 1964, §1",
+      "assumptions": [
+        "目标函数为确定性二次强凸函数 f(x, y) = 0.5(x² + 25y²)",
+        "精确梯度，无随机噪声",
+        "固定步长 α = 2/(L+μ)"
+      ],
+      "status": "reproduced",
+      "experiments": ["exp-quadratic-compare"]
+    },
+    {
+      "id": "claim-hb-accel",
+      "statement": "最优重球参数 (α*=1/9, β*=4/9) 将渐近收缩率从 12/13 降至 2/3，40 步后相对误差比最优 GD 低约四个数量级。",
+      "paper_locator": "Polyak 1964, Theorem 9",
+      "assumptions": [
+        "二次强凸且已知精确 μ 与 L",
+        "初始化 x₀ = x₋₁ = (1, 1)",
+        "有限步存在重根多项式因子，因此第 40 步单步比略大于 2/3"
+      ],
+      "status": "reproduced",
+      "experiments": ["exp-quadratic-compare"]
+    },
+    {
+      "id": "claim-stability-break",
+      "statement": "保持 β = 4/9 但将步长增至 α = 0.14（超出稳定上界 26/225 ≈ 0.1156）时，迭代在 30 步内发散至误差范数 > 10⁶。",
+      "paper_locator": "Goh 2017, §2",
+      "assumptions": [
+        "违反稳定条件 α < 2(1+β)/L"
+      ],
+      "status": "reproduced",
+      "experiments": ["cx-oversize-alpha"]
+    },
+    {
+      "id": "claim-nonconvex-sgd",
+      "statement": "重球动量在一般非凸光滑函数或随机小批量梯度噪声（SGD）下仍保证全局加速到 O((√κ−1)/(√κ+1))。",
+      "paper_locator": "现代延伸问题（超出 Polyak 1964 强凸局部定理范围）",
+      "assumptions": [
+        "非二次局部曲率变化或梯度含零均值方差噪声"
+      ],
+      "status": "gap",
+      "gap_reason": "本最小脚本仅测试确定性二维二次函数；非凸强光滑与随机小批量情形在理论上未必维持无振荡单调加速，且本环境未开展神经网络数据集实验，故诚实标记为未复现缺口。"
+    }
+  ],
+  "experiments": [
+    {
+      "id": "exp-quadratic-compare",
+      "title": "二维病态二次函数：最优 GD vs 最优 Heavy Ball",
+      "script": "repro.py",
+      "description": "使用纯 Python 标准库递推 40 步，对拍理论最优参数、第 20 步 GD 收缩比与第 20/40 步相对误差。",
+      "checks": [
+        {
+          "metric": "alpha_gd_opt",
+          "kind": "match",
+          "expected": 0.0769230769,
+          "tolerance": 1e-6,
+          "note": "理论值 1/13"
+        },
+        {
+          "metric": "gd_step20_ratio",
+          "kind": "match",
+          "expected": 0.9230769231,
+          "tolerance": 1e-6,
+          "note": "第 20 步 GD 实际缩放比 = 12/13"
+        },
+        {
+          "metric": "alpha_hb_opt",
+          "kind": "match",
+          "expected": 0.1111111111,
+          "tolerance": 1e-6,
+          "note": "理论值 1/9"
+        },
+        {
+          "metric": "beta_hb_opt",
+          "kind": "match",
+          "expected": 0.4444444444,
+          "tolerance": 1e-6,
+          "note": "理论值 4/9"
+        },
+        {
+          "metric": "hb_step20_rel",
+          "kind": "bound_lt",
+          "threshold": 0.01,
+          "note": "重球第 20 步相对误差 < 1%（GD 仍约 20.2%）"
+        },
+        {
+          "metric": "hb_step40_rel",
+          "kind": "bound_lt",
+          "threshold": 0.00001,
+          "note": "重球第 40 步相对误差 < 10⁻⁵（GD 仍约 4.07%）"
+        },
+        {
+          "metric": "hb_step40_ratio",
+          "kind": "bound_lt",
+          "threshold": 0.72,
+          "note": "重特征根瞬态略高于渐近值 2/3，但明显低于 GD 的 0.923"
+        },
+        {
+          "metric": "alpha_max_for_beta_opt",
+          "kind": "match",
+          "expected": 0.1155555556,
+          "tolerance": 1e-6,
+          "note": "稳定上界 2(1+4/9)/25 = 26/225"
+        }
+      ]
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "cx-oversize-alpha",
+      "title": "超界步长发散反例（α = 0.14, β = 4/9）",
+      "script": "repro.py",
+      "violated_assumption": "违反稳定步长上界 α < 2(1+β)/L ≈ 0.115556（高曲率 y 方向伴随矩阵特征根模长大于 1）。",
+      "takeaway": "动量虽提升低曲率方向推进速度，但若步长跨过 α_max(β)，高曲率方向会呈指数振荡发散，第 30 步误差范数飙升至 > 7.7×10⁷。",
+      "checks": [
+        {
+          "metric": "divergent_alpha",
+          "kind": "bound_gt",
+          "threshold": 0.1155555556,
+          "note": "实测步长确实超过稳定上界"
+        },
+        {
+          "metric": "divergent_step30_norm",
+          "kind": "bound_gt",
+          "threshold": 1000000.0,
+          "note": "第 30 步范数超过 10⁶，确认指数发散"
+        }
+      ]
+    }
+  ],
+  "comprehension_checks": [
+    {
+      "id": "cc-transient",
+      "prompt": "为什么在最优重球参数 (α*=1/9, β*=4/9) 下，前 2 步相对误差反而略大于 1（先升后降），且第 40 步单步收缩比 0.683 略高于渐近谱半径 2/3 ≈ 0.667？",
+      "options": [
+        "因为数值计算出现浮点溢出",
+        "因为高曲率 y 方向初值在惯性作用下产生过冲，且临界阻尼点存在重特征根，误差按 O(k·ρᵏ) 衰减而非纯 ρᵏ",
+        "因为 Polyak 定理只对 x₀ = 0 成立",
+        "因为最优步长 α* = 1/9 已经略超过稳定上界 26/225"
+      ],
+      "answer_index": 1,
+      "explanation": "α*=1/9 ≈ 0.1111 < 26/225 ≈ 0.1156 仍在稳定域内；前几步的瞬态升高源于 y 方向过冲与非正规伴随矩阵放大，重特征根 ±2/3 则带来线性因子 k，使有限步比值从上方缓慢趋近 2/3。"
+    },
+    {
+      "id": "cc-gap",
+      "prompt": "完成本简报的两个可运行核验后，以下哪一项结论是唯一有直接证据支持的？",
+      "options": [
+        "重球动量在所有深度学习非凸任务上都比 GD 快约一万倍",
+        "只要增大动量 β 到 0.99，任何学习率 α 都能更快收敛",
+        "在确定性二次函数 μ=1, L=25 上，最优重球参数在 40 步显著快于最优 GD，但当 α 超过 2(1+β)/L 时会指数发散",
+        "Polyak 1964 定理已经验证了随机小批量噪声下的全局稳定性"
+      ],
+      "answer_index": 2,
+      "explanation": "可运行证据仅覆盖确定性二维二次模型及 α=0.14 的反例；一般非凸与随机梯度噪声已诚实标为 gap，不能越界外推。"
+    }
+  ]
+}
