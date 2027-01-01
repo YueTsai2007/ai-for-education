@@ -15,19 +15,44 @@ with sync_playwright() as p:
   page.goto((root/'quadratic-frame-essay.html').as_uri());page.evaluate('document.fonts.ready');fit()
   page.screenshot(path=str(out/f'frame-{w}-start.png'))
   loc=page.locator
+  assert loc('#angle').input_value()=='20' and loc('#mix-angle').input_value()=='20'
+  assert loc('#coord').inner_text()=='(1.879, −0.684)' and loc('#value').inner_text()=='8'
   assert not loc('.calculation').evaluate('e=>e.open')
   loc('.calculation summary').press('Enter');page.evaluate('scrollTo(0,0)')
   # Keyboard/locator actions may legitimately scroll the document to the local control.
   # Compare document-space, pixel-identical physical geometry, not viewport scroll.
   def paper_geometry():
    return page.evaluate("""() => ['pin','curve'].map(k => {let r=document.querySelector('[data-part='+k+']').getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]})""")
+  # Figure 2 visual oracle: compute analytic components independently of JS.
+  # An isotropic SVG screen transform is required, not just correct numerical labels.
+  def check_mix_geometry(t):
+   a=2+math.sin(math.radians(2*t))
+   b=math.cos(math.radians(2*t))
+   tip=loc('#mix-tip')
+   x,y=map(float,(tip.get_attribute('cx'),tip.get_attribute('cy')))
+   assert abs((x-46)/85-a)<1e-10 and abs((122-y)/85-b)<1e-10,(w,t,x,y)
+   svg=loc('#mix-figure svg')
+   m=svg.evaluate('e=>{let m=e.getScreenCTM();return [m.a,m.b,m.c,m.d]}')
+   assert abs(math.hypot(*m[:2])-math.hypot(*m[2:]))<1e-10 and abs(m[0]*m[2]+m[1]*m[3])<1e-10,(w,t,m)
+   label=loc('#mix-label').evaluate('e=>{let b=e.getBBox();return [b.x,b.y,b.x+b.width,b.y+b.height]}')
+   viewport=svg.evaluate('e=>{let b=e.viewBox.baseVal;return [b.x,b.y,b.x+b.width,b.y+b.height]}')
+   assert viewport[0]<=label[0] and viewport[1]<=label[1] and label[2]<=viewport[2] and label[3]<=viewport[3],(w,t,label,viewport)
+  for t in (0,20,45,90,-45):
+   loc('#mix-angle').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))}',str(t))
+   assert loc('#angle').input_value()==str(t) and loc('#mix-angle').input_value()==str(t)
+   check_mix_geometry(t)
+   fit()
   fixed=paper_geometry()
   for t in (0,22.5,45,-45):
-   loc('.presets [data-angle="'+str(t)+'"]').click();assert loc('#angle').input_value()==str(t)
+   if t in (0,45): loc('.presets [data-angle="'+str(t)+'"]').click()
+   else:
+    loc('#angle').press('Home')
+    if t==22.5:
+     for _ in range(135): loc('#angle').press('ArrowRight')
+   assert loc('#angle').input_value()==str(t)
    assert paper_geometry()==fixed,(w,t,fixed,paper_geometry())
    c,s=math.cos(math.radians(t)),math.sin(math.radians(t))
-   assert abs(float(loc('#mix-tip').get_attribute('cx'))-(46+90*(2+2*c*s)))<1e-6
-   assert abs(float(loc('#mix-tip').get_attribute('cy'))-(76-42*(c*c-s*s)))<1e-6
+   check_mix_geometry(t)
    def nums(sel):return [float(z) for z in loc(sel).inner_text().strip('()[]').replace('−','-').replace(';',',').split(',')]
    for seen,want in zip(nums('#coord')+nums('#matrix')+nums('#cross')+nums('#rebuilt')+nums('#value'),[2*c,-2*s,2+2*c*s,c*c-s*s,c*c-s*s,2-2*c*s,2*(c*c-s*s),2,0,8]):
     assert abs(seen-want)<0.00051,(seen,want)
@@ -50,10 +75,10 @@ with sync_playwright() as p:
   drag((310,158),(184+126/math.sqrt(2),158-126/math.sqrt(2)))
   assert abs(float(loc('#angle').input_value())-45)<=.5
   loc('.mix-presets [data-angle="90"]').click();assert loc('#angle').input_value()=='90'
-  assert '−1' in loc('#mix-b').text_content() and float(loc('#mix-tip').get_attribute('cy'))>76
+  assert '−1' in loc('#mix-b').text_content() and float(loc('#mix-tip').get_attribute('cy'))>122
   loc('#mix-angle').press('Home');assert loc('#angle').input_value()=='-45'
   loc('.mix-presets [data-angle="45"]').click();assert loc('#cross').inner_text()=='0'
-  assert abs(float(loc('#mix-tip').get_attribute('cy'))-76)<1e-7
+  assert abs(float(loc('#mix-tip').get_attribute('cy'))-122)<1e-7
   # Paragraph -> exact object -> change angle -> return to that same sentence and frame.
   for key,angle,slider,note,read in [('pin',45,'angle','return-pin','(2, 0)'),('mix',22.5,'mix-angle','return-mix','0.707')]:
    trigger=loc(f'.intext[data-angle="{angle}"]');trigger.press('Enter')

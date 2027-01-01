@@ -22,10 +22,10 @@
       node.setAttribute('x',X);node.setAttribute('y',Y);
     }
     part('legs').setAttribute('d','M184 158 L'+(184+45*x*c)+' '+(158-45*x*s)+' L274 158');
-    const F=46+90*a,G=76-42*b;
+    const F=46+85*a,G=122-85*b;
     id('mix-fig-angle').textContent='尺角 '+fmt(val)+'°';id('mix-angle').value=val;id('mix-angle').setAttribute('aria-valuetext',fmt(val)+' 度');id('mix-read').textContent=fmt(val)+'°';
-    id('mix-foot').setAttribute('d','M46 76H'+F+'V'+G);
-    id('mix-ray').setAttribute('d','M46 76L'+F+' '+G);
+    id('mix-foot').setAttribute('d','M46 122H'+F+'V'+G);
+    id('mix-ray').setAttribute('d','M46 122L'+F+' '+G);
     for (const [key,x,y] of [['mix-tip',F,G],['mix-label',F+10,G-3]]) {
       const n=id(key);n.setAttribute(key==='mix-tip'?'cx':'x',x);n.setAttribute(key==='mix-tip'?'cy':'y',y);
     }
@@ -66,5 +66,5 @@
       id(kind==='mix'?'mix-angle':'angle').focus();
     }else set(+b.dataset.angle);
   });
-  document.documentElement.classList.add('enhanced');set(0);
+  document.documentElement.classList.add('enhanced');set(20);
 })();
