@@ -67,6 +67,17 @@ def no_leak(p):
             not p.locator('#static').is_visible() and not p.locator('#bench').is_visible() and
             not re.search(r'[−-]\s*3',p.locator('body').inner_text()), 'transfer contains an unearned answer')
 
+def require_slide(p,html,sheet):
+    # 1.55's URL glob "**#inputs" cannot cross path separators. A predicate
+    # checks the whole local file URL, not a glob or a matching suffix alone.
+    expected=html.resolve().as_uri()+'#'+sheet
+    try:
+        p.wait_for_url(lambda url:url==expected,timeout=5000)
+        p.locator(f'html[data-slide="{sheet}"] #{sheet}').wait_for(state='visible',timeout=5000)
+    except Exception as e:
+        state=p.evaluate("({slide:document.documentElement.dataset.slide,step:document.documentElement.dataset.step,events:window.__gestures||[]})")
+        raise AssertionError(f'expected {expected}, got {p.url}; {state}') from e
+
 def run_browser(browser,html,width,screens):
     ctx=browser.new_context(viewport={'width':width,'height':870},offline=True,has_touch=width<741,is_mobile=width<741,reduced_motion='reduce')
     try:
@@ -145,14 +156,12 @@ def run_browser(browser,html,width,screens):
                 if width==320 and s==0 and v=='section':shot('negative','.instrument')
         # Surface click advances; keyboard advances/reverses independently of form focus.
         click(el('.mast'))
-        try:p.wait_for_url('**#inputs',timeout=5000)
-        except Exception as e:raise AssertionError(f'output slide did not lead to inputs at {width}px: {p.evaluate("window.__gestures")}') from e
-        require(p.url.endswith('#inputs'),'output slide did not lead to inputs')
+        require_slide(p,html,'inputs')
         assert el('#rule').is_hidden()
         nav('Space');assert el('#rule').is_visible()
         assert el('#rule').evaluate("e=>getComputedStyle(e).animationName==='none'")
         nav('PageDown');assert el('.input-fragment[data-step="2"]').is_visible()
-        nav('PageDown');p.wait_for_url('**#paper');require(p.url.endswith('#paper'),'input slide did not lead to transfer')
+        nav('PageDown');require_slide(p,html,'paper')
         assert el('#quiz').is_hidden();nav('ArrowRight');no_leak(p)
         for key,val in [('ansS','−3'),('ansU','−1, 2, 0'),('ansV','−1, 2, 0')]:el('#'+key).fill(val)
         el('#ansU').press('ArrowLeft')
@@ -184,12 +193,12 @@ def show_path_check(browser,html,screens):
         p.mouse.click(20,100);assert '未提交读数' in el('#predmsg').inner_text() and el('#height').is_enabled()
         assert not el('#qRead').input_value() and not el('#bRead').input_value()
         p.mouse.click(20,100);assert el('#height').input_value()=='1' and '只把目标高度' in el('#slidecue').inner_text()
-        p.mouse.click(20,100);p.wait_for_url('**#inputs');assert el('#rule').is_hidden()
+        p.mouse.click(20,100);require_slide(p,html,'inputs');assert el('#rule').is_hidden()
         p.mouse.move(20,100);p.mouse.down();p.mouse.move(90,160,steps=10);p.mouse.up()
         assert el('#rule').is_hidden(),'drag moved presentation'
         p.mouse.click(20,100);assert el('#rule').is_visible()
         p.mouse.click(20,100);assert el('.input-fragment[data-step="2"]').is_visible()
-        p.mouse.click(20,100);p.wait_for_url('**#paper');assert el('#quiz').is_hidden()
+        p.mouse.click(20,100);require_slide(p,html,'paper');assert el('#quiz').is_hidden()
         if screens:p.screenshot(path=screens/'1366-transfer.png')
         p.mouse.click(20,100);no_leak(p)
     finally:ctx.close()
