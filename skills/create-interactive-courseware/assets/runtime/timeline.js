@@ -46,10 +46,12 @@
         running: raf !== null,
       });
     }
-    function go(to, instant = false) {
+    let stepping = false;
+    function go(to, instant = false, singleStep = false) {
       if (dead) return;
       if (!Number.isFinite(to)) throw TypeError("invalid time");
       pause();
+      stepping = singleStep;
       goal = Math.max(0, Math.min(end, to));
       if (instant || goal === pos || reduce.matches) {
         show(goal);
@@ -70,8 +72,8 @@
     }
     function step(n) {
       if (n !== 1 && n !== -1) throw TypeError("direction");
-      const base = raf === null ? pos : goal;
-      go(n === 1 ? Math.floor(base) + 1 : Math.ceil(base) - 1);
+      const base = raf !== null && stepping ? goal : pos;
+      go(n === 1 ? Math.floor(base) + 1 : Math.ceil(base) - 1, false, true);
     }
     function stop() {
       if (!dead) {

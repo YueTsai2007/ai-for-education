@@ -38,3 +38,5 @@
 [scene-tools.js](../assets/runtime/scene-tools.js) 暴露 CourseSceneTools。handoff(node,slot) 用于两个可测量的容器，传不带原有 transform 的外层包装。path(pathNode,dot,t) 要求同一坐标系。camera(svg,from,to,t) 接受两个 viewBox。terms([{node,from,to}]) 返回可反复采样的函数，每个锚点为 [x,y,opacity]，作者指定等价关系。switchAt(before,after,t,threshold) 只切换已验证的互斥组。用法见 [最小行为测试](../tests/scene_tools.py)。这些函数不承担代数证明或电路求解。
 
 对照 [Manim 的公式项匹配](https://docs.manim.community/en/stable/reference/manim.animation.transform_matching_parts.TransformMatchingTex.html)、[ManimGL](https://github.com/3b1b/manim)、[Motion](https://motion.dev/docs/animate)、[GSAP 时间轴](https://gsap.com/docs/v3/GSAP/Timeline/)、[Anime.js 路径](https://animejs.com/documentation/svg/) 和 [Motion Canvas 补间](https://motioncanvas.io/docs/tweening/)。分别借鉴对象身份、镜头、可中断过渡、时间控制、路径和连续采样，按现有项目选实现，无需全部引入。
+
+**中途接管测试。** 从第 1 拍连续播放至第 5 拍，在第 1 与第 2 拍之间点上一步，必须回到第 1 拍。随后快速点两次下一步，最终应到第 3 拍。连续播放按当前画面接管，连续单步按已发出的步数累计。

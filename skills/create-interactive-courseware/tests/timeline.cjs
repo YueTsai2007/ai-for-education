@@ -25,6 +25,16 @@ function frame(dt) {
 const frames = [{ x: 1 }, { x: 5 }, { x: 3 }],
   t = CourseTimeline({ env, frames, ms: 100, draw: (a) => (v = a.x) });
 frames[1].x = 300;
+t.go(2);
+frame(50);
+t.step(-1);
+frame(200);
+assert.equal(t.time, 0, "step back from the visible frame during autoplay");
+t.step(1);
+t.step(1);
+frame(200);
+assert.equal(t.time, 2, "rapid steps retain both requests");
+t.seek(0);
 t.step(1);
 frame(50);
 assert.equal(v, 3);
