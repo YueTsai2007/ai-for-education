@@ -44,7 +44,7 @@ jobs:
           python -m playwright install --with-deps chromium
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           npm install --prefix "$RUNNER_TEMP/course-node" --ignore-scripts --no-audit --no-fund \
-            katex@0.16.22 reveal.js@5.2.1 jsdom@26.1.0
+            katex@0.16.22 reveal.js@5.2.1 jsdom@26.1.0 three@0.180.0
           # Legacy scripts discover Chromium by PATH. Point all tests to the same pinned Playwright binary.
           BINARY=$(python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()")
           test -x "$BINARY"
@@ -197,6 +197,14 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python tests/visual_editorial_figures.py "$RUNNER_TEMP/course-build/all.html" --evidence "$COURSEWARE_QA_EVIDENCE/v27/editorial"
+      - name: Teaching decisions, review evidence and motion
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          node tests/timeline.cjs
+          python tests/skill_decisions.py
+          python scripts/build_studio.py ../../examples/fiber-studio.html --check
+          python tests/fiber_studio.py ../../examples/fiber-studio.html
+          python tests/scene_tools.py
       - name: Release gate integrity and deliberate fault fixtures
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: python tests/release_gate.py
