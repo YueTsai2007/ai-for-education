@@ -75,6 +75,7 @@ def run_browser(browser,html,width,screens):
         p.on('console',lambda m:err.append(m.text) if m.type=='error' else None)
         p.on('request',lambda r:calls.append(r.url) if r.url.startswith(('http:','https:')) else None)
         p.goto(html.resolve().as_uri()); el=p.locator
+        p.evaluate("""()=>{window.__gestures=[];for(const type of ['pointerdown','pointerup','pointercancel','click'])document.addEventListener(type,e=>{window.__gestures.push({type,id:e.pointerId,primary:e.isPrimary,kind:e.pointerType,tag:e.target.tagName,x:e.clientX,y:e.clientY,scroll:scrollY,slide:document.documentElement.dataset.slide});if(window.__gestures.length>16)window.__gestures.shift()},{capture:true})}""")
         click=lambda node:node.tap() if width<741 else node.click()
         def shot(name,sel=None):
             if screens: (el(sel) if sel else p).screenshot(path=screens/(f'{width}-{name}.png'))
@@ -143,7 +144,10 @@ def run_browser(browser,html,width,screens):
                 if s==2 and v!='top':shot(v,'.instrument')
                 if width==320 and s==0 and v=='section':shot('negative','.instrument')
         # Surface click advances; keyboard advances/reverses independently of form focus.
-        click(el('.mast'));p.wait_for_url('**#inputs');require(p.url.endswith('#inputs'),'output slide did not lead to inputs')
+        click(el('.mast'))
+        try:p.wait_for_url('**#inputs',timeout=5000)
+        except Exception as e:raise AssertionError(f'output slide did not lead to inputs at {width}px: {p.evaluate("window.__gestures")}') from e
+        require(p.url.endswith('#inputs'),'output slide did not lead to inputs')
         assert el('#rule').is_hidden()
         nav('Space');assert el('#rule').is_visible()
         assert el('#rule').evaluate("e=>getComputedStyle(e).animationName==='none'")
@@ -188,6 +192,37 @@ def show_path_check(browser,html,screens):
         p.mouse.click(20,100);p.wait_for_url('**#paper');assert el('#quiz').is_hidden()
         if screens:p.screenshot(path=screens/'1366-transfer.png')
         p.mouse.click(20,100);no_leak(p)
+    finally:ctx.close()
+
+def gesture_check(browser,html):
+    # Regression for two failures in the old implementation:
+    # a trusted click whose compatibility ID differs from the pointer sequence,
+    # and a drag out and back (same release coordinates, but not a tap).
+    ctx=browser.new_context(viewport={'width':1366,'height':768},offline=True,reduced_motion='reduce')
+    try:
+        p=ctx.new_page();p.goto(html.resolve().as_uri());el=p.locator
+        p.mouse.move(20,100);p.mouse.down();p.mouse.move(80,160,steps=10);p.mouse.move(20,100,steps=10);p.mouse.up()
+        require(el('#camera-tools').is_hidden(),'round-trip drag became slide advancement')
+        # The click remains UA-generated and trusted. Adapt only compatibility
+        # metadata to exercise browser differences without retrying the click.
+        p.evaluate("window.addEventListener('click',e=>{Object.defineProperty(e,'pointerId',{value:-1});window.__trustedClick=e.isTrusted},{capture:true,once:true})")
+        p.mouse.click(20,100)
+        require(p.evaluate("window.__trustedClick===true") and el('#camera-tools').is_visible(),'trusted compatibility click lost after pointerup')
+        # A script-generated click while a real pointer is held must not advance.
+        p.mouse.move(20,100);p.mouse.down()
+        p.evaluate("document.body.click()")
+        require(el('#heightCheck').is_hidden(),'unreleased pointer accepted a synthetic click')
+        p.mouse.up();require(el('#heightCheck').is_visible(),'completed primary pointer tap did not reveal section')
+    finally:ctx.close()
+    # Real CDP touch pan/cancel, followed by a tap on a presentation surface.
+    ctx=browser.new_context(viewport={'width':390,'height':600},offline=True,is_mobile=True,has_touch=True,reduced_motion='reduce')
+    try:
+        p=ctx.new_page();p.goto(html.resolve().as_uri());el=p.locator
+        session=ctx.new_cdp_session(p)
+        touch=lambda kind,coords:session.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':coords})
+        touch('touchStart',[{'x':12,'y':500}]);touch('touchMove',[{'x':12,'y':390}]);touch('touchMove',[{'x':12,'y':270}]);touch('touchEnd',[])
+        require(el('#camera-tools').is_hidden(),'touch pan became slide advancement')
+        el('.mast').tap();require(el('#camera-tools').is_visible(),'tap after pan failed')
     finally:ctx.close()
 
 def motion_check(browser,html):
@@ -253,7 +288,7 @@ def main():
             browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN') or shutil.which('chromium'),args=['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'])
             print('Testing Chromium',browser.version,flush=True)
             for w in [1366,390,320]:run_browser(browser,args.html,w,args.screens)
-            static_check(browser,args.html,tmp,args.screens);motion_check(browser,args.html);show_path_check(browser,args.html,args.screens)
+            static_check(browser,args.html,tmp,args.screens);motion_check(browser,args.html);show_path_check(browser,args.html,args.screens);gesture_check(browser,args.html)
             if args.mutations:mutations(browser,args.html,tmp)
             browser.close()
     print('PASS: deterministic, offline, model + projected surfaces/markers, keyboard, touch emulation, transfer, no-JS, A4 print.')

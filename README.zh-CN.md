@@ -6,6 +6,8 @@
 
 [v4.3–v5.0 开发路线](docs/roadmap-v4.3-v5.md)各阶段均使用 `astra/v4.2` 同一工作分支。另见 [v4.1 教学正确性复核](docs/v4.1-review.md)
 
+[根目录总 Skill 入口](SKILL.md)：先按学习目标选择教学形式，再加载具体 Skill。
+
 八个可独立安装的教育 Skill，支持从教材、试题和论文构建离线 HTML。先试用[六个短课](examples/all.html)，或[选择其他教学形式](#更多教学形式)。在 GitHub 下载 HTML 原始文件后，用浏览器打开即可操作。
 
 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 是一个制作交互式自学课件的 Agent Skill，也附有能生成离线 HTML 的构建器。输入可以是教材、教师讲义、试卷或项目代码；输出的目的不是让学生把一串动画看完，而是让他在换一道题后，仍能解释自己的判断。

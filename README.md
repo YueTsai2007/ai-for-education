@@ -2,6 +2,8 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+[Root Skill entrypoint](SKILL.md): choose a teaching mode based on the learning goal and then load its specialized Skill.
+
 Build offline lessons, experiments and practice sessions from lecture notes, papers or problem sets. Each of the eight Agent Skills works independently. Students can open the resulting HTML in a browser without installing the authoring tools. Most examples and authoring guides are in Chinese.
 
 [Try six short lessons](examples/all.html) · [Choose a skill](#choose-a-skill) · [Install](#install-a-skill) · [Run the checks](#verification) · [Changelog](CHANGELOG.md)

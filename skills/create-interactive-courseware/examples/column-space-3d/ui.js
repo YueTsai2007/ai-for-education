@@ -143,12 +143,35 @@
       e.preventDefault();advance(['ArrowLeft','PageUp'].includes(e.key)?-1:1);
     }
   });
-  let down=null;
-  document.addEventListener('pointerdown',e=>{if(!e.isPrimary){down=null;return;}down={x:e.clientX,y:e.clientY,scroll:scrollY,id:e.pointerId,selection:String(getSelection())};});
-  document.addEventListener('pointercancel',()=>{down=null;});
+  // Validate input on the pointer sequence, not on the compatibility click.
+  // A browser can synthesize a click after pointerup with a different pointerId
+  // or after layout/scroll has settled. Track the whole path (including a drag
+  // which returns to its starting point) and consume the completed gesture once.
+  let contact=null, completed=null;
+  const clearGesture=()=>{contact=null;completed=null;};
+  const beyond=(e,g)=>Math.hypot(e.clientX-g.x,e.clientY-g.y)>8;
+  document.addEventListener('pointerdown',e=>{
+    clearGesture();
+    if(!e.isPrimary||e.button!==0||stopped(e))return;
+    contact={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,selection:String(getSelection())};
+  });
+  document.addEventListener('pointermove',e=>{
+    if(contact&&e.pointerId===contact.id&&beyond(e,contact))contact.moved=true;
+  });
+  document.addEventListener('pointerup',e=>{
+    const g=contact;contact=null;completed=null;
+    if(!g||!e.isPrimary||e.pointerId!==g.id||e.button!==0||g.moved||beyond(e,g)||stopped(e))return;
+    completed={selection:g.selection,at:performance.now()};
+  });
+  document.addEventListener('pointercancel',clearGesture);
+  document.addEventListener('wheel',clearGesture,{passive:true});
+  document.addEventListener('contextmenu',clearGesture);
+  window.addEventListener('blur',clearGesture);
   document.addEventListener('click',e=>{
-    if(stopped(e)||e.button!==0||!down||(e.pointerId!=null&&e.pointerId!==down.id)||Math.hypot(e.clientX-down.x,e.clientY-down.y)>8||Math.abs(scrollY-down.scroll)>2||(String(getSelection()).length>0&&String(getSelection())!==down.selection)){down=null;return;}
-    down=null;advance(1);
+    const g=completed;completed=null;
+    if(!g||!e.isTrusted||e.button!==0||stopped(e)||performance.now()-g.at>1000||
+       (String(getSelection()).length>0&&String(getSelection())!==g.selection))return;
+    advance(1);
   });
 
   present('#output-slide',false);
