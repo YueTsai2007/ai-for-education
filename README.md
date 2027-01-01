@@ -38,6 +38,10 @@ python scripts/build.py out/rc.json out/lesson.html
 
 默认构建仅需 Python 3.10+ 标准库，原生 MathML 不需要 Node。已有课照常可用。选用 TeX 预渲染才需要构建机有 Node 和本地 KaTeX；选用 Reveal.js 需要它的本地发行目录；Playwright、Pillow、jsdom 属于相应的开发测试，不是发给学生的依赖。只编译可信的课程源，因为构建器会原样内嵌作者的 HTML 和脚本。具体参数见[运行接口](skills/create-interactive-courseware/references/runtime.md)。
 
+## v2.7.1：把返工提前解决
+
+正式交付执行[前置质量关卡](skills/create-interactive-courseware/references/release-gates.md)：资料与教案先核，模块边做边查，成品按六个视角独立复核、修复并复测。可选 `python scripts/release_gate.py path/to/release.json`（在 Skill 目录运行）验证审核记录完整性、文件摘要与阻断问题关闭；不会替代真实课堂、科学或视觉审查。
+
 ## v2.7：为知识设计准确且可读的科学图解
 
 绘图不是在教材里装饰一个结论。纸张拉宽时，原本垂直的向量仍应垂直；交换万用表表笔能让读数变号，却不一定改变电路中的电流；缺测位置出现预测曲线，也不代表那里有实测点。这一版用这些可判别的差异改进插图方法。编写其他学科课件时应自行发现该课值得表现的关系，不必复制示例。

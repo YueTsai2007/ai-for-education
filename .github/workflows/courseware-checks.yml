@@ -197,6 +197,9 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python tests/visual_editorial_figures.py "$RUNNER_TEMP/course-build/all.html" --evidence "$COURSEWARE_QA_EVIDENCE/v27/editorial"
+      - name: Release gate integrity and deliberate fault fixtures
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: python tests/release_gate.py
       - name: Retain generated reports, PNGs, and print PDFs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
