@@ -257,4 +257,3 @@ jobs:
         run: python skills/project-based-learning/tests/test_pbl.py
       - name: Test exam-prep-coach
         run: python skills/exam-prep-coach/tests/test_exam_prep.py
-

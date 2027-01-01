@@ -72,7 +72,7 @@ def build_article_html(data_or_path: dict | Path, base: Path | None = None) -> s
   <div class="prose-col">
     <h2>{esc(sec['heading'])}</h2>
     {paras}
-    {eq_block}
+{eq_block}
   </div>
   <figure class="interactive-fig" id="figwrap-{fid}" data-fig-id="{fid}" data-stage="{esc(fig['stage_kind'])}">
     <div class="fig-top">

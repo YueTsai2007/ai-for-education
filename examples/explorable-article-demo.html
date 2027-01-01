@@ -260,7 +260,7 @@
     <h2>一、先拿掉镜头：一块裸传感器能拍到什么？</h2>
     <p>如果把相机镜头彻底拆掉，只剩下一块正对发光物体的感光传感器，它确实能记录到很多光子。问题是，传感器上的每一个像素都没有“挑光线”的能力。</p>
 <p>物体顶端的蓝光点和底端的橙光点都在向四周扇形发光。点击<button type="button" class="inline-trigger" data-fig="fig-bare" data-preset="both-on">同时观察上下两点</button>，你会看到来自两点的光线几乎均匀洒满整块传感器——画面里只会得到一片混合色斑，没有任何轮廓。若<button type="button" class="inline-trigger" data-fig="fig-bare" data-preset="top-only">只点亮顶部物点</button>，整块屏幕依然同时被照亮。</p>
-    
+
   </div>
   <figure class="interactive-fig" id="figwrap-fig-bare" data-fig-id="fig-bare" data-stage="bare-sensor">
     <div class="fig-top">
@@ -282,7 +282,7 @@
     <h2>二、挡住大部分光：针孔换来轮廓，却牺牲了亮度</h2>
     <p>既然问题出在“每个像素都能看见所有方向”，最直接的办法就是在物体和传感器之间立一块不透明挡板，只留一个小孔。现在顶部光束只能落在传感器下方，底部光束落在上方——倒像出现了。</p>
 <p>试着点击<button type="button" class="inline-trigger" data-fig="fig-pinhole" data-preset="wide-hole">张开大孔（d = 20 mm）</button>，画面亮得很快，但单个物点在传感器上投出的圆斑急剧变宽，轮廓又糊成一片。再点击<button type="button" class="inline-trigger" data-fig="fig-pinhole" data-preset="small-hole">缩小针孔到 4 mm</button>，模糊斑立刻收缩到 6 mm，但集光面积按 d² 骤降到原来的不到 3%。这就是纯小孔相机无法逃脱的「清晰度 vs 亮度」两难。</p>
-    <div class="eq-block">
+<div class="eq-block">
   <div class="eq-label">针孔几何模糊斑与相对通量</div>
   <div class="eq"><math display="block"><mrow><mi>b</mi><mo>=</mo><mi>d</mi><mo>·</mo><mfrac><mrow><msub><mi>s</mi><mi>o</mi></msub><mo>+</mo><msub><mi>s</mi><mi>i</mi></msub></mrow><msub><mi>s</mi><mi>o</mi></msub></mfrac><mo>,</mo><mspace width="1.4em"></mspace><mi>Φ</mi><mo>∝</mo><msup><mi>d</mi><mn>2</mn></msup></mrow></math></div>
 </div>
@@ -307,7 +307,7 @@
     <h2>三、把发散光重新弯回去：理想薄透镜与对焦</h2>
     <p>与其把多出来的光线白白挡掉，不如用一块折射介质把从同一个物点出发、穿过整个大孔径的光锥重新折回同一点。这就是凸透镜的核心作用：同时拥有大孔径的亮度与尖锐的聚焦。</p>
 <p>先在<button type="button" class="inline-trigger" data-fig="fig-lens" data-preset="at-2f">物距等于 2f（100 mm）处对准</button>，传感器同样放在 100 mm 处，三条主光线与边缘光线精准交汇于一点，弥散圆为 0 mm。现在保持传感器不动，<button type="button" class="inline-trigger" data-fig="fig-lens" data-preset="far-defocus">把物体推远到 200 mm</button>：像面立刻缩近到 66.7 mm，原先贴在 100 mm 处的传感器截到了发散光锥，图像变得模糊。再<button type="button" class="inline-trigger" data-fig="fig-lens" data-preset="refocused-far">把传感器拉回 66.7 mm</button>，画面重新合焦——这就是「对焦」在物理上真正做的事情。</p>
-    <div class="eq-block">
+<div class="eq-block">
   <div class="eq-label">高斯薄透镜成像公式</div>
   <div class="eq"><math display="block"><mrow><mfrac><mn>1</mn><msub><mi>s</mi><mi>o</mi></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>s</mi><mi>i</mi></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>f</mi></mfrac><mo>,</mo><mspace width="1.4em"></mspace><mi>m</mi><mo>=</mo><mo>-</mo><mfrac><msub><mi>s</mi><mi>i</mi></msub><msub><mi>s</mi><mi>o</mi></msub></mfrac></mrow></math></div>
 </div>
@@ -332,7 +332,7 @@
     <h2>四、既然透镜总有失焦，光圈叶片是怎么管住景深的？</h2>
     <p>现实场景里不可能所有物体都在同一个距离上。传感器一旦锁死在对焦距离 s_o = 120 mm（对应 s_sensor ≈ 85.7 mm），位于 220 mm 的背景物点必定落在传感器前方。</p>
 <p>比较<button type="button" class="inline-trigger" data-fig="fig-dof" data-preset="wide-f2">大光圈 f/2.0 浅景深</button>和<button type="button" class="inline-trigger" data-fig="fig-dof" data-preset="stop-f11">小光圈 f/11.0 深景深</button>：收小光圈叶片并没有改变背景像面 s_i 的位置，而是截掉了最外侧倾角陡峭的边缘光线，使光锥变细、在传感器上切出的弥散圆从约 8.1 mm 缩到约 1.5 mm；代价则是相对进光量暴跌到不足原来的 4%。</p>
-    <div class="eq-block">
+<div class="eq-block">
   <div class="eq-label">弥散圆直径（景深核心关系）</div>
   <div class="eq"><math display="block"><mrow><mi>c</mi><mo>=</mo><mfrac><mi>f</mi><mi>N</mi></mfrac><mo>·</mo><mfrac><mrow><mo>|</mo><msub><mi>s</mi><mtext>sensor</mtext></msub><mo>-</mo><msub><mi>s</mi><mi>i</mi></msub><mo>|</mo></mrow><msub><mi>s</mi><mi>i</mi></msub></mfrac></mrow></math></div>
 </div>

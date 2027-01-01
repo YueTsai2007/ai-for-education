@@ -16,4 +16,3 @@
 - `stage_kind: "curve-series"`：由通用构建器原生渲染的多曲线 SVG 图层，无需外部 JS。
 - `figure_runtime`（相对路径 `.js`）：注册 `window.EXPLORABLE_STAGES[kind] = (container, fig, ctx) => { ... }`，可复用 `window.EXPLORABLE_KIT`，`ctx` 提供 `getState()` / `setState(patch)` 等状态同步接口。
 - `oracle_script`（可选相对路径 `.py`）：接收长文 JSON 路径参数，向 stdout 输出 `{"errors": [...]}`，由 `validate_article.py` 执行（限时 15s）完成学科公式对拍。
-
