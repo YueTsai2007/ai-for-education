@@ -107,6 +107,8 @@ Scoped `.cw-compose` layouts and empty `data-tex` placeholders support optional 
 
 ## Verification
 
+See the [v4.1 teaching review](docs/v4.1-review.md) for evidence rules, counterexamples and compatibility notes (Chinese).
+
 Check [GitHub Actions](.github/workflows/courseware-checks.yml) for the environment and [workflow runs](https://github.com/YueTsai2007/ai-for-education/actions/workflows/courseware-checks.yml) for the exact commit. Browser checks use Playwright and Chromium on PATH. The optional spatial checks also need `three@0.180.0` on `NODE_PATH`.
 
 From the repository root, compare published files with their builders. Use `--rebuild` after intentional source changes. Capturing previews also needs Pillow, Chromium and CJK fonts.
