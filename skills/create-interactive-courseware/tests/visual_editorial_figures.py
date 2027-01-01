@@ -72,6 +72,10 @@ def check(path, browser, width, height, evidence):
         sample = plate.locator(".product b")
         assert sample.inner_text() == "0.559"
         take(page, evidence, "fourier-200ms-prediction")
+        if width >= 1200:
+            assert page.evaluate("main.scrollHeight <= main.clientHeight + 1"), (
+                width, height, "Fourier prediction first screen requires scrolling"
+            )
         control = plate.locator("input")
         control.fill("150")
         assert "异号" in plate.locator("output").inner_text()
@@ -139,7 +143,7 @@ def main():
     with sync_playwright() as p:
         browser = launch(p)
         try:
-            for width, height in [(1366, 768), (390, 844)]:
+            for width, height in [(1280, 720), (1366, 768), (390, 844)]:
                 target = args.evidence / f"{width}x{height}"
                 target.mkdir()
                 check(args.course, browser, width, height, target)

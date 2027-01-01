@@ -1035,6 +1035,24 @@ article:has(.panorama) h1 {
   }
 }
 
+
+/* At 1280 × 720 the new area key needs room. Compact only the sample's
+   outer spacing: keep all three plot heights, figure labels and controls. */
+@media screen and (min-width: 901px) and (max-height: 740px) {
+  body:not(.reading) #fourier-start article:has(.wave-plate) {
+    padding-block: 12px 8px;
+  }
+  body:not(.reading) #fourier-start article h1 {
+    margin-bottom: 8px;
+  }
+  body:not(.reading) #fourier-start .panorama {
+    row-gap: 8px;
+  }
+  body:not(.reading) #fourier-start .panorama .choices {
+    padding-top: 8px;
+  }
+}
+
 /* BEGIN CW-COMPOSE */
 /* v2.5 opt-in compositions. Nothing below selects a page outside .cw-compose.
    The grid follows source order; named recipes are examples, not a contract for
