@@ -190,6 +190,25 @@ def validate_study(study: object, base: Path, run_code: bool = True) -> dict:
     if not isinstance(checks_q, list) or not checks_q:
         errors.append("comprehension_checks must be a non-empty list")
 
+    lab_cfg = study.get("interactive_lab")
+    if lab_cfg is not None:
+        if not isinstance(lab_cfg, dict):
+            errors.append("interactive_lab must be an object when provided")
+        elif lab_cfg.get("widget_script") is not None:
+            wrel = lab_cfg.get("widget_script")
+            if not _prose(wrel):
+                errors.append("interactive_lab.widget_script must be a non-empty relative path")
+            else:
+                wp = Path(str(wrel))
+                if wp.is_absolute() or ".." in wp.parts:
+                    errors.append(f"interactive_lab.widget_script must be relative inside study directory: {wrel}")
+                else:
+                    wfull = (base_resolved / wp).resolve()
+                    if not wfull.is_relative_to(base_resolved):
+                        errors.append(f"interactive_lab.widget_script escapes study directory: {wrel}")
+                    elif not wfull.is_file():
+                        errors.append(f"interactive_lab.widget_script not found: {wrel}")
+
     return {"errors": errors, "runs": runs}
 
 

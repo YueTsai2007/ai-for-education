@@ -8,6 +8,14 @@ import sys
 from pathlib import Path
 
 ALLOWED_KINDS = {"mcq", "numeric", "rubric_steps"}
+ERROR_TAG_PRIORITY = ("concept", "condition", "sign", "time")
+DEFAULT_ACTION_ADVICE = "重做本题并对照解析核对题眼与关键步骤"
+ERROR_TAG_ADVICE = {
+    "concept": "先回到概念辨析与反例纠偏（切勿直接背答案），再独立重做变式题",
+    "condition": "专门练习圈出题干前提与边界条件（如实对称、可对角化、适用范围）",
+    "sign": "保留草稿分步验算正负号与系数，交卷前用 trace/特殊值反代核对",
+    "time": "压缩第一步识别耗时，针对该专题做 3–5 分钟限时快写训练",
+}
 
 
 def _prose(v: object) -> bool:
@@ -149,10 +157,20 @@ def grade_and_triage(exam: dict, submission: dict) -> dict:
     answers = submission.get("answers", {})
     rubric_checked = submission.get("rubric_checked", {})
     elapsed_sec = submission.get("elapsed_sec", {})
+    error_tags = submission.get("error_tags", {})
 
     topic_map = {t["id"]: t for t in exam["topics"]}
     tstats = {
-        tid: {"topic_id": tid, "title": t["title"], "weight": t["weight"], "lost_points": 0, "overrun_count": 0, "auto_earned": 0, "self_earned": 0}
+        tid: {
+            "topic_id": tid,
+            "title": t["title"],
+            "weight": t["weight"],
+            "lost_points": 0,
+            "overrun_count": 0,
+            "auto_earned": 0,
+            "self_earned": 0,
+            "error_tag_counts": {},
+        }
         for tid, t in topic_map.items()
     }
 
@@ -169,6 +187,10 @@ def grade_and_triage(exam: dict, submission: dict) -> dict:
         overrun = float(elapsed_sec.get(iid, 0)) > float(it["target_minutes"]) * 60.0
         if overrun:
             tstats[tid]["overrun_count"] += 1
+        tag = error_tags.get(iid) if isinstance(error_tags, dict) else None
+        if tag in ERROR_TAG_ADVICE:
+            cnts = tstats[tid]["error_tag_counts"]
+            cnts[tag] = cnts.get(tag, 0) + 1
 
         if it["kind"] == "mcq":
             auto_total += pts
@@ -177,7 +199,7 @@ def grade_and_triage(exam: dict, submission: dict) -> dict:
             auto_earned += earned
             tstats[tid]["auto_earned"] += earned
             tstats[tid]["lost_points"] += pts - earned
-            item_results.append({"id": iid, "kind": "mcq", "earned": earned, "max": pts, "overrun": overrun, "passed": ok})
+            item_results.append({"id": iid, "kind": "mcq", "earned": earned, "max": pts, "overrun": overrun, "passed": ok, "error_tag": tag if tag in ERROR_TAG_ADVICE else None})
         elif it["kind"] == "numeric":
             auto_total += pts
             val = answers.get(iid)
@@ -186,7 +208,7 @@ def grade_and_triage(exam: dict, submission: dict) -> dict:
             auto_earned += earned
             tstats[tid]["auto_earned"] += earned
             tstats[tid]["lost_points"] += pts - earned
-            item_results.append({"id": iid, "kind": "numeric", "earned": earned, "max": pts, "overrun": overrun, "passed": ok})
+            item_results.append({"id": iid, "kind": "numeric", "earned": earned, "max": pts, "overrun": overrun, "passed": ok, "error_tag": tag if tag in ERROR_TAG_ADVICE else None})
         else:
             self_total += pts
             checked_idxs = set(rubric_checked.get(iid, []))
@@ -194,13 +216,29 @@ def grade_and_triage(exam: dict, submission: dict) -> dict:
             self_earned += earned
             tstats[tid]["self_earned"] += earned
             tstats[tid]["lost_points"] += pts - earned
-            item_results.append({"id": iid, "kind": "rubric_steps", "earned": earned, "max": pts, "overrun": overrun, "passed": earned == pts})
+            item_results.append({"id": iid, "kind": "rubric_steps", "earned": earned, "max": pts, "overrun": overrun, "passed": earned == pts, "error_tag": tag if tag in ERROR_TAG_ADVICE else None})
 
     ranking = []
     for st in tstats.values():
         priority = st["lost_points"] + 2.0 * st["overrun_count"]
         rec = topic_map[st["topic_id"]].get("remediation_skill", "socratic-tutor-practice")
-        ranking.append({**st, "priority_score": priority, "recommended_skill": rec})
+        cnts = st["error_tag_counts"]
+        dominant = None
+        if cnts:
+            dominant = max(cnts.keys(), key=lambda k: (cnts[k], -ERROR_TAG_PRIORITY.index(k)))
+        if dominant:
+            advice = ERROR_TAG_ADVICE[dominant]
+        elif st["overrun_count"] > 0:
+            advice = ERROR_TAG_ADVICE["time"]
+        else:
+            advice = DEFAULT_ACTION_ADVICE
+        ranking.append({
+            **st,
+            "priority_score": priority,
+            "recommended_skill": rec,
+            "dominant_error_tag": dominant,
+            "action_advice": advice,
+        })
     ranking.sort(key=lambda x: (-x["priority_score"], -x["lost_points"], x["topic_id"]))
 
     return {

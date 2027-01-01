@@ -17,7 +17,7 @@ description: 构建面向大学工程与编程实践的项目驱动学习（Proj
 
 ## 工作流程
 
-1. 编写 `starter.py`、`reference_solution.py`、可执行验收脚本 `acceptance.py` 与项目描述 `project.json`。
+1. 编写 `starter.py`、`reference_solution.py`、可执行验收脚本 `acceptance.py` 与项目描述 `project.json`；可选通过 `sandbox.widget_script`（实现 `window.PBL_SANDBOX_MOUNT(root, DATA)`）挂载领域专属交互沙盒。未提供插件时构建器会自动绘制通用的 Starter vs Reference 验收通过对比图。
 2. 运行项目校验与工作台构建：
    ```bash
    python3 skills/project-based-learning/scripts/validate_project.py path/to/project.json

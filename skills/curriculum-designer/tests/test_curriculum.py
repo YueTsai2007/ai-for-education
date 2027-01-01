@@ -158,6 +158,18 @@ def test_browser_offline() -> None:
                     dimmed = page.locator("#mod-grid .mod-card.dimmed").count()
                     assert dimmed == 5, f"expected 5 dimmed cards, got {dimmed}"
 
+                    page.click('#form-filters button[data-form="all"]')
+                    page.locator('g.dag-node[data-id="m-eigen-cw"]').click()
+                    page.click("#btn-toggle-complete")
+                    assert "✓" in (page.locator('g.dag-node[data-id="m-eigen-cw"]').text_content() or "")
+                    assert "1 / 8" in page.inner_text("#progress-summary")
+                    tutor_card = page.locator('.mod-card[data-id="m-eigen-tutor"]')
+                    assert "unlocked" in (tutor_card.get_attribute("class") or "")
+                    assert "当前可学" in tutor_card.inner_text()
+                    page.click("#btn-reset-progress")
+                    assert "0 / 8" in page.inner_text("#progress-summary")
+                    assert page.locator("#btn-reset-progress").is_hidden()
+
                 ctx.close()
                 print(f"curriculum roadmap browser {width} PASS (overflow={metrics['overflow']}px, nodes={metrics['nodes']})")
             browser.close()

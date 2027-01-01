@@ -14,6 +14,13 @@
   "starter_script": "starter.py",
   "reference_script": "reference_solution.py",
   "acceptance_script": "acceptance.py",
+  "starter_label": "Starter（MA）",
+  "reference_label": "Reference（Median+EMA）",
+  "sandbox": {
+    "title": "信号权衡交互沙盒（浏览器实时对比）",
+    "subtitle": "调节 EMA 平滑系数 α 与 MAD 门控倍数 k，亲眼查看平稳段噪声抑制与阶跃响应延迟之间的工程权衡。",
+    "widget_script": "sandbox_widget.js"
+  },
   "milestones": [
     {
       "id": "M1",

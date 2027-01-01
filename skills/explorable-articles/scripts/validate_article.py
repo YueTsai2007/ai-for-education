@@ -1,14 +1,16 @@
-"""Validate an explorable-articles essay JSON (triggers, progressive stages, optics oracle, boundaries)."""
+"""Validate an explorable-articles essay JSON (triggers, stages, safe plugins, optional domain oracle)."""
 from __future__ import annotations
 
 import argparse
 import json
 import math
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-ALLOWED_STAGES = {"bare-sensor", "pinhole", "thin-lens", "aperture-dof"}
+BUILTIN_STAGES = {"curve-series"}
 TRIGGER_RE = re.compile(r"\[([^\]]+)\]\(trigger:([^:\s)]+):([^)\s]+)\)")
 
 
@@ -20,36 +22,21 @@ def _is_num(v: object) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
-def solve_pinhole(so_mm: float, si_mm: float, d_mm: float, d_ref_mm: float = 24.0) -> dict:
-    blur_mm = d_mm * (so_mm + si_mm) / so_mm
-    rel_flux = (d_mm / d_ref_mm) ** 2
-    return {"blur_mm": blur_mm, "rel_flux": rel_flux}
+def _safe_rel(base: Path, rel: object, label: str) -> tuple[Path | None, str | None]:
+    if not _prose(rel):
+        return None, f"{label} must be a non-empty relative path"
+    p = Path(str(rel))
+    if p.is_absolute() or ".." in p.parts:
+        return None, f"{label} must be relative inside article directory: {rel}"
+    full = (base / p).resolve()
+    if not full.is_relative_to(base):
+        return None, f"{label} escapes article directory: {rel}"
+    if not full.is_file():
+        return None, f"{label} not found: {rel}"
+    return full, None
 
 
-def solve_thin_lens(f_mm: float, so_mm: float, sensor_mm: float, f_number: float) -> dict:
-    if so_mm <= f_mm:
-        raise ValueError(f"so_mm ({so_mm}) must be > f_mm ({f_mm}) for a real image")
-    si_mm = (f_mm * so_mm) / (so_mm - f_mm)
-    mag = -si_mm / so_mm
-    aperture_mm = f_mm / f_number
-    coc_mm = aperture_mm * abs(sensor_mm - si_mm) / si_mm
-    return {
-        "si_mm": si_mm,
-        "magnification": mag,
-        "aperture_mm": aperture_mm,
-        "coc_mm": coc_mm,
-    }
-
-
-def solve_aperture_dof(f_mm: float, focus_so_mm: float, test_so_mm: float, f_number: float, n_ref: float = 1.4) -> dict:
-    sensor_mm = (f_mm * focus_so_mm) / (focus_so_mm - f_mm)
-    res = solve_thin_lens(f_mm, test_so_mm, sensor_mm, f_number)
-    res["sensor_mm"] = sensor_mm
-    res["rel_flux"] = (n_ref / f_number) ** 2
-    return res
-
-
-def validate_article(data: object) -> dict:
+def validate_article(data: object, base: Path | None = None, run_oracle: bool = True) -> dict:
     errors: list[str] = []
     if not isinstance(data, dict):
         return {"errors": ["article must be a JSON object"], "summary": {}}
@@ -67,6 +54,33 @@ def validate_article(data: object) -> dict:
         vals = data.get(list_key)
         if not isinstance(vals, list) or not [x for x in vals if _prose(x)]:
             errors.append(f"{list_key} must be a non-empty list")
+
+    base_res = base.resolve() if base is not None else None
+    has_runtime = False
+    if data.get("figure_runtime") is not None:
+        if base_res is not None:
+            rt_path, err = _safe_rel(base_res, data["figure_runtime"], "figure_runtime")
+            if err:
+                errors.append(err)
+            else:
+                has_runtime = rt_path is not None
+        else:
+            rel_s = data["figure_runtime"]
+            if not _prose(rel_s) or Path(str(rel_s)).is_absolute() or ".." in Path(str(rel_s)).parts:
+                errors.append(f"figure_runtime must be relative inside article directory: {rel_s}")
+            else:
+                has_runtime = True
+
+    oracle_path: Path | None = None
+    if data.get("oracle_script") is not None:
+        if base_res is not None:
+            oracle_path, err = _safe_rel(base_res, data["oracle_script"], "oracle_script")
+            if err:
+                errors.append(err)
+        else:
+            rel_o = data["oracle_script"]
+            if not _prose(rel_o) or Path(str(rel_o)).is_absolute() or ".." in Path(str(rel_o)).parts:
+                errors.append(f"oracle_script must be relative inside article directory: {rel_o}")
 
     sections = data.get("sections")
     if not isinstance(sections, list) or len(sections) < 3:
@@ -108,8 +122,11 @@ def validate_article(data: object) -> dict:
             errors.append(f"duplicate figure id: {fid}")
             continue
         stage = fig.get("stage_kind")
-        if stage not in ALLOWED_STAGES:
-            errors.append(f"figure {fid}: invalid stage_kind '{stage}'")
+        if not _prose(stage):
+            errors.append(f"figure {fid}: missing stage_kind")
+            continue
+        if stage not in BUILTIN_STAGES and not has_runtime:
+            errors.append(f"figure {fid}: custom stage_kind '{stage}' requires figure_runtime")
             continue
         for fkey in ("caption", "what_to_notice"):
             if not _prose(fig.get(fkey)):
@@ -136,57 +153,50 @@ def validate_article(data: object) -> dict:
                 errors.append(f"figure {fid}.preset {pid}: missing params dict")
                 continue
             pmap[pid] = params
-            # Physics oracle verification per stage
-            exp = pr.get("expect")
-            if isinstance(exp, dict):
-                try:
-                    if stage == "pinhole":
-                        actual = solve_pinhole(params["so_mm"], params["si_mm"], params["d_mm"])
-                    elif stage == "thin-lens":
-                        actual = solve_thin_lens(params["f_mm"], params["so_mm"], params["sensor_mm"], params["f_number"])
-                    elif stage == "aperture-dof":
-                        actual = solve_aperture_dof(
-                            params["f_mm"], params["focus_so_mm"], params["test_so_mm"], params["f_number"]
-                        )
-                    else:
-                        actual = {}
-                    for mk, mv in exp.items():
-                        if mk in actual and _is_num(mv):
-                            if abs(actual[mk] - float(mv)) > 0.05:
-                                errors.append(
-                                    f"figure {fid}.preset {pid}: {mk} expected {mv}, physics gives {actual[mk]:.4f}"
-                                )
-                except (KeyError, ValueError, ZeroDivisionError) as exc:
-                    errors.append(f"figure {fid}.preset {pid}: optics error: {exc}")
-
         fig_presets[fid] = pmap
-        fig_stage[fid] = stage
+        fig_stage[fid] = str(stage)
 
-    # Verify pinhole trade-off monotonicity if pinhole figure present
-    for fid, st in fig_stage.items():
-        if st == "pinhole":
-            pts = []
-            for pid, params in fig_presets[fid].items():
-                if all(k in params for k in ("so_mm", "si_mm", "d_mm")):
-                    pts.append((params["d_mm"], solve_pinhole(params["so_mm"], params["si_mm"], params["d_mm"])))
-            pts.sort(key=lambda x: x[0])
-            for (d1, r1), (d2, r2) in zip(pts, pts[1:]):
-                if d2 > d1 and not (r2["blur_mm"] > r1["blur_mm"] and r2["rel_flux"] > r1["rel_flux"]):
-                    errors.append(f"figure {fid}: pinhole trade-off violated between d={d1} and d={d2}")
-
-    # Check all inline triggers resolve cleanly
     for sid, tfid, tpid in trigger_refs:
         if tfid not in fig_presets:
             errors.append(f"section {sid}: dangling trigger figure_id '{tfid}'")
         elif tpid not in fig_presets[tfid]:
             errors.append(f"section {sid}: dangling trigger preset_id '{tpid}' for figure '{tfid}'")
 
-    # Optional structured triggers list
     for tr in data.get("triggers", []):
         if isinstance(tr, dict):
             tfid, tpid = tr.get("figure_id"), tr.get("preset_id")
             if tfid not in fig_presets or tpid not in fig_presets.get(tfid, {}):
                 errors.append(f"structured trigger unresolved: {tfid}:{tpid}")
+
+    # Optional domain-specific Python oracle
+    if run_oracle and oracle_path is not None and not errors:
+        with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=True) as tf:
+            json.dump(data, tf, ensure_ascii=False)
+            tf.flush()
+            try:
+                proc = subprocess.run(
+                    [sys.executable, str(oracle_path), tf.name],
+                    cwd=str(oracle_path.parent),
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired:
+                errors.append("oracle_script timed out after 15s")
+            else:
+                if proc.returncode != 0:
+                    errors.append(f"oracle_script exited {proc.returncode}: {proc.stderr.strip()[:240]}")
+                else:
+                    try:
+                        odata = json.loads(proc.stdout)
+                    except json.JSONDecodeError as exc:
+                        errors.append(f"oracle_script stdout is not valid JSON: {exc}")
+                    else:
+                        if not isinstance(odata, dict) or not isinstance(odata.get("errors"), list):
+                            errors.append("oracle_script must output JSON {'errors': [...]}")
+                        else:
+                            errors.extend(str(e) for e in odata["errors"])
 
     summary = {
         "section_count": len(sec_ids),
@@ -200,9 +210,10 @@ def validate_article(data: object) -> dict:
 def main() -> int:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("article", type=Path)
+    cli.add_argument("--no-oracle", action="store_true")
     args = cli.parse_args()
     data = json.loads(args.article.read_text(encoding="utf-8"))
-    res = validate_article(data)
+    res = validate_article(data, base=args.article.parent, run_oracle=not args.no_oracle)
     if res["errors"]:
         for e in res["errors"]:
             print("ERROR:", e, file=sys.stderr)

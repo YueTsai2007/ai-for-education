@@ -24,7 +24,26 @@ def build_pbl_html(project_path: Path) -> str:
     st = run["starter"]
     rf = run["reference"]
     esc = lambda x: html.escape(str(x))
-    payload = json.dumps({"signal": run["signal"], "starter": st, "reference": rf}, ensure_ascii=False).replace("</", "<\\/")
+    starter_label = str(spec.get("starter_label", "Starter"))
+    reference_label = str(spec.get("reference_label", "Reference"))
+    sb_cfg = spec.get("sandbox") if isinstance(spec.get("sandbox"), dict) else {}
+    widget_js = ""
+    if sb_cfg.get("widget_script"):
+        wpath = (project_path.parent.resolve() / Path(str(sb_cfg["widget_script"]))).resolve()
+        widget_js = wpath.read_text(encoding="utf-8").replace("</script", "<\\/script")
+    sb_title = str(sb_cfg.get("title", "验收对比视图（Starter vs Reference）"))
+    sb_subtitle = str(sb_cfg.get("subtitle", "由构建阶段执行 acceptance.py 得到的各项检查通过情况与关键指标对比。"))
+    payload = json.dumps(
+        {
+            "signal": run["signal"],
+            "starter": st,
+            "reference": rf,
+            "starter_label": starter_label,
+            "reference_label": reference_label,
+            "has_custom_sandbox": bool(widget_js),
+        },
+        ensure_ascii=False,
+    ).replace("</", "<\\/")
 
     constraints_html = "".join(f"<li>{esc(c)}</li>" for c in spec["constraints"])
     st_map = {c["id"]: c for c in st["checks"]}
@@ -202,11 +221,11 @@ def build_pbl_html(project_path: Path) -> str:
   </section>
 
   <section id="acceptance">
-    <h2>2. Starter vs Reference 实测验收对拍</h2>
+    <h2>2. {esc(starter_label)} vs {esc(reference_label)} 实测验收对拍</h2>
     <p class="sec-sub">构建前已由 <code>validate_project.py</code> 真实运行 <code>acceptance.py</code>，确保起点代码存在核心缺口而参考解全过。</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>里程碑 / ID</th><th>验收指标</th><th>目标阈值</th><th>Starter（MA）</th><th>Reference（Median+EMA）</th></tr></thead>
+        <thead><tr><th>里程碑 / ID</th><th>验收指标</th><th>目标阈值</th><th>{esc(starter_label)}</th><th>{esc(reference_label)}</th></tr></thead>
         <tbody>{''.join(check_rows)}</tbody>
       </table>
     </div>
@@ -214,28 +233,9 @@ def build_pbl_html(project_path: Path) -> str:
   </section>
 
   <section id="sandbox">
-    <h2>3. 信号权衡交互沙盒（浏览器实时对比）</h2>
-    <p class="sec-sub">调节 EMA 平滑系数 α 与 MAD 门控倍数 k，亲眼查看平稳段噪声抑制与阶跃响应延迟之间的工程权衡。</p>
-    <div class="sandbox">
-      <div class="ctrl-grid">
-        <div class="ctrl">
-          <label for="sl-alpha"><span>EMA 系数 α（越大响应越快）</span><span id="val-alpha">0.62</span></label>
-          <input id="sl-alpha" type="range" min="0.15" max="0.95" step="0.01" value="0.62" />
-        </div>
-        <div class="ctrl">
-          <label for="sl-k"><span>MAD 尖峰门控阈值 kσ</span><span id="val-k">3.5</span></label>
-          <input id="sl-k" type="range" min="1.5" max="12.0" step="0.1" value="3.5" />
-        </div>
-      </div>
-      <svg id="svg-sig" viewBox="0 0 760 292" role="img" aria-label="原始传感信号、Starter 与当前参数滤波输出对比"></svg>
-      <div class="legend">
-        <span><i class="sw" style="border-top-color:#94a3b8"></i>原始含噪信号（含 ±12 尖峰）</span>
-        <span><i class="sw" style="border-top-color:#c2410c; border-top-style:dashed"></i>Starter 移动平均（W=7）</span>
-        <span><i class="sw" style="border-top-color:#175cd3"></i>当前 Median+EMA 参数</span>
-        <span><i class="sw" style="border-top-color:#087f5b; border-top-style:dotted"></i>真实无噪信号</span>
-      </div>
-      <div class="readout" id="sig-readout" aria-live="polite"></div>
-    </div>
+    <h2>3. {esc(sb_title)}</h2>
+    <p class="sec-sub">{esc(sb_subtitle)}</p>
+    <div class="sandbox" id="sandbox-root"></div>
   </section>
 
   <section id="adrs">
@@ -259,16 +259,11 @@ def build_pbl_html(project_path: Path) -> str:
     本工作台为严格离线自包含 HTML（零外部资源请求）。自动核验分来自构建时执行的 <code>acceptance.py</code>，不代表真实工业部署可靠性。
   </footer>
 </main>
+{f'<script>{widget_js}</script>' if widget_js else ''}
 <script>
 (() => {{
   const DATA = {payload};
-  const RAW = DATA.signal.raw;
-  const CLEAN = DATA.signal.clean;
-  const SPIKES = DATA.signal.spike_indices;
-  const STEP_IDX = DATA.signal.step_index;
-  const ST_TRACE = DATA.starter.trace;
   const NS = "http://www.w3.org/2000/svg";
-
   function el(tag, attrs = {{}}, text = "") {{
     const n = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
@@ -276,97 +271,37 @@ def build_pbl_html(project_path: Path) -> str:
     return n;
   }}
 
-  function med(arr) {{
-    const s = [...arr].sort((a, b) => a - b);
-    const mid = Math.floor(s.length / 2);
-    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-  }}
-
-  function runRobust(alpha, kSigma) {{
-    const hist = [];
-    const out = [];
-    let ema = null;
-    let flagged = 0;
-    for (const x of RAW) {{
-      hist.push(x);
-      if (hist.length > 5) hist.shift();
-      let cleaned = x;
-      if (hist.length >= 3) {{
-        const m = med(hist);
-        const mad = med(hist.map((v) => Math.abs(v - m)));
-        const sigma = Math.max(1.4826 * mad, 0.35);
-        if (Math.abs(x - m) > kSigma * sigma) {{
-          cleaned = m;
-          flagged++;
-        }}
-      }}
-      ema = ema === null ? cleaned : alpha * cleaned + (1 - alpha) * ema;
-      out.push(ema);
-    }}
-    return {{ out, flagged }};
-  }}
-
-  function renderSignal() {{
-    const alpha = parseFloat(document.getElementById("sl-alpha").value);
-    const kSigma = parseFloat(document.getElementById("sl-k").value);
-    document.getElementById("val-alpha").textContent = alpha.toFixed(2);
-    document.getElementById("val-k").textContent = kSigma.toFixed(1);
-
-    const {{ out, flagged }} = runRobust(alpha, kSigma);
-    const svg = document.getElementById("svg-sig");
-    svg.innerHTML = "";
-    const m = {{ l: 42, r: 16, t: 16, b: 48 }};
-    const w = 760 - m.l - m.r, h = 292 - m.t - m.b;
-    const yMin = -13.5, yMax = 14.5;
-    const sx = (i) => m.l + (i / (RAW.length - 1)) * w;
-    const sy = (v) => m.t + ((yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin)) * h;
-
-    svg.appendChild(el("rect", {{ x: m.l, y: m.t, width: w, height: h, fill: "#fafcff", stroke: "#dde3ea" }}));
-    [-10, 0, 5, 10].forEach((yv) => {{
-      svg.appendChild(el("line", {{ x1: m.l, x2: m.l + w, y1: sy(yv), y2: sy(yv), stroke: "#e5eaf1" }}));
-      svg.appendChild(el("text", {{ x: m.l - 6, y: sy(yv) + 4, "font-size": 10.5, fill: "#525866", "text-anchor": "end" }}, String(yv)));
+  const sbRoot = document.getElementById("sandbox-root");
+  if (DATA.has_custom_sandbox && typeof window.PBL_SANDBOX_MOUNT === "function") {{
+    window.PBL_SANDBOX_MOUNT(sbRoot, DATA);
+  }} else {{
+    const stChecks = DATA.starter.checks || [];
+    const rfChecks = DATA.reference.checks || [];
+    const stMap = Object.fromEntries(stChecks.map((c) => [c.id, c]));
+    const rowH = 38, topPad = 40, botPad = 18;
+    const svgH = topPad + rfChecks.length * rowH + botPad;
+    const svg = el("svg", {{ id: "svg-pbl-generic", viewBox: `0 0 760 ${{svgH}}`, role: "img", "aria-label": "Starter 与 Reference 验收通过对比图" }});
+    svg.appendChild(el("text", {{ x: 16, y: 24, "font-size": 12, fill: "#525866", "font-weight": 700 }}, "验收检查项"));
+    svg.appendChild(el("text", {{ x: 430, y: 24, "font-size": 12, fill: "#c2410c", "font-weight": 700, "text-anchor": "middle" }}, DATA.starter_label));
+    svg.appendChild(el("text", {{ x: 630, y: 24, "font-size": 12, fill: "#087f5b", "font-weight": 700, "text-anchor": "middle" }}, DATA.reference_label));
+    rfChecks.forEach((rc, i) => {{
+      const sc = stMap[rc.id] || {{ passed: false, value: "-" }};
+      const y = topPad + i * rowH;
+      svg.appendChild(el("rect", {{ x: 10, y, width: 740, height: rowH - 6, rx: 5, fill: "#fafcff", stroke: "#e5eaf1" }}));
+      svg.appendChild(el("text", {{ x: 20, y: y + 20, "font-size": 12.2, fill: "#111827", "font-weight": 600 }}, `${{rc.milestone}} · ${{rc.label}}`));
+      svg.appendChild(el("rect", {{ x: 350, y: y + 6, width: 160, height: 20, rx: 10, fill: sc.passed ? "#ecfdf5" : "#fef3f2", stroke: sc.passed ? "#a7f3d0" : "#fecaca" }}));
+      svg.appendChild(el("text", {{ x: 430, y: y + 20, "font-size": 11.5, fill: sc.passed ? "#087f5b" : "#b42318", "font-weight": 700, "text-anchor": "middle" }}, `${{sc.passed ? "通过" : "未过"}} (${{sc.value}})`));
+      svg.appendChild(el("rect", {{ x: 550, y: y + 6, width: 160, height: 20, rx: 10, fill: rc.passed ? "#ecfdf5" : "#fef3f2", stroke: rc.passed ? "#a7f3d0" : "#fecaca" }}));
+      svg.appendChild(el("text", {{ x: 630, y: y + 20, "font-size": 11.5, fill: rc.passed ? "#087f5b" : "#b42318", "font-weight": 700, "text-anchor": "middle" }}, `${{rc.passed ? "通过" : "未过"}} (${{rc.value}})`));
     }});
-    [0, 20, 40, 60, 80, 99].forEach((iv) => {{
-      svg.appendChild(el("text", {{ x: sx(iv), y: m.t + h + 17, "font-size": 10.5, fill: "#525866", "text-anchor": "middle" }}, String(iv)));
-    }});
-    const pts = (arr) => arr.map((v, i) => `${{sx(i).toFixed(1)}},${{sy(v).toFixed(1)}}`).join(" ");
-    svg.appendChild(el("polyline", {{ points: pts(CLEAN), fill: "none", stroke: "#087f5b", "stroke-width": 1.6, "stroke-dasharray": "2,3" }}));
-    svg.appendChild(el("polyline", {{ points: pts(RAW), fill: "none", stroke: "#94a3b8", "stroke-width": 1.2 }}));
-    svg.appendChild(el("polyline", {{ points: pts(ST_TRACE), fill: "none", stroke: "#c2410c", "stroke-width": 1.7, "stroke-dasharray": "5,3" }}));
-    svg.appendChild(el("polyline", {{ points: pts(out), fill: "none", stroke: "#175cd3", "stroke-width": 2.3 }}));
-    svg.appendChild(el("text", {{ x: m.l + w / 2, y: 282, "font-size": 11, fill: "#334155", "text-anchor": "middle" }}, "采样点 t（尖峰位于 t = 20, 42, 82；真实阶跃位于 t = 60）"));
-
-    // Metrics
-    const spikeSet = new Set(SPIKES);
-    let sq = 0, cnt = 0;
-    for (let i = 10; i <= 55; i++) {{
-      if (spikeSet.has(i)) continue;
-      sq += Math.pow(out[i] - CLEAN[i], 2);
-      cnt++;
-    }}
-    const rmse = Math.sqrt(sq / cnt);
-    const spRes = Math.max(...SPIKES.map((i) => Math.abs(out[i] - CLEAN[i])));
-    let rise = 99;
-    for (let k = STEP_IDX; k < CLEAN.length; k++) {{
-      if (out[k] >= 9.0) {{ rise = k - STEP_IDX + 1; break; }}
-    }}
-    const ro = document.getElementById("sig-readout");
-    ro.innerHTML = "";
-    [
-      `当前平稳 RMSE：${{rmse.toFixed(3)}}（阈值 < 0.35）`,
-      `尖峰最大残差：${{spRes.toFixed(3)}}（阈值 < 0.90）`,
-      `阶跃 90% 延迟：${{rise}} 点（阈值 ≤ 5）`,
-      `拦截异常点数：${{flagged}}`,
-    ].forEach((txt) => {{
-      const sp = document.createElement("span");
-      sp.textContent = txt;
-      ro.appendChild(sp);
-    }});
+    sbRoot.appendChild(svg);
+    const ro = document.createElement("div");
+    ro.className = "readout";
+    const sPass = stChecks.filter((c) => c.passed).length;
+    const rPass = rfChecks.filter((c) => c.passed).length;
+    ro.textContent = `自动汇总：${{DATA.starter_label}} 通过 ${{sPass}}/${{stChecks.length}} 项，${{DATA.reference_label}} 通过 ${{rPass}}/${{rfChecks.length}} 项。`;
+    sbRoot.appendChild(ro);
   }}
-
-  document.getElementById("sl-alpha").addEventListener("input", renderSignal);
-  document.getElementById("sl-k").addEventListener("input", renderSignal);
-  renderSignal();
 
   function updateScore() {{
     let selfPts = 0;

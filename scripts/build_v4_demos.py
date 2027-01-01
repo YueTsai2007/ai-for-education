@@ -77,8 +77,8 @@ def render_all() -> dict[str, bytes]:
     curriculum = json.loads(
         (ROOT / "skills/curriculum-designer/examples/signals_optimization_track.json").read_text(encoding="utf-8")
     )
-    essay = json.loads((ROOT / "skills/explorable-articles/examples/camera_optics_essay.json").read_text(encoding="utf-8"))
-    lab = json.loads((ROOT / "skills/virtual-lab-workbench/examples/rlc_resonance_lab.json").read_text(encoding="utf-8"))
+    essay_path = ROOT / "skills/explorable-articles/examples/camera_optics_essay.json"
+    lab_path = ROOT / "skills/virtual-lab-workbench/examples/rlc_resonance_lab.json"
     proj_path = ROOT / "skills/project-based-learning/examples/sensor_filter_project/project.json"
     exam = json.loads((ROOT / "skills/exam-prep-coach/examples/linear_algebra_final_mock.json").read_text(encoding="utf-8"))
 
@@ -86,8 +86,8 @@ def render_all() -> dict[str, bytes]:
         "tutor-practice-demo.html": _verify_html("tutor-practice-demo.html", bp.build_html(bank)),
         "paper-repro-demo.html": _verify_html("paper-repro-demo.html", br.build_brief_html(study_path)),
         "curriculum-roadmap-demo.html": _verify_html("curriculum-roadmap-demo.html", bm.build_roadmap_html(curriculum)),
-        "explorable-article-demo.html": _verify_html("explorable-article-demo.html", ba.build_article_html(essay)),
-        "virtual-lab-demo.html": _verify_html("virtual-lab-demo.html", bv.build_lab_html(lab)),
+        "explorable-article-demo.html": _verify_html("explorable-article-demo.html", ba.build_article_html(essay_path)),
+        "virtual-lab-demo.html": _verify_html("virtual-lab-demo.html", bv.build_lab_html(lab_path)),
         "pbl-studio-demo.html": _verify_html("pbl-studio-demo.html", bl.build_pbl_html(proj_path)),
         "exam-prep-demo.html": _verify_html("exam-prep-demo.html", be.build_exam_html(exam)),
     }

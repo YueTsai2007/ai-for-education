@@ -144,6 +144,16 @@ def main() -> None:
                     page.fill("#num-in", "3.90")
                     page.click('#num-form button[type="submit"]')
                     assert "已无提示迁移" in page.locator("#concept-bar").inner_text()
+                    handoff = json.loads(page.input_value("#session-handoff"))
+                    assert handoff["bank_id"] == bank.get("id", bank["title"])
+                    assert handoff["concepts"]["rc-open-circuit"]["evidence_level"] == "transfer_verified"
+                    has_ls = page.evaluate("() => { try { localStorage.setItem('_t','1'); localStorage.removeItem('_t'); return true; } catch(_) { return false; } }")
+                    if has_ls:
+                        page.reload(wait_until="load")
+                        assert "已无提示迁移" in page.locator("#concept-bar").inner_text()
+                        page.click("#reset-btn")
+                        page.reload(wait_until="load")
+                        assert "已无提示迁移" not in page.locator("#concept-bar").inner_text()
                 assert not errors, (w, errors)
                 print("practice browser", w, "PASS", flush=True)
                 page.close()

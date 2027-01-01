@@ -77,6 +77,26 @@ def build_brief_html(study_path: Path) -> str:
         for _, info in sorted({v["script"]: v for v in runs.values()}.items())
     ]
 
+    scope_labels = study.get("scope_labels", {}) if isinstance(study.get("scope_labels"), dict) else {}
+    scopes_seen: list[str] = []
+    for sym in study["symbols"]:
+        sc = str(sym.get("scope", "general"))
+        if sc not in scopes_seen:
+            scopes_seen.append(sc)
+    sym_chips_html = '<button type="button" data-scope="all" class="active">全部</button>' + "".join(
+        f'<button type="button" data-scope="{html.escape(sc)}">{html.escape(str(scope_labels.get(sc, sc)))}</button>'
+        for sc in scopes_seen
+    )
+
+    lab_cfg = study.get("interactive_lab") if isinstance(study.get("interactive_lab"), dict) else {}
+    widget_js = ""
+    if lab_cfg.get("widget_script"):
+        wpath = (study_path.parent.resolve() / Path(str(lab_cfg["widget_script"]))).resolve()
+        widget_js = wpath.read_text(encoding="utf-8").replace("</script", "<\\/script")
+    lab_title = str(lab_cfg.get("title", "实验轨迹与输出对比"))
+    lab_subtitle = str(lab_cfg.get("subtitle", "由构建阶段运行复现脚本产出的真实轨迹数据直接绘制，支持图例显示切换。"))
+    has_traces = bool(first_run["output"].get("traces"))
+
     payload_obj = {
         "study_id": study.get("id", "study"),
         "symbols": study["symbols"],
@@ -84,6 +104,7 @@ def build_brief_html(study_path: Path) -> str:
         "traces": first_run["output"].get("traces", {}),
         "metrics": first_run["output"].get("metrics", {}),
         "sha_summary": sha_summary,
+        "has_custom_lab": bool(widget_js),
     }
     payload_json = json.dumps(payload_obj, ensure_ascii=False).replace("</", "<\\/")
 
@@ -92,6 +113,14 @@ def build_brief_html(study_path: Path) -> str:
 
     def esc(s: object) -> str:
         return html.escape(str(s))
+
+    lab_section_html = ""
+    if widget_js or has_traces:
+        lab_section_html = f"""  <section id="lab">
+    <h2>5. {esc(lab_title)}</h2>
+    <p class="sec-sub">{esc(lab_subtitle)}</p>
+    <div class="lab-shell" id="lab-root"></div>
+  </section>"""
 
     claim_cards_html = []
     status_labels = {
@@ -580,11 +609,7 @@ def build_brief_html(study_path: Path) -> str:
     <div class="filter-bar">
       <input type="search" id="sym-search" placeholder="筛选符号或含义（如 α、曲率、稳定）" aria-label="筛选符号或含义" />
       <div class="chip-group" id="sym-chips" role="group" aria-label="符号类别">
-        <button type="button" data-scope="all" class="active">全部</button>
-        <button type="button" data-scope="problem">问题参数</button>
-        <button type="button" data-scope="gd">梯度下降</button>
-        <button type="button" data-scope="momentum">动量</button>
-        <button type="button" data-scope="bound">收敛/稳定界</button>
+        {sym_chips_html}
       </div>
     </div>
     <div class="table-wrap">
@@ -613,49 +638,7 @@ def build_brief_html(study_path: Path) -> str:
     <p class="sha-foot">运行脚本指纹：{sha_lines}</p>
   </section>
 
-  <section id="lab">
-    <h2>5. 交互式二次函数收敛与超界发散实验</h2>
-    <p class="sec-sub">在浏览器端实时递推同一二维二次目标 f(x, y) = 0.5(x² + 25y²)，亲手拖动步长越过稳定边界 α_max(β)。</p>
-    <div class="lab-shell">
-      <div class="preset-row">
-        <button type="button" id="preset-gd">最优 GD (α=1/13, β=0)</button>
-        <button type="button" id="preset-hb" class="active">最优重球 (α=1/9, β=4/9)</button>
-        <button type="button" id="preset-div">超界发散反例 (α=0.14, β=4/9)</button>
-        <button type="button" id="preset-reset">重置为最优重球</button>
-      </div>
-      <div class="slider-grid">
-        <div class="ctrl">
-          <label for="alpha-slider"><span>步长 α</span><span id="alpha-val">0.1111</span></label>
-          <input id="alpha-slider" type="range" min="0.02" max="0.16" step="0.001" value="0.111" />
-        </div>
-        <div class="ctrl">
-          <label for="beta-slider"><span>动量 β</span><span id="beta-val">0.4444</span></label>
-          <input id="beta-slider" type="range" min="0" max="0.85" step="0.01" value="0.444" />
-        </div>
-      </div>
-      <div id="stability-banner" class="stability-banner" role="status" aria-live="polite"></div>
-      <div class="plot-grid">
-        <div class="plot-box">
-          <p class="plot-title">相对误差对数衰减 log₁₀(‖xₖ‖ / ‖x₀‖)，k = 0…25</p>
-          <svg id="svg-err" viewBox="0 0 420 260" role="img" aria-label="相对误差对数曲线"></svg>
-          <div class="legend">
-            <span class="leg-item"><i class="leg-swatch gd"></i>最优 GD</span>
-            <span class="leg-item"><i class="leg-swatch hb"></i>最优重球</span>
-            <span class="leg-item"><i class="leg-swatch" id="leg-cur"></i>当前参数</span>
-          </div>
-        </div>
-        <div class="plot-box">
-          <p class="plot-title">二维等高线与前 25 步轨迹（x₀=1, y₀=1 → 最优点 0,0）</p>
-          <svg id="svg-traj" viewBox="0 0 420 260" role="img" aria-label="二维等高线优化轨迹"></svg>
-          <div class="legend">
-            <span class="leg-item">细灰椭圆：目标等高线 f(x,y)</span>
-            <span class="leg-item">● 起点 (1,1) · × 最优点 (0,0)</span>
-          </div>
-        </div>
-      </div>
-      <div class="readout-bar" id="readout-bar"></div>
-    </div>
-  </section>
+{lab_section_html}
 
   <section id="counterexamples">
     <h2>6. 关键反例剖析</h2>
@@ -670,13 +653,13 @@ def build_brief_html(study_path: Path) -> str:
   </section>
 
   <footer>
-    本页面为严格离线自包含 HTML（零外部字体、脚本或网络请求）。所有「实测数值对拍」均来自构建时执行的本地 Python 脚本输出，交互实验在浏览器端用完全相同的二维二次公式实时计算。
+    本页面为严格离线自包含 HTML（零外部字体、脚本或网络请求）。所有「实测数值对拍」与轨迹数据均来自构建时执行的本地 Python 复现脚本输出。
   </footer>
 </main>
+{f'<script>{widget_js}</script>' if widget_js else ''}
 <script>
 (() => {{
   const DATA = {payload_json};
-  const MU = 1.0, L = 25.0;
   const NS = "http://www.w3.org/2000/svg";
 
   function el(tag, attrs = {{}}, text = "") {{
@@ -734,205 +717,93 @@ def build_brief_html(study_path: Path) -> str:
   }});
   renderSymbols();
 
-  // 2. Interactive quadratic lab
-  const STEPS = 25;
-  function simHB(alpha, beta, steps = STEPS) {{
-    let x = 1.0, y = 1.0, px = 1.0, py = 1.0;
-    const norm0 = Math.hypot(x, y);
-    const out = [{{ step: 0, x, y, norm: norm0, rel: 1.0 }}];
-    for (let k = 1; k <= steps; k++) {{
-      const gx = MU * x, gy = L * y;
-      const nx = x - alpha * gx + beta * (x - px);
-      const ny = y - alpha * gy + beta * (y - py);
-      px = x; py = y; x = nx; y = ny;
-      const n = Math.hypot(x, y);
-      out.push({{ step: k, x, y, norm: n, rel: n / norm0 }});
-    }}
-    return out;
-  }}
+  // 2. Interactive lab plugin OR built-in generic multi-series trace plot
+  const labRoot = document.getElementById("lab-root");
+  if (labRoot) {{
+    if (DATA.has_custom_lab && typeof window.PAPER_LAB_MOUNT === "function") {{
+      window.PAPER_LAB_MOUNT(labRoot, DATA);
+    }} else if (DATA.traces && Object.keys(DATA.traces).length) {{
+      const PALETTE = ["#175cd3", "#087f5b", "#c2410c", "#b42318", "#334155"];
+      const entries = Object.entries(DATA.traces).map(([name, rawArr], idx) => {{
+        const pts = (Array.isArray(rawArr) ? rawArr : []).map((pt, i) => {{
+          if (typeof pt === "number") return {{ x: i, y: pt }};
+          const x = typeof pt.x === "number" ? pt.x : (typeof pt.step === "number" ? pt.step : i);
+          const y = typeof pt.y === "number" ? pt.y : (typeof pt.rel === "number" ? pt.rel : (typeof pt.norm === "number" ? pt.norm : 0));
+          return {{ x, y }};
+        }});
+        return {{ name, pts, color: PALETTE[idx % PALETTE.length], active: true }};
+      }}).filter((s) => s.pts.length > 0);
 
-  const alphaGDOpt = 2 / (L + MU);
-  const alphaHBOpt = 4 / Math.pow(Math.sqrt(L) + Math.sqrt(MU), 2);
-  const betaHBOpt = Math.pow((Math.sqrt(L) - Math.sqrt(MU)) / (Math.sqrt(L) + Math.sqrt(MU)), 2);
+      const chipBar = document.createElement("div");
+      chipBar.className = "preset-row";
+      const box = document.createElement("div");
+      box.className = "plot-box";
+      const svg = el("svg", {{ id: "svg-trace-generic", viewBox: "0 0 760 272", role: "img", "aria-label": "复现输出轨迹对比图" }});
+      box.appendChild(svg);
+      const ro = document.createElement("div");
+      ro.className = "readout-bar";
+      labRoot.appendChild(chipBar);
+      labRoot.appendChild(box);
+      labRoot.appendChild(ro);
 
-  const baseGD = simHB(alphaGDOpt, 0);
-  const baseHB = simHB(alphaHBOpt, betaHBOpt);
-
-  const alphaSlider = document.getElementById("alpha-slider");
-  const betaSlider = document.getElementById("beta-slider");
-  const alphaVal = document.getElementById("alpha-val");
-  const betaVal = document.getElementById("beta-val");
-  const banner = document.getElementById("stability-banner");
-  const readout = document.getElementById("readout-bar");
-  const svgErr = document.getElementById("svg-err");
-  const svgTraj = document.getElementById("svg-traj");
-  const legCur = document.getElementById("leg-cur");
-
-  let curAlpha = alphaHBOpt;
-  let curBeta = betaHBOpt;
-
-  function renderErrorPlot(cur, unstable) {{
-    svgErr.innerHTML = "";
-    const m = {{ l: 48, r: 16, t: 14, b: 34 }};
-    const w = 420 - m.l - m.r, h = 260 - m.t - m.b;
-    const minLog = -3.2;
-    const maxLog = unstable ? 4.5 : 1.0;
-    const sx = (k) => m.l + (k / STEPS) * w;
-    const sy = (lv) => {{
-      const clamped = Math.max(minLog, Math.min(maxLog, lv));
-      return m.t + ((maxLog - clamped) / (maxLog - minLog)) * h;
-    }};
-
-    svgErr.appendChild(el("rect", {{ x: m.l, y: m.t, width: w, height: h, fill: "#fafcff", stroke: "#dde3ea" }}));
-    const yTicks = unstable ? [-3, -1, 0, 1, 3, 4] : [-3, -2, -1, 0, 1];
-    for (const t of yTicks) {{
-      const y = sy(t);
-      svgErr.appendChild(el("line", {{ x1: m.l, x2: m.l + w, y1: y, y2: y, stroke: t === 0 ? "#94a3b8" : "#e5eaf1", "stroke-dasharray": t === 0 ? "3,3" : "" }}));
-      svgErr.appendChild(el("text", {{ x: m.l - 7, y: y + 4, "font-size": 11, fill: "#525866", "text-anchor": "end" }}, t === 0 ? "0" : String(t)));
-    }}
-    for (const k of [0, 5, 10, 15, 20, 25]) {{
-      const x = sx(k);
-      svgErr.appendChild(el("line", {{ x1: x, x2: x, y1: m.t + h, y2: m.t + h + 4, stroke: "#64748b" }}));
-      svgErr.appendChild(el("text", {{ x, y: m.t + h + 18, "font-size": 11, fill: "#525866", "text-anchor": "middle" }}, String(k)));
-    }}
-    svgErr.appendChild(el("text", {{ x: m.l + w / 2, y: 254, "font-size": 11.5, fill: "#334155", "text-anchor": "middle" }}, "迭代步数 k"));
-    svgErr.appendChild(el("text", {{ x: 13, y: m.t + h / 2, "font-size": 11.5, fill: "#334155", "text-anchor": "middle", transform: `rotate(-90 13 ${{m.t + h / 2}})` }}, "log₁₀(相对误差)"));
-
-    function linePts(arr) {{
-      return arr.map((p) => `${{sx(p.step).toFixed(1)}},${{sy(Math.log10(Math.max(1e-12, p.rel))).toFixed(1)}}`).join(" ");
-    }}
-    svgErr.appendChild(el("polyline", {{ points: linePts(baseGD), fill: "none", stroke: "#175cd3", "stroke-width": 1.8, "stroke-dasharray": "5,4" }}));
-    svgErr.appendChild(el("polyline", {{ points: linePts(baseHB), fill: "none", stroke: "#c2410c", "stroke-width": 1.8, "stroke-dasharray": "5,4" }}));
-    svgErr.appendChild(el("polyline", {{ points: linePts(cur), fill: "none", stroke: unstable ? "#b42318" : "#111827", "stroke-width": 2.4 }}));
-
-    if (unstable && cur.some((p) => Math.log10(Math.max(1e-12, p.rel)) > maxLog)) {{
-      svgErr.appendChild(el("text", {{ x: m.l + w - 6, y: m.t + 16, "font-size": 11, fill: "#b42318", "font-weight": 700, "text-anchor": "end" }}, "↑ 超出纵轴上限（指数发散）"));
-    }}
-  }}
-
-  function renderTrajPlot(cur, unstable) {{
-    svgTraj.innerHTML = "";
-    const m = {{ l: 38, r: 16, t: 14, b: 34 }};
-    const w = 420 - m.l - m.r, h = 260 - m.t - m.b;
-    const xMin = -0.35, xMax = 1.25;
-    const yMin = -2.25, yMax = 2.25;
-    const sx = (x) => m.l + ((x - xMin) / (xMax - xMin)) * w;
-    const sy = (y) => m.t + ((yMax - y) / (yMax - yMin)) * h;
-    const clipId = "traj-clip";
-    const defs = el("defs");
-    const cp = el("clipPath", {{ id: clipId }});
-    cp.appendChild(el("rect", {{ x: m.l, y: m.t, width: w, height: h }}));
-    defs.appendChild(cp);
-    svgTraj.appendChild(defs);
-
-    svgTraj.appendChild(el("rect", {{ x: m.l, y: m.t, width: w, height: h, fill: "#fafcff", stroke: "#dde3ea" }}));
-    const gClip = el("g", {{ "clip-path": `url(#${{clipId}})` }});
-    // Contours f(x,y) = 0.5*(x^2 + 25 y^2) = c
-    [0.2, 0.8, 3.0, 12.0, 32.0].forEach((c) => {{
-      const rx = Math.sqrt(2 * c) * (w / (xMax - xMin));
-      const ry = Math.sqrt((2 * c) / 25) * (h / (yMax - yMin));
-      gClip.appendChild(el("ellipse", {{ cx: sx(0), cy: sy(0), rx: rx.toFixed(1), ry: ry.toFixed(1), fill: "none", stroke: "#cbd5e1", "stroke-width": 1 }}));
-    }});
-    // Axes through origin
-    gClip.appendChild(el("line", {{ x1: m.l, x2: m.l + w, y1: sy(0), y2: sy(0), stroke: "#e2e8f0" }}));
-    gClip.appendChild(el("line", {{ x1: sx(0), x2: sx(0), y1: m.t, y2: m.t + h, stroke: "#e2e8f0" }}));
-
-    const pts = cur.map((p) => `${{sx(p.x).toFixed(1)}},${{sy(p.y).toFixed(1)}}`).join(" ");
-    gClip.appendChild(el("polyline", {{ points: pts, fill: "none", stroke: unstable ? "#b42318" : "#111827", "stroke-width": 2 }}));
-    for (const p of cur) {{
-      if (p.x >= xMin - 0.5 && p.x <= xMax + 0.5 && p.y >= yMin - 1 && p.y <= yMax + 1) {{
-        gClip.appendChild(el("circle", {{ cx: sx(p.x).toFixed(1), cy: sy(p.y).toFixed(1), r: p.step === 0 ? 4.2 : 2.3, fill: p.step === 0 ? "#175cd3" : (unstable ? "#b42318" : "#111827") }}));
+      function drawGeneric() {{
+        svg.innerHTML = "";
+        const vis = entries.filter((s) => s.active);
+        const allPts = vis.flatMap((s) => s.pts);
+        const m = {{ l: 54, r: 18, t: 16, b: 36 }};
+        const w = 760 - m.l - m.r, h = 272 - m.t - m.b;
+        svg.appendChild(el("rect", {{ x: m.l, y: m.t, width: w, height: h, fill: "#fafcff", stroke: "#dde3ea" }}));
+        if (!allPts.length) {{
+          svg.appendChild(el("text", {{ x: m.l + w / 2, y: m.t + h / 2, "font-size": 12.5, fill: "#64748b", "text-anchor": "middle" }}, "请至少启用一条曲线"));
+          return;
+        }}
+        let xMin = Math.min(...allPts.map((p) => p.x)), xMax = Math.max(...allPts.map((p) => p.x));
+        let yMin = Math.min(...allPts.map((p) => p.y)), yMax = Math.max(...allPts.map((p) => p.y));
+        if (xMax === xMin) xMax = xMin + 1;
+        const yPad = (yMax - yMin || 1) * 0.08;
+        yMin -= yPad; yMax += yPad;
+        const sx = (x) => m.l + ((x - xMin) / (xMax - xMin)) * w;
+        const sy = (y) => m.t + ((yMax - y) / (yMax - yMin)) * h;
+        for (let i = 0; i <= 4; i++) {{
+          const yv = yMin + ((yMax - yMin) * i) / 4;
+          const y = sy(yv);
+          svg.appendChild(el("line", {{ x1: m.l, x2: m.l + w, y1: y, y2: y, stroke: "#e5eaf1" }}));
+          svg.appendChild(el("text", {{ x: m.l - 7, y: y + 4, "font-size": 10.5, fill: "#525866", "text-anchor": "end" }}, yv.toFixed(2)));
+        }}
+        for (let i = 0; i <= 5; i++) {{
+          const xv = xMin + ((xMax - xMin) * i) / 5;
+          svg.appendChild(el("text", {{ x: sx(xv), y: m.t + h + 18, "font-size": 10.5, fill: "#525866", "text-anchor": "middle" }}, xv.toFixed(2).replace(/\\.00$/, "")));
+        }}
+        vis.forEach((s, idx) => {{
+          const ptsStr = s.pts.map((p) => `${{sx(p.x).toFixed(1)}},${{sy(p.y).toFixed(1)}}`).join(" ");
+          svg.appendChild(el("polyline", {{ points: ptsStr, fill: "none", stroke: s.color, "stroke-width": idx === 0 ? 2.2 : 1.9, "stroke-dasharray": idx % 2 === 1 ? "6,4" : "" }}));
+        }});
+        ro.innerHTML = "";
+        vis.forEach((s) => {{
+          const last = s.pts[s.pts.length - 1];
+          const sp = document.createElement("span");
+          sp.textContent = `${{s.name}}：${{s.pts.length}} 点（末值 ${{last.y.toFixed(4)}}）`;
+          sp.style.color = s.color;
+          ro.appendChild(sp);
+        }});
       }}
-    }}
-    // Optimum marker (0,0)
-    const ox = sx(0), oy = sy(0);
-    gClip.appendChild(el("line", {{ x1: ox - 4.5, x2: ox + 4.5, y1: oy - 4.5, y2: oy + 4.5, stroke: "#087f5b", "stroke-width": 2 }}));
-    gClip.appendChild(el("line", {{ x1: ox - 4.5, x2: ox + 4.5, y1: oy + 4.5, y2: oy - 4.5, stroke: "#087f5b", "stroke-width": 2 }}));
-    svgTraj.appendChild(gClip);
 
-    svgTraj.appendChild(el("text", {{ x: m.l + w / 2, y: 254, "font-size": 11.5, fill: "#334155", "text-anchor": "middle" }}, "x（低曲率 μ=1）"));
-    svgTraj.appendChild(el("text", {{ x: 13, y: m.t + h / 2, "font-size": 11.5, fill: "#334155", "text-anchor": "middle", transform: `rotate(-90 13 ${{m.t + h / 2}})` }}, "y（高曲率 L=25）"));
-    [0, 0.5, 1.0].forEach((xv) => {{
-      svgTraj.appendChild(el("text", {{ x: sx(xv), y: m.t + h + 16, "font-size": 10.5, fill: "#525866", "text-anchor": "middle" }}, String(xv)));
-    }});
-    [-2, 0, 2].forEach((yv) => {{
-      svgTraj.appendChild(el("text", {{ x: m.l - 6, y: sy(yv) + 4, "font-size": 10.5, fill: "#525866", "text-anchor": "end" }}, String(yv)));
-    }});
-
-    const escaped = cur.some((p) => p.y > yMax || p.y < yMin || p.x > xMax || p.x < xMin);
-    if (escaped) {{
-      svgTraj.appendChild(el("text", {{ x: m.l + w - 6, y: m.t + 16, "font-size": 11, fill: "#b42318", "font-weight": 700, "text-anchor": "end" }}, "轨迹已冲出视窗（被裁切）"));
+      entries.forEach((s) => {{
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "active";
+        btn.textContent = s.name;
+        btn.style.borderColor = s.color;
+        btn.addEventListener("click", () => {{
+          s.active = !s.active;
+          btn.classList.toggle("active", s.active);
+          drawGeneric();
+        }});
+        chipBar.appendChild(btn);
+      }});
+      drawGeneric();
     }}
   }}
-
-  function setPresetActive(id) {{
-    ["preset-gd", "preset-hb", "preset-div"].forEach((k) => {{
-      document.getElementById(k).classList.toggle("active", k === id);
-    }});
-  }}
-
-  function updateLab() {{
-    const alphaMax = (2 * (1 + curBeta)) / L;
-    const unstable = curAlpha >= alphaMax;
-    const cur = simHB(curAlpha, curBeta);
-    alphaVal.textContent = curAlpha.toFixed(4);
-    betaVal.textContent = curBeta.toFixed(4);
-    banner.classList.toggle("divergent", unstable);
-    if (unstable) {{
-      banner.textContent = `发散警告：当前 α = ${{curAlpha.toFixed(4)}} ≥ 稳定上界 α_max(β) = ${{alphaMax.toFixed(4)}}，高曲率方向违反稳定性假设！`;
-    }} else {{
-      banner.textContent = `稳定收敛：当前 α = ${{curAlpha.toFixed(4)}} < 稳定上界 α_max(β) = ${{alphaMax.toFixed(4)}}（余量 ${{((alphaMax - curAlpha) * 1000).toFixed(2)}}×10⁻³）。`;
-    }}
-    legCur.classList.toggle("cur-bad", unstable);
-    renderErrorPlot(cur, unstable);
-    renderTrajPlot(cur, unstable);
-
-    const p20 = cur[20], p25 = cur[25];
-    const fmt = (v) => (!Number.isFinite(v) ? "∞" : (v >= 1e4 || (v > 0 && v < 1e-3) ? v.toExponential(2) : v.toFixed(4)));
-    readout.innerHTML = "";
-    [
-      `第 20 步相对误差：${{fmt(p20.rel)}}`,
-      `第 25 步范数 ‖x₂₅‖：${{fmt(p25.norm)}}`,
-      `当前 α_max(β)：${{alphaMax.toFixed(4)}}`,
-      `状态：${{unstable ? "指数发散" : "收敛"}}`,
-    ].forEach((t) => {{
-      const span = document.createElement("span");
-      span.textContent = t;
-      readout.appendChild(span);
-    }});
-  }}
-
-  alphaSlider.addEventListener("input", () => {{
-    curAlpha = parseFloat(alphaSlider.value);
-    setPresetActive("");
-    updateLab();
-  }});
-  betaSlider.addEventListener("input", () => {{
-    curBeta = parseFloat(betaSlider.value);
-    setPresetActive("");
-    updateLab();
-  }});
-  document.getElementById("preset-gd").addEventListener("click", () => {{
-    curAlpha = alphaGDOpt; curBeta = 0;
-    alphaSlider.value = String(curAlpha); betaSlider.value = "0";
-    setPresetActive("preset-gd"); updateLab();
-  }});
-  document.getElementById("preset-hb").addEventListener("click", () => {{
-    curAlpha = alphaHBOpt; curBeta = betaHBOpt;
-    alphaSlider.value = String(curAlpha); betaSlider.value = String(curBeta);
-    setPresetActive("preset-hb"); updateLab();
-  }});
-  document.getElementById("preset-reset").addEventListener("click", () => {{
-    curAlpha = alphaHBOpt; curBeta = betaHBOpt;
-    alphaSlider.value = String(curAlpha); betaSlider.value = String(curBeta);
-    setPresetActive("preset-hb"); updateLab();
-  }});
-  document.getElementById("preset-div").addEventListener("click", () => {{
-    curAlpha = 0.14; curBeta = betaHBOpt;
-    alphaSlider.value = "0.14"; betaSlider.value = String(curBeta);
-    setPresetActive("preset-div"); updateLab();
-  }});
-  updateLab();
 
   // 3. Comprehension self-checks
   const quizList = document.getElementById("quiz-list");

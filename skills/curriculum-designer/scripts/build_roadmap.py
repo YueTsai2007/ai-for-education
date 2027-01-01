@@ -101,6 +101,7 @@ def build_roadmap_html(data: dict) -> str:
     --paper: #eff5ff;
   }}
   * {{ box-sizing: border-box; }}
+  [hidden] {{ display: none !important; }}
   body {{
     margin: 0;
     background: var(--bg);
@@ -270,8 +271,17 @@ def build_roadmap_html(data: dict) -> str:
     min-height: auto;
   }}
   .mod-card.selected {{ box-shadow: 0 0 0 2px var(--blue); background: #f8fbff; }}
+  .mod-card.completed {{ background: #f0fdf7; }}
+  .mod-card.unlocked {{ border-style: dashed; border-top-color: var(--ok); border-right-color: var(--ok); border-bottom-color: var(--ok); }}
   .mod-card.dimmed {{ opacity: 0.35; }}
-  .mod-meta {{ font-size: 12.5px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; }}
+  .status-pill {{ display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; margin-left: 6px; }}
+  .status-pill.done {{ background: #ecfdf5; color: var(--ok); border: 1px solid #a7f3d0; }}
+  .status-pill.open {{ background: #eff5ff; color: var(--blue); border: 1px dashed var(--ok); }}
+  .status-pill.locked {{ background: var(--surface); color: var(--muted); border: 1px solid var(--rule); }}
+  .progress-pill {{ font-size: 13px; font-weight: 600; color: var(--ok); background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 99px; }}
+  button.done-btn {{ background: #ecfdf5; border-color: var(--ok); color: var(--ok); font-weight: 600; }}
+  button.done-btn.is-done {{ background: var(--ok); color: #fff; }}
+  .mod-meta {{ font-size: 12.5px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }}
   .mod-title {{ font-weight: 600; font-size: 15px; margin-bottom: 4px; }}
   .mod-skill {{ font-size: 12.5px; color: var(--muted); }}
   .table-wrap {{ overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }}
@@ -328,6 +338,8 @@ def build_roadmap_html(data: dict) -> str:
     <p class="sec-sub">点击任意模块节点查看其先修依赖（蓝线）、解锁后续（橙线）以及推荐使用的教学形式 Skill。</p>
     <div class="filter-bar" id="form-filters" role="group" aria-label="按教学形式筛选">
       {filter_btns_html}
+      <span class="progress-pill" id="progress-summary"></span>
+      <button type="button" id="btn-reset-progress" hidden>重置进度</button>
     </div>
     <div class="legend">
       {legend_html}
@@ -421,10 +433,32 @@ def build_roadmap_html(data: dict) -> str:
 
   let selectedId = SUM.topo_order[0];
   let filterForm = "all";
+  const STORAGE_KEY = "ai_edu_roadmap_v1:" + CUR.id;
+  function loadCompleted() {{
+    try {{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return new Set();
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? new Set(arr.filter((id) => Boolean(modById[id]))) : new Set();
+    }} catch (_) {{
+      return new Set();
+    }}
+  }}
+  function saveCompleted() {{
+    try {{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...completedSet]));
+    }} catch (_) {{}}
+  }}
+  const completedSet = loadCompleted();
+  function isUnlocked(m) {{
+    return !completedSet.has(m.id) && m.prerequisites.every((p) => completedSet.has(p));
+  }}
 
   const svg = document.getElementById("dag-svg");
   const inspector = document.getElementById("inspector");
   const modGrid = document.getElementById("mod-grid");
+  const progressSummary = document.getElementById("progress-summary");
+  const resetProgressBtn = document.getElementById("btn-reset-progress");
 
   function charWidth(ch) {{
     return ch.charCodeAt(0) > 127 ? 2 : 1;
@@ -502,30 +536,36 @@ def build_roadmap_html(data: dict) -> str:
       const isSel = m.id === selectedId;
       const isUp = upSet.has(m.id);
       const isDown = downSet.has(m.id);
+      const isDone = completedSet.has(m.id);
+      const isOpen = isUnlocked(m);
       const dim = filterForm !== "all" && m.form !== filterForm && !isSel;
 
       const g = el("g", {{
         class: "dag-node",
         tabindex: 0,
         role: "button",
-        "aria-label": `${{m.title}}（第${{m.week}}周，${{fm.label}}）`,
+        "aria-label": `${{m.title}}（第${{m.week}}周，${{fm.label}}${{isDone ? "，已完成" : (isOpen ? "，当前可学" : "")}}）`,
         opacity: dim ? 0.3 : 1,
         "data-id": m.id,
       }});
-      const strokeCol = isSel ? fm.color : (isUp ? "#175cd3" : (isDown ? "#c2410c" : "#cbd5e1"));
-      g.appendChild(el("rect", {{
+      const strokeCol = isDone ? "#087f5b" : (isSel ? fm.color : (isOpen ? "#087f5b" : (isUp ? "#175cd3" : (isDown ? "#c2410c" : "#cbd5e1"))));
+      const bgFill = isDone ? "#ecfdf5" : (isSel ? fm.bg : "#ffffff");
+      const bgAttrs = {{
         class: "node-bg",
         x: p.x, y: p.y, width: nodeW, height: nodeH, rx: 7,
-        fill: isSel ? fm.bg : "#ffffff",
+        fill: bgFill,
         stroke: strokeCol,
-        "stroke-width": isSel ? 2.4 : (isUp || isDown ? 1.8 : 1.2),
-      }}));
+        "stroke-width": isSel ? 2.4 : (isDone || isOpen || isUp || isDown ? 1.8 : 1.2),
+      }};
+      if (isOpen && !isSel && !isDone) bgAttrs["stroke-dasharray"] = "5,3";
+      g.appendChild(el("rect", bgAttrs));
       g.appendChild(el("rect", {{
-        x: p.x, y: p.y, width: 5, height: nodeH, rx: 2, fill: fm.color,
+        x: p.x, y: p.y, width: 5, height: nodeH, rx: 2, fill: isDone ? "#087f5b" : fm.color,
       }}));
+      const prefix = isDone ? "✓ " : (isOpen ? "● " : "");
       g.appendChild(el("text", {{
-        x: p.x + 12, y: p.y + 18, "font-size": 10.5, fill: "#525866", "font-weight": 600,
-      }}, `W${{m.week}} · ${{m.estimated_hours}}h · ${{fm.label}}`));
+        x: p.x + 12, y: p.y + 18, "font-size": 10.5, fill: isDone ? "#087f5b" : "#525866", "font-weight": 600,
+      }}, `${{prefix}}W${{m.week}} · ${{m.estimated_hours}}h · ${{fm.label}}`));
       const lines = wrapTitle(m.title, 22);
       lines.forEach((ln, idx) => {{
         g.appendChild(el("text", {{
@@ -545,8 +585,10 @@ def build_roadmap_html(data: dict) -> str:
     const m = modById[selectedId];
     if (!m) return;
     const fm = FMETA[m.form];
+    const isDone = completedSet.has(m.id);
+    const isOpen = isUnlocked(m);
     inspector.innerHTML = "";
-    inspector.style.borderLeftColor = fm.color;
+    inspector.style.borderLeftColor = isDone ? "#087f5b" : fm.color;
 
     const head = document.createElement("div");
     head.className = "ins-head";
@@ -556,11 +598,29 @@ def build_roadmap_html(data: dict) -> str:
     badge.style.background = fm.bg;
     badge.textContent = fm.label;
     head.appendChild(badge);
+    const stPill = document.createElement("span");
+    stPill.className = "status-pill " + (isDone ? "done" : (isOpen ? "open" : "locked"));
+    stPill.textContent = isDone ? "✓ 已完成" : (isOpen ? "当前可学" : "待完成先修");
+    head.appendChild(stPill);
     const meta = document.createElement("span");
     meta.style.fontSize = "13.5px";
     meta.style.color = "#525866";
     meta.textContent = `第 ${{m.week}} 周 · 估算 ${{m.estimated_hours}}h · 推荐 Skill：${{m.recommended_skill}}`;
     head.appendChild(meta);
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.id = "btn-toggle-complete";
+    toggleBtn.className = "done-btn" + (isDone ? " is-done" : "");
+    toggleBtn.style.marginLeft = "auto";
+    toggleBtn.textContent = isDone ? "✓ 已完成（点击取消）" : "标记已完成";
+    toggleBtn.addEventListener("click", () => {{
+      if (completedSet.has(m.id)) completedSet.delete(m.id);
+      else completedSet.add(m.id);
+      saveCompleted();
+      renderAll();
+    }});
+    head.appendChild(toggleBtn);
     inspector.appendChild(head);
 
     const h3 = document.createElement("h3");
@@ -610,14 +670,24 @@ def build_roadmap_html(data: dict) -> str:
     const sorted = [...CUR.modules].sort((a, b) => a.week - b.week || a.id.localeCompare(b.id));
     sorted.forEach((m) => {{
       const fm = FMETA[m.form];
+      const isDone = completedSet.has(m.id);
+      const isOpen = isUnlocked(m);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "mod-card" + (m.id === selectedId ? " selected" : "") + (filterForm !== "all" && m.form !== filterForm ? " dimmed" : "");
-      btn.style.borderLeftColor = fm.color;
+      btn.className = "mod-card" + (m.id === selectedId ? " selected" : "") + (isDone ? " completed" : "") + (isOpen ? " unlocked" : "") + (filterForm !== "all" && m.form !== filterForm ? " dimmed" : "");
+      btn.style.borderLeftColor = isDone ? "#087f5b" : fm.color;
       btn.dataset.id = m.id;
       const top = document.createElement("div");
       top.className = "mod-meta";
-      top.textContent = `第 ${{m.week}} 周 · ${{m.estimated_hours}}h · ${{fm.label}}`;
+      const left = document.createElement("span");
+      left.textContent = `第 ${{m.week}} 周 · ${{m.estimated_hours}}h · ${{fm.label}}`;
+      top.appendChild(left);
+      if (isDone || isOpen) {{
+        const sp = document.createElement("span");
+        sp.className = "status-pill " + (isDone ? "done" : "open");
+        sp.textContent = isDone ? "✓ 已完成" : "当前可学";
+        top.appendChild(sp);
+      }}
       const tt = document.createElement("div");
       tt.className = "mod-title";
       tt.textContent = m.title;
@@ -633,16 +703,24 @@ def build_roadmap_html(data: dict) -> str:
   }}
 
   function renderAll() {{
+    progressSummary.textContent = `已完成 ${{completedSet.size}} / ${{CUR.modules.length}} 个模块`;
+    resetProgressBtn.hidden = completedSet.size === 0;
     renderDag();
     renderInspector();
     renderCards();
   }}
 
+  resetProgressBtn.addEventListener("click", () => {{
+    completedSet.clear();
+    try {{ localStorage.removeItem(STORAGE_KEY); }} catch (_) {{}}
+    renderAll();
+  }});
+
   document.getElementById("form-filters").addEventListener("click", (e) => {{
     const b = e.target.closest("button[data-form]");
     if (!b) return;
     filterForm = b.dataset.form;
-    document.querySelectorAll("#form-filters button").forEach((x) => x.classList.toggle("active", x === b));
+    document.querySelectorAll("#form-filters button[data-form]").forEach((x) => x.classList.toggle("active", x === b));
     renderAll();
   }});
 

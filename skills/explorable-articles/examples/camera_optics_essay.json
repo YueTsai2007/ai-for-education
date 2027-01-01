@@ -4,6 +4,10 @@
   "title": "相机为什么不能只有一个小孔",
   "subtitle": "从一块裸露的感光传感器出发，每引入一个光学元件，都只为了解决上一步暴露的那一个物理矛盾。",
   "reading_minutes": 6,
+  "figure_runtime": "camera_optics_stages.js",
+  "oracle_script": "camera_optics_oracle.py",
+  "meta_summary": "4 幅可直接拖拽与内联联动的几何光学示意图",
+  "boundaries_intro": "本文所有光路和读数均由浏览器内联的解析几何光学公式实时计算：",
   "model_assumptions": [
     "全篇采用近轴几何光线光学近似：光线沿直线传播，只在理想薄透镜平面发生一次折射。",
     "薄透镜焦距固定为 f = 50 mm，忽略透镜玻璃厚度与内部多次反射。",

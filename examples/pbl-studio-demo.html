@@ -120,7 +120,7 @@
   </section>
 
   <section id="acceptance">
-    <h2>2. Starter vs Reference 实测验收对拍</h2>
+    <h2>2. Starter（MA） vs Reference（Median+EMA） 实测验收对拍</h2>
     <p class="sec-sub">构建前已由 <code>validate_project.py</code> 真实运行 <code>acceptance.py</code>，确保起点代码存在核心缺口而参考解全过。</p>
     <div class="table-wrap">
       <table>
@@ -164,26 +164,7 @@
   <section id="sandbox">
     <h2>3. 信号权衡交互沙盒（浏览器实时对比）</h2>
     <p class="sec-sub">调节 EMA 平滑系数 α 与 MAD 门控倍数 k，亲眼查看平稳段噪声抑制与阶跃响应延迟之间的工程权衡。</p>
-    <div class="sandbox">
-      <div class="ctrl-grid">
-        <div class="ctrl">
-          <label for="sl-alpha"><span>EMA 系数 α（越大响应越快）</span><span id="val-alpha">0.62</span></label>
-          <input id="sl-alpha" type="range" min="0.15" max="0.95" step="0.01" value="0.62" />
-        </div>
-        <div class="ctrl">
-          <label for="sl-k"><span>MAD 尖峰门控阈值 kσ</span><span id="val-k">3.5</span></label>
-          <input id="sl-k" type="range" min="1.5" max="12.0" step="0.1" value="3.5" />
-        </div>
-      </div>
-      <svg id="svg-sig" viewBox="0 0 760 292" role="img" aria-label="原始传感信号、Starter 与当前参数滤波输出对比"></svg>
-      <div class="legend">
-        <span><i class="sw" style="border-top-color:#94a3b8"></i>原始含噪信号（含 ±12 尖峰）</span>
-        <span><i class="sw" style="border-top-color:#c2410c; border-top-style:dashed"></i>Starter 移动平均（W=7）</span>
-        <span><i class="sw" style="border-top-color:#175cd3"></i>当前 Median+EMA 参数</span>
-        <span><i class="sw" style="border-top-color:#087f5b; border-top-style:dotted"></i>真实无噪信号</span>
-      </div>
-      <div class="readout" id="sig-readout" aria-live="polite"></div>
-    </div>
+    <div class="sandbox" id="sandbox-root"></div>
   </section>
 
   <section id="adrs">
@@ -279,9 +260,7 @@
     本工作台为严格离线自包含 HTML（零外部资源请求）。自动核验分来自构建时执行的 <code>acceptance.py</code>，不代表真实工业部署可靠性。
   </footer>
 </main>
-<script>
-(() => {
-  const DATA = {"signal": {"clean": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0], "raw": [-0.0648, -0.0778, -0.0501, 0.3159, -0.0574, -0.6738, 0.1495, -0.1203, -0.0976, 0.0521, 0.1045, 0.5236, 0.2955, 0.0497, -0.3322, -0.4566, 0.1109, 0.59, 0.0187, -0.0478, 12.2393, -0.6541, -0.1405, 0.2207, 0.393, -0.1083, 0.1695, 0.1117, 0.352, -0.5009, 0.2557, -0.6815, -1.179, -0.2731, -0.4121, 0.3942, 0.2989, -0.5486, 0.3813, -0.451, -0.0388, -0.1323, -11.9485, 0.3684, 0.2873, 0.1574, 0.2925, 0.2153, -0.2821, -0.3228, -0.2115, 0.2247, -0.1126, 1.0511, -0.3687, -0.4945, 0.3458, 0.6398, 0.2276, 0.3761, 10.6419, 9.9577, 9.3597, 9.7606, 10.4288, 9.3503, 10.0151, 10.114, 9.858, 10.3256, 10.2614, 11.0446, 10.279, 9.7258, 9.7472, 9.6258, 10.4285, 9.7449, 9.9684, 10.3372, 9.6744, 9.8679, 21.1714, 9.5129, 9.7445, 10.1871, 10.5371, 9.9917, 10.1176, 10.0756, 10.4881, 10.402, 10.1232, 9.5451, 10.4065, 10.1715, 10.5521, 9.9865, 10.8789, 9.8385], "spike_indices": [20, 42, 82], "step_index": 60}, "starter": {"impl": "starter.py", "checks": [{"id": "chk-causal", "milestone": "M1", "label": "严格因果性（不偷看未来采样）", "passed": true, "value": 1, "threshold": "== 1"}, {"id": "chk-baseline-rmse", "milestone": "M1", "label": "基线平稳段降噪 RMSE", "passed": false, "value": 0.8836, "threshold": "< 0.35"}, {"id": "chk-spike-reject", "milestone": "M2", "label": "脉冲尖峰最大残差", "passed": false, "value": 1.777, "threshold": "< 0.90"}, {"id": "chk-step-rise", "milestone": "M3", "label": "阶跃 90% 响应延迟（采样点）", "passed": false, "value": 7, "threshold": "<= 5"}, {"id": "chk-flatline", "milestone": "M3", "label": "零方差平直线抗孤立异常", "passed": false, "value": 6.4286, "threshold": "< 1.0"}], "metrics": {"raw_rmse": 0.4091, "rmse_base": 0.8836, "spike_max_residual": 1.777, "step_rise_samples": 7, "detected_spikes": 0}, "trace": [-0.0648, -0.0713, -0.0642, 0.0308, 0.0132, -0.1013, -0.0655, -0.0734, -0.0763, -0.0617, -0.0919, -0.0089, 0.1296, 0.1154, 0.0851, 0.0338, 0.0422, 0.1116, 0.0394, -0.0096, 1.7318, 1.6858, 1.7309, 1.7466, 1.7185, 1.7003, 1.7314, -0.0011, 0.1426, 0.0911, 0.0961, -0.0574, -0.2104, -0.2736, -0.3484, -0.3424, -0.2281, -0.343, -0.1912, -0.0872, -0.0537, -0.0138, -1.777, -1.7671, -1.6477, -1.6796, -1.5734, -1.5371, -1.5585, 0.1023, 0.0194, 0.0105, -0.0281, 0.0803, -0.0031, -0.0335, 0.062, 0.1837, 0.1841, 0.2539, 1.624, 3.0992, 4.5069, 5.8519, 7.2503, 8.5536, 9.9306, 9.8552, 9.8409, 9.9789, 10.0505, 10.1384, 10.2711, 10.2298, 10.1774, 10.1442, 10.1589, 10.0851, 9.9314, 9.9397, 9.9323, 9.9496, 11.599, 11.4682, 11.4681, 11.4993, 11.5279, 11.5732, 11.6089, 10.0238, 10.1631, 10.257, 10.2479, 10.1062, 10.1654, 10.1731, 10.2412, 10.1696, 10.2377, 10.197]}, "reference": {"impl": "reference_solution.py", "checks": [{"id": "chk-causal", "milestone": "M1", "label": "严格因果性（不偷看未来采样）", "passed": true, "value": 1, "threshold": "== 1"}, {"id": "chk-baseline-rmse", "milestone": "M1", "label": "基线平稳段降噪 RMSE", "passed": true, "value": 0.2777, "threshold": "< 0.35"}, {"id": "chk-spike-reject", "milestone": "M2", "label": "脉冲尖峰最大残差", "passed": true, "value": 0.1291, "threshold": "< 0.90"}, {"id": "chk-step-rise", "milestone": "M3", "label": "阶跃 90% 响应延迟（采样点）", "passed": true, "value": 5, "threshold": "<= 5"}, {"id": "chk-flatline", "milestone": "M3", "label": "零方差平直线抗孤立异常", "passed": true, "value": 0.0, "threshold": "< 1.0"}], "metrics": {"raw_rmse": 0.4091, "rmse_base": 0.2777, "spike_max_residual": 0.1291, "step_rise_samples": 5, "detected_spikes": 5}, "trace": [-0.0648, -0.0729, -0.0587, 0.1735, 0.0304, -0.4062, -0.0617, -0.098, -0.0978, -0.0048, 0.0629, 0.3486, 0.3157, 0.1508, -0.1487, -0.3396, -0.0603, 0.3429, 0.1419, 0.0243, 0.078, -0.3759, -0.23, 0.0495, 0.2625, 0.0326, 0.1175, 0.1139, 0.2615, -0.2112, 0.0783, -0.3928, -0.8802, -0.5038, -0.447, 0.0746, 0.2137, -0.2589, 0.138, -0.2272, -0.1104, -0.124, -0.1291, 0.1793, 0.2463, 0.1912, 0.254, 0.23, -0.0875, -0.2334, -0.2198, 0.0558, -0.0486, 0.6332, 0.012, -0.302, 0.0996, 0.4345, 0.3062, 0.3496, 0.366, 0.5358, 6.0066, 8.3341, 9.6328, 9.4577, 9.8033, 9.9959, 9.9104, 10.1678, 10.2258, 10.7335, 10.4517, 10.0016, 9.8439, 9.7087, 10.155, 9.9007, 9.9427, 10.1873, 9.8693, 9.8684, 9.9304, 9.6716, 9.7168, 10.0084, 10.3362, 10.1226, 10.1195, 10.0923, 10.3377, 10.3776, 10.2199, 9.8015, 10.1766, 10.1734, 10.4082, 10.1467, 10.6007, 10.1281]}};
+<script>window.PBL_SANDBOX_MOUNT = function (root, DATA) {
   const RAW = DATA.signal.raw;
   const CLEAN = DATA.signal.clean;
   const SPIKES = DATA.signal.spike_indices;
@@ -295,6 +274,27 @@
     if (text) n.textContent = text;
     return n;
   }
+
+  root.innerHTML = `
+    <div class="ctrl-grid">
+      <div class="ctrl">
+        <label for="sl-alpha"><span>EMA 系数 α（越大响应越快）</span><span id="val-alpha">0.62</span></label>
+        <input id="sl-alpha" type="range" min="0.15" max="0.95" step="0.01" value="0.62" />
+      </div>
+      <div class="ctrl">
+        <label for="sl-k"><span>MAD 尖峰门控阈值 kσ</span><span id="val-k">3.5</span></label>
+        <input id="sl-k" type="range" min="1.5" max="12.0" step="0.1" value="3.5" />
+      </div>
+    </div>
+    <svg id="svg-sig" viewBox="0 0 760 292" role="img" aria-label="原始传感信号、Starter 与当前参数滤波输出对比"></svg>
+    <div class="legend">
+      <span><i class="sw" style="border-top-color:#94a3b8"></i>原始含噪信号（含 ±12 尖峰）</span>
+      <span><i class="sw" style="border-top-color:#c2410c; border-top-style:dashed"></i>Starter 移动平均（W=7）</span>
+      <span><i class="sw" style="border-top-color:#175cd3"></i>当前 Median+EMA 参数</span>
+      <span><i class="sw" style="border-top-color:#087f5b; border-top-style:dotted"></i>真实无噪信号</span>
+    </div>
+    <div class="readout" id="sig-readout" aria-live="polite"></div>
+  `;
 
   function med(arr) {
     const s = [...arr].sort((a, b) => a - b);
@@ -327,13 +327,13 @@
   }
 
   function renderSignal() {
-    const alpha = parseFloat(document.getElementById("sl-alpha").value);
-    const kSigma = parseFloat(document.getElementById("sl-k").value);
-    document.getElementById("val-alpha").textContent = alpha.toFixed(2);
-    document.getElementById("val-k").textContent = kSigma.toFixed(1);
+    const alpha = parseFloat(root.querySelector("#sl-alpha").value);
+    const kSigma = parseFloat(root.querySelector("#sl-k").value);
+    root.querySelector("#val-alpha").textContent = alpha.toFixed(2);
+    root.querySelector("#val-k").textContent = kSigma.toFixed(1);
 
     const { out, flagged } = runRobust(alpha, kSigma);
-    const svg = document.getElementById("svg-sig");
+    const svg = root.querySelector("#svg-sig");
     svg.innerHTML = "";
     const m = { l: 42, r: 16, t: 16, b: 48 };
     const w = 760 - m.l - m.r, h = 292 - m.t - m.b;
@@ -356,7 +356,6 @@
     svg.appendChild(el("polyline", { points: pts(out), fill: "none", stroke: "#175cd3", "stroke-width": 2.3 }));
     svg.appendChild(el("text", { x: m.l + w / 2, y: 282, "font-size": 11, fill: "#334155", "text-anchor": "middle" }, "采样点 t（尖峰位于 t = 20, 42, 82；真实阶跃位于 t = 60）"));
 
-    // Metrics
     const spikeSet = new Set(SPIKES);
     let sq = 0, cnt = 0;
     for (let i = 10; i <= 55; i++) {
@@ -370,7 +369,7 @@
     for (let k = STEP_IDX; k < CLEAN.length; k++) {
       if (out[k] >= 9.0) { rise = k - STEP_IDX + 1; break; }
     }
-    const ro = document.getElementById("sig-readout");
+    const ro = root.querySelector("#sig-readout");
     ro.innerHTML = "";
     [
       `当前平稳 RMSE：${rmse.toFixed(3)}（阈值 < 0.35）`,
@@ -384,9 +383,53 @@
     });
   }
 
-  document.getElementById("sl-alpha").addEventListener("input", renderSignal);
-  document.getElementById("sl-k").addEventListener("input", renderSignal);
+  root.querySelector("#sl-alpha").addEventListener("input", renderSignal);
+  root.querySelector("#sl-k").addEventListener("input", renderSignal);
   renderSignal();
+};
+</script>
+<script>
+(() => {
+  const DATA = {"signal": {"clean": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0], "raw": [-0.0648, -0.0778, -0.0501, 0.3159, -0.0574, -0.6738, 0.1495, -0.1203, -0.0976, 0.0521, 0.1045, 0.5236, 0.2955, 0.0497, -0.3322, -0.4566, 0.1109, 0.59, 0.0187, -0.0478, 12.2393, -0.6541, -0.1405, 0.2207, 0.393, -0.1083, 0.1695, 0.1117, 0.352, -0.5009, 0.2557, -0.6815, -1.179, -0.2731, -0.4121, 0.3942, 0.2989, -0.5486, 0.3813, -0.451, -0.0388, -0.1323, -11.9485, 0.3684, 0.2873, 0.1574, 0.2925, 0.2153, -0.2821, -0.3228, -0.2115, 0.2247, -0.1126, 1.0511, -0.3687, -0.4945, 0.3458, 0.6398, 0.2276, 0.3761, 10.6419, 9.9577, 9.3597, 9.7606, 10.4288, 9.3503, 10.0151, 10.114, 9.858, 10.3256, 10.2614, 11.0446, 10.279, 9.7258, 9.7472, 9.6258, 10.4285, 9.7449, 9.9684, 10.3372, 9.6744, 9.8679, 21.1714, 9.5129, 9.7445, 10.1871, 10.5371, 9.9917, 10.1176, 10.0756, 10.4881, 10.402, 10.1232, 9.5451, 10.4065, 10.1715, 10.5521, 9.9865, 10.8789, 9.8385], "spike_indices": [20, 42, 82], "step_index": 60}, "starter": {"impl": "starter.py", "checks": [{"id": "chk-causal", "milestone": "M1", "label": "严格因果性（不偷看未来采样）", "passed": true, "value": 1, "threshold": "== 1"}, {"id": "chk-baseline-rmse", "milestone": "M1", "label": "基线平稳段降噪 RMSE", "passed": false, "value": 0.8836, "threshold": "< 0.35"}, {"id": "chk-spike-reject", "milestone": "M2", "label": "脉冲尖峰最大残差", "passed": false, "value": 1.777, "threshold": "< 0.90"}, {"id": "chk-step-rise", "milestone": "M3", "label": "阶跃 90% 响应延迟（采样点）", "passed": false, "value": 7, "threshold": "<= 5"}, {"id": "chk-flatline", "milestone": "M3", "label": "零方差平直线抗孤立异常", "passed": false, "value": 6.4286, "threshold": "< 1.0"}], "metrics": {"raw_rmse": 0.4091, "rmse_base": 0.8836, "spike_max_residual": 1.777, "step_rise_samples": 7, "detected_spikes": 0}, "trace": [-0.0648, -0.0713, -0.0642, 0.0308, 0.0132, -0.1013, -0.0655, -0.0734, -0.0763, -0.0617, -0.0919, -0.0089, 0.1296, 0.1154, 0.0851, 0.0338, 0.0422, 0.1116, 0.0394, -0.0096, 1.7318, 1.6858, 1.7309, 1.7466, 1.7185, 1.7003, 1.7314, -0.0011, 0.1426, 0.0911, 0.0961, -0.0574, -0.2104, -0.2736, -0.3484, -0.3424, -0.2281, -0.343, -0.1912, -0.0872, -0.0537, -0.0138, -1.777, -1.7671, -1.6477, -1.6796, -1.5734, -1.5371, -1.5585, 0.1023, 0.0194, 0.0105, -0.0281, 0.0803, -0.0031, -0.0335, 0.062, 0.1837, 0.1841, 0.2539, 1.624, 3.0992, 4.5069, 5.8519, 7.2503, 8.5536, 9.9306, 9.8552, 9.8409, 9.9789, 10.0505, 10.1384, 10.2711, 10.2298, 10.1774, 10.1442, 10.1589, 10.0851, 9.9314, 9.9397, 9.9323, 9.9496, 11.599, 11.4682, 11.4681, 11.4993, 11.5279, 11.5732, 11.6089, 10.0238, 10.1631, 10.257, 10.2479, 10.1062, 10.1654, 10.1731, 10.2412, 10.1696, 10.2377, 10.197]}, "reference": {"impl": "reference_solution.py", "checks": [{"id": "chk-causal", "milestone": "M1", "label": "严格因果性（不偷看未来采样）", "passed": true, "value": 1, "threshold": "== 1"}, {"id": "chk-baseline-rmse", "milestone": "M1", "label": "基线平稳段降噪 RMSE", "passed": true, "value": 0.2777, "threshold": "< 0.35"}, {"id": "chk-spike-reject", "milestone": "M2", "label": "脉冲尖峰最大残差", "passed": true, "value": 0.1291, "threshold": "< 0.90"}, {"id": "chk-step-rise", "milestone": "M3", "label": "阶跃 90% 响应延迟（采样点）", "passed": true, "value": 5, "threshold": "<= 5"}, {"id": "chk-flatline", "milestone": "M3", "label": "零方差平直线抗孤立异常", "passed": true, "value": 0.0, "threshold": "< 1.0"}], "metrics": {"raw_rmse": 0.4091, "rmse_base": 0.2777, "spike_max_residual": 0.1291, "step_rise_samples": 5, "detected_spikes": 5}, "trace": [-0.0648, -0.0729, -0.0587, 0.1735, 0.0304, -0.4062, -0.0617, -0.098, -0.0978, -0.0048, 0.0629, 0.3486, 0.3157, 0.1508, -0.1487, -0.3396, -0.0603, 0.3429, 0.1419, 0.0243, 0.078, -0.3759, -0.23, 0.0495, 0.2625, 0.0326, 0.1175, 0.1139, 0.2615, -0.2112, 0.0783, -0.3928, -0.8802, -0.5038, -0.447, 0.0746, 0.2137, -0.2589, 0.138, -0.2272, -0.1104, -0.124, -0.1291, 0.1793, 0.2463, 0.1912, 0.254, 0.23, -0.0875, -0.2334, -0.2198, 0.0558, -0.0486, 0.6332, 0.012, -0.302, 0.0996, 0.4345, 0.3062, 0.3496, 0.366, 0.5358, 6.0066, 8.3341, 9.6328, 9.4577, 9.8033, 9.9959, 9.9104, 10.1678, 10.2258, 10.7335, 10.4517, 10.0016, 9.8439, 9.7087, 10.155, 9.9007, 9.9427, 10.1873, 9.8693, 9.8684, 9.9304, 9.6716, 9.7168, 10.0084, 10.3362, 10.1226, 10.1195, 10.0923, 10.3377, 10.3776, 10.2199, 9.8015, 10.1766, 10.1734, 10.4082, 10.1467, 10.6007, 10.1281]}, "starter_label": "Starter（MA）", "reference_label": "Reference（Median+EMA）", "has_custom_sandbox": true};
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs = {}, text = "") {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  const sbRoot = document.getElementById("sandbox-root");
+  if (DATA.has_custom_sandbox && typeof window.PBL_SANDBOX_MOUNT === "function") {
+    window.PBL_SANDBOX_MOUNT(sbRoot, DATA);
+  } else {
+    const stChecks = DATA.starter.checks || [];
+    const rfChecks = DATA.reference.checks || [];
+    const stMap = Object.fromEntries(stChecks.map((c) => [c.id, c]));
+    const rowH = 38, topPad = 40, botPad = 18;
+    const svgH = topPad + rfChecks.length * rowH + botPad;
+    const svg = el("svg", { id: "svg-pbl-generic", viewBox: `0 0 760 ${svgH}`, role: "img", "aria-label": "Starter 与 Reference 验收通过对比图" });
+    svg.appendChild(el("text", { x: 16, y: 24, "font-size": 12, fill: "#525866", "font-weight": 700 }, "验收检查项"));
+    svg.appendChild(el("text", { x: 430, y: 24, "font-size": 12, fill: "#c2410c", "font-weight": 700, "text-anchor": "middle" }, DATA.starter_label));
+    svg.appendChild(el("text", { x: 630, y: 24, "font-size": 12, fill: "#087f5b", "font-weight": 700, "text-anchor": "middle" }, DATA.reference_label));
+    rfChecks.forEach((rc, i) => {
+      const sc = stMap[rc.id] || { passed: false, value: "-" };
+      const y = topPad + i * rowH;
+      svg.appendChild(el("rect", { x: 10, y, width: 740, height: rowH - 6, rx: 5, fill: "#fafcff", stroke: "#e5eaf1" }));
+      svg.appendChild(el("text", { x: 20, y: y + 20, "font-size": 12.2, fill: "#111827", "font-weight": 600 }, `${rc.milestone} · ${rc.label}`));
+      svg.appendChild(el("rect", { x: 350, y: y + 6, width: 160, height: 20, rx: 10, fill: sc.passed ? "#ecfdf5" : "#fef3f2", stroke: sc.passed ? "#a7f3d0" : "#fecaca" }));
+      svg.appendChild(el("text", { x: 430, y: y + 20, "font-size": 11.5, fill: sc.passed ? "#087f5b" : "#b42318", "font-weight": 700, "text-anchor": "middle" }, `${sc.passed ? "通过" : "未过"} (${sc.value})`));
+      svg.appendChild(el("rect", { x: 550, y: y + 6, width: 160, height: 20, rx: 10, fill: rc.passed ? "#ecfdf5" : "#fef3f2", stroke: rc.passed ? "#a7f3d0" : "#fecaca" }));
+      svg.appendChild(el("text", { x: 630, y: y + 20, "font-size": 11.5, fill: rc.passed ? "#087f5b" : "#b42318", "font-weight": 700, "text-anchor": "middle" }, `${rc.passed ? "通过" : "未过"} (${rc.value})`));
+    });
+    sbRoot.appendChild(svg);
+    const ro = document.createElement("div");
+    ro.className = "readout";
+    const sPass = stChecks.filter((c) => c.passed).length;
+    const rPass = rfChecks.filter((c) => c.passed).length;
+    ro.textContent = `自动汇总：${DATA.starter_label} 通过 ${sPass}/${stChecks.length} 项，${DATA.reference_label} 通过 ${rPass}/${rfChecks.length} 项。`;
+    sbRoot.appendChild(ro);
+  }
 
   function updateScore() {
     let selfPts = 0;

@@ -11,6 +11,17 @@
     "problem_setting": "最小化强凸二次函数 f(x, y) = 0.5 · (μx² + Ly²)，取 μ = 1，L = 25（条件数 κ = 25），初始点 (x₀, y₀) = (1, 1)。"
   },
   "scope_note": "本简报仅在确定性二维病态二次函数上运行复现脚本；不涉及一般非凸目标、随机小批量梯度噪声（SGD）或深度学习训练曲线。",
+  "scope_labels": {
+    "problem": "问题参数",
+    "gd": "梯度下降",
+    "momentum": "动量",
+    "bound": "收敛/稳定界"
+  },
+  "interactive_lab": {
+    "title": "交互式二次函数收敛与超界发散实验",
+    "subtitle": "在浏览器端实时递推同一二维二次目标 f(x, y) = 0.5(x² + 25y²)，亲手拖动步长越过稳定边界 α_max(β)。",
+    "widget_script": "lab_widget.js"
+  },
   "symbols": [
     {
       "symbol": "μ",

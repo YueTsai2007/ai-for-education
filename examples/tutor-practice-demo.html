@@ -158,9 +158,10 @@
   <section id="concept-bar" class="concepts" aria-label="各概念证据状态"></section>
   <section id="stage" class="card" aria-live="polite"></section>
   <details>
-    <summary>活跃误区与证据边界说明</summary>
+    <summary>活跃误区、证据边界与诊断交接 JSON</summary>
     <div id="diag-summary"></div>
-    <p>本工具仅在当前浏览器会话内记录作答，不上传任何个人数据。提示下答对只记为 <b>guided_only（提示辅助）</b>；只有无提示答对改变关键条件的迁移题，才记为 <b>transfer_verified</b>，仍不等同于长期保持或正式考试成绩。</p>
+    <p>本工具仅在当前浏览器本地（<code>localStorage</code>，若可用）保存作答记录以便刷新续练，不上传任何个人数据；点击下方“重置会话”会立即清除。提示下答对只记为 <b>guided_only（提示辅助）</b>；只有无提示答对改变关键条件的迁移题，才记为 <b>transfer_verified</b>，仍不等同于长期保持或正式考试成绩。</p>
+    <textarea id="session-handoff" readonly aria-label="会话诊断摘要 JSON" style="width:100%;min-height:92px;margin-top:8px;font:12.5px/1.45 ui-monospace,Menlo,monospace;padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--surface);"></textarea>
   </details>
   <div class="actions">
     <button type="button" id="reset-btn">重置会话</button>
@@ -183,7 +184,25 @@ const ITEMS = Object.fromEntries(BANK.items.map(it => [it.id, it]));
 const CONCEPTS = Object.fromEntries(BANK.concepts.map(c => [c.id, c]));
 const MISCS = Object.fromEntries(BANK.misconceptions.map(m => [m.id, m]));
 
-let attempts = [];
+const BANK_ID = BANK.id || BANK.title;
+const STORAGE_KEY = "ai_edu_tutor_v1:" + BANK_ID;
+function loadAttempts() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(a => a && ITEMS[a.item_id] && typeof a.ok === "boolean");
+  } catch (_) {
+    return [];
+  }
+}
+function saveAttempts() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(attempts));
+  } catch (_) {}
+}
+let attempts = loadAttempts();
 let currentHints = 0;
 let lastFeedback = null;
 let currentRec = null;
@@ -296,6 +315,22 @@ function renderConcepts(map) {
   sum.innerHTML = actives.length
     ? `<p><b>当前活跃误区：</b>${actives.map(esc).join("；")}</p>`
     : "<p>当前无活跃误区。</p>";
+  const handoff = document.getElementById("session-handoff");
+  if (handoff) {
+    const conceptsSummary = {};
+    for (const cid of ORDER) {
+      conceptsSummary[cid] = {
+        evidence_level: map[cid].level,
+        active_misconceptions: map[cid].active,
+      };
+    }
+    handoff.value = JSON.stringify({
+      bank_id: BANK_ID,
+      attempt_count: attempts.length,
+      concepts: conceptsSummary,
+      active_misconceptions: actives,
+    }, null, 2);
+  }
 }
 
 function render() {
@@ -342,6 +377,7 @@ function render() {
   const submitAnswer = (resp) => {
     const res = grade(it, resp);
     attempts.push({ item_id: it.id, ok: res.ok, mid: res.mid, hints: currentHints });
+    saveAttempts();
     lastFeedback = { ...res, hints: currentHints };
     render();
   };
@@ -361,6 +397,7 @@ function render() {
 
 document.getElementById("reset-btn").onclick = () => {
   attempts = [];
+  try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
   currentHints = 0;
   lastFeedback = null;
   currentRec = null;

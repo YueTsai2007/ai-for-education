@@ -11,4 +11,4 @@
 
 ## 2. 安全边界
 
-`validate_project.py` 仅允许执行 `project.json` 所在目录（或其子目录）内的相对路径 `.py` 脚本，拒绝绝对路径和 `..` 穿越，并限制单次运行 15 秒超时。
+`validate_project.py` 仅允许执行 `project.json` 所在目录（或其子目录）内的相对路径 `.py` 脚本，拒绝绝对路径和 `..` 穿越，并限制单次运行 15 秒超时；可选前端沙盒插件 `sandbox.widget_script` 同样强制校验安全相对路径。

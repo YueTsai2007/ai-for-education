@@ -40,17 +40,17 @@ python scripts/build.py out/rc.json out/lesson.html
 
 ## v4.0 扩展分支：其他教学形式（`v4-education-forms`）
 
-在保留现有 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 不变的前提下（已同步合入最新 `v2.7.1-release-gates` 首屏回归修复），本分支新增七个可独立安装、零第三方运行依赖（Python 3.10+ 标准库构建、严格 CSP 离线单文件 HTML）的教育 Skill：
+在保留现有 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 不变的前提下（已同步合入最新 `v2.7.1-release-gates` 首屏回归修复），本分支新增七个可独立安装、零第三方运行依赖（Python 3.10+ 标准库构建、严格 CSP 离线单文件 HTML）的教育 Skill，其中四个重交互 Skill 已解耦为**通用构建外壳 + 安全本地插件/校验脚本**，并各附带第二学科验证示例（共 **11 组** 已验证示例）：
 
-| 教学形式 Skill | 核心机制 | 离线示例 HTML |
+| 教学形式 Skill | 核心机制与解耦架构 | 示例（含第二学科对照） |
 |---|---|---|
-| [explorable-articles](skills/explorable-articles/SKILL.md) | Bartosz 式单栏交互长文：暴露缺陷→逐个引入部件→内联状态触发→可拖拽几何光学图 | [相机为什么不能只有一个小孔（HTML）](examples/explorable-article-demo.html) |
-| [virtual-lab-workbench](skills/virtual-lab-workbench/SKILL.md) | 预习预测 → 可切换表笔原理图与双踪示波器 → 先散点后理论 → 控制变量混淆审计 | [RLC 串联谐振虚拟实验台（HTML）](examples/virtual-lab-demo.html) |
-| [socratic-tutor-practice](skills/socratic-tutor-practice/SKILL.md) | 误区诊断探查 → 最小反例纠偏 → 提示使用透明记账 → 无提示改条件迁移验证 | [跨学科诊断练习（HTML）](examples/tutor-practice-demo.html) |
-| [research-paper-repro](skills/research-paper-repro/SKILL.md) | 论文定位与符号词典 → 强制本地脚本实测对拍（SHA-256 + `match`/`bound`）→ 必须含超界反例 → 缺口诚实标 `gap` | [Polyak 1964 重球动量精读简报（HTML）](examples/paper-repro-demo.html) |
-| [project-based-learning](skills/project-based-learning/SKILL.md) | 里程碑 DAG + ADR 权衡 + 非平凡 Starter/Reference 可执行验收对拍 + 自动/自评双轨量规 | [1D 因果传感滤波项目工作台（HTML）](examples/pbl-studio-demo.html) |
-| [exam-prep-coach](skills/exam-prep-coach/SKILL.md) | 分值蓝图校验（100 分）+ 计时模拟隐藏题眼 + 客观/按步自评双轨 + 失分超时优先级分诊 | [线性代数期末专题模拟排雷卷（HTML）](examples/exam-prep-demo.html) |
-| [curriculum-designer](skills/curriculum-designer/SKILL.md) | 逆向目标与里程碑设计 → 先修 DAG 无环与周学时上限校验 → 支持全部七类教学形式路由 | [6 周信号与一阶优化学习路线图（HTML）](examples/curriculum-roadmap-demo.html) |
+| [explorable-articles](skills/explorable-articles/SKILL.md) | Bartosz 式单栏交互长文 + 内联状态触发；通用构建器内置 `curve-series`，学科舞台经 `figure_runtime` / `oracle_script` 插件挂载 | [相机针孔与光圈（HTML）](examples/explorable-article-demo.html) · 源码含第二学科 `fourier_epicycles` |
+| [virtual-lab-workbench](skills/virtual-lab-workbench/SKILL.md) | 预习预测 → 先散点后理论 → 声明式 `coverage_checks` 混淆审计；学科装置与求解器经 `bench_script` / `model_script` 挂载 | [RLC 串联谐振（HTML）](examples/virtual-lab-demo.html) · 源码含第二学科 `pendulum_lab`（AGM 精确解） |
+| [socratic-tutor-practice](skills/socratic-tutor-practice/SKILL.md) | 误区诊断探查 → 最小反例纠偏 → 提示记账 → 无提示迁移；支持 `localStorage` 续练与诊断交接 JSON 导出 | [跨学科诊断练习（HTML）](examples/tutor-practice-demo.html) |
+| [research-paper-repro](skills/research-paper-repro/SKILL.md) | 论文符号词典 → 强制本地实测对拍（SHA-256 + `match`/`bound`）+ 超界反例 + `gap`；支持 `widget_script` 或通用多序列 SVG 曲线回退 | [Polyak 1964 重球动量（HTML）](examples/paper-repro-demo.html) · 源码含第二学科 `nyquist_sampling` |
+| [project-based-learning](skills/project-based-learning/SKILL.md) | 里程碑 DAG + ADR 权衡 + 非平凡 Starter/Reference 可执行对拍 + 双轨量规；支持 `sandbox.widget_script` 或通用验收矩阵回退 | [1D 因果传感滤波（HTML）](examples/pbl-studio-demo.html) · 源码含第二学科 `lru_cache_project` |
+| [exam-prep-coach](skills/exam-prep-coach/SKILL.md) | 蓝图校验（100 分）+ 计时模拟隐藏题眼 + 逐题计时自动标超时 + 错因标签差异化建议 + 复盘交接 JSON | [线性代数期末模拟排雷卷（HTML）](examples/exam-prep-demo.html) |
+| [curriculum-designer](skills/curriculum-designer/SKILL.md) | 逆向目标与里程碑 → 先修 DAG 无环与周学时校验 → 七类形式路由 + 本地完成进度勾选与自动解锁高亮 | [6 周信号与一阶优化路线图（HTML）](examples/curriculum-roadmap-demo.html) |
 
 安装任一新 Skill（不会覆盖已有目录）：
 
@@ -65,7 +65,7 @@ cp -R skills/exam-prep-coach ~/.agents/skills/
 cp -R skills/curriculum-designer ~/.agents/skills/
 ```
 
-维护者可在仓库根目录校验生成产物一致性并运行全部七套回归（含负例与三视口离线 Chromium 检查）：
+维护者可在仓库根目录校验生成产物一致性并运行全部七套回归（含负例、路径越界检查与三视口离线 Chromium 检查）：
 
 ```sh
 python3 -W error scripts/build_v4_demos.py --check
@@ -78,7 +78,7 @@ python3 -W error skills/exam-prep-coach/tests/test_exam_prep.py
 python3 -W error skills/curriculum-designer/tests/test_curriculum.py
 ```
 
-**诚实边界**：交互式光学长文忽略衍射与像差；RLC 实验台忽略电感 ESR、寄生参数与上电暂态；诊断状态机不代表跨时间真实掌握；论文精读仅在二维病态二次函数上运行复现（非凸与 SGD 标为 `gap`）；PBL 基准为合成波形，不代表工业现场可靠性；应试模拟卷不预测真实考场分数；课程路线图周学时为规划估算值。
+**诚实边界**：交互式光学长文忽略衍射与像差，傅里叶示例为理想方波部分和；RLC 实验台忽略电感 ESR 与寄生参数，单摆动画用等周期余弦相位示意（周期数值为 AGM 精确解）；诊断状态机与本地进度保存不代表跨时间真实掌握；论文精读仅在二维病态二次函数和理想正弦采样上运行复现（非凸与 SGD 标为 `gap`）；PBL 基准为合成波形与内存字典演示，不代表工业现场可靠性；应试模拟卷不预测真实考场分数；课程路线图周学时为规划估算值。
 
 ## v2.7.1：把返工提前解决
 

@@ -10,3 +10,10 @@
    - 可变光圈 → 缩小有效孔径换取更大景深，同时以光通量平方下降为代价。
 3. **正文内联触发（Inline Triggers）**：每个关键转折句嵌入 `[具体动作描述](trigger:fig_id:preset_id)`，让读者边读边点、就地验证；`validate_article.py` 强制校验不存在悬空引用。
 4. **直接操作 + 精确回退**：在 SVG 内部提供可拖拽控制柄（物点、孔径叶片、传感器平面），并同时配备原生滑块与键盘操作，保证触屏、鼠标与键盘均可复现预设。
+
+## 2. 插件挂载契约
+
+- `stage_kind: "curve-series"`：由通用构建器原生渲染的多曲线 SVG 图层，无需外部 JS。
+- `figure_runtime`（相对路径 `.js`）：注册 `window.EXPLORABLE_STAGES[kind] = (container, fig, ctx) => { ... }`，可复用 `window.EXPLORABLE_KIT`，`ctx` 提供 `getState()` / `setState(patch)` 等状态同步接口。
+- `oracle_script`（可选相对路径 `.py`）：接收长文 JSON 路径参数，向 stdout 输出 `{"errors": [...]}`，由 `validate_article.py` 执行（限时 15s）完成学科公式对拍。
+

@@ -19,10 +19,10 @@ description: 面向高校学生与研究者精读科研论文，建立「问题�
 
 1. 梳理论文元数据、核心假设、符号词典（单位与含义）与关键公式（记录 `paper_locator` 章节/公式号）。
 2. 编写零依赖（或明确标注环境依赖）的最小复现脚本（例如 `repro.py`），向 stdout 输出结构化 JSON，包含正常收敛与超界反例指标及绘图轨迹。
-3. 编写 `study.json`，把每条核心主张连接到实验 ID 或标为 `gap`，并配批判性理解自测题。
+3. 编写 `study.json`，把每条核心主张连接到实验 ID 或标为 `gap`，配批判性理解自测题；可选配置 `scope_labels` 与本地相对路径插件 `interactive_lab.widget_script`（实现 `window.PAPER_LAB_MOUNT(root, DATA)`）。若未提供自定义插件，构建器会自动复用内置多曲线 SVG 轨迹对比图（读取 `traces`）。
 4. 运行复现校验与简报构建：
    ```bash
    python3 skills/research-paper-repro/scripts/verify_repro.py path/to/study.json
    python3 skills/research-paper-repro/scripts/build_reading_brief.py path/to/study.json out/brief.html
    ```
-   `build_reading_brief.py` 会强制先运行 `verify_repro.py`；任意数值对拍失败或缺少反例将拒绝构建。
+   `build_reading_brief.py` 会强制先运行 `verify_repro.py`；任意数值对拍失败、缺少反例或插件路径越界将拒绝构建。

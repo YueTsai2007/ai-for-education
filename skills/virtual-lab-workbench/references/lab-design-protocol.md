@@ -11,4 +11,11 @@
 ## 噪声与自动扫频标注
 
 - 可选 `1.5%` 确定性伪随机示值抖动仅用于体验测量误差，不代表真实仪器的统计噪声分布。
-- 提供「自动 9 点扫频参考」按钮时必须显式在行备注中标为 `auto_sweep`，与学生手动记录区分开。
+- 提供「自动参考扫描」按钮时必须显式在行备注中标为 `auto`，与学生手动记录区分开。
+
+## 插件化与声明式覆盖规则
+
+- `bench_script`（安全相对路径 `.js`）：实现 `window.VIRTUAL_LAB_BENCH.solve(params)` 与 `mountApparatus(container, api)`，可选实现 `formatSummary(trials, refSol, task)`。
+- `model_script`（可选安全相对路径 `.py`）：接收 JSON 参数并输出求解 JSON，供 `lab_verifier.py solve` 与 `audit_notebook` 使用（限时 15s）。
+- `tasks[*].coverage_checks` 支持 `straddle_value`（跨参考值两侧）、`span_at_least`（自变量跨度下限）与 `any_gt`（至少一个样本超过阈值/参考键）。
+

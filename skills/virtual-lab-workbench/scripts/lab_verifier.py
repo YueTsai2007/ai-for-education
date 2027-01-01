@@ -1,13 +1,15 @@
-"""Validate a virtual-lab-workbench JSON spec, solve ideal RLC AC steady-state, and audit lab notebooks."""
+"""Domain-agnostic validator and notebook auditor for virtual-lab-workbench specs."""
 from __future__ import annotations
 
 import argparse
 import json
 import math
+import subprocess
 import sys
 from pathlib import Path
 
 ALLOWED_VAR_ROLES = {"independent", "control", "measured"}
+ALLOWED_CHECK_KINDS = {"straddle_value", "span_at_least", "any_gt"}
 
 
 def _prose(v: object) -> bool:
@@ -18,50 +20,51 @@ def _is_num(v: object) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
-def solve_rlc(f_hz: float, r_ohm: float, l_mh: float, c_uf: float, v_source: float = 5.0) -> dict:
-    """Exact sinusoidal steady-state phasor solution for a series RLC circuit."""
-    if f_hz <= 0 or r_ohm <= 0 or l_mh <= 0 or c_uf <= 0 or v_source <= 0:
-        raise ValueError("All RLC parameters must be strictly positive")
-    l_h = l_mh * 1e-3
-    c_f = c_uf * 1e-6
-    omega = 2.0 * math.pi * f_hz
-    xl = omega * l_h
-    xc = 1.0 / (omega * c_f)
-    x_net = xl - xc
-    z = math.hypot(r_ohm, x_net)
-    phi_rad = math.atan2(x_net, r_ohm)  # + means inductive (current lags source voltage)
-    phi_deg = math.degrees(phi_rad)
-    i_amp = v_source / z
-    i_ma = i_amp * 1000.0
-    v_r = i_amp * r_ohm
-    v_l = i_amp * xl
-    v_c = i_amp * xc
-    v_lc = i_amp * abs(x_net)
-    f0_hz = 1.0 / (2.0 * math.pi * math.sqrt(l_h * c_f))
-    q_factor = (1.0 / r_ohm) * math.sqrt(l_h / c_f)
-    bw_hz = r_ohm / (2.0 * math.pi * l_h)
-    return {
-        "f_hz": f_hz,
-        "r_ohm": r_ohm,
-        "l_mh": l_mh,
-        "c_uf": c_uf,
-        "v_source": v_source,
-        "xl_ohm": xl,
-        "xc_ohm": xc,
-        "z_ohm": z,
-        "phi_deg": phi_deg,
-        "i_ma": i_ma,
-        "v_r": v_r,
-        "v_l": v_l,
-        "v_c": v_c,
-        "v_lc": v_lc,
-        "f0_hz": f0_hz,
-        "q_factor": q_factor,
-        "bw_hz": bw_hz,
-    }
+def _check_safe_rel_path(raw: object, field: str, suffix: str, base: Path | None, errors: list[str]) -> Path | None:
+    if not _prose(raw):
+        errors.append(f"missing non-empty '{field}'")
+        return None
+    s = str(raw).strip()
+    p = Path(s)
+    if p.is_absolute() or ".." in p.parts or "\\" in s:
+        errors.append(f"{field} must be a safe relative path without '..': {s}")
+        return None
+    if not s.endswith(suffix):
+        errors.append(f"{field} must end with '{suffix}': {s}")
+        return None
+    if base is None:
+        return None
+    base_res = base.resolve()
+    full = (base_res / p).resolve()
+    try:
+        full.relative_to(base_res)
+    except ValueError:
+        errors.append(f"{field} escapes base directory: {s}")
+        return None
+    if not full.is_file():
+        errors.append(f"{field} not found: {s}")
+        return None
+    return full
 
 
-def validate_lab(spec: object) -> dict:
+def run_model_script(model_path: Path, params: dict) -> dict:
+    """Invoke a local Python model script with JSON params and parse its JSON output."""
+    proc = subprocess.run(
+        [sys.executable, str(model_path), json.dumps(params, ensure_ascii=False)],
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"model_script failed ({proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}")
+    data = json.loads(proc.stdout)
+    if not isinstance(data, dict):
+        raise ValueError("model_script must print a JSON object")
+    return data
+
+
+def validate_lab(spec: object, base: Path | None = None) -> dict:
     errors: list[str] = []
     if not isinstance(spec, dict):
         return {"errors": ["lab spec must be a JSON object"], "summary": {}}
@@ -78,15 +81,26 @@ def validate_lab(spec: object) -> dict:
         if not isinstance(arr, list) or not [x for x in arr if _prose(x)]:
             errors.append(f"{lk} must be a non-empty list")
 
+    _check_safe_rel_path(spec.get("bench_script"), "bench_script", ".js", base, errors)
+    if spec.get("model_script") is not None:
+        _check_safe_rel_path(spec.get("model_script"), "model_script", ".py", base, errors)
+
     pred = spec.get("prelab_prediction")
     if not isinstance(pred, dict) or not _prose(pred.get("prompt")):
         errors.append("prelab_prediction must include a prompt")
-    elif not isinstance(pred.get("options"), list) or len(pred["options"]) < 2:
-        errors.append("prelab_prediction.options must contain at least 2 choices")
+    else:
+        opts = pred.get("options")
+        if not isinstance(opts, list) or len(opts) < 2:
+            errors.append("prelab_prediction.options must contain at least 2 choices")
+        elif type(pred.get("answer_index")) is not int or not (0 <= pred["answer_index"] < len(opts)):
+            errors.append("prelab_prediction.answer_index must be a valid option index")
+        if not _prose(pred.get("explanation")):
+            errors.append("prelab_prediction.explanation must be non-empty")
 
     variables = spec.get("variables")
     var_ids: set[str] = set()
     var_roles: dict[str, str] = {}
+    var_controls: dict[str, dict] = {}
     if not isinstance(variables, list) or not variables:
         errors.append("variables must be a non-empty list")
         variables = []
@@ -102,6 +116,84 @@ def validate_lab(spec: object) -> dict:
             errors.append(f"variable {vid}: invalid role '{role}'")
         var_ids.add(vid)
         var_roles[vid] = str(role)
+        ctrl = v.get("control")
+        if ctrl is not None:
+            if not isinstance(ctrl, dict):
+                errors.append(f"variable {vid}: control must be an object")
+            elif ctrl.get("kind") == "range":
+                if not all(_is_num(ctrl.get(x)) for x in ("min", "max", "step")):
+                    errors.append(f"variable {vid}: range control requires numeric min, max, step")
+                elif float(ctrl["min"]) >= float(ctrl["max"]) or float(ctrl["step"]) <= 0:
+                    errors.append(f"variable {vid}: invalid range bounds")
+                else:
+                    var_controls[vid] = ctrl
+            elif ctrl.get("kind") == "options":
+                vals = ctrl.get("values")
+                if not isinstance(vals, list) or len(vals) < 1 or not all(_is_num(x) for x in vals):
+                    errors.append(f"variable {vid}: options control requires non-empty numeric values list")
+                else:
+                    var_controls[vid] = ctrl
+            else:
+                errors.append(f"variable {vid}: unsupported control.kind '{ctrl.get('kind')}'")
+
+    defaults = spec.get("defaults")
+    if not isinstance(defaults, dict) or not defaults:
+        errors.append("defaults object missing")
+        defaults = {}
+    else:
+        for dk, dv in defaults.items():
+            if not _is_num(dv):
+                errors.append(f"defaults.{dk} must be a finite number")
+        for vid, role in var_roles.items():
+            if role in ("independent", "control"):
+                if not _is_num(defaults.get(vid)):
+                    errors.append(f"defaults.{vid} must be defined for {role} variable")
+                elif vid in var_controls:
+                    ctrl = var_controls[vid]
+                    dv = float(defaults[vid])
+                    if ctrl["kind"] == "range" and not (float(ctrl["min"]) - 1e-9 <= dv <= float(ctrl["max"]) + 1e-9):
+                        errors.append(f"defaults.{vid}={dv} outside range [{ctrl['min']}, {ctrl['max']}]")
+                    if ctrl["kind"] == "options" and not any(abs(dv - float(x)) < 1e-9 for x in ctrl["values"]):
+                        errors.append(f"defaults.{vid}={dv} not in options {ctrl['values']}")
+
+    plots = spec.get("plots")
+    if not isinstance(plots, list) or not plots:
+        errors.append("plots must be a non-empty list")
+    else:
+        seen_plots: set[str] = set()
+        for i, pl in enumerate(plots):
+            if not isinstance(pl, dict) or not _prose(pl.get("id")) or not _prose(pl.get("title")):
+                errors.append(f"plots[{i}]: missing id or title")
+                continue
+            if pl["id"] in seen_plots:
+                errors.append(f"duplicate plot id: {pl['id']}")
+            seen_plots.add(pl["id"])
+            if not _prose(pl.get("x_key")) or not _prose(pl.get("y_key")):
+                errors.append(f"plot {pl['id']}: missing x_key or y_key")
+            xr = pl.get("x_range")
+            if not isinstance(xr, list) or len(xr) != 2 or not all(_is_num(x) for x in xr) or float(xr[0]) >= float(xr[1]):
+                errors.append(f"plot {pl['id']}: x_range must be [min, max]")
+            yr = pl.get("y_range")
+            if yr != "auto" and (
+                not isinstance(yr, list) or len(yr) != 2 or not all(_is_num(x) for x in yr) or float(yr[0]) >= float(yr[1])
+            ):
+                errors.append(f"plot {pl['id']}: y_range must be [min, max] or 'auto'")
+
+    meters = spec.get("meters")
+    if not isinstance(meters, list) or not meters:
+        errors.append("meters must be a non-empty list")
+    else:
+        for i, mt in enumerate(meters):
+            if not isinstance(mt, dict) or not _prose(mt.get("key")) or not _prose(mt.get("label")):
+                errors.append(f"meters[{i}]: missing key or label")
+
+    nb_cols = spec.get("notebook_columns")
+    if not isinstance(nb_cols, list) or not nb_cols:
+        errors.append("notebook_columns must be a non-empty list")
+    else:
+        for i, col in enumerate(nb_cols):
+            if not isinstance(col, dict) or not _prose(col.get("key")) or not _prose(col.get("label")):
+                errors.append(f"notebook_columns[{i}]: missing key or label")
 
     tasks = spec.get("tasks")
     if not isinstance(tasks, list) or not tasks:
@@ -135,29 +227,54 @@ def validate_lab(spec: object) -> dict:
         tol = t.get("tolerance")
         if not _is_num(tol) or float(tol) <= 0:
             errors.append(f"task {tid}: tolerance must be a positive number")
-
-    defaults = spec.get("defaults")
-    if not isinstance(defaults, dict):
-        errors.append("defaults object missing")
-    else:
-        for req in ("v_source", "f_hz", "r_ohm", "l_mh", "c_uf"):
-            if not _is_num(defaults.get(req)) or float(defaults[req]) <= 0:
-                errors.append(f"defaults.{req} must be positive")
+        checks = t.get("coverage_checks", [])
+        if not isinstance(checks, list):
+            errors.append(f"task {tid}: coverage_checks must be a list")
+        else:
+            for j, ck in enumerate(checks):
+                if not isinstance(ck, dict) or ck.get("kind") not in ALLOWED_CHECK_KINDS:
+                    errors.append(f"task {tid}.coverage_checks[{j}]: invalid kind")
+                    continue
+                kind = ck["kind"]
+                if kind == "straddle_value":
+                    if not _prose(ck.get("var")) or not (_prose(ck.get("ref_key")) or _is_num(ck.get("threshold"))):
+                        errors.append(f"task {tid}.coverage_checks[{j}]: straddle_value needs var and ref_key/threshold")
+                elif kind == "span_at_least":
+                    if not _prose(ck.get("var")) or not _is_num(ck.get("min_span")) or float(ck["min_span"]) <= 0:
+                        errors.append(f"task {tid}.coverage_checks[{j}]: span_at_least needs var and positive min_span")
+                elif kind == "any_gt":
+                    has_var = _prose(ck.get("var")) or (isinstance(ck.get("vars"), list) and bool(ck["vars"]))
+                    has_ref = _prose(ck.get("ref_key")) or _is_num(ck.get("threshold"))
+                    if not (has_var and has_ref):
+                        errors.append(f"task {tid}.coverage_checks[{j}]: any_gt needs var/vars and ref_key/threshold")
 
     return {
         "errors": errors,
         "summary": {
             "variable_count": len(var_ids),
             "task_count": len(task_ids),
+            "plot_count": len(plots) if isinstance(plots, list) else 0,
             "independent_vars": [k for k, r in var_roles.items() if r == "independent"],
             "control_vars": [k for k, r in var_roles.items() if r == "control"],
         },
     }
 
 
-def audit_notebook(spec: dict, trials: list[dict]) -> dict:
-    """Audit logged trials for controlled-variable discipline and resonance straddling."""
-    errs = validate_lab(spec)["errors"]
+def _resolve_ref(ck: dict, ref_sol: dict, defaults: dict) -> float | None:
+    if _is_num(ck.get("threshold")):
+        return float(ck["threshold"])
+    rk = ck.get("ref_key")
+    if isinstance(rk, str):
+        if _is_num(ref_sol.get(rk)):
+            return float(ref_sol[rk])
+        if _is_num(defaults.get(rk)):
+            return float(defaults[rk])
+    return None
+
+
+def audit_notebook(spec: dict, trials: list[dict], base: Path | None = None, ref_solution: dict | None = None) -> dict:
+    """Audit logged trials generically for controlled-variable discipline and declared coverage checks."""
+    errs = validate_lab(spec, base=base)["errors"]
     if errs:
         raise ValueError("Invalid lab spec: " + "; ".join(errs))
 
@@ -171,9 +288,11 @@ def audit_notebook(spec: dict, trials: list[dict]) -> dict:
             "status": "insufficient_trials",
             "controlled": True,
             "confounded_vars": [],
-            "straddles_f0": False,
-            "voltage_magnified": False,
-            "findings": [f"已记录 {len(trials)} 组数据，至少需要 {min_trials} 组才能完成谐振审计。"],
+            "coverage_ok": False,
+            "checks_passed": [],
+            "checks_failed": [],
+            "ref_solution": {},
+            "findings": [f"已记录 {len(trials)} 组数据，至少需要 {min_trials} 组才能完成实验审计。"],
         }
 
     confounded_vars: list[str] = []
@@ -186,29 +305,59 @@ def audit_notebook(spec: dict, trials: list[dict]) -> dict:
     if not controlled:
         findings.append(f"控制变量被中途改动（存在混淆）：{', '.join(confounded_vars)}。")
 
-    ref = trials[0]
-    base_sol = solve_rlc(
-        float(ref["f_hz"]), float(ref["r_ohm"]), float(ref["l_mh"]), float(ref["c_uf"]), float(spec["defaults"]["v_source"])
-    )
-    f0 = base_sol["f0_hz"]
-    freqs = [float(tr["f_hz"]) for tr in trials if _is_num(tr.get("f_hz"))]
-    below = any(f < f0 for f in freqs)
-    above = any(f > f0 for f in freqs)
-    straddles = below and above
-    if not straddles:
-        findings.append(f"采样频率尚未同时覆盖谐振频率 f₀ ≈ {f0:.1f} Hz 两侧。")
+    if ref_solution is not None:
+        ref_sol = dict(ref_solution)
+    elif spec.get("model_script") and base is not None:
+        params = dict(spec["defaults"])
+        params.update(trials[0])
+        ref_sol = run_model_script(base / spec["model_script"], params)
+    else:
+        ref_sol = dict(trials[0])
 
-    peak_tr = max(trials, key=lambda tr: float(tr.get("i_ma", 0.0)))
-    v_source = float(spec["defaults"]["v_source"])
-    voltage_mag = any(float(tr.get("v_l", 0.0)) > v_source or float(tr.get("v_c", 0.0)) > v_source for tr in trials)
-    if not voltage_mag:
-        findings.append("尚未观察到谐振附近电感/电容压降高于电源电压的现象（V_L > V_s）。")
+    checks_passed: list[str] = []
+    checks_failed: list[str] = []
+    for ck in task.get("coverage_checks", []):
+        kind = ck["kind"]
+        label = ck.get("label") or kind
+        if kind == "straddle_value":
+            ref_v = _resolve_ref(ck, ref_sol, spec["defaults"])
+            vname = ck["var"]
+            vals = [float(tr[vname]) for tr in trials if _is_num(tr.get(vname))]
+            ok = ref_v is not None and any(x < ref_v for x in vals) and any(x > ref_v for x in vals)
+            if ok:
+                checks_passed.append(label)
+            else:
+                checks_failed.append(label)
+                if ref_v is not None:
+                    findings.append(f"{label}（参考值 {ref_v:.2f} 两侧尚未同时覆盖）。")
+                else:
+                    findings.append(f"{label}（缺少参考值）。")
+        elif kind == "span_at_least":
+            vname = ck["var"]
+            min_span = float(ck["min_span"])
+            vals = [float(tr[vname]) for tr in trials if _is_num(tr.get(vname))]
+            span = (max(vals) - min(vals)) if vals else 0.0
+            if span + 1e-9 >= min_span:
+                checks_passed.append(label)
+            else:
+                checks_failed.append(label)
+                findings.append(f"{label}（当前跨度 {span:.2f}，至少需要 {min_span:.2f}）。")
+        elif kind == "any_gt":
+            ref_v = _resolve_ref(ck, ref_sol, spec["defaults"])
+            vlist = ck["vars"] if isinstance(ck.get("vars"), list) else [ck["var"]]
+            ok = ref_v is not None and any(
+                _is_num(tr.get(vn)) and float(tr[vn]) > ref_v for tr in trials for vn in vlist
+            )
+            if ok:
+                checks_passed.append(label)
+            else:
+                checks_failed.append(label)
+                findings.append(f"{label}（未采到超过 {ref_v if ref_v is not None else '?'} 的记录点）。")
 
-    if controlled and straddles and voltage_mag:
+    coverage_ok = len(checks_failed) == 0
+    if controlled and coverage_ok:
         status = "pass"
-        findings.append(
-            f"控制变量合规，已跨 f₀={f0:.1f} Hz 采样，实测最大电流出现在 {float(peak_tr['f_hz']):.1f} Hz。"
-        )
+        findings.append("控制变量保持恒定，且已满足全部采样覆盖要求。")
     elif not controlled:
         status = "confounded"
     else:
@@ -218,11 +367,10 @@ def audit_notebook(spec: dict, trials: list[dict]) -> dict:
         "status": status,
         "controlled": controlled,
         "confounded_vars": confounded_vars,
-        "straddles_f0": straddles,
-        "voltage_magnified": voltage_mag,
-        "f0_theory_hz": round(f0, 2),
-        "f_peak_hz": round(float(peak_tr["f_hz"]), 2),
-        "i_peak_ma": round(float(peak_tr.get("i_ma", 0.0)), 2),
+        "coverage_ok": coverage_ok,
+        "checks_passed": checks_passed,
+        "checks_failed": checks_failed,
+        "ref_solution": ref_sol,
         "findings": findings,
     }
 
@@ -233,21 +381,29 @@ def main() -> int:
     pv = sub.add_parser("validate")
     pv.add_argument("spec", type=Path)
     ps = sub.add_parser("solve")
-    ps.add_argument("f_hz", type=float)
-    ps.add_argument("r_ohm", type=float)
-    ps.add_argument("l_mh", type=float)
-    ps.add_argument("c_uf", type=float)
+    ps.add_argument("spec", type=Path)
+    ps.add_argument("params_json", nargs="?", default="{}")
     args = cli.parse_args()
-    if args.cmd == "solve":
-        print(json.dumps(solve_rlc(args.f_hz, args.r_ohm, args.l_mh, args.c_uf), indent=2))
-        return 0
     spec = json.loads(args.spec.read_text(encoding="utf-8"))
-    res = validate_lab(spec)
+    base = args.spec.resolve().parent
+    res = validate_lab(spec, base=base)
+    if args.cmd == "solve":
+        if res["errors"]:
+            for e in res["errors"]:
+                print("ERROR:", e, file=sys.stderr)
+            return 1
+        if not spec.get("model_script"):
+            print("ERROR: spec does not declare model_script", file=sys.stderr)
+            return 1
+        params = dict(spec["defaults"])
+        params.update(json.loads(args.params_json))
+        print(json.dumps(run_model_script(base / spec["model_script"], params), indent=2, ensure_ascii=False))
+        return 0
     if res["errors"]:
         for e in res["errors"]:
             print("ERROR:", e, file=sys.stderr)
         return 1
-    print(f"OK: {res['summary']['variable_count']} variables, {res['summary']['task_count']} tasks")
+    print(f"OK: {res['summary']['variable_count']} variables, {res['summary']['plot_count']} plots, {res['summary']['task_count']} tasks")
     return 0
 
 

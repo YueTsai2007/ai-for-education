@@ -80,6 +80,14 @@ def validate_project(spec: object, base: Path, run_code: bool = True) -> dict:
     for e in (e_s, e_r, e_a):
         if e:
             errors.append(e)
+    sandbox_cfg = spec.get("sandbox")
+    if sandbox_cfg is not None:
+        if not isinstance(sandbox_cfg, dict):
+            errors.append("sandbox must be an object when provided")
+        elif sandbox_cfg.get("widget_script") is not None:
+            _, e_w = _safe_script(base_res, sandbox_cfg.get("widget_script"), "sandbox.widget_script")
+            if e_w:
+                errors.append(e_w)
 
     # Milestones DAG check
     milestones = spec.get("milestones")

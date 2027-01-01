@@ -165,6 +165,10 @@ def build_exam_html(exam: dict) -> str:
   .pill {{ display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; }}
   .pill.high {{ background: #fef3f2; color: var(--bad); border: 1px solid #fecaca; }}
   .pill.low {{ background: #ecfdf5; color: var(--ok); border: 1px solid #a7f3d0; }}
+  .item-card.active-focus {{ border-color: var(--blue); box-shadow: 0 0 0 1px rgba(23, 92, 211, 0.2); }}
+  .item-elapsed {{ font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; color: var(--muted); background: var(--surface); padding: 2px 7px; border-radius: 4px; border: 1px solid var(--rule); }}
+  .item-elapsed.over {{ color: var(--bad); background: #fef3f2; border-color: #fecaca; font-weight: 600; }}
+  .handoff-box {{ width: 100%; min-height: 110px; margin-top: 8px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; padding: 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }}
   footer {{ margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }}
 </style>
 <main>
@@ -214,11 +218,15 @@ def build_exam_html(exam: dict) -> str:
       注：<code>客观题自动得分</code> 与 <code>解答题按步自评分</code> 严格分开显示，不混算为已验证总分；排序公式 <code>priority = 失分 + 2 × 超时标记数</code>。
     </p>
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>优先级</th><th>专题</th><th>自动分</th><th>按步自评</th><th>失分</th><th>超时</th><th>建议补救 Skill</th></tr></thead>
+      <table style="min-width:680px;">
+        <thead><tr><th>优先级</th><th>专题</th><th>自动分</th><th>按步自评</th><th>失分</th><th>超时</th><th>建议补救 Skill</th><th>复盘动作</th></tr></thead>
         <tbody id="triage-body"></tbody>
       </table>
     </div>
+    <details id="handoff-details" style="margin-top:12px;">
+      <summary style="cursor:pointer; font-weight:600; font-size:14px;">导出复盘交接 JSON（供导师 / 路线图联动）</summary>
+      <textarea class="handoff-box" id="handoff-json" readonly aria-label="交接复盘 JSON"></textarea>
+    </details>
   </section>
 
   <footer>
@@ -229,14 +237,39 @@ def build_exam_html(exam: dict) -> str:
 (() => {{
   const EXAM = {payload};
   const topicMap = Object.fromEntries(EXAM.topics.map((t) => [t.id, t]));
+  const ERROR_TAG_PRIORITY = ["concept", "condition", "sign", "time"];
+  const DEFAULT_ACTION_ADVICE = "重做本题并对照解析核对题眼与关键步骤";
+  const ERROR_TAG_ADVICE = {{
+    concept: "先回到概念辨析与反例纠偏（切勿直接背答案），再独立重做变式题",
+    condition: "专门练习圈出题干前提与边界条件（如实对称、可对角化、适用范围）",
+    sign: "保留草稿分步验算正负号与系数，交卷前用 trace/特殊值反代核对",
+    time: "压缩第一步识别耗时，针对该专题做 3–5 分钟限时快写训练",
+  }};
   let mode = "mock";
   let submitted = false;
   let remainSec = EXAM.total_minutes * 60;
   let timerId = null;
+  let activeItemId = null;
+  const elapsedSec = Object.fromEntries(EXAM.items.map((it) => [it.id, 0]));
+  const autoOverrunDone = new Set();
 
   function fmtTime(sec) {{
     const s = Math.max(0, sec);
     return `${{String(Math.floor(s / 60)).padStart(2, "0")}}:${{String(s % 60).padStart(2, "0")}}`;
+  }}
+
+  function setActiveItem(iid) {{
+    activeItemId = iid;
+    document.querySelectorAll(".item-card").forEach((c) => c.classList.toggle("active-focus", c.dataset.id === iid));
+  }}
+
+  function updateElapsedBadge(it) {{
+    const el = document.querySelector(`.item-elapsed[data-item="${{it.id}}"]`);
+    if (!el) return;
+    const sec = elapsedSec[it.id] || 0;
+    const over = sec > Number(it.target_minutes) * 60;
+    el.textContent = `用时 ${{fmtTime(sec)}}`;
+    el.classList.toggle("over", over);
   }}
 
   function renderTimer() {{
@@ -246,13 +279,35 @@ def build_exam_html(exam: dict) -> str:
     if (timerId) {{
       clearInterval(timerId); timerId = null; e.target.textContent = "继续计时";
     }} else {{
-      timerId = setInterval(() => {{ remainSec = Math.max(0, remainSec - 1); renderTimer(); }}, 1000);
+      timerId = setInterval(() => {{
+        remainSec = Math.max(0, remainSec - 1);
+        renderTimer();
+        if (activeItemId) {{
+          elapsedSec[activeItemId] = (elapsedSec[activeItemId] || 0) + 1;
+          const curIt = EXAM.items.find((x) => x.id === activeItemId);
+          if (curIt) {{
+            updateElapsedBadge(curIt);
+            if (elapsedSec[activeItemId] > Number(curIt.target_minutes) * 60 && !autoOverrunDone.has(curIt.id)) {{
+              autoOverrunDone.add(curIt.id);
+              const chk = document.querySelector(`.overrun-chk[data-item="${{curIt.id}}"]`);
+              if (chk) chk.checked = true;
+            }}
+          }}
+        }}
+      }}, 1000);
       e.target.textContent = "暂停计时";
     }}
   }});
   document.getElementById("btn-timer-reset").addEventListener("click", () => {{
     if (timerId) {{ clearInterval(timerId); timerId = null; }}
     remainSec = EXAM.total_minutes * 60;
+    activeItemId = null;
+    autoOverrunDone.clear();
+    EXAM.items.forEach((it) => {{
+      elapsedSec[it.id] = 0;
+      updateElapsedBadge(it);
+    }});
+    document.querySelectorAll(".item-card").forEach((c) => c.classList.remove("active-focus"));
     document.getElementById("btn-timer-toggle").textContent = "开始计时";
     renderTimer();
   }});
@@ -262,6 +317,8 @@ def build_exam_html(exam: dict) -> str:
     const card = document.createElement("article");
     card.className = "item-card";
     card.dataset.id = it.id;
+    card.addEventListener("focusin", () => setActiveItem(it.id));
+    card.addEventListener("click", () => setActiveItem(it.id));
     const isRubric = it.kind === "rubric_steps";
     const head = document.createElement("div");
     head.className = "item-head";
@@ -322,9 +379,11 @@ def build_exam_html(exam: dict) -> str:
 
     const foot = document.createElement("div");
     foot.className = "item-meta-foot";
-    foot.innerHTML = `<label><input type="checkbox" class="overrun-chk" data-item="${{it.id}}" /> 本题超时</label>
+    foot.innerHTML = `<span class="item-elapsed" data-item="${{it.id}}">用时 00:00</span>
+      <label><input type="checkbox" class="overrun-chk" data-item="${{it.id}}" /> 本题超时</label>
       <label>错因标签：<select class="err-tag" data-item="${{it.id}}"><option value="">无 / 未作答</option><option value="concept">概念混淆</option><option value="sign">符号粗心</option><option value="condition">漏看条件</option><option value="time">时间不足</option></select></label>`;
     foot.querySelector(".overrun-chk").addEventListener("change", () => {{ if (submitted) runTriage(); }});
+    foot.querySelector(".err-tag").addEventListener("change", () => {{ if (submitted) runTriage(); }});
     card.appendChild(foot);
 
     const rev = document.createElement("div");
@@ -363,6 +422,7 @@ def build_exam_html(exam: dict) -> str:
     const stats = Object.fromEntries(EXAM.topics.map((t) => [t.id, {{
       topic_id: t.id, title: t.title, skill: t.remediation_skill,
       auto_earned: 0, auto_max: 0, self_earned: 0, self_max: 0, lost: 0, overrun: 0,
+      error_tag_counts: {{}},
     }}]));
     let autoE = 0, autoM = 0, selfE = 0, selfM = 0;
 
@@ -370,6 +430,10 @@ def build_exam_html(exam: dict) -> str:
       const st = stats[it.topic_id];
       const ov = document.querySelector(`.overrun-chk[data-item="${{it.id}}"]`).checked;
       if (ov) st.overrun += 1;
+      const tag = document.querySelector(`.err-tag[data-item="${{it.id}}"]`).value;
+      if (tag && ERROR_TAG_ADVICE[tag]) {{
+        st.error_tag_counts[tag] = (st.error_tag_counts[tag] || 0) + 1;
+      }}
       const rev = document.getElementById(`rev-${{it.id}}`);
       rev.hidden = false;
       if (it.kind === "mcq") {{
@@ -400,16 +464,43 @@ def build_exam_html(exam: dict) -> str:
     }});
 
     document.getElementById("score-row").innerHTML = `<span><strong>客观题自动得分：</strong>${{autoE}} / ${{autoM}}</span><span><strong>解答题按步自评分（独立统计）：</strong>${{selfE}} / ${{selfM}}</span>`;
-    const ranked = Object.values(stats).map((x) => ({{ ...x, prio: x.lost + 2 * x.overrun }}))
-      .sort((a, b) => b.prio - a.prio || b.lost - a.lost);
+    const ranked = Object.values(stats).map((x) => {{
+      const keys = Object.keys(x.error_tag_counts);
+      let dominant = null;
+      if (keys.length) {{
+        keys.sort((a, b) => (x.error_tag_counts[b] - x.error_tag_counts[a]) || (ERROR_TAG_PRIORITY.indexOf(a) - ERROR_TAG_PRIORITY.indexOf(b)));
+        dominant = keys[0];
+      }}
+      const action_advice = dominant ? ERROR_TAG_ADVICE[dominant] : (x.overrun > 0 ? ERROR_TAG_ADVICE.time : DEFAULT_ACTION_ADVICE);
+      return {{ ...x, prio: x.lost + 2 * x.overrun, dominant_error_tag: dominant, action_advice }};
+    }}).sort((a, b) => b.prio - a.prio || b.lost - a.lost);
+
     const tb = document.getElementById("triage-body");
     tb.innerHTML = "";
     ranked.forEach((r, i) => {{
       const tr = document.createElement("tr");
       const badge = r.prio > 0 ? `<span class="pill high">P${{i + 1}} (${{r.prio}})</span>` : `<span class="pill low">稳定 (0)</span>`;
-      tr.innerHTML = `<td>${{badge}}</td><td>${{r.title}}</td><td>${{r.auto_max ? r.auto_earned + "/" + r.auto_max : "—"}}</td><td>${{r.self_max ? r.self_earned + "/" + r.self_max : "—"}}</td><td>${{r.lost}}</td><td>${{r.overrun}}</td><td><code>${{r.skill}}</code></td>`;
+      tr.innerHTML = `<td>${{badge}}</td><td>${{r.title}}</td><td>${{r.auto_max ? r.auto_earned + "/" + r.auto_max : "—"}}</td><td>${{r.self_max ? r.self_earned + "/" + r.self_max : "—"}}</td><td>${{r.lost}}</td><td>${{r.overrun}}</td><td><code>${{r.skill}}</code></td><td style="min-width:190px;font-size:13px;">${{r.action_advice}}</td>`;
       tb.appendChild(tr);
     }});
+    document.getElementById("handoff-json").value = JSON.stringify({{
+      exam_id: EXAM.id,
+      auto_earned: autoE,
+      auto_total: autoM,
+      self_earned: selfE,
+      self_total: selfM,
+      elapsed_sec: elapsedSec,
+      triage_ranking: ranked.map((r) => ({{
+        topic_id: r.topic_id,
+        title: r.title,
+        lost_points: r.lost,
+        overrun_count: r.overrun,
+        priority_score: r.prio,
+        dominant_error_tag: r.dominant_error_tag,
+        recommended_skill: r.skill,
+        action_advice: r.action_advice,
+      }})),
+    }}, null, 2);
     document.getElementById("triage-panel").hidden = false;
     syncVisibility();
   }}

@@ -39,12 +39,21 @@ def test_engine_and_negatives() -> None:
         "elapsed_sec": {
             "q-diag-judge": 900,  # > 12 min (overrun!)
         },
+        "error_tags": {
+            "q-eigen-trap": "concept",
+            "q-diag-judge": "time",
+        },
     }
     gr = exam_engine.grade_and_triage(exam, sub)
     assert gr["auto_earned"] == 40 and gr["auto_total"] == 50
     assert gr["self_earned"] == 38 and gr["self_total"] == 50
     assert gr["triage_ranking"][0]["topic_id"] == "t-diag"
     assert gr["triage_ranking"][0]["priority_score"] == 14.0  # 12 lost + 2*1 overrun
+    assert gr["triage_ranking"][0]["dominant_error_tag"] == "time"
+    assert "限时快写" in gr["triage_ranking"][0]["action_advice"]
+    eig_row = next(r for r in gr["triage_ranking"] if r["topic_id"] == "t-eigen")
+    assert eig_row["dominant_error_tag"] == "concept"
+    assert "反例纠偏" in eig_row["action_advice"]
 
     # 6 negative controls
     b1 = copy.deepcopy(exam); b1["topics"][0]["weight"] = 10
@@ -60,7 +69,7 @@ def test_engine_and_negatives() -> None:
     b6 = copy.deepcopy(exam); b6["items"][1]["id"] = b6["items"][0]["id"]
     assert any("duplicate item id" in e for e in exam_engine.validate_exam(b6)["errors"])
 
-    print("Exam engine + dual-track triage + 6 negative controls PASS")
+    print("Exam engine + dual-track triage + error-tag advice + 6 negative controls PASS")
 
 
 def test_browser_offline() -> None:
@@ -106,10 +115,16 @@ def test_browser_offline() -> None:
                     # Cheat sheet and rubric steps hidden during mock mode
                     assert page.locator("#cheat-panel").is_hidden()
                     assert page.locator("#steps-q-diag-judge").is_hidden()
-                    # Answer objective questions (3 correct = 40/50, miss q-eigen-trap)
+                    # Start timer & focus q-rank-nullity -> per-item elapsed badge ticks
+                    page.click("#btn-timer-toggle")
                     page.locator('input[name="ans-q-rank-nullity"][value="2"]').check()
+                    page.wait_for_timeout(1250)
+                    elapsed_txt = page.inner_text('.item-elapsed[data-item="q-rank-nullity"]')
+                    assert elapsed_txt != "用时 00:00", f"timer did not tick: {elapsed_txt}"
+                    # Answer remaining objective questions (3 correct = 40/50, miss q-eigen-trap)
                     page.fill("#ans-q-rank-calc", "2")
                     page.locator('input[name="ans-q-eigen-trap"][value="0"]').check()
+                    page.select_option('.err-tag[data-item="q-eigen-trap"]', "concept")
                     page.fill("#ans-q-eigen-max", "5")
                     page.locator('.overrun-chk[data-item="q-diag-judge"]').check()
                     page.click("#btn-submit")
@@ -118,6 +133,12 @@ def test_browser_offline() -> None:
                     assert not page.locator("#steps-q-diag-judge").is_hidden()
                     assert "40 / 50" in page.inner_text("#score-row")
                     assert "相似对角化判别" in page.locator("#triage-body tr").first.inner_text()
+                    assert "反例纠偏" in page.inner_text("#triage-body")
+                    # Check handoff JSON export parses cleanly
+                    handoff_raw = page.input_value("#handoff-json")
+                    handoff = json.loads(handoff_raw)
+                    assert handoff["exam_id"] == exam["id"]
+                    assert len(handoff["triage_ranking"]) == len(exam["topics"])
                     # Check a rubric step -> only self-score updates
                     page.locator('.step-chk[data-item="q-diag-judge"][data-idx="0"]').check()
                     assert "40 / 50" in page.inner_text("#score-row") and "5 / 50" in page.inner_text("#score-row")

@@ -1,6 +1,6 @@
 ---
 name: virtual-lab-workbench
-description: 构建面向物理与电子工程教学的虚拟仿真实验台（Virtual Laboratory）：遵循「先做预习预测→单变量控制扫频与测量→实验记录本→先画实测散点再叠理论曲线→控制变量合规审计」，内置可点击切换表笔的电路原理图、双踪示波器、可选仪表示值噪声与 CSV 导出，产出严格离线 CSP 单文件 HTML。适用于 RLC 谐振、RC/滤波等定量实验教学；不把理想集总参数模型冒充含寄生参数的实测电路。
+description: 构建面向物理与工程教学的通用虚拟仿真实验台（Virtual Laboratory）：遵循「先做预习预测→单变量控制扫频/改参测量→实验记录本→先画实测散点再叠理论曲线→控制变量合规审计」，通过声明式 JSON 配置控件、仪表、图表与覆盖率规则，并通过安全本地 `bench_script` / 可选 `model_script` 插件挂载任意学科装置与求解器，产出严格离线 CSP 单文件 HTML。
 ---
 
 # 虚拟仿真实验台（Virtual Laboratory）
@@ -9,19 +9,29 @@ description: 构建面向物理与电子工程教学的虚拟仿真实验台（V
 
 虚拟实验不是“点一下直接看完整理论曲线”，而是训练学生**提出预测、控制变量、记录数据、识别混淆与审视模型边界**：
 
-1. **先预测再开测**：在开始扫频前锁定谐振频率、峰值电流与感抗压降相对电源电压的定性预测。
-2. **可操作仪器与表笔**：在原理图上点击切换表笔节点（电流 `I`、`V_R`、`V_L`、`V_C`、`V_LC`），同步更新双踪示波器波形与相位差。
-3. **实验记录本与先散点后理论**：手动记录多个频率点的数据（可切理想表或带固定种子 `1.5%` 示值噪声表），理论曲线开关默认关闭且至少记录 3 个点后才解锁对照。
-4. **控制变量审计**：`lab_verifier.py` 与前端审计器会自动检查学生在扫频途中是否意外改动了应保持恒定的参数（例如中途改变了电阻 `R`），若存在混淆则发出警告而非误判通过。
+1. **先预测再开测**：在开始实验前锁定对关键物理现象的定性/定量预测。
+2. **可操作装置插件（`bench_script`）**：通用构建器负责控件、仪表栏、实验记录本、散点→理论叠加门控与 CSV 导出；学科装置（原理图探针/示波器、单摆动画与偏差曲线等）通过安全相对路径 JS 插件挂载到 `#apparatus-mount`。
+3. **实验记录本与先散点后理论**：记录至少 3 个点前理论曲线开关保持禁用；支持确定性示值噪声开关模拟读数抖动；自动参考扫描行显式标注 `auto`。
+4. **通用控制变量审计（`coverage_checks`）**：`lab_verifier.py` 与前端审计器按声明式规则检查控制变量是否中途变动（`confounded`），并验证 `straddle_value`、`span_at_least`、`any_gt` 等采样覆盖要求。
 
 详规见 [实验设计与控制变量协议](references/lab-design-protocol.md) 与 [仪器近似与边界声明](references/instrumentation-boundaries.md)。
 
+## 插件契约
+
+- `bench_script`（必填，安全相对路径 `.js`）：导出 `window.VIRTUAL_LAB_BENCH = { solve(params), mountApparatus(container, api), formatSummary?(trials, refSol, task) }`。
+- `model_script`（可选，安全相对路径 `.py`）：接收 JSON 参数 `argv[1]` 并向 stdout 打印求解结果 JSON，供 `lab_verifier.py` 独立复核参考解。
+
+## 示例
+
+- `examples/rlc_resonance_lab.json` + `rlc_bench.js` + `rlc_model.py`（RLC 串联谐振与相位探针）
+- `examples/pendulum_lab.json` + `pendulum_bench.js` + `pendulum_model.py`（非线性单摆 AGM 椭圆积分周期与小角近似偏差）
+
 ## 工作流程
 
-1. 编写实验台配置 JSON（含 `variables`、`model_assumptions`、`model_boundaries`、`prelab_prediction`、`tasks`）。
+1. 编写实验台配置 JSON（含 `bench_script`、可选 `model_script`、`variables`、`meters`、`plots`、`notebook_columns`、`model_assumptions`、`model_boundaries`、`prelab_prediction`、`tasks`）。
 2. 运行配置校验与工作台构建：
    ```bash
    python3 skills/virtual-lab-workbench/scripts/lab_verifier.py validate path/to/lab.json
    python3 skills/virtual-lab-workbench/scripts/build_virtual_lab.py path/to/lab.json out/lab.html
    ```
-   `build_virtual_lab.py` 会强制先运行 `validate_lab()`；缺少边界声明、任务或控制变量定义时拒绝构建。
+   `build_virtual_lab.py` 会强制先运行 `validate_lab(spec, base=...)`；缺少边界声明、存在越界插件路径或控制变量定义非法时拒绝构建。
