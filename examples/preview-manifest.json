@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "screenshots": [
+    {
+      "file": "layout-preview.jpg",
+      "state": "fourier-sampling-desktop",
+      "source": "examples/all.html",
+      "source_sha256": "07370b2f7984639bdf89a5c4572a1fcceb9d00fa8e242b8abedefc8b7ccfcc9a",
+      "anchor": "fourier-start",
+      "viewport": [
+        1366,
+        768
+      ],
+      "device_scale": 1,
+      "observed": {
+        "frequencies_Hz": [
+          3,
+          4
+        ],
+        "sample_ms": 200,
+        "values": [
+          "−0.588",
+          "−0.951",
+          "0.559"
+        ],
+        "page": "13 / 24"
+      },
+      "jpeg_sha256": "5979ebb751aa7b831efa1676ca2ff34ac4e361dc86c53ce141182bb9fa03cf48"
+    },
+    {
+      "file": "mobile-preview.jpg",
+      "state": "fourier-sampling-phone",
+      "source": "examples/all.html",
+      "source_sha256": "07370b2f7984639bdf89a5c4572a1fcceb9d00fa8e242b8abedefc8b7ccfcc9a",
+      "anchor": "fourier-start",
+      "viewport": [
+        390,
+        844
+      ],
+      "device_scale": 1,
+      "observed": {
+        "frequencies_Hz": [
+          3,
+          4
+        ],
+        "sample_ms": 200,
+        "values": [
+          "−0.588",
+          "−0.951",
+          "0.559"
+        ],
+        "page": "13 / 24"
+      },
+      "jpeg_sha256": "731d54f9919e313fb1f90dc7384f6e7c1cde370f896173624811cf2e58909e38"
+    },
+    {
+      "file": "lab-preview.jpg",
+      "state": "rc-charging-one-time-constant",
+      "source": "examples/all.html",
+      "source_sha256": "07370b2f7984639bdf89a5c4572a1fcceb9d00fa8e242b8abedefc8b7ccfcc9a",
+      "anchor": "rc-lab",
+      "viewport": [
+        1366,
+        768
+      ],
+      "device_scale": 1,
+      "observed": {
+        "t_ms": 1,
+        "R_kohm": 1,
+        "C_uF": 1,
+        "readout": "τ = 1 ms，电压 3.161 V，电流 1.839 mA",
+        "page": "3 / 24"
+      },
+      "jpeg_sha256": "ca07c383083715092a7268a938f6fa30f4cd9f3f29d3e5d3e2ab76fd512f07ad"
+    },
+    {
+      "file": "eigen-preview.jpg",
+      "state": "eigen-diagonal-input",
+      "source": "examples/all.html",
+      "source_sha256": "07370b2f7984639bdf89a5c4572a1fcceb9d00fa8e242b8abedefc8b7ccfcc9a",
+      "anchor": "eigen-start",
+      "viewport": [
+        1366,
+        768
+      ],
+      "device_scale": 1,
+      "observed": {
+        "matrix": [
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "input_direction": "diagonal",
+        "page": "9 / 24"
+      },
+      "jpeg_sha256": "bec263f81b22fd7654d92cd14d6f5824974de52205f8afec82559769b28f83bd"
+    },
+    {
+      "file": "rc-preview.jpg",
+      "state": "rc-open-switch-charge-retained",
+      "source": "skills/create-interactive-courseware/examples/rc-studio.html",
+      "source_sha256": "4d7c80dd55bf24a09648b7d1bd38c985d56f2d73c8a9dd3a016707088d6573d2",
+      "anchor": "switch",
+      "viewport": [
+        1366,
+        1226
+      ],
+      "device_scale": 1,
+      "observed": {
+        "t_s": 0.7,
+        "R_kohm": 10,
+        "C_uF": 100,
+        "switch": "open",
+        "answer": "keep",
+        "V_held_V": 2.517,
+        "V_continued_V": 4.087
+      },
+      "jpeg_sha256": "9a4f74e02293f116e64788bbe1b68f48627b79372c800bcd2342b034f7418c9d"
+    }
+  ],
+  "browser": {
+    "name": "Chromium",
+    "version": "140.0.7339.16"
+  }
+}
