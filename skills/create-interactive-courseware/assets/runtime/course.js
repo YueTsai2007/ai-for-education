@@ -404,11 +404,12 @@ for (const f of all("form[data-transfer]")) {
       status.textContent = "先输入一个有限数值。";
       return;
     }
-    const kind = !solution.hidden ? "review" : shown ? "assisted" : "unaided";
+    const kind = !solution.hidden ? "review" : shown ? "assisted" : f.dataset.firstAttempt ? "retry" : "unaided";
     const delta = Math.abs(x - target);
     const ok = delta <= tol || (tol > 0 && Number.isFinite(delta) &&
       delta - tol <= Math.min(tol * 1e-9, 2 * Number.EPSILON * Math.max(Math.abs(x), Math.abs(target), tol)));
-    const method = { review: "已看解法", assisted: "已用提示", unaided: "未开提示或解法" }[kind];
+    if (!f.dataset.firstAttempt) f.dataset.firstAttempt = kind + (ok ? "-correct" : "-incorrect");
+    const method = { retry: "同题重试", review: "已看解法", assisted: "已用提示", unaided: "未开提示或解法" }[kind];
     f.dataset.lastAttempt = kind;
     status.classList.toggle("ok", ok);
     status.classList.toggle("warn", !ok);

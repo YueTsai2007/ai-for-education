@@ -53,12 +53,13 @@ function submit(value) {
 assert.ok(hints.every(p => p.hidden) && answer.hidden);
 assert.match(submit(""), /输入一个有限数值/);
 for (let i = 0; i < 3; i++) {
-  assert.equal(submit("-12"), "未开提示或解法：数值与参考值不符；请检查题设、列式和单位。");
+  assert.equal(submit("-12"), (i ? "同题重试" : "未开提示或解法") + "：数值与参考值不符；请检查题设、列式和单位。");
   assert.ok(hints.every(p => p.hidden) && answer.hidden);
 }
-for (const v of ["11.99", "12", "12.01"]) assert.equal(submit(v), "未开提示或解法：数值符合题设。");
+for (const v of ["11.99", "12", "12.01"]) assert.equal(submit(v), "同题重试：数值符合题设。");
 assert.match(submit("12.011"), /不符/);
-assert.equal(transfer.dataset.lastAttempt, "unaided");
+assert.equal(transfer.dataset.lastAttempt, "retry");
+assert.equal(transfer.dataset.firstAttempt, "unaided-incorrect");
 hint.click(); assert.ok(!hints[0].hidden && hints[1].hidden && answer.hidden);
 hint.click(); assert.ok(!hints[1].hidden && hint.disabled && answer.hidden);
 assert.equal(doc.activeElement, hints[1]);

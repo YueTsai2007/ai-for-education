@@ -66,16 +66,17 @@ def check(page, url):
         expect(hint).to_be_hidden()
     # A negative answer, repeated, cannot prove a specific misconception.
     field.fill("-12")
-    for _ in range(2):
+    for i in range(2):
         check_value.click()
-        expect(status).to_have_text("未开提示或解法：数值与参考值不符；请检查题设、列式和单位。")
+        expect(status).to_have_text(("同题重试" if i else "未开提示或解法") + "：数值与参考值不符；请检查题设、列式和单位。")
         expect(explanation).to_be_hidden()
         expect(hints.first).to_be_hidden()
     for answer in ("12", "12.01", "11.99"):
         field.fill(answer)
         check_value.click()
-        expect(status).to_have_text("未开提示或解法：数值符合题设。")
-        expect(form).to_have_attribute("data-last-attempt", "unaided")
+        expect(status).to_have_text("同题重试：数值符合题设。")
+        expect(form).to_have_attribute("data-last-attempt", "retry")
+    expect(form).to_have_attribute("data-first-attempt", "unaided-incorrect")
     field.fill("12.011")
     check_value.click()
     expect(status).to_contain_text("不符")
