@@ -3,44 +3,41 @@ name: curriculum-designer
 description: 面向大学课程与个人自学路径做逆向课程设计：校验先修知识有向无环图（DAG）、周学时上限与学习目标覆盖度，按认知任务把每个模块路由至合适的教学形式 Skill（交互课件 / 误区诊断辅导 / 论文精读复现 / 综合项目），并生成可离线打开的交互式学习路线图 HTML。适用于多模块路线规划与总复习编排；不把排期模板冒充经实证验证的学习时长或掌握率。
 ---
 
-# 课程体系与交互式学习路线设计
+# 课程路线设计
 
-## 目标与原则
+**适用**：为多模块学习或限时总复习安排先修、时间和下一步；不是把每种教学形式用一遍。先确定学生最后要独立交付什么，再倒推完成它真正需要的模块。
 
-好的课程路线不是知识点清单，而是**先修依赖严密、每周负荷均衡、教学形式各司其职、验收证据清晰**的学习地图。
+## 先选路线形态
 
-- **逆向设计**：先定义可测量的 `outcomes`（学习成果）与 `milestones`（验收里程碑），再倒推模块、先修依赖与练习形态。
-- **DAG 严格无环且时序一致**：`validate_curriculum.py` 通过拓扑分层检测循环依赖、悬空先修以及「先修周次晚于后续周次」的倒置错误。
-- **按认知任务路由教学形式**：
-  - 概念直观建立 / 动态推导 → `courseware`（`create-interactive-courseware`）
-  - 易错概念排雷 / 独立迁移核验 → `tutor-practice`（`socratic-tutor-practice`）
-  - 文献假设辨析 / 可运行复现与反例 → `paper-repro`（`research-paper-repro`）
-  - 开放综合应用 → `project`（`custom-project`）
-- **诚实标明规划边界**：学时预算为规划估算值，不代表真实学习者一定能在该时长内达成掌握。
+- **学期／多周**：用目标、里程碑和先修 DAG 排周次，验证每周上限、总预算与目标覆盖。
+- **限时复习**：长短两条路径共享独立出口，说明多出的时间用于补哪条证据。不把双线样例硬套为学期计划。
+- **单个概念的直接讲解**：不必先做一张路线图，请对应教学形式直接完成。
 
-详规见 [逆向设计与形式路由](references/curriculum-design.md) 与 [校验规则与边界](references/validation-and-boundaries.md)。
+## 编排与构建
 
-## 工作流程
+1. 定学习者起点、限制、`total_hours_budget` 与 `max_hours_per_week`；写可检验的 `outcomes`、要求独立产物的 `milestones`、有 `prerequisites` 的 `modules`。
+2. 为每个模块选**一种有理由的主要形式**。先修只连接真正阻塞下一步的能力；用[逆向设计与形式路由](references/curriculum-design.md)处理复杂权衡。
 
-1. 明确目标学习者起点、总学时预算 `total_hours_budget`、每周上限 `max_hours_per_week` 与核心限制条件。
-2. 编写可测量的 `outcomes`、带先修依赖 `prerequisites` 的 `modules` 以及要求独立产出的 `milestones`。
-3. 运行校验与离线路线图构建：
+   | 要解决的问题 | schema 的形式 → 对应 Skill |
+   |---|---|
+   | 概念演示／连续论证 | `courseware` → create-interactive-courseware；`explorable-article` → explorable-articles |
+   | 误解与迁移／计时与采分 | `tutor-practice` → socratic-tutor-practice；`exam-prep` → exam-prep-coach |
+   | 预测与测量／文献复现 | `virtual-lab` → virtual-lab-workbench；`paper-repro` → research-paper-repro |
+   | 开放交付 | `project` → project-based-learning，或明确标注的非空项目工作流 |
+3. 首页给出一个可行动的**下一站及理由**；详细分钟账、先修图、算例按需展开。相同选项可能来自相反理由，未给理由标「理由未辨」，不推断已掌握。看算例不改首答。若 D3 等能改善依赖图，可采用，但可读列表和图必须共用 DAG、预算及状态，锁版本并保留无脚本退路。
+4. 在仓库根运行校验与离线构建：
+
    ```bash
    python3 skills/curriculum-designer/scripts/validate_curriculum.py validate path/to/curriculum.json
    python3 skills/curriculum-designer/scripts/build_roadmap.py path/to/curriculum.json out/roadmap.html
    ```
-   `build_roadmap.py` 会强制先运行 `validate_curriculum.py`；出现循环依赖、先修周次倒置、超负荷或未覆盖目标时拒绝构建。
 
-### 限时复习不必做成周计划
+## 代表作：同样 30 分钟，为何要换站？
 
-先问「多给半小时，什么能做得更深，什么证据却不能省？」画一张**分叉支援、共用出口**的时间账。结构示例 [双线复习单](examples/review-routes/routes.json) 沿用 schema 1；[小型构建器](examples/review-routes/build.py) 先运行原校验器，再逐路径查总分钟、重复站、硬先修、公共出口。运行 `python3 skills/curriculum-designer/examples/review-routes/build.py` 可重建 [限时路线实物](../../examples/linalg-review-routes.html)。若用户要学期路线，继续用原 DAG 构建器，不硬套双线格式。
+[限时复习实物](../../examples/linalg-review-routes.html)用一个真阻塞和另一种表示分诊。[双线源](examples/review-routes/routes.json)沿用 schema 1，[专项构建器](examples/review-routes/build.py)另查逐路径分钟、重复站、硬先修和共用出口。[实物对标](../../docs/research/v4.3/bartosz-benchmark.md)说明“为什么绕行”，不是模仿外观。
 
-**路线还要解释为什么现在走这一步。** 若题目要求个性化规划，用一个真实阻塞及等价表示做分诊；保留初答，记录支援后的新观察。验证同一预算下正确、错误、恢复三种状态分别推荐什么，明确未覆盖项。见[可观察的改道方法](references/curriculum-design.md#4-把-explorable-essay-的因果推进变成一个真正可改道的决定)和[实物对标笔记](../../docs/research/v4.3/bartosz-benchmark.md)。
+独立安装不需要上述仓库级成品或对标文档。从本 Skill 目录运行 `python3 examples/review-routes/build.py linalg-review-routes.html`，即可直接打开生成的本地样例。
 
-同一个正确选项可能来自相反的规则。必要时让学生选出刚在用的理由，未答就标「理由未辨」，不凭选项判定先修已通过。只想看一步算例，是当下的阅读选择，不改自记进度、出口首答或下一次路线。
+## 验收：路线能被推翻吗？
 
-**规划首页不是控制台。** 先给一个可行动的下一站；长短预算可并排，详细分钟账、先修图、算例随后按需展开。学生提交后用一行原答代替一排灰按钮，保留跳过与原记录。用桌面和窄屏截图检查读者无需先研究图例就能开始，展开账本仍可独立验出总分钟。
-
-### 体验优先的工具选择
-
-路线图若原生语义列表不能清楚呈现决策关系，可采用 D3 或其他可访问图组件；图与可读列表必须共享同一 DAG、时长和推荐状态，锁版本，测试窄屏、键盘和失效退路。不能只为看起来复杂而上图。
+故意加入悬空先修、环、周次倒置、超负荷或未覆盖目标，构建应拒绝；见[校验规则](references/validation-and-boundaries.md)。同一预算下分别模拟答对、答错、支援后恢复与理由未辨；保留原答，只在证据支持时换下一站。桌面、窄屏、键盘及禁脚本核对下一站和总分钟。明确哪些先修尚未检查：排期是估算，不是实测学习速度或掌握率。

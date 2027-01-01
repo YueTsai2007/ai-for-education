@@ -3,44 +3,30 @@ name: research-paper-repro
 description: 面向高校学生与研究者精读科研论文，建立「问题与假设→符号词典与推导定位→最小可运行复现→超界反例实验→未复现缺口声明」工作流，校验实测数值与论文预期对拍，并生成可离线打开的交互式精读简报 HTML。适用于算法/物理/工程论文精读与复现核验；不把合成演示冒充真实运行结果。
 ---
 
-# 科研论文精读与最小可运行复现
+# 论文精读与最小可运行复现
 
-## 目标与原则
+**先分清任务**：重跑作者程序、独立重实现、只解释定理，是三种不同的交付。用本 Skill 验证一项主张的适用条件；只做摘要翻译不必启动复现工作流。若缺作者程序、原始数据或算力，标 `gap` 并说明原因，不拿合成曲线冒充原作者结果。
 
-精读论文不是把摘要翻译一遍，而是让读者**亲自验证哪条核心结论在什么假设下成立、越过哪个边界会失效，以及哪些结论尚未复现**。
+## 建立一条可回查的证据链
 
-- **真运行对拍**：所有标为 `reproduced` 的主张必须关联真实可执行脚本，由 `verify_repro.py` 实际运行并核对 SHA-256 与数值指标（`match` / `bound_lt` / `bound_gt`）。
-- **必须有反例**：至少包含 1 个打破论文关键假设的可运行反例实验（如超出稳定步长上界导致发散）。
-- **诚实标缺口**：受算力、数据或范围限制未复现的部分标为 `gap` 并说明原因，严禁以示意图或估算值冒充实验结果。
+1. **定位主张**：给论文元数据、问题与假设、符号及单位，记录章节／公式号 `paper_locator`。把原文、有限示例推论、事先确定的验收界和实际结果分开。见[精读与分镜](references/reading-protocol.md)。
+2. **设计反例**：若两种机制都可能解释眼前现象，做只改一项因素的成对比较，固定输入、网格、单位和分母。至少一个可运行实验打破关键假设；不可控观测不强做因果推断，保留反对预期的结果。
+3. **实跑并归类**：脚本向 stdout 输出结构化 JSON 指标与轨迹。`reproduced` 须经 `verify_repro.py` 真实执行、核对脚本指纹和数值；正常 `experiment` 与越界 `counterexample` 不互借证据，旧数据不要盲补字段。散列只是版本完整性，不保证科学结论。规范见[验证、容差与证据类型](references/repro-verification.md)。
+4. **让学生能复核**：为读数提供同条件、同参考列的原始表行，提供参数、命令、版本与未验证项，再设理解题。首屏先看一项可辨认的观察；常规阅读、缩放、查看封存数据都不称为执行计算。
 
-详规见 [精读五步法](references/reading-protocol.md) 与 [复现验证与边界](references/repro-verification.md)。
+## 构建与按需工具
 
-## 工作流程
+从仓库根目录运行。构建须先通过验证；数值不符、缺反例或插件路径越界均不能通过。
 
-1. 梳理论文元数据、核心假设、符号词典（单位与含义）与关键公式（记录 `paper_locator` 章节/公式号）。
-2. 编写零依赖（或明确标注环境依赖）的最小复现脚本（例如 `repro.py`），向 stdout 输出结构化 JSON，包含正常收敛与超界反例指标及绘图轨迹。
-3. 编写 `study.json`，把每条核心主张连接到实验 ID 或标为 `gap`，配批判性理解自测题；可选配置 `scope_labels` 与本地相对路径插件 `interactive_lab.widget_script`（实现 `window.PAPER_LAB_MOUNT(root, DATA)`）。若未提供自定义插件，构建器会自动复用内置多曲线 SVG 轨迹对比图（读取 `traces`）。
-4. 运行复现校验与简报构建：
-   ```bash
-   python3 skills/research-paper-repro/scripts/verify_repro.py path/to/study.json
-   python3 skills/research-paper-repro/scripts/build_reading_brief.py path/to/study.json out/brief.html
-   ```
-   `build_reading_brief.py` 会强制先运行 `verify_repro.py`；任意数值对拍失败、缺少反例或插件路径越界将拒绝构建。
+```sh
+python3 skills/research-paper-repro/scripts/verify_repro.py skills/research-paper-repro/examples/nyquist_sampling/study.json
+python3 skills/research-paper-repro/scripts/build_reading_brief.py skills/research-paper-repro/examples/nyquist_sampling/study.json /tmp/brief.html
+```
 
-## 复现证据类型
+简单曲线用内置多序列 SVG。需交互计算可选 JupyterLite 或科学计算库，锁解释器、内核、包与输入；提供无服务读数但不冒称已实跑。图表插件与封存输出约定见[验证指南](references/repro-verification.md)。
 
-`reproduced` 主张默认使用 `evidence_kind: "experiment"`，其 `experiments` 只能引用正常实验。描述越界失效的主张必须显式设置 `evidence_kind: "counterexample"`，仅引用 `counterexamples` 中的 ID。旧数据若引用反例，需先确认主张描述的是失效现象，再补上该字段。两类证据分开记录，结论与数值是否相符仍需审阅。
+## 代表作与拒收条件
 
-## 当“看起来重合”不足以回答问题
+[采样与截断](examples/nyquist_evidence/README.md)从相同离散点开始，分别改变两个条件，看哪次观察能区分解释。原理、原始表行和本例推论不能指向同一条泛泛引用。小残差可放大但要标比例，换图不换数。
 
-先分清请求的是**重跑作者程序**、**独立实现**还是**只解释定理**。没有作者程序或原始数据，不能用新的合成曲线冒充逐点复现。把“原文位置 → 本例推论 → 预设验收界 → 本次实测”拆开写。脚本指纹标识文件版本，不证明结论正确。
-
-- 两种机制都可能解释同一现象时，先找能区分它们的观测，再设计只改一个因素的成对比较。固定输入、评价网格、误差单位与分母。小残差用明示比例的局部图，不改算数；保留不支持猜想的条件。
-- 给读者可重算的逐点值、参数、命令、版本、指纹及未验证项。预先算好的轨迹叫“查看快照”，不要把拖动读数称为“重新运行实验”。不能操控的观测研究不要强行得出单因素因果结论。
-- [采样与截断独立精读](examples/nyquist_evidence/README.md)以相同离散点开场，随后连接双干预、读数与核验底稿。旧版通用轨迹与 Polyak 插件仍按原接口构建。
-
-**追到具体一行**：原文定理的链接回到原文位置；本例有限窗的读数只链向相同条件和参考列的封存数据。换组后用键盘逐一回查；对“增大 K 总更好”，找一对同输入、同参考却使误差上升的行。读者切换、缩放、查表都不叫新运行。 分镜与验收模板见[《一图、一问、一条回查线》](references/reading-protocol.md)。
-
-### 体验优先的工具选择
-
-可采用 JupyterLite、科学计算或制图框架改善真正的交互复现体验，不因零依赖而重造数值工具。锁定解释器、内核、包与原始输入；提供静态报告回退，区分浏览封存结果与执行本次计算。
+跑[通用精读测试](tests/test_paper_repro.py)和[采样证据测试](tests/test_nyquist_evidence.py)。换组后用键盘回查对应行；对“增大窗口总更准”，用同输入、同参考但误差上升的数值反驳。没有实测、数据来自另一面板、把查看快照写成“重现原实验”，都要退回。

@@ -42,3 +42,5 @@
 |亲自记录了一点|读一个点，再选下一点|“本人操作模拟”和“演示”分开，查解释、重复入账不增点|
 
 复制时替换 A/B、单位、格距、严格/包含端点的判据。**退稿试法**：用键盘填了新条件但不离开输入框，立即尝试入账；旧读数若被标成 B，或看模型说明就产生结论所需的测点，退回。首屏同时陈列两个可提交的表单，也应先收起尚未到时的那个。
+
+配置包含 `variables`、`meters`、`plots`、`notebook_columns`、`model_assumptions`、`model_boundaries`、`prelab_prediction` 和 `tasks`。构建器在 `#apparatus-mount` 挂载必需的 `bench_script`；可选 `model_script` 从 `argv[1]` 读 JSON，将求解 JSON 写到 stdout。两者只能用受信本地相对路径；不要执行未核对来源的插件。

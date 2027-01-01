@@ -3,51 +3,31 @@ name: explorable-articles
 description: 创作 Bartosz Ciechanowski / Distill 风格的交互式科学长文（Explorable Articles）：单栏克制排版、宽幅嵌入式交互图、正文内联状态触发链接与直接拖拽操作，按「暴露缺陷→引入单个部件→定量权衡→边界声明」逐步建构物理/数学直觉，并输出严格离线 CSP 单文件 HTML。构建器保持通用外壳，学科图形通过 built-in `curve-series` 或安全本地 `figure_runtime` 插件挂载，数值断言通过可选 `oracle_script` 独立校验。
 ---
 
-# Bartosz 式交互式科学长文（Explorable Articles）
+# 交互式科学长文
 
-## 核心特征
+**适用**：一个现象值得用连续正文和就地可操作的图逐步解释；若读者要逐页投影片，使用课件流程。目标是读者能说明为什么必须引入下一步，不是让每段配一个控件。
 
-不同于分页课件（Slide），交互式长文强调**连续阅读节奏与对象原位演化**：
+## 写作次序：让下一幅图有出场理由
 
-- **先暴露问题，再引入部件**：每节只引入一个最小机制解决上一节暴露的矛盾（例如裸传感器混叠 → 小孔 → 薄透镜 → 可变光圈，或单谐波正弦 → 多项累加 → 截断边缘 Gibbs 过冲）。
-- **正文内联触发**：读者点击正文中的带虚线短语（例如 `[缩小针孔到 4 mm](trigger:fig-pinhole:small)`）时，下方配图立即切换到对应状态并高亮关键量，文字和图形协同讲解。若链接带读者离开原句，给出就地读图证据；试过其他状态后应能用键盘回到同一句，并明确复现哪一个角度或条件。
-- **直接拖拽操作**：关键对象支持鼠标/触控直接拖拽，同时保留键盘与滑块精确输入回退。
-- **诚实声明近似边界**：文末与每幅图注都明确区分「当前模型算出的结果」与「被忽略的真实物理/数学效应」。
+1. 从一个可观察的矛盾开篇。写出读者在本节能判断什么、哪种解释仍站不住，下一节只引入解决它的必要机制。先写[因果分镜](references/narrative-progression.md)，标出模型省略什么；光学例见[近似边界](references/optics-and-boundaries.md)。
+2. 选一个可复查的见证物。同一对象换表示时，拖动或正文触发只改变声明过的量；键盘与滑块提供等价操作。从图中试验后能回到触发那句话和对应状态。图注区分本模型算出的量与真实系统未建模的量。
+3. **像读一本有图的书。** 首屏一问一图，正文保持适中行宽、字阶和行距；长式独立显示并按逻辑段换行。图注与所指的读数紧邻，次要矩阵或运算原位展开。只顺着主栏也要能读懂论证，不把长文拆成幻灯片。
+4. 写长文 JSON：`meta_summary`、`model_assumptions`、`model_boundaries`、`boundaries_intro`、递进 `sections`、`figure` 与 `presets`。正文用 `[说明文字](trigger:<figure_id>:<preset_id>)` 定位状态。仓库根运行：
 
-## 插件化架构（通用外壳 + 学科插件）
-
-`build_article.py` 与 `validate_article.py` 不绑定任何特定学科：
-
-- **内置模式（零自定义 JS）**：`stage_kind: "curve-series"` 直接按 JSON 里的声明式 `series` / `controls` 渲染多曲线 SVG 对比图与滑块。
-- **自定义交互舞台（`figure_runtime`）**：在 JSON 顶层声明安全的相对路径（禁止绝对路径与 `..` 越界），该 JS 在离线构建时内联，通过 `window.EXPLORABLE_KIT`（通用 SVG/DOM 工具）注册 `window.EXPLORABLE_STAGES[fig.stage_kind]`。
-- **独立数值校验器（可选 `oracle_script`）**：在 JSON 顶层声明安全的相对路径 Python 脚本；`validate_article.py` 会以子进程（15s 超时）调用它，并读取返回的 JSON `{"errors": [...]}`，确保示例预设与数值结论有真实脚本背书。
-
-详规见 [叙事递进与内联交互](references/narrative-progression.md) 与 [光学模型与近似边界](references/optics-and-boundaries.md)。
-
-## 示例
-
-- `examples/camera_optics_essay.json` + `camera_optics_stages.js` + `camera_optics_oracle.py`（针孔 → 薄透镜 → 光圈景深）
-- `examples/fourier_epicycles_essay.json` + `fourier_stages.js` + `fourier_oracle.py`（方波傅里叶旋转圆周与 Gibbs 过冲）
-
-## 工作流程
-
-1. 编写长文结构 JSON（含 `meta_summary`、`model_assumptions`、`model_boundaries`、`boundaries_intro`、递进 `sections`、嵌入式 `figure` 及预设 `presets`；按需配置 `figure_runtime` 与 `oracle_script`）。
-2. 在正文中使用 `[说明文字](trigger:<figure_id>:<preset_id>)` 嵌入内联触发链接。
-3. 运行校验与单文件构建：
    ```bash
    python3 skills/explorable-articles/scripts/validate_article.py path/to/essay.json
    python3 skills/explorable-articles/scripts/build_article.py path/to/essay.json out/essay.html
    ```
-   `build_article.py` 会强制先执行 `validate_article.py`（检查路径安全、内联触发无悬空引用、可选 `oracle_script` 数值对拍及边界声明完整性）。
 
-### 一个主图也可以撑起一篇长文
+## 选舞台，不套皮肤
 
-遇到「同一对象换表示」的命题，优先选一个能揭穿错误的见证点。先猜什么会变，再读同一点的位置与数值，最后故意只换半边让错值露出来。若三段话追的都是同一枚钉子，**不要为了三段配三份控件**：用 [单图文章源](examples/quadratic-frame/article.html.in) 与 [固定几何和静态双图的构建器](examples/quadratic-frame/build.py) 而非多图 schema；它是作者选择，不是新模板要求。运行 `python3 skills/explorable-articles/examples/quadratic-frame/build.py` 可重建[《转动尺子，钉子去哪了？》](../../examples/quadratic-frame-essay.html)。
+按需使用声明式 `curve-series`、可信本地 `figure_runtime` 与独立 `oracle_script`；见[插件接口与校验](references/figure-runtime.md)。复杂几何、图表、有遮挡的空间关系才分别考虑 JSXGraph、D3、Three.js，锁版本查许可，说明离线条件，不让组件移走正文。
 
-检查“单图”时问：对象要不要搬走，证据要不要靠近正文？二次型例把一个尺角传给纸面全景与正文内的分量图，另用静态错点叠图标出错误答案究竟在何处。可交互不等于已解释；逐段验收表及直接观察见 [机制与成品的对照](../../docs/research/v4.3/bartosz-benchmark.md)。
+- [光学长文源](examples/camera_optics_essay.json)逐步引入针孔、薄透镜与光圈；[傅里叶源](examples/fourier_epicycles_essay.json)讲旋转叠加与 Gibbs 过冲。两者各自声明舞台和数值校验器。
+- [二次型长文](../../examples/quadratic-frame-essay.html)只用一枚黑钉和一把尺。多段共用[单图源](examples/quadratic-frame/article.html.in)及[构建器](examples/quadratic-frame/build.py)，不是每幕复制控件。[与原作的具体对标](../../docs/research/v4.3/bartosz-benchmark.md)不等于同级评价。
 
-**长文先让人读下去。** 第一屏只提一个问题，让一幅图和一句动作承接它。显示能回答该问题的主读数，矩阵全表、回代细节等留给原位展开。核对桌面和窄屏并读一遍：关上二级读数仍能说出看到什么，打开后仍能据完整数据反驳正文。不要为模仿幻灯而把一个连续论证拆成控件。
+独立安装不需要上述仓库级成品或对标文档。从本 Skill 目录运行 `python3 examples/quadratic-frame/build.py quadratic-frame-essay.html`，即可直接打开生成的本地样例。
 
-### 体验优先的工具选择
+## 拒收条件
 
-复杂约束几何可考虑 JSXGraph，科学图表可用 D3，确有遮挡／剖切问题才用 Three.js。先用与正文同一个对象和状态证明读者得益；键盘及静态替代能复核读数。锁定依赖版本、许可证与交付条件，不位移正文来适配组件。
+构建器须先校验引用、相对路径、边界与指定数值对拍。实际从正文触发、拖动、用键盘返回，验证原句的角度与读数；故意只换坐标不换系数时，错值应能被指出。桌面与窄屏连读两段跨图推理，关掉二级读数仍能判断，展开后可以反驳；静态替代也要可核查。不能由模拟或图形成功推断真实学习成效。

@@ -5,71 +5,38 @@ description: 面向零基础或已有初步概念的自学者，设计误区诊�
 
 # 误区诊断辅导与自适应练习
 
-## 两个入口：先教会第一步，或直接检验
+**适用**：学生想学第一步、弄清一句话或检验自己是否会做变式。要整章系统教材，改用 `create-interactive-courseware`。交付可以是一轮短对话，也可以是结构化题库与单文件离线练习；不要为了调用题库而强迫查定义的人先答题。
 
-完全没学过时，先给**一个符号、一幅动作示意、一个识题词、一口能答的练习**，不要用一道术语密集的判断题冒充教学。例：把 (2,1) 读成“右 2、上 1”；见“生成”，问列的倍数怎样拼目标；让学生算三倍位移。当能做这一步，才区分“几列”和“需要几个独立方向”。例：同一方向重复或反向都不增加秩，比较一列与它的倍数后再试一组新数字。
+## 先选入口
 
-未看过题者可跳过全部微课，直接押判断。只查定义，可直接讲解而不测；自愿停下不算失败。看过起步页再作答，**记录为教学后表现**；后面改变条件的题可以单独记录“本题首答无提示”，不能反推教学前已会。这个样片细教向量、列的线性组合及秩，下一步是极大无关组、消元求秩；它不是整章速成认证。
+| 学生此时需要什么 | 第一件事 |
+|---|---|
+| 从零起步 | 一次教一个符号、一幅动作示意、一个识题词和一道小练习。例：把 (2,1) 读成“右 2、上 1”，算三倍位移，再比较重复方向是否增加秩。记为**教学后表现**。 |
+| 查定义或卡在某一句 | 直接答。先定位原句，问要看图还是算例，用同一个对象重讲；只选中短语不提前展示答案。求助、跳过、退出都不是失败。 |
+| 已有基础，想检验 | 未看题者可直接首答。先收判断，再要一个能区分猜测与理解的见证；暂时区分不开就记证据不足。 |
 
-## 目标与边界
+## 设计一轮辅导
 
-本技能解决“学生做错或听完觉得懂了，但不知道卡在哪个具体误区、换个条件又不会”的问题。核心产出是**可校验的结构化诊断题库（JSON）**和**单文件离线自适应练习 HTML**。
+1. **找岔路。** 写出同一回答背后的两种可能理由，设计一个最小区分反例。题库按无环先修排列，每个错项绑定误区与反馈，未匹配的数值错答不猜错因。
+2. **给恰好的帮助。** 提示先指对象，后给步骤；不泄答案。原答、用过的帮助和订正分别留痕。两个出口即使最终都答对，也可一个推荐再找方向，另一个推荐升一维。记录只在适用题库／会话内解释。
+3. **撤去支架。** 改变关键条件，收未见过的新题首答及依据。原题辅助答对不能追记为独立，异题通过不能证明长期掌握。判定前读[六种证据状态与隐私边界](references/evidence-boundaries.md)；写题、备用题与调度细则见[诊断协议](references/diagnostic-protocol.md)。
 
-- **做**：先探查初始判断 → 定位具体误区（而非只说“错误”）→ 推送针对该误区的最小区分反例 → 提供不提前泄题的渐进提示 → 在改变关键条件且无提示下做迁移检验。
-- **不做**：不替代 `create-interactive-courseware` 的整章讲解与科学可视化教材；绝不把提示下做对、反复刷同一题或点击次数称为“已经掌握”。
+## 制作与按需参考
 
-## 六种会话证据状态
+以下命令从仓库根目录执行。通用模式用[跨学科题库](examples/cross_discipline_bank.json)：
 
-| 状态 | 含义 | 可否宣称“独立迁移” |
-|---|---|---|
-| `untested` | 尚未作答 | 否 |
-| `insufficient` | 有作答但证据不足以判断错因或独立表现 | 否 |
-| `misconception_active` | 已命中某误区且尚未通过无提示对应反例纠正 | 否 |
-| `guided_only` | 答对但使用了提示 | 否 |
-| `independent_verified` | 无提示答对诊断或反例题，但尚未通过改条件迁移题 | 否 |
-| `transfer_verified` | 独立通过诊断或对应纠偏后，首次无提示答对变式，无活跃误区 | 仅限本题库范围 |
-
-详规见 [诊断与支架协议](references/diagnostic-protocol.md) 与 [证据边界声明](references/evidence-boundaries.md)。
-
-## 工作流程
-
-1. **列概念与先修依赖（DAG）**：每个概念写清前置依赖、容易混淆的误区（`misconceptions`），避免循环依赖。
-2. **编写三类题**：为每个概念至少配诊断题（`diagnostic`）、针对误区的反例纠偏题（`remediation`，标 `targets_misconception`）与改变关键条件的迁移题（`transfer`，写明 `changed_condition` 与 `why_transfer`）。
-   - 选择题正确选项位置必须打散（不能全在 A），每个错误选项绑定具体 `misconception` 与针对性反馈。
-   - 数值题配置容差与方向性/符号反转诊断规则（`sign_flip` / `lt` / `gt` / `near`）。
-   - 每题备好至少 2 条渐进提示（迁移时不显示），第 1 条不得直接泄露正确选项或精确答案。每个概念准备备用诊断和迁移题，改变表面条件并保持待测原理不变。
-3. **运行校验器**：
-   ```bash
-   python3 skills/socratic-tutor-practice/scripts/diagnostic_engine.py validate path/to/bank.json
-   ```
-4. **模拟或生成离线练习 HTML**：
-   ```bash
-   python3 skills/socratic-tutor-practice/scripts/diagnostic_engine.py simulate path/to/bank.json path/to/attempts.json
-   python3 skills/socratic-tutor-practice/scripts/build_practice.py path/to/bank.json out/practice.html
-   ```
-5. **验收**：按 `tests/test_tutor_practice.py` 的标准验证题库合法性、调度逻辑、负对照拦截以及多视口离线浏览器渲染。
-
-## 先问来意，再决定要不要出题
-
-若只问“秩／dim 是什么”，直接答，不强迫做诊断。若想练习，先收判断；一句正确的判断既可能来自理解，也可能是猜中。再收**能检验其依据的一个见证**，而不是把同一句话改写一遍。见证成立后再换条件，与第一题相反的结论也应能出现。学生可以随时改为直接讲解或停止；退出不是失败，未提交的题不记通过。
-
-[向量证人样片](examples/rank-witness-bank.json)用“给向量 → 判是否属于两边”的精确核验，不以字符串是否等于标准答案评分；它有独立的小型模式，不传给通用题库的 validate 命令。
-
-```bash
-python skills/socratic-tutor-practice/scripts/build_witness_dialogue.py skills/socratic-tutor-practice/examples/rank-witness-bank.json examples/vector-witness-dialogue.html
-python skills/socratic-tutor-practice/tests/test_witness_dialogue.py
+```sh
+python3 skills/socratic-tutor-practice/scripts/diagnostic_engine.py validate skills/socratic-tutor-practice/examples/cross_discipline_bank.json
+python3 skills/socratic-tutor-practice/scripts/build_practice.py skills/socratic-tutor-practice/examples/cross_discipline_bank.json /tmp/practice.html
 ```
 
-若提示已暴露旧题，本轮旧题最多记“辅助举证”；可以另记一题**新的**即时独答，但不得补写成旧题也曾独立答对。生成机制、适用边界、作者走查见[向量见证轮次卡](references/witness-case.md)。
+需要回放尝试时，另用 `diagnostic_engine.py simulate BANK.json ATTEMPTS.json`。[向量证人](references/witness-case.md)适合精确核对“这个向量是否属于两边”，不按标准答案字符串判分；其[专用数据](examples/rank-witness-bank.json)不是通用题库：
 
-### 学生说「这句话看不懂」时
+```sh
+python3 skills/socratic-tutor-practice/scripts/build_witness_dialogue.py skills/socratic-tutor-practice/examples/rank-witness-bank.json /tmp/vector-witness.html
+```
 
-先定位原句（或让学生选择哪一步），**不要把求助当成错误答案**。提供两种真正不同、但指向同一个对象的讲法：例如把刚交的点放回生成线，再用两列的系数去算同一点。切换表达时不要悄悄换成更容易的点；只选短语而未打开讲解，不提前显示示范答案。没有首答就记“未交”，允许只听或停止。保留第一次提交、它之前有没有帮助、原题修订和撤掉讲解后的新题首答，不把新题成功倒填给原题。
+## 交付前验收
 
-下一活动取决于证据，而不是最后一个对勾：原题订正后过关，可再用新方向找一个见证；首次独立过关，可改到高一维检验判据的边界。两个出口都正确的合成回放，应能读出两种不同的建议；不做下一题也不扣分。样片只在当前页展示，不能当长期画像或跨作品通行证。
-
-**一次只让学生处理一个问题。** 第一屏留一个建议动作；已有基础、只查定义是可展开的另一入口，不和主按钮争位置。用一句具体的主问题替代装饰标语、进度条与说明卡墙。局部旁注按「圈一句 → 选图或算式 → 看这一处」渐进展示；出口先给简短回执和下一步，原判断的逐项核对、详细记录按需展开。320px 用键盘验证：不展开也知道从哪开始，展开后可查定义且不必应试，隐去装饰不丢原答、辅助及新题的区别。
-
-### 体验优先的工具选择
-
-如引入成熟几何、数学排版或交互题型框架，只在它真正帮助学生看懂卡点时采用；同一概念的几种表示必须共享同一对象，按钮数量不算个性化。锁版本并核验键盘、替代文本、无提示迁移与数据边界。
+- 首屏只保留一个建议动作，查词、替代入口、详细回执按需展开。不同表示必须指向同一点；可用几何／数学组件改善解释，锁版本，并提供键盘、文字读数及无提示出口。
+- 跑[通用题库测试](tests/test_tutor_practice.py)与[见证对话测试](tests/test_witness_dialogue.py)。在 320px 用键盘走完「只查后退出、先提示再答、异题独答」；三条不能变成同一份通过记录。样片只细教向量、线性组合和秩，不认证整章速成。
