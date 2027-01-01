@@ -450,6 +450,12 @@ def build_roadmap_html(data: dict) -> str:
     }} catch (_) {{}}
   }}
   const completedSet = loadCompleted();
+  function enforcePrerequisites() {{
+    for (const id of SUM.topo_order) {{
+      if (!modById[id].prerequisites.every(p => completedSet.has(p))) completedSet.delete(id);
+    }}
+  }}
+  enforcePrerequisites();
   function isUnlocked(m) {{
     return !completedSet.has(m.id) && m.prerequisites.every((p) => completedSet.has(p));
   }}
@@ -614,9 +620,13 @@ def build_roadmap_html(data: dict) -> str:
     toggleBtn.className = "done-btn" + (isDone ? " is-done" : "");
     toggleBtn.style.marginLeft = "auto";
     toggleBtn.textContent = isDone ? "✓ 已完成（点击取消）" : "标记已完成";
+    toggleBtn.disabled = !isDone && !isOpen;
+    if (toggleBtn.disabled) toggleBtn.textContent = "请先完成先修模块";
+    if (isDone) toggleBtn.textContent = "取消完成（同时撤销依赖模块的完成标记）";
     toggleBtn.addEventListener("click", () => {{
       if (completedSet.has(m.id)) completedSet.delete(m.id);
-      else completedSet.add(m.id);
+      else if (isUnlocked(m)) completedSet.add(m.id);
+      enforcePrerequisites();
       saveCompleted();
       renderAll();
     }});
@@ -703,7 +713,7 @@ def build_roadmap_html(data: dict) -> str:
   }}
 
   function renderAll() {{
-    progressSummary.textContent = `已完成 ${{completedSet.size}} / ${{CUR.modules.length}} 个模块`;
+    progressSummary.textContent = `自报完成 ${{completedSet.size}} / ${{CUR.modules.length}} 个模块`;
     resetProgressBtn.hidden = completedSet.size === 0;
     renderDag();
     renderInspector();

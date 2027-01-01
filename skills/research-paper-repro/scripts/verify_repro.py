@@ -199,6 +199,19 @@ def validate_study(study: object, base: Path, run_code: bool = True) -> dict:
     if not isinstance(checks_q, list) or not checks_q:
         errors.append("comprehension_checks must be a non-empty list")
 
+    else:
+        for i, question in enumerate(checks_q):
+            if not isinstance(question, dict) or not all(_prose(question.get(k)) for k in ("prompt", "explanation")):
+                errors.append(f"comprehension_checks[{i}]: missing prompt or explanation")
+                continue
+            options = question.get("options")
+            answer = question.get("answer_index")
+            if (not isinstance(options, list) or len(options) < 2 or not all(map(_prose, options))
+                    or len(set(o.strip() for o in options)) != len(options)):
+                errors.append(f"comprehension_checks[{i}]: distinct options required")
+            elif type(answer) is not int or not 0 <= answer < len(options):
+                errors.append(f"comprehension_checks[{i}]: invalid answer_index")
+
     lab_cfg = study.get("interactive_lab")
     if lab_cfg is not None:
         if not isinstance(lab_cfg, dict):

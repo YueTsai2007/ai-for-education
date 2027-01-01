@@ -283,21 +283,25 @@ def audit_notebook(spec: dict, trials: list[dict], base: Path | None = None, ref
     min_trials = task["min_trials"]
     findings: list[str] = []
 
-    if len(trials) < min_trials:
+    varied = task["varied_variable"]
+    missing = any(not isinstance(row, dict) or not all(_is_num(row.get(k)) for k in [varied, *held])
+                  for row in trials)
+    distinct = len({row[varied] for row in trials}) if not missing else 0
+    if distinct < min_trials:
         return {
             "status": "insufficient_trials",
-            "controlled": True,
+            "controlled": False,
             "confounded_vars": [],
             "coverage_ok": False,
             "checks_passed": [],
             "checks_failed": [],
             "ref_solution": {},
-            "findings": [f"已记录 {len(trials)} 组数据，至少需要 {min_trials} 组才能完成实验审计。"],
+            "findings": ["缺少自变量或控制变量读数。" if missing else f"仅有 {distinct} 个不同设置，至少需要 {min_trials} 个。"],
         }
 
     confounded_vars: list[str] = []
     for cv in held:
-        vals = {round(float(tr[cv]), 6) for tr in trials if cv in tr and _is_num(tr[cv])}
+        vals = {float(tr[cv]) for tr in trials if cv in tr and _is_num(tr[cv])}
         if len(vals) > 1:
             confounded_vars.append(cv)
 

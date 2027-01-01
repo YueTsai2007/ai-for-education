@@ -152,6 +152,8 @@ def validate_article(data: object, base: Path | None = None, run_oracle: bool = 
             if not isinstance(params, dict):
                 errors.append(f"figure {fid}.preset {pid}: missing params dict")
                 continue
+            if params in pmap.values():
+                errors.append(f"figure {fid}: duplicate preset parameters cannot show a contrast")
             pmap[pid] = params
         fig_presets[fid] = pmap
         fig_stage[fid] = str(stage)

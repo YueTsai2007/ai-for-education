@@ -303,7 +303,7 @@ def build_lab_html(spec_or_path: dict | Path, base: Path | None = None) -> str:
       {sweep_btn}
       <button type="button" id="btn-clear">清空记录本</button>
       <label class="chk-inline"><input type="checkbox" id="chk-noise" /> 模拟 {_fmt_num(noise_pct)}% 示值噪声</label>
-      <label class="chk-inline"><input type="checkbox" id="chk-theory" disabled /> 叠加理论曲线（需 ≥ 3 组实测点）</label>
+      <label class="chk-inline"><input type="checkbox" id="chk-theory" disabled /> 叠加理论曲线（需 ≥ 3 个不同且可比的模拟设置）</label>
     </div>
   </section>
 
@@ -554,17 +554,20 @@ def build_lab_html(spec_or_path: dict | Path, base: Path | None = None) -> str:
     document.getElementById("csv-out").value = csvLines.join("\\n");
 
     const chkTheory = document.getElementById("chk-theory");
-    chkTheory.disabled = trials.length < 3;
-    if (trials.length < 3) {{ chkTheory.checked = false; state.showTheory = false; }}
-
     const audit = document.getElementById("audit-box");
     const task = SPEC.tasks[0];
-    if (trials.length < task.min_trials) {{
+    const varied = task.varied_variable;
+    const missing = trials.some(t => [varied, ...task.held_constants].some(k => !Number.isFinite(t[k])));
+    const distinct = new Set(trials.map(t => t[varied])).size;
+    const conf = task.held_constants.filter(k => new Set(trials.map(t => t[k])).size > 1);
+    chkTheory.disabled = missing || distinct < 3 || conf.length > 0;
+    if (chkTheory.disabled) {{ chkTheory.checked = false; state.showTheory = false; }}
+    if (missing || distinct < task.min_trials) {{
       audit.className = "audit-box";
-      audit.textContent = `控制变量审计：已记录 ${{trials.length}} / ${{task.min_trials}} 组数据。请继续采样。`;
+      audit.textContent = missing ? "缺少自变量或控制变量读数。" : `控制变量审计：${{distinct}} / ${{task.min_trials}} 个不同设置。重复测量不增加覆盖范围。`;
       return;
     }}
-    const conf = task.held_constants.filter((k) => new Set(trials.map((t) => Number(t[k]).toFixed(6))).size > 1);
+
     const refSol = BENCH.solve({{ ...SPEC.defaults, ...trials[0] }});
     const failed = [];
     (task.coverage_checks || []).forEach((ck) => {{
@@ -595,7 +598,7 @@ def build_lab_html(spec_or_path: dict | Path, base: Path | None = None) -> str:
       const msg = typeof BENCH.formatSummary === "function"
         ? BENCH.formatSummary(trials, refSol, task)
         : "控制变量保持恒定，且已满足全部采样覆盖要求。";
-      audit.textContent = `审计通过：${{msg}}`;
+      audit.textContent = `采样审计通过（${{trials.some(t => t.source === "auto") ? "含自动示范，不计为独立操作" : "手动模拟"}}）：${{msg}}`;
     }}
   }}
 

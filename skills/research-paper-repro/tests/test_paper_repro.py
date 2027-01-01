@@ -63,6 +63,10 @@ def test_math_and_verifier() -> None:
     bad7 = copy.deepcopy(study); bad7["interactive_lab"]["widget_script"] = "../evil.js"
     assert any("widget_script" in e for e in verify_repro.validate_study(bad7, STUDY_POLYAK.parent, False)["errors"])
 
+    for key, value in [("options", ["A", " A"]), ("answer_index", 99), ("explanation", "")]:
+        bad = copy.deepcopy(study)
+        bad["comprehension_checks"][0][key] = value
+        assert any("comprehension_checks" in e for e in verify_repro.validate_study(bad, STUDY_POLYAK.parent, False)["errors"])
     exp = study["experiments"][0]["id"]
     cx = study["counterexamples"][0]["id"]
     for kind, refs, message in [

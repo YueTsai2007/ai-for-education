@@ -306,7 +306,7 @@ def build_pbl_html(project_path: Path) -> str:
   function updateScore() {{
     let selfPts = 0;
     document.querySelectorAll(".rub-self:checked").forEach((el) => {{ selfPts += parseInt(el.dataset.w, 10); }});
-    document.getElementById("score-summary").innerHTML = `<span><strong>Reference 自动测试核验分：</strong>{auto_max} / {auto_max}</span><span><strong>文档自评分（独立统计）：</strong>${{selfPts}} / {manual_max}</span>`;
+    document.getElementById("score-summary").innerHTML = `<span><strong>Reference 自动测试核验分（仅参考实现，不计入学生成绩）：</strong>{auto_max} / {auto_max}</span><span><strong>文档自评分（独立统计）：</strong>${{selfPts}} / {manual_max}</span>`;
   }}
   document.querySelectorAll(".rub-self").forEach((el) => el.addEventListener("change", updateScore));
   updateScore();

@@ -194,7 +194,7 @@ def grade_and_triage(exam: dict, submission: dict) -> dict:
 
         if it["kind"] == "mcq":
             auto_total += pts
-            ok = answers.get(iid) == it["answer_index"]
+            ok = type(answers.get(iid)) is int and answers.get(iid) == it["answer_index"]
             earned = pts if ok else 0
             auto_earned += earned
             tstats[tid]["auto_earned"] += earned
@@ -211,7 +211,7 @@ def grade_and_triage(exam: dict, submission: dict) -> dict:
             item_results.append({"id": iid, "kind": "numeric", "earned": earned, "max": pts, "overrun": overrun, "passed": ok, "error_tag": tag if tag in ERROR_TAG_ADVICE else None})
         else:
             self_total += pts
-            checked_idxs = set(rubric_checked.get(iid, []))
+            checked_idxs = {i for i in rubric_checked.get(iid, []) if type(i) is int}
             earned = sum(st["points"] for idx, st in enumerate(it["rubric_steps"]) if idx in checked_idxs)
             self_earned += earned
             tstats[tid]["self_earned"] += earned

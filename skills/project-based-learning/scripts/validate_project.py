@@ -58,6 +58,21 @@ def _check_dag(milestones: list[dict]) -> list[str]:
     return [mid for mid in ids if mid not in set(seen)]
 
 
+def comparable_checks(starter, reference):
+    def ids(rows):
+        if not isinstance(rows, list) or not rows:
+            return None
+        seen = set()
+        for row in rows:
+            if (not isinstance(row, dict) or not _prose(row.get("id"))
+                    or row["id"] in seen or type(row.get("passed")) is not bool):
+                return None
+            seen.add(row["id"])
+        return seen
+    baseline = ids(starter)
+    return bool(baseline) and baseline == ids(reference)
+
+
 def validate_project(spec: object, base: Path, run_code: bool = True) -> dict:
     errors: list[str] = []
     run_data: dict = {}
@@ -171,6 +186,8 @@ def validate_project(spec: object, base: Path, run_code: bool = True) -> dict:
                 data = json.loads(proc.stdout)
                 st_checks = data.get("starter", {}).get("checks", [])
                 rf_checks = data.get("reference", {}).get("checks", [])
+                if not comparable_checks(st_checks, rf_checks):
+                    return {"errors": errors + ["starter/reference need matching unique checks and boolean results"], "run": {}}
                 rf_ids = {c["id"] for c in rf_checks}
 
                 # Check starter non-triviality: passes >=1 baseline, fails >=1 core

@@ -45,6 +45,11 @@ def test_physics_and_audit() -> None:
     au_ok = lab_verifier.audit_notebook(rlc, clean_rlc, base=EXAMPLES_DIR)
     assert au_ok["status"] == "pass" and au_ok["controlled"], au_ok
 
+    repeated = [clean_rlc[0]] * 4 + clean_rlc[-1:]
+    assert lab_verifier.audit_notebook(rlc, repeated, base=EXAMPLES_DIR)["status"] == "insufficient_trials"
+    incomplete = copy.deepcopy(clean_rlc)
+    del incomplete[0]["r_ohm"]
+    assert not lab_verifier.audit_notebook(rlc, incomplete, base=EXAMPLES_DIR)["controlled"]
     bad_rlc = copy.deepcopy(clean_rlc)
     bad_rlc[2]["r_ohm"] = 100.0
     au_bad = lab_verifier.audit_notebook(rlc, bad_rlc, base=EXAMPLES_DIR)
@@ -132,6 +137,10 @@ def test_browser_offline() -> None:
         p_pend.write_text(h_pend, encoding="utf-8")
 
         def check_rlc(page):
+            for _ in range(3):
+                page.click("#btn-log")
+            assert page.locator("#chk-theory").is_disabled()
+            page.click("#btn-clear")
             page.click('#probe-row button[data-probe="vc"]')
             assert "电容 C" in page.inner_text("#probe-label")
             assert "VC(t)" in page.inner_text("#scope-note")
@@ -144,6 +153,7 @@ def test_browser_offline() -> None:
             assert page.locator("#plot-if polyline").count() == 1
             page.click('button.opt-btn[data-var="r_ohm"][data-val="100"]')
             page.click("#btn-log")
+            assert page.locator("#chk-theory").is_disabled()
             assert "confounded" in page.inner_text("#audit-box")
 
         def check_pend(page):
@@ -160,6 +170,7 @@ def test_browser_offline() -> None:
             assert page.locator("#plot-t2l polyline").count() == 2
             page.click('button.opt-btn[data-var="theta_deg"][data-val="5"]')
             page.click("#btn-log")
+            assert page.locator("#chk-theory").is_disabled()
             assert "confounded" in page.inner_text("#audit-box")
 
         exe = shutil.which("chromium") or shutil.which("google-chrome")

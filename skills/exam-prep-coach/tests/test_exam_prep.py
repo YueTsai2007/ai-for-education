@@ -44,6 +44,9 @@ def test_engine_and_negatives() -> None:
             "q-diag-judge": "time",
         },
     }
+    malformed = {"answers": {"q-eigen-trap": True}, "rubric_checked": {"q-diag-judge": [True]}}
+    invalid = exam_engine.grade_and_triage(exam, malformed)
+    assert invalid["auto_earned"] == invalid["self_earned"] == 0
     gr = exam_engine.grade_and_triage(exam, sub)
     assert gr["auto_earned"] == 40 and gr["auto_total"] == 50
     assert gr["self_earned"] == 38 and gr["self_total"] == 50

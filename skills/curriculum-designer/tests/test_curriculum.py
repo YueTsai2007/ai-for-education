@@ -150,6 +150,7 @@ def test_browser_offline() -> None:
 
                 if width == 1366:
                     page.locator('g.dag-node[data-id="m-polyak-repro"]').click()
+                    assert page.locator("#btn-toggle-complete").is_disabled()
                     ins_txt = page.inner_text("#inspector")
                     assert "Polyak (1964)" in ins_txt, ins_txt
                     assert "research-paper-repro" in ins_txt, ins_txt
@@ -166,6 +167,13 @@ def test_browser_offline() -> None:
                     tutor_card = page.locator('.mod-card[data-id="m-eigen-tutor"]')
                     assert "unlocked" in (tutor_card.get_attribute("class") or "")
                     assert "当前可学" in tutor_card.inner_text()
+                    page.locator('g.dag-node[data-id="m-eigen-tutor"]').click()
+                    page.click("#btn-toggle-complete")
+                    assert "2 / 8" in page.inner_text("#progress-summary")
+                    page.locator('g.dag-node[data-id="m-eigen-cw"]').click()
+                    page.click("#btn-toggle-complete")
+                    assert "0 / 8" in page.inner_text("#progress-summary")
+                    page.click("#btn-toggle-complete")
                     page.click("#btn-reset-progress")
                     assert "0 / 8" in page.inner_text("#progress-summary")
                     assert page.locator("#btn-reset-progress").is_hidden()

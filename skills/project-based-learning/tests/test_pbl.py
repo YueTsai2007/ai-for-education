@@ -28,6 +28,9 @@ def test_validator_and_negatives() -> None:
     assert st_checks["chk-causal"] is True and st_checks["chk-spike-reject"] is False
     assert all(rf_checks.values())
 
+    rows = res["run"]["reference"]["checks"]
+    for altered in (rows[:-1], rows + rows[:1], [dict(rows[0], passed="false"), *rows[1:]]):
+        assert not validate_project.comparable_checks(altered, rows)
     # Discipline 2: CS / Systems LRU Cache (NO custom JS plugin -> generic chart!)
     lru_spec = json.loads(PROJ_LRU.read_text(encoding="utf-8"))
     res_lru = validate_project.validate_project(lru_spec, PROJ_LRU.parent, run_code=True)

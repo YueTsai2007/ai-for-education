@@ -40,6 +40,10 @@ def test_validators_and_oracles() -> None:
     assert res_f["summary"]["figure_count"] == 3 and res_f["summary"]["trigger_count"] >= 6
     assert 1.17 < fourier_oracle.max_overshoot_peak(39) < 1.19
 
+    identical = copy.deepcopy(optics)
+    presets = identical["sections"][0]["figure"]["presets"]
+    presets[1]["params"] = presets[0]["params"]
+    assert any("duplicate preset parameters" in e for e in validate_article.validate_article(identical)["errors"])
     # 8 negative controls (including safe relative path checks!)
     b1 = copy.deepcopy(optics); b1["model_boundaries"] = []
     assert any("model_boundaries" in e for e in validate_article.validate_article(b1)["errors"])
