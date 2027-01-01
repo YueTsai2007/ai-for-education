@@ -23,6 +23,9 @@ def build(d):
     if d['transfer']!={'U':[[1,2],[2,4]],'V':[[-3,0],[-6,0]]}:
         raise ValueError('transfer matrices disagree with the original worked explanation')
     template=Path(__file__).resolve().parents[1]/'assets/witness-dialogue.html'
-    return template.read_text().replace('@@JSON@@',json.dumps(d,ensure_ascii=False).replace('<','\\u003c'))
+    assets=template.parent
+    html=template.read_text().replace('<noscript>',(assets/'receipt-clinic.html').read_text()+'<noscript>',1)
+    html=html.replace('</html>','<script>'+ (assets/'edu-receipt-v1.js').read_text()+'</script><script>'+ (assets/'receipt-clinic.js').read_text()+'</script></html>')
+    return html.replace('@@JSON@@',json.dumps(d,ensure_ascii=False).replace('<','\\u003c'))
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('source',type=Path);ap.add_argument('output',type=Path);a=ap.parse_args();a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(build(json.loads(a.source.read_text())))

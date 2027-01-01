@@ -1,0 +1,20 @@
+{
+  "revision": "1",
+  "concept": "equal-rank-vs-equal-span",
+  "works": {
+    "exam": ["exam-prep-coach", "锁定原卷后生成补学请求；回来的只是旁注"],
+    "plan": ["curriculum-designer", "选择一个支援站，不计已完成或掌握"],
+    "tutor": ["socratic-tutor-practice", "在新条件下交见证，回报不替代原题"],
+    "course": ["create-interactive-courseware", "预测、观察与迁移须分别保存；本版未接入"],
+    "article": ["explorable-articles", "可重现图版状态，不是答题成绩；本版未接入"],
+    "lab": ["virtual-lab-workbench", "个人模拟读数不等于示范或现场实测；本版未接入"],
+    "repro": ["research-paper-repro", "封存结果不等于本次重算；本版未接入"],
+    "project": ["project-based-learning", "收据须绑定实现和夹具；本版未接入"]
+  },
+  "tasks": {
+    "exam.q3": {"work":"exam","kind":"request","parents":[],"targets":["plan","tutor"],"label":"原卷 Q3：同秩与同空间"},
+    "plan.rank": {"work":"plan","kind":"observation","parents":["exam.q3"],"targets":["tutor"],"label":"选择反例见证站"},
+    "tutor.same": {"work":"tutor","kind":"response","parents":["exam.q3","plan.rank"],"targets":["exam"],"label":"原题：同一见证的练习或订正"},
+    "tutor.different": {"work":"tutor","kind":"response","parents":["exam.q3","plan.rank"],"targets":["exam"],"label":"新条件：三维向量比例见证"}
+  }
+}

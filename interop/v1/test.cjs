@@ -1,0 +1,60 @@
+'use strict';
+const A=require('./edu-receipt-v1.js'), assert=require('node:assert/strict');
+const E=[],P=[],T=[];
+const exam=A.make('exam.q3',{verdict:'rejected'}), raw=A.text(exam);
+const opt=(target,ledger)=>({target,ledger});
+const read=(r,t,l)=>A.preview(A.text(r),opt(t,l));
+const doIt=(r,t,l)=>A.apply(A.text(r),opt(t,l));
+assert.equal(A.remember(E,exam).status,'ready');
+assert.equal(A.remember(E,exam).status,'duplicate');
+assert.equal(read(exam,'plan',P).status,'ready'); assert.deepEqual(P,[]);
+assert.equal(doIt(exam,'plan',P).status,'ready');
+assert.equal(A.apply(JSON.stringify(Object.fromEntries(Object.entries(exam).reverse())),opt('plan',P)).status,'duplicate');
+const plan=A.make('plan.rank',{parent:exam});
+assert.equal(A.remember(P,plan).status,'ready');
+assert.equal(plan.verdict,'unscored');
+assert.equal(doIt(plan,'tutor',T).status,'ready');
+const same=A.make('tutor.same',{parent:plan,help:'solution',verdict:'accepted'});
+const fresh=A.make('tutor.different',{parent:plan,help:'none-reported',verdict:'accepted'});
+assert.equal(A.remember(T,same).status,'ready'); assert.equal(A.remember(T,fresh).status,'ready');
+assert.equal(read(fresh,'exam',[]).status,'unlinked');
+assert.match(doIt(same,'exam',E).message,/不是新题/);
+assert.match(doIt(fresh,'exam',E).message,/异题/);
+assert.equal(doIt(fresh,'exam',E).status,'duplicate');
+assert.equal(E.length,3);assert.equal(E[0].verdict,'rejected');
+const before=JSON.stringify(E);
+const forged=JSON.stringify({...fresh,verdict:'rejected'});
+assert.equal(A.apply(forged,opt('exam',E)).status,'conflict');
+const alt=A.make('tutor.different',{parent:plan,attempt:fresh.attempt,help:'none-reported',verdict:'accepted'});
+assert.equal(doIt(alt,'exam',E).status,'conflict');
+assert.equal(JSON.stringify(E),before);
+assert.equal(read(fresh,'plan',[]).status,'rejected');
+for(const change of [{schema:'edu-receipt/2'},{revision:'2'},{source:'plan'},{task:'not-in-map'},{concept:'fake'},{verdict:'mastered'},{basis:'teacher'},{help:true},{origin:fresh.event},{parent:fresh.event},{via:'tutor.same'},{url:'https://example.invalid'},{name:'Example'},{answer:'-2'}]){
+  assert.equal(A.apply(JSON.stringify({...fresh,...change}),opt('exam',E)).status,'rejected');
+  assert.equal(JSON.stringify(E),before);
+}
+for(const data of [raw.replace('"task":','"t\\u0061sk":"x","task":'), '[1e]', '', ' '.repeat(8200),
+ '{"__proto__":{}}','[[[[[[[[[[0]]]]]]]]]]','[]','null',raw+'{}',raw.replace('"task":','"task":null,"task":')]){
+  assert.equal(A.preview(data,opt('plan',[])).status,'rejected');
+}
+assert.throws(()=>A.make('plan.rank',{parent:exam,verdict:'accepted'}));
+assert.throws(()=>A.make('tutor.different',{parent:exam,verdict:'accepted',answer:'-2'}));
+assert.throws(()=>A.make('tutor.different',{parent:exam,verdict:'passed'}));
+assert.equal(A.remember([],fresh).status,'unlinked');
+const foreign=A.make('exam.q3',{verdict:'rejected'}), wrong=A.make('tutor.different',{parent:foreign,verdict:'accepted'});
+assert.equal(doIt(wrong,'exam',E).status,'unlinked');
+const direct=A.make('tutor.different',{parent:exam,help:'hint',verdict:'accepted'});
+assert.equal(doIt(direct,'exam',E).status,'ready');
+assert.equal(A.preview(JSON.stringify({bank_id:'demo',attempt_count:1,concepts:{},active_misconceptions:[]}),opt('tutor',[])).status,'legacy');
+const oldExam={exam_id:'e',study_opened_before_submit:false,auto_earned:0,auto_total:1,self_earned:0,self_total:0,elapsed_sec:1,triage_ranking:[]};
+assert.equal(A.preview(JSON.stringify(oldExam),opt('plan',[])).status,'legacy');
+assert.equal(A.preview(JSON.stringify({...oldExam,url:'x'}),opt('plan',[])).status,'rejected');
+assert.equal(A.preview(JSON.stringify({...oldExam,auto_earned:'A'}),opt('plan',[])).status,'rejected');
+console.log('PASS offline core: real roundtrip, protected original, duplicate/conflicting events and attempts, strict parsing, wrong revision/destination, legacy summaries, parent and source boundaries.');
+const fx=n=>require('./fixtures/'+n+'.json');
+const ex2=[],p2=[],t2=[]; A.remember(ex2,fx('exam.q3'));
+assert.equal(doIt(fx('exam.q3'),'plan',p2).status,'ready');
+assert.equal(A.remember(p2,fx('plan.rank')).status,'ready');
+assert.equal(doIt(fx('plan.rank'),'tutor',t2).status,'ready');
+assert.equal(A.remember(t2,fx('tutor.different')).status,'ready');
+assert.equal(doIt(fx('tutor.different'),'exam',ex2).status,'ready');

@@ -6,6 +6,7 @@
 @media(max-width:650px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr 72px;gap:8px}.stamp strong{font-size:34px}.stamp{font-size:10px}.hero h1{font-size:clamp(28px,7vw,42px)}.hero p{grid-column:1/-1}.bar{padding:12px}.clock{width:100%}.mast{font-size:10px}}
 @media screen and (max-width:440px){.hero{display:block;margin:18px 0}.stamp{display:none}.hero h1{font-size:30px}.hero h1 br{display:none}.hero p{max-width:28em}.clock{font-size:22px}.scope{margin-top:4px}}
 /* Start on the paper, not in a dashboard. Tools, help and early submission are opt-in. */
+@media screen{.exam-bookmark{margin:1em 0 0;max-width:38em}.exam-bookmark summary{cursor:pointer;color:var(--dark)}.exam-bookmark input[type=file]{max-width:100%;font:inherit;font-size:.85em}.exam-bookmark .bm-primary{background:var(--dark);color:white}.exam-bookmark .bm-quiet{border:none;background:transparent;text-decoration:underline;text-underline-offset:.22em;margin-inline-start:.45em}.exam-bookmark li{margin-block:.55em}}
 @media screen{.hero{display:block;margin:23px 0 14px}.hero h1{font-size:clamp(31px,5vw,48px)}.bar{display:flex;align-items:center;justify-content:start;padding:0;background:transparent;color:var(--ink);gap:16px}.bar .primary{background:var(--dark)!important;color:white}.clock{font-size:17px;width:auto;color:var(--slate)}.entryway{margin:12px 0;border-bottom:1px solid var(--line);padding:8px 0}.entryway summary{color:var(--dark);padding:4px 0}.toolbox{padding:5px 0 12px}.scope{margin-top:8px}.qn b{color:var(--dark)}.sheet h2{margin-top:20px}.clinic h3:focus:not(:focus-visible){outline:0}}
 .show-solution{border:0;background:transparent;color:var(--dark);text-decoration:underline;text-underline-offset:3px;padding:4px 0;min-height:38px}.note-solution{margin:4px 0 12px;border-left:2px solid var(--line);padding-left:10px}
 @media print{.print-review .note-solution[hidden]{display:block!important}}
@@ -24,8 +25,10 @@
 <div class="footbar"><button id="hand2" class="primary">交卷并锁定首答</button><button id="printpaper">打印空白题本</button><small>打印题本不含速查、解析和任何已选答案。</small></div>
 <footer class="scope">据濮燕敏、殷俊锋《线性代数（第2版 微课版）》前四章原创取样，不预测考试。未独考基坐标、伴随法或一般合同变换。请勿把 8 题当作 19 节的掌握证明。</footer>
 <noscript>无脚本仍可读题和打印空白题本；计时、交卷和自评须启用 JavaScript。</noscript></main>
+<script>@@RECEIPT_CORE@@</script>
 <script>
 'use strict';
+@@EXAM_BOOKMARK@@
 const d=@@JSON@@, $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n;};
 const state={first:null,before_first_hint:null,before_first_support:null,primer_views:[],primer_attempts:{},study:false,steps:{},repairs:{},follow:{},objective:{},reason:null};
@@ -127,7 +130,7 @@ function explanation(sec,q){
 }
 function review(){const root=$('#feedback');for(const [i,q] of d.items.entries()){
  const sec=el('section','');root.append(sec);sec.append(el('h3',String(i+1).padStart(2,'0')+'　'+d.topics.find(t=>t.id===q.topic_id).title));const a=state.first[q.id];const title=state.study?'见速查的交卷稿：':state.primer_views.length?'见起步教学的交卷稿：':'首答：';if(state.before_first_support){const before=state.before_first_support[q.id];sec.append(el('p',(state.primer_views.length?'首次使用学习支持前：':'首次打开速查前：')+displayAnswer(q,before)+(a===before?'（未改）':'（交卷前有改动）'),'small orig'));}
- if(q.kind!=='rubric_steps'){const ok=a!==''&&(q.kind==='mcq'?Number(a)===q.answer_index:q.tolerance===0?decimalKey(a)===decimalKey(q.answer):Math.abs(Number(a)-q.answer)<=q.tolerance);state.objective[q.id]=ok?q.points:0;sec.append(el('p',title+displayAnswer(q,a)+'　·　自动 '+state.objective[q.id]+' / '+q.points));explanation(sec,q);continue;}
+ if(q.kind!=='rubric_steps'){const ok=a!==''&&(q.kind==='mcq'?Number(a)===q.answer_index:q.tolerance===0?decimalKey(a)===decimalKey(q.answer):Math.abs(Number(a)-q.answer)<=q.tolerance);state.objective[q.id]=ok?q.points:0;sec.append(el('p',title+displayAnswer(q,a)+'　·　自动 '+state.objective[q.id]+' / '+q.points));explanation(sec,q);if(d.id==="line-proof-30-v1"&&q.id==="q3"&&q.kind==="mcq"&&a!==""&&!ok)addExamBookmark(sec);continue;}
  sec.append(el('p',title+(a||'未记过程，不能从空白推断错因。'),'note orig'));explanation(sec,q);state.steps[q.id]={};
  for(const [j,s] of q.rubric_steps.entries()){const lab=el('label','','rub'),sel=el('select','');sel.setAttribute('aria-label',q.id+' 第 '+(j+1)+' 条证据');for(const [v,t] of [['','未核'],['有','原答有据'],['缺','原答缺此步']]){const o=el('option',t);o.value=v;sel.append(o);}const route=el('small','');lab.append(el('span','+'+s.points+'　'+s.label),sel);sec.append(lab,route);
  sel.onchange=()=>{state.steps[q.id][j]=sel.value;const active=$('#clinic');if(s.clinic&&sel.value!=='缺'&&active.dataset.clinicId===s.clinic.id){active.hidden=true;active.replaceChildren();delete active.dataset.clinicId;}route.textContent=sel.value==='缺'?'下一动作：'+s.route:'';if(sel.value==='缺'&&s.clinic)route.append(document.createTextNode(' '),clinicLink(q,j));score();};}

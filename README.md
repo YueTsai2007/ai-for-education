@@ -10,6 +10,10 @@ Build offline lessons, experiments and practice sessions from lecture notes, pap
 
 The [v4.3–v5.0 roadmap (中文)](docs/roadmap-v4.3-v5.md) uses one working branch, `astra/v4.2`, throughout.
 
+## A learning thread · v4.4 candidate
+
+[The file-based learning journey (中文)](docs/v4.4-learning-linkage.md) connects exam, planning and tutoring only when the learner chooses to export and import a minimal receipt. Returned evidence is a source report alongside the original work, never a rewritten score.
+
 ## Eight offline works to try · v4.3 candidate
 
 Download a raw HTML file, then open it locally. Choose by **what the learner needs to do next**:

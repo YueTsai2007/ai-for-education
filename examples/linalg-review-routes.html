@@ -5,10 +5,15 @@
 @media print{@page{size:A4;margin:14mm}body{background:white;font-size:10pt;line-height:1.38}main{padding:0;max-width:none}header h1{font-size:23pt}.desk{display:block}.enhanced .switcher,.actions,.enhanced .actions,.check,.key,.enhanced-only,.enhanced .enhanced-only,.next,.status,.result,.aside details,.noscript{display:none!important}.printonly{display:block}.task{display:none}.schedule{margin:7px 0}.schedule li>details>summary{padding:4px 0}.schedule b{font-size:12pt}.sheet{break-before:page;margin:0}.question{padding:12px 0;min-height:43mm;break-inside:avoid}.aside{break-inside:avoid}footer{font-size:9pt}h2{font-size:18pt}.printonly small{display:block}.question input{color:transparent!important;-webkit-text-fill-color:transparent}.note{font-size:10pt}}
 .minute-map{display:none}.enhanced .minute-map{display:block;margin:12px 0 16px}.minute-track{display:flex;height:13px;max-width:100%;gap:1px}.minute-track i{background:#23695d;flex:var(--minutes) 1 0;min-width:0}.minute-track i.support{background:repeating-linear-gradient(125deg,#8c704e 0 2px,#f4ecdf 2px 5px)}.minute-track i.tail{background:#536175}.minute-track i.pad{background:transparent;border-bottom:1px dotted #9a9c91}.obstacle{border-block:1px solid var(--line);padding:12px 0;margin:14px 0}.obstacle summary{color:var(--green);font-weight:bold}.obstacle p{margin:8px 0}.enhanced .obstacle .actions{display:flex}.row-evidence{font-family:Georgia,"Noto Serif CJK SC",serif;font-size:clamp(18px,3vw,25px);border-left:2px solid #886f51;padding:6px 14px}.decision{border-left:3px solid #986842;padding:0 12px}.minute-map figcaption,.obstacle small{font-size:13px;color:#465750}.meter-label{font-weight:bold;color:var(--green)}.obstacle button,.switcher button{min-height:44px}.obstacle .actions{align-items:stretch}.anchor-focus:focus{outline:3px solid var(--green);outline-offset:2px}@media print{.minute-map,.enhanced .minute-map,.obstacle,.jump-title,.aside>a,#feedback{display:none!important}}
 .time-ledger{margin:14px 0;color:#465750}.time-ledger summary{font-size:14px}.next{background:transparent;border-left-width:3px}.next [hidden]{display:none!important}#once-example button{border:0;text-decoration:underline;text-underline-offset:.22em;padding-left:0}#probe-result{font-weight:600}@media print{.time-ledger summary{display:none}.time-ledger::details-content{display:block;content-visibility:visible}}
+#rank-bookmark{margin:1rem 0;max-width:44rem}#rank-bookmark summary{color:var(--green)}#rank-bookmark p{margin:.6em 0}#rank-bookmark input{max-width:100%}#rank-bookmark h2{font-size:1.45rem}#rank-bookmark button{margin:.2em .3em .2em 0}#rank-bookmark .linklike{border:0;text-decoration:underline}@media screen{body.rank-route main>:not(header):not(#rank-bookmark){display:none}body.rank-route header .lede,body.rank-route header h1{display:none}}@media print{#rank-bookmark{display:none!important}}
 </style></head><body><main><header><div class="over"><span>复习路线单　/　LINEAR ALGEBRA</span><span>01—04</span></div><h1><span>线代复习，</span><span>两种走法</span></h1><p class="lede">已经学过前四章？留一张草稿纸，只抽查四件事：验解、追倍率、判相容、判正定。时间改变练习深度，不改变最后要交的四份依据。</p></header>
 <nav class="switcher" aria-label="选择复习时间"><button id="quick" aria-pressed="true">30 分钟 · 快线</button><button id="deep" aria-pressed="false">60 分钟 · 补强线</button></nav>
 <noscript><p class="noscript">纸面模式：30 分钟只走「共用」，60 分钟另做四个「加练」。展开任务，出口独立写在纸上；此模式不判分。</p><p class="printonly">双线静态底稿：30 分只做共用站；60 分另做加练。入口若读不出等式，可先做甲乙丁，留下丙与完整出口待补。</p></noscript>
 <section class="next" aria-live="polite"><p class="eyebrow" id="route-label">此刻先做　/　30 分钟快线</p><h2 id="next-title">入口｜读出等式 · 3 分</h2><p id="next-action">不查书，把增广矩阵的末行 [0　0｜3] 念成等式。用一句话判断能不能同时满足全部方程。</p><a class="enhanced-only" id="jump" href="#stop-entry">到这一站写下依据 ↓</a><details class="obstacle enhanced-only" id="entry-probe"><summary>不确定先做哪站？用一题分流</summary><p>读 [0　0｜3]：它说明整组方程一定无解，还是仅说明一个未知数等于 3？这一步计入入口的 3 分钟，不另加课时。</p><div class="actions" id="probe-actions"><button type="button" data-probe="contradiction">一定无解</button><button type="button" data-probe="unknown">有未知数等于 3</button><button type="button" data-probe="unsure">我还读不出来</button></div><div id="probe-result" role="status"></div><div id="probe-why" hidden><p>同样答「无解」，你依据的是哪一处？</p><div class="actions"><button data-why="equation">左右两边不可能相等</button><button data-why="zero">左边全是零就无解</button><button data-why="skip">先跳过理由</button></div></div><div id="probe-repair" hidden><p class="row-evidence">[ 0　0 ｜ 3 ]<br>0x + 0y = 3</p><p>左边两个零都是系数，不是未知数的值。不论取什么 x、y，左边都只能等于 0。</p><div id="once-example"><button type="button" aria-expanded="false" aria-controls="example-copy">只在这一步看个算例</button><p id="example-copy" hidden>例如 x = 5、y = −1，仍有 0×5 + 0×(−1) = 0。改 x 或 y 都改不了左端；右端写的是 3 还是 0，却会改变这一行真假。</p></div><p>换一行检验：[0　0｜0] 单独这一行意味着什么？</p><div class="actions"><button data-repair="no-constraint">这一行不给新限制</button><button data-repair="unique">整组只有零解</button></div></div><p id="probe-decision" class="decision"></p></details></section>
+<details id="rank-bookmark" class="enhanced-only"><summary>从练习卷 Q3 接着学</summary>
+<div id="rank-picker"><p>如果带来一张 Q3 书签，可以改走一站「辨别两个空间」。不选文件，原路线照常。</p><label>选择本机书签 <input type="file" accept=".json,application/json" id="rank-file"></label></div>
+<p id="rank-status" role="status"></p><div id="rank-preview" hidden><p>只接收来源、任务和关联编号。文件内容只是来源页的报告，不核验成绩。</p><button type="button" id="rank-confirm">接着这个问题学</button><button type="button" id="rank-cancel" class="linklike">不用书签</button></div>
+<section id="rank-station" hidden><p class="eyebrow">选做支援站 · 不计入原路线分钟</p><h2>两组向量的秩都是 1，就一定张成同一条直线吗？</h2><p>秩只数独立方向的个数，不说明方向朝哪里。下一站试找一个向量：它能由甲组生成，却不能由乙组生成。找到一个，就足以说明两组张成的空间不同。</p><button type="button" class="primary" id="rank-choose">选这一站：去找一个见证向量</button><div id="rank-export" hidden><p>这张书签记录「我选了见证站」，以及作品、版本和关联编号；不写答案，不表示答对。下载后，手动在「向量证人」的书签入口打开它。</p><button type="button" id="rank-download">下载选站书签</button></div><button type="button" id="rank-leave" class="linklike">回原复习路线</button></section></details>
 <details class="time-ledger"><summary>这点时间怎样分？</summary><p class="breakdown" id="budget">预算 30 分钟：入口 3 + 四站 16 + 出口 8 + 机动 3。短线不展开换边、全阵倍乘对照、解的差与边界两侧。</p>
 <figure class="minute-map"><div class="minute-track" id="minute-track" aria-hidden="true"></div><figcaption><span class="meter-label">同一把 60 分钟尺</span>　实色：入口与共用练习；斜纹：追加对照；深灰：出口与机动。空白不是漏排，是没有这半小时。</figcaption></figure></details><p class="printonly" id="print-hint"></p><div class="desk"><section><h2>按站走</h2><p class="note">下表按章节列站，点开可看任务。若上方入口已改道，先做推荐站，再回这里查余项。</p><ul class="schedule"><li id="stop-entry" data-node="entry" class="core"><details><summary><span class="stamp">共用</span><b>入口｜读出等式</b><small>3 分</small></summary><div class="task"><p>不查书，把增广矩阵的末行 [0　0｜3] 念成等式。用一句话判断能不能同时满足全部方程。</p><p><strong>交什么：</strong>纸上写一行等式和判断。</p><details class="key"><summary>做完再对照</summary><p>0 = 3 不成立，所以无解。若不会读增广线，先看「入口卡住，先补什么？」；还不会就延后丙站，不把它记作覆盖。</p></details><label class="check"><input type="checkbox" data-read="entry"> 自记：已做此站（不是核验）</label></div></details><div class="printonly"><small>不查书，把增广矩阵的末行 [0　0｜3] 念成等式。用一句话判断能不能同时满足全部方程。　交：纸上写一行等式和判断。</small></div></li>
 <li id="stop-a" data-node="a" class="core"><details><summary><span class="stamp">共用</span><b>甲｜把候选解乘回去</b><small>4 分</small></summary><div class="task"><p>A 的两行是 (1, 1)、(0, 2)。候选 Y 的两列是 (1, 0)ᵀ、(−1, 1)ᵀ。问 AY 是否是对角元 1、2 的对角阵？</p><p><strong>交什么：</strong>写下 AY 的两列。</p><details class="key"><summary>做完再对照</summary><p>A 逐列作用，得到 (1, 0)ᵀ 与 (0, 2)ᵀ，故是。两列都要查。</p></details><label class="check"><input type="checkbox" data-read="a"> 自记：已做此站（不是核验）</label></div></details><div class="printonly"><small>A 的两行是 (1, 1)、(0, 2)。候选 Y 的两列是 (1, 0)ᵀ、(−1, 1)ᵀ。问 AY 是否是对角元 1、2 的对角阵？　交：写下 AY 的两列。</small></div></li>
@@ -25,7 +30,103 @@
 <div class="question"><span class="num">02</span><div><p>四阶矩阵的行列式是 −2。把整张矩阵乘 −2 后，新行列式是多少？</p><label>新行列式 <input type="text" inputmode="text" pattern="[+−–\-]?[0-9]+" required autocomplete="off" name="q2" aria-label="第 2 题：新行列式"></label><p class="result" id="r2"></p></div></div>
 <div class="question"><span class="num">03</span><div><p>3x − y = 4，−6x + 2y = h。使这两行同时有解的 h 是多少？</p><label>相容的 h <input type="text" inputmode="text" pattern="[+−–\-]?[0-9]+" required autocomplete="off" name="q3" aria-label="第 3 题：相容的 h"></label><p class="result" id="r3"></p></div></div>
 <div class="question"><span class="num">04</span><div><p>q = (2x + y)² + (k − 3)y²。严格正定要求 k 大于某个临界值。这个临界值是多少？</p><label>临界值 <input type="text" inputmode="text" pattern="[+−–\-]?[0-9]+" required autocomplete="off" name="q4" aria-label="第 4 题：临界值"></label><p class="result" id="r4"></p></div></div><label class="enhanced-only"><input id="alone" type="checkbox"> 本人确认：首次作答时未看参考。</label><div class="actions"><button type="submit" class="primary" id="submit">封存本次首答</button></div></form><p id="feedback" role="status"></p><p class="printonly">姓名／日期：________________　无提示：是／否　　纸面依据由自己或教师复核。</p></section>
-<footer>范围：濮燕敏、殷俊锋《线性代数（第2版 微课版）》§1.1、1.3、1.4、2.2、3.4、4.6 选点。分钟数是编辑预算，不是实测用时。四题不代表全章掌握。</footer></main><script type="application/json" id="route-data">{"schema": 1, "id": "two-review-routes", "title": "线代复习，两种走法", "target_learner": "已学过前四章，需要在考前抽查而非从头学习。", "scope_note": "只抽取四个决策，预算不是学时实测。", "total_hours_budget": 1, "max_hours_per_week": 1, "outcomes": [{"id": "o1", "statement": "从乘积的行或列乘回检验候选矩阵解。"}, {"id": "o2", "statement": "区分单行倍乘与全阵数乘对行列式的影响。"}, {"id": "o3", "statement": "用增广末行判断一个参数右端是否相容。"}, {"id": "o4", "statement": "以非零方向的函数值鉴别严格正定。"}], "modules": [{"id": "entry", "title": "入口｜读出等式", "minutes": 3, "week": 1, "estimated_hours": 0.05, "objectives": ["不查书，把增广矩阵的末行 [0　0｜3] 念成等式。用一句话判断能不能同时满足全部方程。"], "deliverable": "纸上写一行等式和判断。", "key": "0 = 3 不成立，所以无解。若不会读增广线，先看「入口卡住，先补什么？」；还不会就延后丙站，不把它记作覆盖。", "prerequisites": [], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o1", "o2", "o3", "o4"], "route_role": "shared"}, {"id": "a", "title": "甲｜把候选解乘回去", "minutes": 4, "week": 1, "estimated_hours": 0.06666666666666667, "objectives": ["A 的两行是 (1, 1)、(0, 2)。候选 Y 的两列是 (1, 0)ᵀ、(−1, 1)ᵀ。问 AY 是否是对角元 1、2 的对角阵？"], "deliverable": "写下 AY 的两列。", "key": "A 逐列作用，得到 (1, 0)ᵀ 与 (0, 2)ᵀ，故是。两列都要查。", "prerequisites": [], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o1"], "route_role": "shared"}, {"id": "sa", "title": "甲的支援｜换边", "minutes": 8, "week": 1, "estimated_hours": 0.13333333333333333, "objectives": ["沿用甲的 A 和 Y，改查 YA 是否也得到同一个对角阵。对比第 (1, 2) 项。"], "deliverable": "圈出不一样的那一项。", "key": "YA 的第一行是 (1, −1)，而 AY 的第一行是 (1, 0)。不能把乘法换边。", "prerequisites": ["a"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o1"], "route_role": "support"}, {"id": "b", "title": "乙｜追踪动过的行", "minutes": 4, "week": 1, "estimated_hours": 0.06666666666666667, "objectives": ["三阶矩阵 D 的行列式是 −3。只把第二行乘 2，再把第一行加到第三行。"], "deliverable": "写两步后的行列式，各标一次倍率。", "key": "−3 → −6 → −6。只放大一行乘 2；倍加另一行不变。", "prerequisites": [], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o2"], "route_role": "shared"}, {"id": "sb", "title": "乙的支援｜从原阵重新出发", "minutes": 8, "week": 1, "estimated_hours": 0.13333333333333333, "objectives": ["这次将 D 的整张矩阵乘 2。和只改第二行的做法相比，哪两行还额外变了？"], "deliverable": "分三次写入三个倍率。", "key": "三行全乘 2：行列式由 −3 变为 −24；勿从乙的终态继续。", "prerequisites": ["b"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o2"], "route_role": "support"}, {"id": "c", "title": "丙｜只改右端", "minutes": 4, "week": 1, "estimated_hours": 0.06666666666666667, "objectives": ["两行方程是 x + y = 2、2x + 2y = h。只改 h，不改左边。"], "deliverable": "消去第二行，写出有解的 h 及一个解。", "key": "末行是 0 = h − 4；h = 4 时有解，如 (2, 0)；其余无解。", "prerequisites": ["entry"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o3"], "route_role": "shared"}, {"id": "sc", "title": "丙的支援｜两个解为什么不冲突", "minutes": 8, "week": 1, "estimated_hours": 0.13333333333333333, "objectives": ["令丙站的 h 取相容值。再写一个不同的解，减去原来的解。"], "deliverable": "将差向量代回两行齐次式。", "key": "(1, 1) − (2, 0) = (−1, 1)，代回两行都为零。解不唯一不是方程自相矛盾。", "prerequisites": ["c"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o3"], "route_role": "support"}, {"id": "d", "title": "丁｜找严格不等号的边界", "minutes": 4, "week": 1, "estimated_hours": 0.06666666666666667, "objectives": ["q = (x − y)² + t y²。令 t = 0，能找到非零点使 q = 0 吗？"], "deliverable": "交一个非零向量和代入值；据此判断正定。", "key": "(1, 1) 给出 q = 0，不是正定。只拿原点没有用。", "prerequisites": [], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o4"], "route_role": "shared"}, {"id": "sd", "title": "丁的支援｜换参数不换方向", "minutes": 6, "week": 1, "estimated_hours": 0.1, "objectives": ["继续沿 (1, 1) 和 (1, 0) 检查 t = −1，再判断 t > 0 时两项能否同时为零。"], "deliverable": "解释边界两侧各是什么情形。", "key": "t = −1 时前一方向取负，后一方向取正；t > 0 时只有原点使两项同为零，故正定。", "prerequisites": ["d"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o4"], "route_role": "support"}, {"id": "exit", "title": "出口｜四个没做过的数", "minutes": 8, "week": 1, "estimated_hours": 0.13333333333333333, "objectives": ["合上参考。完成页面末尾的四个独立短问，每题先写依据再填数。"], "deliverable": "四个首答和四行纸面依据。", "key": "系统只比对数字，推理仍待复核。", "prerequisites": ["a", "b", "c", "d"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o1", "o2", "o3", "o4"], "route_role": "shared"}, {"id": "flex", "title": "机动｜收起本次记录", "minutes": 3, "week": 1, "estimated_hours": 0.05, "objectives": ["在纸上标记一处最想复查的步骤。哪怕时间用尽也保留没做的站，不把未覆盖涂成完成。"], "deliverable": "写一条下次开场动作。", "key": "复核这四个样本不能代替覆盖全章。", "prerequisites": ["exit"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o1", "o2", "o3", "o4"], "route_role": "shared"}], "milestones": [{"id": "first", "title": "同一组闭卷出口", "criteria": "四个新题首答及书面理由；机器仅判数值。", "module_ids": ["exit"], "evidence_type": "independent"}], "routes": [{"id": "quick", "budget": 30, "nodes": ["entry", "a", "b", "c", "d", "exit", "flex"]}, {"id": "deep", "budget": 60, "nodes": ["entry", "a", "sa", "b", "sb", "c", "sc", "d", "sd", "exit", "flex"]}], "questions": [{"prompt": "A 的两行是 (2, 1)、(0, 1)。若 AY 的第一列是 (7, 3)ᵀ，Y 的第一列第一个数是多少？", "label": "第一个数", "answer": 2, "reason": "Y 的第一列记成 (u, v)ᵀ。v = 3，2u + 3 = 7。"}, {"prompt": "四阶矩阵的行列式是 −2。把整张矩阵乘 −2 后，新行列式是多少？", "label": "新行列式", "answer": -32, "reason": "每一行都乘 −2，共四行；倍率是 (−2)⁴ = 16。"}, {"prompt": "3x − y = 4，−6x + 2y = h。使这两行同时有解的 h 是多少？", "label": "相容的 h", "answer": -8, "reason": "第二行左端是第一行的 −2 倍，右端也必须是 −8。"}, {"prompt": "q = (2x + y)² + (k − 3)y²。严格正定要求 k 大于某个临界值。这个临界值是多少？", "label": "临界值", "answer": 3, "reason": "k > 3 时两个非负项同时为零仅在原点；k = 3 时非零方向 (1, −2) 取零；k < 3 时沿该方向取负。"}]}</script><script>(()=>{
+<footer>范围：濮燕敏、殷俊锋《线性代数（第2版 微课版）》§1.1、1.3、1.4、2.2、3.4、4.6 选点。分钟数是编辑预算，不是实测用时。四题不代表全章掌握。</footer></main><script type="application/json" id="route-data">{"schema": 1, "id": "two-review-routes", "title": "线代复习，两种走法", "target_learner": "已学过前四章，需要在考前抽查而非从头学习。", "scope_note": "只抽取四个决策，预算不是学时实测。", "total_hours_budget": 1, "max_hours_per_week": 1, "outcomes": [{"id": "o1", "statement": "从乘积的行或列乘回检验候选矩阵解。"}, {"id": "o2", "statement": "区分单行倍乘与全阵数乘对行列式的影响。"}, {"id": "o3", "statement": "用增广末行判断一个参数右端是否相容。"}, {"id": "o4", "statement": "以非零方向的函数值鉴别严格正定。"}], "modules": [{"id": "entry", "title": "入口｜读出等式", "minutes": 3, "week": 1, "estimated_hours": 0.05, "objectives": ["不查书，把增广矩阵的末行 [0　0｜3] 念成等式。用一句话判断能不能同时满足全部方程。"], "deliverable": "纸上写一行等式和判断。", "key": "0 = 3 不成立，所以无解。若不会读增广线，先看「入口卡住，先补什么？」；还不会就延后丙站，不把它记作覆盖。", "prerequisites": [], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o1", "o2", "o3", "o4"], "route_role": "shared"}, {"id": "a", "title": "甲｜把候选解乘回去", "minutes": 4, "week": 1, "estimated_hours": 0.06666666666666667, "objectives": ["A 的两行是 (1, 1)、(0, 2)。候选 Y 的两列是 (1, 0)ᵀ、(−1, 1)ᵀ。问 AY 是否是对角元 1、2 的对角阵？"], "deliverable": "写下 AY 的两列。", "key": "A 逐列作用，得到 (1, 0)ᵀ 与 (0, 2)ᵀ，故是。两列都要查。", "prerequisites": [], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o1"], "route_role": "shared"}, {"id": "sa", "title": "甲的支援｜换边", "minutes": 8, "week": 1, "estimated_hours": 0.13333333333333333, "objectives": ["沿用甲的 A 和 Y，改查 YA 是否也得到同一个对角阵。对比第 (1, 2) 项。"], "deliverable": "圈出不一样的那一项。", "key": "YA 的第一行是 (1, −1)，而 AY 的第一行是 (1, 0)。不能把乘法换边。", "prerequisites": ["a"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o1"], "route_role": "support"}, {"id": "b", "title": "乙｜追踪动过的行", "minutes": 4, "week": 1, "estimated_hours": 0.06666666666666667, "objectives": ["三阶矩阵 D 的行列式是 −3。只把第二行乘 2，再把第一行加到第三行。"], "deliverable": "写两步后的行列式，各标一次倍率。", "key": "−3 → −6 → −6。只放大一行乘 2；倍加另一行不变。", "prerequisites": [], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o2"], "route_role": "shared"}, {"id": "sb", "title": "乙的支援｜从原阵重新出发", "minutes": 8, "week": 1, "estimated_hours": 0.13333333333333333, "objectives": ["这次将 D 的整张矩阵乘 2。和只改第二行的做法相比，哪两行还额外变了？"], "deliverable": "分三次写入三个倍率。", "key": "三行全乘 2：行列式由 −3 变为 −24；勿从乙的终态继续。", "prerequisites": ["b"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o2"], "route_role": "support"}, {"id": "c", "title": "丙｜只改右端", "minutes": 4, "week": 1, "estimated_hours": 0.06666666666666667, "objectives": ["两行方程是 x + y = 2、2x + 2y = h。只改 h，不改左边。"], "deliverable": "消去第二行，写出有解的 h 及一个解。", "key": "末行是 0 = h − 4；h = 4 时有解，如 (2, 0)；其余无解。", "prerequisites": ["entry"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o3"], "route_role": "shared"}, {"id": "sc", "title": "丙的支援｜两个解为什么不冲突", "minutes": 8, "week": 1, "estimated_hours": 0.13333333333333333, "objectives": ["令丙站的 h 取相容值。再写一个不同的解，减去原来的解。"], "deliverable": "将差向量代回两行齐次式。", "key": "(1, 1) − (2, 0) = (−1, 1)，代回两行都为零。解不唯一不是方程自相矛盾。", "prerequisites": ["c"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o3"], "route_role": "support"}, {"id": "d", "title": "丁｜找严格不等号的边界", "minutes": 4, "week": 1, "estimated_hours": 0.06666666666666667, "objectives": ["q = (x − y)² + t y²。令 t = 0，能找到非零点使 q = 0 吗？"], "deliverable": "交一个非零向量和代入值；据此判断正定。", "key": "(1, 1) 给出 q = 0，不是正定。只拿原点没有用。", "prerequisites": [], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o4"], "route_role": "shared"}, {"id": "sd", "title": "丁的支援｜换参数不换方向", "minutes": 6, "week": 1, "estimated_hours": 0.1, "objectives": ["继续沿 (1, 1) 和 (1, 0) 检查 t = −1，再判断 t > 0 时两项能否同时为零。"], "deliverable": "解释边界两侧各是什么情形。", "key": "t = −1 时前一方向取负，后一方向取正；t > 0 时只有原点使两项同为零，故正定。", "prerequisites": ["d"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o4"], "route_role": "support"}, {"id": "exit", "title": "出口｜四个没做过的数", "minutes": 8, "week": 1, "estimated_hours": 0.13333333333333333, "objectives": ["合上参考。完成页面末尾的四个独立短问，每题先写依据再填数。"], "deliverable": "四个首答和四行纸面依据。", "key": "系统只比对数字，推理仍待复核。", "prerequisites": ["a", "b", "c", "d"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o1", "o2", "o3", "o4"], "route_role": "shared"}, {"id": "flex", "title": "机动｜收起本次记录", "minutes": 3, "week": 1, "estimated_hours": 0.05, "objectives": ["在纸上标记一处最想复查的步骤。哪怕时间用尽也保留没做的站，不把未覆盖涂成完成。"], "deliverable": "写一条下次开场动作。", "key": "复核这四个样本不能代替覆盖全章。", "prerequisites": ["exit"], "form": "exam-prep", "recommended_skill": "exam-prep-coach", "outcomes": ["o1", "o2", "o3", "o4"], "route_role": "shared"}], "milestones": [{"id": "first", "title": "同一组闭卷出口", "criteria": "四个新题首答及书面理由；机器仅判数值。", "module_ids": ["exit"], "evidence_type": "independent"}], "routes": [{"id": "quick", "budget": 30, "nodes": ["entry", "a", "b", "c", "d", "exit", "flex"]}, {"id": "deep", "budget": 60, "nodes": ["entry", "a", "sa", "b", "sb", "c", "sc", "d", "sd", "exit", "flex"]}], "questions": [{"prompt": "A 的两行是 (2, 1)、(0, 1)。若 AY 的第一列是 (7, 3)ᵀ，Y 的第一列第一个数是多少？", "label": "第一个数", "answer": 2, "reason": "Y 的第一列记成 (u, v)ᵀ。v = 3，2u + 3 = 7。"}, {"prompt": "四阶矩阵的行列式是 −2。把整张矩阵乘 −2 后，新行列式是多少？", "label": "新行列式", "answer": -32, "reason": "每一行都乘 −2，共四行；倍率是 (−2)⁴ = 16。"}, {"prompt": "3x − y = 4，−6x + 2y = h。使这两行同时有解的 h 是多少？", "label": "相容的 h", "answer": -8, "reason": "第二行左端是第一行的 −2 倍，右端也必须是 −8。"}, {"prompt": "q = (2x + y)² + (k − 3)y²。严格正定要求 k 大于某个临界值。这个临界值是多少？", "label": "临界值", "answer": 3, "reason": "k > 3 时两个非负项同时为零仅在原点；k = 3 时非零方向 (1, −2) 取零；k < 3 时沿该方向取负。"}]}</script><script>/* Offline education bookmarks, edition 1. No storage, DOM, transport or network. */
+(function (scope) {
+  "use strict";
+  const catalog = {"revision":"1","concept":"equal-rank-vs-equal-span","works":{"exam":["exam-prep-coach","锁定原卷后生成补学请求；回来的只是旁注"],"plan":["curriculum-designer","选择一个支援站，不计已完成或掌握"],"tutor":["socratic-tutor-practice","在新条件下交见证，回报不替代原题"],"course":["create-interactive-courseware","预测、观察与迁移须分别保存；本版未接入"],"article":["explorable-articles","可重现图版状态，不是答题成绩；本版未接入"],"lab":["virtual-lab-workbench","个人模拟读数不等于示范或现场实测；本版未接入"],"repro":["research-paper-repro","封存结果不等于本次重算；本版未接入"],"project":["project-based-learning","收据须绑定实现和夹具；本版未接入"]},"tasks":{"exam.q3":{"work":"exam","kind":"request","parents":[],"targets":["plan","tutor"],"label":"原卷 Q3：同秩与同空间"},"plan.rank":{"work":"plan","kind":"observation","parents":["exam.q3"],"targets":["tutor"],"label":"选择反例见证站"},"tutor.same":{"work":"tutor","kind":"response","parents":["exam.q3","plan.rank"],"targets":["exam"],"label":"原题：同一见证的练习或订正"},"tutor.different":{"work":"tutor","kind":"response","parents":["exam.q3","plan.rank"],"targets":["exam"],"label":"新条件：三维向量比例见证"}}}, schema = "edu-receipt/1", maxBytes = 8192;
+  const dict = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+  const exact = (v, ks) => dict(v) && Object.keys(v).length === ks.length && ks.every(k=>own(v,k));
+  const fail = () => { throw Error("不符合本版书签格式"); };
+  const keys = ["schema","event","attempt","source","task","revision","concept","kind","help","verdict","basis","origin","parent","via"];
+  const uid = v=>typeof v === "string" && /^[0-9a-f]{32}$/.test(v);
+  const gen = () => Array.from(scope.crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
+  // Read each object key before native JSON.parse: duplicate escaped keys must not silently win.
+  function read(s) {
+    if(typeof s!=="string" || s.length>maxBytes || new TextEncoder().encode(s).length>maxBytes) fail();
+    let i=0;
+    const ws=()=>{while(i<s.length && /[ \t\r\n]/.test(s[i])) i++;};
+    function str() {
+      const start=i;if(s[i++]!=='"')fail();
+      while(i<s.length){const c=s[i++];if(c==='"')return JSON.parse(s.slice(start,i));if(c==='\\')i++;}
+      fail();
+    }
+    function val(depth) {
+      if(depth>8)fail();ws();
+      if(s[i]==='"'){str();return;}
+      const obj=s[i]==='{', arr=s[i]==='[';
+      if(obj||arr){
+        const end=obj?'}':']', seen=new Set();i++;ws();if(s[i]===end){i++;return;}
+        for(;;){ws();if(obj){const k=str();if(seen.has(k)||["__proto__","constructor","prototype"].includes(k))fail();seen.add(k);ws();if(s[i++]!==':')fail();}
+          val(depth+1);ws();if(s[i]===end){i++;return;}if(s[i++]!==',')fail();}
+      }
+      const m=/^(?:null|true|false|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/.exec(s.slice(i));
+      if(!m)fail();i+=m[0].length;
+    }
+    val(0);ws();if(i!==s.length)fail();return JSON.parse(s);
+  }
+  function validate(r) {
+    if(!exact(r,keys)||r.schema!==schema||!uid(r.event)||!uid(r.attempt)||r.event===r.attempt||
+       !uid(r.origin)||typeof r.task!=="string"||!own(catalog.tasks,r.task))fail();
+    const t=catalog.tasks[r.task];
+    if(r.source!==t.work||r.kind!==t.kind||r.revision!==catalog.revision||r.concept!==catalog.concept)fail();
+    if(t.kind==='request'){
+      if(r.event!==r.origin||r.parent!==null||r.via!==null||r.help!=="unknown"||
+         !["accepted","rejected","unscored"].includes(r.verdict)||r.basis!==(r.verdict==="unscored"?"unscored":"producer-rule"))fail();
+    }else{
+      if(!uid(r.parent)||r.parent===r.event||r.origin===r.event||!t.parents.includes(r.via)||
+        (r.via==="exam.q3")!==(r.parent===r.origin))fail();
+      if(t.kind==="observation"){
+        if(r.verdict!=="unscored"||r.basis!=="unscored"||r.help!=="unknown")fail();
+      }else if(!["accepted","rejected","unscored"].includes(r.verdict)||!["none-reported","hint","solution","unknown"].includes(r.help)||
+               r.basis!==(r.verdict==="unscored"?"unscored":"producer-rule"))fail();
+    }
+    return Object.freeze(Object.fromEntries(keys.map(k=>[k,r[k]])));
+  }
+  function make(task,o={}) {
+    if(!own(catalog.tasks,task)||!dict(o)||Object.keys(o).some(k=>!["parent","attempt","help","verdict"].includes(k)))fail();
+    const t=catalog.tasks[task], p=o.parent==null?null:validate(o.parent),event=gen(),verdict=o.verdict===undefined?"unscored":o.verdict;
+    return validate({schema,event,attempt:o.attempt===undefined?gen():o.attempt,source:t.work,task,revision:catalog.revision,concept:catalog.concept,kind:t.kind,
+      help:o.help===undefined?"unknown":o.help,verdict,basis:verdict==="unscored"?"unscored":"producer-rule",origin:p?p.origin:event,parent:p?p.event:null,via:p?p.task:null});
+  }
+  const text=r=>JSON.stringify(validate(r),null,2);
+  const answer=(status,message,receipt)=>Object.freeze(receipt?{status,message,receipt}:{status,message});
+  function collision(r,ledger){
+    for(const old of ledger){
+      if(old.event===r.event) return text(old)===text(r)?answer("duplicate","已记录，不重复添加。"):answer("conflict","相同事件编号有不同内容，原记录未改。");
+      if(old.attempt===r.attempt)return answer("conflict","尝试编号已使用，不覆盖记录。");
+      if(old.parent===r.event && (old.origin!==r.origin||old.via!==r.task))return answer("conflict","已有关系与来件矛盾。");
+    }
+    return null;
+  }
+  function legacy(r){
+    return (exact(r,["bank_id","attempt_count","concepts","active_misconceptions"])&&typeof r.bank_id==="string"&&Number.isSafeInteger(r.attempt_count)&&r.attempt_count>=0&&dict(r.concepts)&&Array.isArray(r.active_misconceptions))||
+      (exact(r,["exam_id","study_opened_before_submit","auto_earned","auto_total","self_earned","self_total","elapsed_sec","triage_ranking"])&&typeof r.exam_id==="string"&&typeof r.study_opened_before_submit==="boolean"&&["auto_earned","auto_total","self_earned","self_total","elapsed_sec"].every(k=>typeof r[k]==="number"&&Number.isFinite(r[k])&&r[k]>=0)&&Array.isArray(r.triage_ranking));
+  }
+  function preview(raw,{target,ledger}={}) {
+    try{
+      if(!Array.isArray(ledger)||!["exam","plan","tutor"].includes(target))fail();
+      const v=read(raw);if(legacy(v))return answer("legacy","旧版汇总不含题级首答。未导入，可从本页独立开始。");
+      const r=validate(v),t=catalog.tasks[r.task];
+      if(!t.targets.includes(target))return answer("rejected","这份书签不适用于此作品。");
+      const c=collision(r,ledger);if(c)return c;
+      const parent=ledger.find(x=>x.event===r.parent), root=ledger.find(x=>x.event===r.origin);
+      if((parent&&(parent.task!==r.via||parent.origin!==r.origin))||(root&&root.task!=="exam.q3"))return answer("conflict","书签关系与已有出处不符。");
+      // A planner referral can orient a fresh tutor but asserts no knowledge or verified ancestry.
+      // An external outcome can only annotate the exact original local exam, never a blank/new exam.
+      if(r.kind==="response" && !root)return answer("unlinked","没有对应原卷书签；先回到原卷，可不导入继续。");
+      const label=r.kind==="response"?(r.task==="tutor.same"?"来源报告的同题练习／订正，不是新题，不改变原分。":"来源报告的异题作答，不改变原分。"):r.kind==="observation"?"来源建议一个练习站，不代表已学会。":"来源报告的 Q3 补学请求。";
+      return answer("ready",label,r);
+    }catch(_){return answer("rejected","无法读取此版本或格式；未改变记录，可继续本页。");}
+  }
+  function apply(raw,opts){const p=preview(raw,opts);if(p.status==="ready")opts.ledger.push(p.receipt);return p;}
+  function remember(ledger,r){r=validate(r);if(!Array.isArray(ledger))fail();const c=collision(r,ledger);if(c)return c;
+    if(r.parent!==null&&!ledger.some(x=>x.event===r.parent&&x.task===r.via&&x.origin===r.origin))return answer("unlinked","本地缺少所选父事件。");
+    ledger.push(r);return answer("ready","已记本页事件。",r);}
+  const api=Object.freeze({make,text,preview,apply,remember,maxBytes});scope.EduReceiptV1=api;
+  if(typeof module!=="undefined"&&module.exports)module.exports=api;
+})(globalThis);
+</script><script>(()=>{
  const D=JSON.parse(document.querySelector('#route-data').textContent), id=i=>document.getElementById(i), M=Object.fromEntries(D.modules.map(m=>[m.id,m])), K='v43.linear.routes.review.1';
  let state={route:'quick',done:{},first:null}, durable=true;
  try{const raw=localStorage.getItem(K); if(raw){const s=JSON.parse(raw); if(D.routes.some(r=>r.id===s.route)&&s.done&&typeof s.done==='object'&&(!s.first||(Array.isArray(s.first.vals)&&s.first.vals.length===4)))state=s;} localStorage.setItem(K,JSON.stringify(state));}catch{durable=false}
@@ -84,5 +185,41 @@
  const vals=D.questions.map((q,i)=>Number(e.target.elements['q'+(i+1)].value.trim().replace(/[−–]/g,'-')));
  if(vals.some(v=>!Number.isFinite(v)))return;state.first={vals,alone:id('alone').checked};save();render()};
  document.documentElement.classList.add('enhanced');render();
+})();
+</script><script>(()=>{
+ const id=s=>document.getElementById('rank-'+s), core=globalThis.EduReceiptV1;
+ const ledger=[], opts={target:'plan',ledger}, choices=new Map();
+ let serial=0,pending=null,parent=null,chosen=null;
+ function say(s){id('status').textContent=s}
+ function reset(){++serial;pending=parent=chosen=null;id('file').value='';id('preview').hidden=true;id('export').hidden=true;
+  id('station').hidden=true;id('picker').hidden=false;id('choose').hidden=false;document.body.classList.remove('rank-route');say('');}
+ id('file').onchange=async()=>{
+   const file=id('file').files[0],token=++serial;id('file').value='';pending=null;id('preview').hidden=true;say('');
+   if(!file)return;
+   if(file.size>core.maxBytes){say('书签过大；未导入。');return}
+   try{const raw=await file.text();if(token!==serial)return;const p=core.preview(raw,opts);say(p.message);
+    if(p.status==='ready'||p.status==='duplicate'){pending=raw;id('preview').hidden=false;}
+   }catch(_){if(token===serial)say('无法读取文件，原路线未改变。')}
+ };
+ id('confirm').onclick=()=>{
+  if(pending===null)return;
+  let r=core.apply(pending,opts);
+  if(r.status==='duplicate'){const seen=ledger.find(x=>core.text(x)===pending.trim());
+   // JSON formatting does not affect event identity. The core has already checked the entire input.
+   const prev=seen||ledger.find(x=>x.event===JSON.parse(pending).event);
+   if(prev)r={status:'ready',receipt:prev};}
+  pending=null;id('preview').hidden=true;if(r.status!=='ready'){say(r.message);return}
+  parent=r.receipt;chosen=choices.get(parent.event)||null;id('picker').hidden=true;id('station').hidden=false;
+  document.body.classList.add('rank-route');id('choose').hidden=!!chosen;id('export').hidden=!chosen;
+  say('已接入 Q3 的补学请求。原路线、首答和勾选均未改变。');(chosen?id('download'):id('choose')).focus();
+ };
+ id('choose').onclick=()=>{if(!parent||chosen)return;const r=core.make('plan.rank',{parent});
+  if(core.remember(ledger,r).status!=='ready')return;chosen=r;choices.set(parent.event,r);id('choose').hidden=true;
+  id('export').hidden=false;say('你选了见证站。这是意向，不是学习成绩。');id('download').focus();};
+ id('download').onclick=()=>{if(!chosen)return;const url=URL.createObjectURL(new Blob([core.text(chosen)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='plan-rank-bookmark.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ function leave(){reset();id('bookmark').open=false;id('bookmark').querySelector('summary').focus();}
+ id('cancel').onclick=id('leave').onclick=leave;
+ id('bookmark').addEventListener('toggle',()=>{if(!id('bookmark').open)reset()});
 })();
 </script></body></html>

@@ -1,0 +1,16 @@
+{
+  "schema": "edu-receipt/1",
+  "event": "00000000000000000000000000000002",
+  "attempt": "00000000000000000000000000000066",
+  "source": "plan",
+  "task": "plan.rank",
+  "revision": "1",
+  "concept": "equal-rank-vs-equal-span",
+  "kind": "observation",
+  "help": "unknown",
+  "verdict": "unscored",
+  "basis": "unscored",
+  "origin": "00000000000000000000000000000001",
+  "parent": "00000000000000000000000000000001",
+  "via": "exam.q3"
+}

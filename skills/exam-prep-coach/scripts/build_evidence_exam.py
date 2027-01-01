@@ -36,6 +36,7 @@ def build(d):
         else:inp=f'<label>解答与检验<textarea name="{label}" rows="3" autocomplete="off"></textarea></label>'
         cards.append(f'<article id="{label}"><div class="qn"><b>{n:02d}</b><span>{q["points"]} 分 · {q["target_minutes"]} 分钟</span></div><p id="{label}-prompt">{e(q["prompt"])}</p><div class="formulas">{display}{lines}</div><div class="controls" role="group" aria-labelledby="{label}-prompt">{inp}</div><div class="writing" aria-hidden="true"></div></article>')
     template=(Path(__file__).resolve().parents[1]/'assets/evidence-exam.html').read_text()
-    return template.replace('@@TITLE@@',e(d['title'])).replace('@@OBJ@@',''.join(cards[:4])).replace('@@WORK@@',''.join(cards[4:])).replace('@@JSON@@',json.dumps(d,ensure_ascii=False).replace('<','\\u003c'))
+    assets=Path(__file__).resolve().parents[1]/'assets'
+    return template.replace('@@RECEIPT_CORE@@',(assets/'edu-receipt-v1.js').read_text()).replace('@@EXAM_BOOKMARK@@',(assets/'exam-bookmark.js').read_text()).replace('@@TITLE@@',e(d['title'])).replace('@@OBJ@@',''.join(cards[:4])).replace('@@WORK@@',''.join(cards[4:])).replace('@@JSON@@',json.dumps(d,ensure_ascii=False).replace('<','\\u003c'))
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('source',type=Path);p.add_argument('output',type=Path);a=p.parse_args();a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(build(json.loads(a.source.read_text())))

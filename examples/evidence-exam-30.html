@@ -6,6 +6,7 @@
 @media(max-width:650px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr 72px;gap:8px}.stamp strong{font-size:34px}.stamp{font-size:10px}.hero h1{font-size:clamp(28px,7vw,42px)}.hero p{grid-column:1/-1}.bar{padding:12px}.clock{width:100%}.mast{font-size:10px}}
 @media screen and (max-width:440px){.hero{display:block;margin:18px 0}.stamp{display:none}.hero h1{font-size:30px}.hero h1 br{display:none}.hero p{max-width:28em}.clock{font-size:22px}.scope{margin-top:4px}}
 /* Start on the paper, not in a dashboard. Tools, help and early submission are opt-in. */
+@media screen{.exam-bookmark{margin:1em 0 0;max-width:38em}.exam-bookmark summary{cursor:pointer;color:var(--dark)}.exam-bookmark input[type=file]{max-width:100%;font:inherit;font-size:.85em}.exam-bookmark .bm-primary{background:var(--dark);color:white}.exam-bookmark .bm-quiet{border:none;background:transparent;text-decoration:underline;text-underline-offset:.22em;margin-inline-start:.45em}.exam-bookmark li{margin-block:.55em}}
 @media screen{.hero{display:block;margin:23px 0 14px}.hero h1{font-size:clamp(31px,5vw,48px)}.bar{display:flex;align-items:center;justify-content:start;padding:0;background:transparent;color:var(--ink);gap:16px}.bar .primary{background:var(--dark)!important;color:white}.clock{font-size:17px;width:auto;color:var(--slate)}.entryway{margin:12px 0;border-bottom:1px solid var(--line);padding:8px 0}.entryway summary{color:var(--dark);padding:4px 0}.toolbox{padding:5px 0 12px}.scope{margin-top:8px}.qn b{color:var(--dark)}.sheet h2{margin-top:20px}.clinic h3:focus:not(:focus-visible){outline:0}}
 .show-solution{border:0;background:transparent;color:var(--dark);text-decoration:underline;text-underline-offset:3px;padding:4px 0;min-height:38px}.note-solution{margin:4px 0 12px;border-left:2px solid var(--line);padding-left:10px}
 @media print{.print-review .note-solution[hidden]{display:block!important}}
@@ -24,8 +25,151 @@
 <div class="footbar"><button id="hand2" class="primary">交卷并锁定首答</button><button id="printpaper">打印空白题本</button><small>打印题本不含速查、解析和任何已选答案。</small></div>
 <footer class="scope">据濮燕敏、殷俊锋《线性代数（第2版 微课版）》前四章原创取样，不预测考试。未独考基坐标、伴随法或一般合同变换。请勿把 8 题当作 19 节的掌握证明。</footer>
 <noscript>无脚本仍可读题和打印空白题本；计时、交卷和自评须启用 JavaScript。</noscript></main>
+<script>/* Offline education bookmarks, edition 1. No storage, DOM, transport or network. */
+(function (scope) {
+  "use strict";
+  const catalog = {"revision":"1","concept":"equal-rank-vs-equal-span","works":{"exam":["exam-prep-coach","锁定原卷后生成补学请求；回来的只是旁注"],"plan":["curriculum-designer","选择一个支援站，不计已完成或掌握"],"tutor":["socratic-tutor-practice","在新条件下交见证，回报不替代原题"],"course":["create-interactive-courseware","预测、观察与迁移须分别保存；本版未接入"],"article":["explorable-articles","可重现图版状态，不是答题成绩；本版未接入"],"lab":["virtual-lab-workbench","个人模拟读数不等于示范或现场实测；本版未接入"],"repro":["research-paper-repro","封存结果不等于本次重算；本版未接入"],"project":["project-based-learning","收据须绑定实现和夹具；本版未接入"]},"tasks":{"exam.q3":{"work":"exam","kind":"request","parents":[],"targets":["plan","tutor"],"label":"原卷 Q3：同秩与同空间"},"plan.rank":{"work":"plan","kind":"observation","parents":["exam.q3"],"targets":["tutor"],"label":"选择反例见证站"},"tutor.same":{"work":"tutor","kind":"response","parents":["exam.q3","plan.rank"],"targets":["exam"],"label":"原题：同一见证的练习或订正"},"tutor.different":{"work":"tutor","kind":"response","parents":["exam.q3","plan.rank"],"targets":["exam"],"label":"新条件：三维向量比例见证"}}}, schema = "edu-receipt/1", maxBytes = 8192;
+  const dict = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+  const exact = (v, ks) => dict(v) && Object.keys(v).length === ks.length && ks.every(k=>own(v,k));
+  const fail = () => { throw Error("不符合本版书签格式"); };
+  const keys = ["schema","event","attempt","source","task","revision","concept","kind","help","verdict","basis","origin","parent","via"];
+  const uid = v=>typeof v === "string" && /^[0-9a-f]{32}$/.test(v);
+  const gen = () => Array.from(scope.crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
+  // Read each object key before native JSON.parse: duplicate escaped keys must not silently win.
+  function read(s) {
+    if(typeof s!=="string" || s.length>maxBytes || new TextEncoder().encode(s).length>maxBytes) fail();
+    let i=0;
+    const ws=()=>{while(i<s.length && /[ \t\r\n]/.test(s[i])) i++;};
+    function str() {
+      const start=i;if(s[i++]!=='"')fail();
+      while(i<s.length){const c=s[i++];if(c==='"')return JSON.parse(s.slice(start,i));if(c==='\\')i++;}
+      fail();
+    }
+    function val(depth) {
+      if(depth>8)fail();ws();
+      if(s[i]==='"'){str();return;}
+      const obj=s[i]==='{', arr=s[i]==='[';
+      if(obj||arr){
+        const end=obj?'}':']', seen=new Set();i++;ws();if(s[i]===end){i++;return;}
+        for(;;){ws();if(obj){const k=str();if(seen.has(k)||["__proto__","constructor","prototype"].includes(k))fail();seen.add(k);ws();if(s[i++]!==':')fail();}
+          val(depth+1);ws();if(s[i]===end){i++;return;}if(s[i++]!==',')fail();}
+      }
+      const m=/^(?:null|true|false|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/.exec(s.slice(i));
+      if(!m)fail();i+=m[0].length;
+    }
+    val(0);ws();if(i!==s.length)fail();return JSON.parse(s);
+  }
+  function validate(r) {
+    if(!exact(r,keys)||r.schema!==schema||!uid(r.event)||!uid(r.attempt)||r.event===r.attempt||
+       !uid(r.origin)||typeof r.task!=="string"||!own(catalog.tasks,r.task))fail();
+    const t=catalog.tasks[r.task];
+    if(r.source!==t.work||r.kind!==t.kind||r.revision!==catalog.revision||r.concept!==catalog.concept)fail();
+    if(t.kind==='request'){
+      if(r.event!==r.origin||r.parent!==null||r.via!==null||r.help!=="unknown"||
+         !["accepted","rejected","unscored"].includes(r.verdict)||r.basis!==(r.verdict==="unscored"?"unscored":"producer-rule"))fail();
+    }else{
+      if(!uid(r.parent)||r.parent===r.event||r.origin===r.event||!t.parents.includes(r.via)||
+        (r.via==="exam.q3")!==(r.parent===r.origin))fail();
+      if(t.kind==="observation"){
+        if(r.verdict!=="unscored"||r.basis!=="unscored"||r.help!=="unknown")fail();
+      }else if(!["accepted","rejected","unscored"].includes(r.verdict)||!["none-reported","hint","solution","unknown"].includes(r.help)||
+               r.basis!==(r.verdict==="unscored"?"unscored":"producer-rule"))fail();
+    }
+    return Object.freeze(Object.fromEntries(keys.map(k=>[k,r[k]])));
+  }
+  function make(task,o={}) {
+    if(!own(catalog.tasks,task)||!dict(o)||Object.keys(o).some(k=>!["parent","attempt","help","verdict"].includes(k)))fail();
+    const t=catalog.tasks[task], p=o.parent==null?null:validate(o.parent),event=gen(),verdict=o.verdict===undefined?"unscored":o.verdict;
+    return validate({schema,event,attempt:o.attempt===undefined?gen():o.attempt,source:t.work,task,revision:catalog.revision,concept:catalog.concept,kind:t.kind,
+      help:o.help===undefined?"unknown":o.help,verdict,basis:verdict==="unscored"?"unscored":"producer-rule",origin:p?p.origin:event,parent:p?p.event:null,via:p?p.task:null});
+  }
+  const text=r=>JSON.stringify(validate(r),null,2);
+  const answer=(status,message,receipt)=>Object.freeze(receipt?{status,message,receipt}:{status,message});
+  function collision(r,ledger){
+    for(const old of ledger){
+      if(old.event===r.event) return text(old)===text(r)?answer("duplicate","已记录，不重复添加。"):answer("conflict","相同事件编号有不同内容，原记录未改。");
+      if(old.attempt===r.attempt)return answer("conflict","尝试编号已使用，不覆盖记录。");
+      if(old.parent===r.event && (old.origin!==r.origin||old.via!==r.task))return answer("conflict","已有关系与来件矛盾。");
+    }
+    return null;
+  }
+  function legacy(r){
+    return (exact(r,["bank_id","attempt_count","concepts","active_misconceptions"])&&typeof r.bank_id==="string"&&Number.isSafeInteger(r.attempt_count)&&r.attempt_count>=0&&dict(r.concepts)&&Array.isArray(r.active_misconceptions))||
+      (exact(r,["exam_id","study_opened_before_submit","auto_earned","auto_total","self_earned","self_total","elapsed_sec","triage_ranking"])&&typeof r.exam_id==="string"&&typeof r.study_opened_before_submit==="boolean"&&["auto_earned","auto_total","self_earned","self_total","elapsed_sec"].every(k=>typeof r[k]==="number"&&Number.isFinite(r[k])&&r[k]>=0)&&Array.isArray(r.triage_ranking));
+  }
+  function preview(raw,{target,ledger}={}) {
+    try{
+      if(!Array.isArray(ledger)||!["exam","plan","tutor"].includes(target))fail();
+      const v=read(raw);if(legacy(v))return answer("legacy","旧版汇总不含题级首答。未导入，可从本页独立开始。");
+      const r=validate(v),t=catalog.tasks[r.task];
+      if(!t.targets.includes(target))return answer("rejected","这份书签不适用于此作品。");
+      const c=collision(r,ledger);if(c)return c;
+      const parent=ledger.find(x=>x.event===r.parent), root=ledger.find(x=>x.event===r.origin);
+      if((parent&&(parent.task!==r.via||parent.origin!==r.origin))||(root&&root.task!=="exam.q3"))return answer("conflict","书签关系与已有出处不符。");
+      // A planner referral can orient a fresh tutor but asserts no knowledge or verified ancestry.
+      // An external outcome can only annotate the exact original local exam, never a blank/new exam.
+      if(r.kind==="response" && !root)return answer("unlinked","没有对应原卷书签；先回到原卷，可不导入继续。");
+      const label=r.kind==="response"?(r.task==="tutor.same"?"来源报告的同题练习／订正，不是新题，不改变原分。":"来源报告的异题作答，不改变原分。"):r.kind==="observation"?"来源建议一个练习站，不代表已学会。":"来源报告的 Q3 补学请求。";
+      return answer("ready",label,r);
+    }catch(_){return answer("rejected","无法读取此版本或格式；未改变记录，可继续本页。");}
+  }
+  function apply(raw,opts){const p=preview(raw,opts);if(p.status==="ready")opts.ledger.push(p.receipt);return p;}
+  function remember(ledger,r){r=validate(r);if(!Array.isArray(ledger))fail();const c=collision(r,ledger);if(c)return c;
+    if(r.parent!==null&&!ledger.some(x=>x.event===r.parent&&x.task===r.via&&x.origin===r.origin))return answer("unlinked","本地缺少所选父事件。");
+    ledger.push(r);return answer("ready","已记本页事件。",r);}
+  const api=Object.freeze({make,text,preview,apply,remember,maxBytes});scope.EduReceiptV1=api;
+  if(typeof module!=="undefined"&&module.exports)module.exports=api;
+})(globalThis);
+</script>
 <script>
 'use strict';
+/* Independent margin note. No write access to the gradebook or locked answers. */
+function addExamBookmark(section){
+  const api=globalThis.EduReceiptV1, ledger=[];
+  let issued=null, pending='', selection=0;
+  const panel=el('details','','noprint exam-bookmark'),summary=el('summary','带走这一处疑问');
+  panel.id='exam-bookmark';
+  panel.append(summary,el('p','两组向量都只有一个独立方向，就能画出同一条线吗？去找一个区分它们的向量。也可以不带书签，继续核卷。'));
+  const show=el('button','预览 Q3 补学书签');show.id='exam-bookmark-preview';
+  const preview=el('div',''),save=el('button','保存这一个书签'),discard=el('button','取消');
+  preview.hidden=true;save.id='exam-bookmark-download';save.className='bm-primary';discard.className='bm-quiet';
+  preview.append(el('p','带走：本卷 Q3、主题「同秩与同空间」、本题判定为未通过，以及用于回卷的随机关联编号。不含答案、总分、姓名或计时。'),save,discard);
+  const notice=el('p','');notice.setAttribute('role','status');
+  show.onclick=()=>{preview.hidden=false;show.hidden=true;save.focus();};
+  discard.onclick=()=>{preview.hidden=true;show.hidden=false;show.focus();};
+  const back=el('details','','');back.hidden=true;back.id='exam-bookmark-return';
+  back.append(el('summary','带着辅导记录回到这道题'),el('p','先预览，再决定是否附在原卷旁。文件只是来源报告，不能核验身份、加分或证明掌握。'));
+  const label=el('label','选择辅导书签（JSON） '),file=el('input',''),msg=el('p',''),confirm=el('button','只添加到卷旁'),cancel=el('button','不导入'),list=el('ul','');
+  file.type='file';file.accept='.json,application/json';file.id='exam-bookmark-file';confirm.id='exam-bookmark-confirm';confirm.className='bm-primary';cancel.className='bm-quiet';cancel.id='exam-bookmark-cancel';msg.id='exam-bookmark-result';msg.setAttribute('role','status');
+  confirm.hidden=cancel.hidden=true;label.append(file);back.append(label,msg,confirm,cancel,list);list.id='exam-bookmark-notes';
+  function clear(){pending='';confirm.hidden=cancel.hidden=true;file.value='';}
+  function describe(r){
+    const task=r.task==='tutor.same'?'同题练后记录（不是异题迁移）':'检查第三个坐标是否破坏比例';
+    const help={'none-reported':'该页报告本次未用提示',hint:'该页报告使用提示',solution:'该页报告看过讲解',unknown:'帮助情况未知'}[r.help];
+    const verdict={accepted:'该页报告作答通过',rejected:'该页报告未通过',unscored:'该页未判分'}[r.verdict];
+    return '辅导旁注：'+task+'；'+help+'；'+verdict+'。原卷不变。';
+  }
+  file.onchange=async()=>{
+    const token=++selection,f=file.files[0];pending='';confirm.hidden=cancel.hidden=true;msg.textContent='';
+    if(!f)return;
+    if(f.size>api.maxBytes){clear();msg.textContent='文件过大，不导入。原卷未改。';return;}
+    try{const raw=await f.text();if(token!==selection)return;const result=api.preview(raw,{target:'exam',ledger});
+      if(result.status!=='ready'){clear();msg.textContent=result.message;return;}
+      pending=raw;msg.textContent='待确认。'+describe(result.receipt);confirm.hidden=cancel.hidden=false;
+    }catch(_){if(token===selection){clear();msg.textContent='文件未能读取，可继续核卷。';}}
+  };
+  cancel.onclick=()=>{++selection;clear();msg.textContent='已取消，没有添加旁注。';file.focus();};
+  confirm.onclick=()=>{if(!pending)return;const result=api.apply(pending,{target:'exam',ledger});clear();if(result.status==='ready')list.append(el('li',describe(result.receipt)));msg.textContent=result.status==='ready'?'已添加一条来源旁注；首答与原分不变。':result.message;file.focus();};
+  save.onclick=()=>{
+    const r=issued||api.make('exam.q3',{help:'unknown',verdict:'rejected'}),blob=new Blob([api.text(r)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='q3-study-bookmark.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    if(!issued){api.remember(ledger,r);issued=r;}
+    show.hidden=false;preview.hidden=true;back.hidden=false;notice.textContent='将文件交给「复习路线」或「向量证人」。请保留本卷标签页，回来后在下方选入辅导记录；刷新不会恢复本卷。';show.focus();
+  };
+  panel.append(show,preview,notice,back);section.append(panel);
+}
+
 const d={"schema": 1, "id": "line-proof-30-v1", "title": "三十分钟，交一份有依据的答案", "subtitle": "线性代数 · 前四章抽样卷", "scope_note": "以濮燕敏、殷俊锋《线性代数（第2版 微课版）》第 1–4 章为内容边界；原创取样，不是往年真题或考纲。", "total_minutes": 30, "total_points": 40, "topics": [{"id": "c1", "title": "矩阵与方程", "weight": 25, "remediation_skill": "socratic-tutor-practice"}, {"id": "c2", "title": "行列式", "weight": 25, "remediation_skill": "socratic-tutor-practice"}, {"id": "c3", "title": "向量组与解空间", "weight": 25, "remediation_skill": "socratic-tutor-practice"}, {"id": "c4", "title": "正交与二次型", "weight": 25, "remediation_skill": "socratic-tutor-practice"}], "items": [{"id": "q1", "topic_id": "c1", "points": 3, "target_minutes": 1, "kind": "numeric", "prompt": "一行分块 [U　V] 与一列分块 [W；Z] 相乘（上块 W、下块 Z）。U 是 2×3，V 是 2×1，W 是 3×4。Z 必须有几行？", "explanation": "VZ 的内维必须配对：V 只有 1 列，所以 Z 有 1 行；它的完整尺寸是 1×4。", "method_cue": "沿两个分块相接的边读内维。", "common_traps": ["总块数相同，并不能保证每一项都能乘。"], "answer": 1, "tolerance": 0}, {"id": "q2", "topic_id": "c2", "points": 3, "target_minutes": 2, "kind": "numeric", "prompt": "四阶行列式的一项按行取元素，列号依次为 (2, 4, 3, 1)。此排列的逆序数是多少？", "explanation": "逐位置向右数：1 + 2 + 1 + 0 = 4。", "method_cue": "在每个数的右侧逐个找比它小的数。", "common_traps": ["只数相邻的下降，会漏掉跨位逆序。"], "answer": 4, "tolerance": 0}, {"id": "q3", "topic_id": "c3", "points": 3, "target_minutes": 2, "kind": "mcq", "prompt": "在实三维空间中，甲、乙两组各只含一个非零向量。断言：两组向量一定可以互相线性表示。", "explanation": "不成立。取 (1,0,0) 和 (0,1,0)，两条生成的直线不同。", "method_cue": "要否定“一定”，找一对反例即可。", "common_traps": ["同维不能代替互相表示。"], "options": ["断言成立", "断言不成立"], "answer_index": 1}, {"id": "q4", "topic_id": "c4", "points": 3, "target_minutes": 2, "kind": "mcq", "prompt": "在实平面中，零向量与向量 (1, −1) 的关系是哪一种？", "explanation": "内积是 0，满足正交定义；夹角公式的分母为 0，所以夹角无定义。", "method_cue": "把内积定义和夹角公式的前提分开。", "common_traps": ["正交不保证能谈夹角。"], "options": ["正交，夹角为 90°", "正交，夹角无定义", "不正交，夹角无定义", "方向相反"], "answer_index": 1}, {"id": "q5", "topic_id": "c1", "points": 7, "target_minutes": 5, "kind": "rubric_steps", "prompt": "给定下面的 A 和 B。求矩阵 Y 使 AY = B，并用乘法验证。", "explanation": "[A｜B] 先做 R₂−2R₁，再做 R₁−R₂，左边变为 I，右边为 Y。相乘得两行 (2,0)、(5,1)。", "method_cue": "先确认要在哪一侧消去 A。", "common_traps": ["算成 BA⁻¹ 解的是另一道题。"], "matrices": [["A", [[1, 1], [2, 3]]], ["B", [[2, 0], [5, 1]]]], "rubric_steps": [{"points": 2, "label": "列方程或并排消元，乘法方向对应 AY=B。", "route": "把 AY=B 拆成两个向量方程。"}, {"points": 3, "label": "Y 的两行是 (1,−1)、(1,1)，或写出等价列形式。", "route": "把两个列解按列装回 Y。"}, {"points": 2, "label": "实际计算 AY，与 B 两列逐一核对；只写“验证成立”不计。", "route": "乘回完整的两列，不只查第一项。"}]}, {"id": "q6", "topic_id": "c2", "points": 7, "target_minutes": 5, "kind": "rubric_steps", "prompt": "用行列式求 Mx = b 中的 x₃，并写出这种方法适用的理由。", "explanation": "沿第一行展开 det M=−2×12=−24；换第三列后沿第一行或按定义算得 −48，因此 x₃=2。", "method_cue": "先检验分母，再指定换哪一列。", "common_traps": ["换行不是换列；换的是原矩阵的第三列。"], "matrices": [["M", [[0, 2, 0], [3, 1, 0], [1, 0, 4]]], ["b", [[2], [4], [9]]]], "rubric_steps": [{"points": 2, "label": "算出 det M=−24≠0，说明可用克莱姆法则。", "route": "沿第一行重算符号和二阶余子式。"}, {"points": 2, "label": "用 b 替换第三列、保留前两列，即使后续算错此步仍可计。", "route": "把原矩阵与替换后的三列并排写。"}, {"points": 3, "label": "给出 det M₃=−48 和比值 (−48)/(−24)=2。", "route": "将算出的第三分量放回原方程验证。"}]}, {"id": "q7", "topic_id": "c3", "points": 7, "target_minutes": 6, "kind": "rubric_steps", "prompt": "解下面的方程组：哪些 h 有解？有解时写出全部解，并给出对应齐次方程组的一个基础解系。", "explanation": "第二式左边是第一式的两倍，故只有 h=6 相容。令 x₂=t，得 x=(3,0,2)+t(−1,1,−1)，t∈ℝ。最后的非零方向单独构成基础解系。", "method_cue": "先看哪一行是其他行的倍数。", "common_traps": ["特解和方向满足的不是同一个方程。"], "lines": ["x₁ + x₂ = 3", "2x₁ + 2x₂ = h", "x₂ + x₃ = 2"], "rubric_steps": [{"points": 2, "label": "写出 h=6 时相容，h≠6 时矛盾，并给出行关系。", "route": "把第二式减去第一式的两倍。"}, {"points": 2, "label": "给一个满足原方程的特解；不必等于参考选取。", "route": "只乘回常量项，看它是否生成 b。", "clinic": {"id": "particular", "name": "核起点：它落在原直线上吗？", "worked": "只查常量，不管方向。例：x+2y=5，把候选起点 (1,2) 代入左边：1+2×2=5，等于右边。这个点合格；但只找到一个点，还不是全部解。", "task": "换成 2x−3y=7。要取 x=−1 作起点，配哪个 y 才在这条直线上？", "label": "起点的 y 坐标", "answer": -3, "check": "代入 x=−1，得 −2−3y=7，所以 y=−3。再验：−2+9=7。"}}, {"points": 2, "label": "给出一个非零齐次方向并列为基础解系；反号或非零倍均可。", "route": "只把方向代回，看它是否生成零。", "clinic": {"id": "direction", "name": "核方向：移动之后，左边变多少？", "worked": "只查变化量，不查起点。例：在 x+2y=5 上从一个解移动 (−2,1)，左边的变化是 −2+2×1=0。因此右端仍是 5；非零位移给出了沿线的方向。", "task": "换成 3x−2y=8。从线上一点移动，若 x 增加 4，要让新点仍在线上，y 应增加多少？", "label": "y 的变化量", "answer": 6, "check": "左边的变化必须为零：3×4−2Δy=0，所以 Δy=6。这里比较的是变化，不是把右端 8 再加一次。"}}, {"points": 1, "label": "用正确的特解和方向写全参数解，并说明参数遍历实数。", "route": "比较“一个解”和“所有解”的写法。"}]}, {"id": "q8", "topic_id": "c4", "points": 7, "target_minutes": 7, "kind": "rubric_steps", "prompt": "给定实对称矩阵 H。写一个正交矩阵 Q 使 QᵀHQ 对角化，并给出对角形、正负惯性指数以及原二次型是否正定。", "explanation": "H(2,−1)ᵀ=5(2,−1)ᵀ，H(1,2)ᵀ=0。两列除以 √5 组成 Q 得 diag(5,0)。正指数 1、负指数 0；零方向使严格正定失败。", "method_cue": "用 HQ=QΛ 和 QᵀQ=I 作两次不同的检查。", "common_traps": ["没有负特征值并不足以严格正定。"], "matrices": [["H", [[4, -2], [-2, 1]]]], "rubric_steps": [{"points": 2, "label": "给出 λ=5 和 0 及对应的非零特征方向。", "route": "分别验 H 的两组向量等式。"}, {"points": 2, "label": "归一化且相互正交，写出与列顺序配套的对角形；变号、换序等价。", "route": "画两列箭头，把每列与自己的 λ 对齐。"}, {"points": 2, "label": "报告正惯性指数 1、负惯性指数 0。", "route": "对角形中分别数严格正、严格负的项。"}, {"points": 1, "label": "判断不正定并给出根据，如非零零值向量。", "route": "在严格正定定义里检查等号。"}]}], "followups": [{"prompt": "X 位于左侧：X [[2,1],[0,1]] = [[4,1],[2,3]]。写出 X 的第二行并乘回。", "answer": "第二行 (1,2)；(1,2)[[2,1],[0,1]]=(2,3)。"}, {"prompt": "N 的两行是 (2,1)、(−1,3)。Nx=(1,4)ᵀ；只求 x₁，写出分子与分母。", "answer": "换第一列后 det=−1，原 det=7，x₁=−1/7。"}, {"prompt": "x−y=1，2x−2y=2。甲写“(−1,0)+t(1,1)”，乙只写“(1,0)”。分别指出保留下来仍正确的证据，再补全解。", "answer": "甲保留齐次方向，特解错；乙的特解正确，缺方向。通解 (1,0)+t(1,1)，t∈ℝ。"}, {"prompt": "实对称 K 的两个特征值是 −3 和 0。不求特征向量，写出正负惯性指数，并判断能否负定。", "answer": "正 0、负 1。非零零特征方向上取值为零，因此不是负定。"}]}, $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n;};
 const state={first:null,before_first_hint:null,before_first_support:null,primer_views:[],primer_attempts:{},study:false,steps:{},repairs:{},follow:{},objective:{},reason:null};
@@ -127,7 +271,7 @@ function explanation(sec,q){
 }
 function review(){const root=$('#feedback');for(const [i,q] of d.items.entries()){
  const sec=el('section','');root.append(sec);sec.append(el('h3',String(i+1).padStart(2,'0')+'　'+d.topics.find(t=>t.id===q.topic_id).title));const a=state.first[q.id];const title=state.study?'见速查的交卷稿：':state.primer_views.length?'见起步教学的交卷稿：':'首答：';if(state.before_first_support){const before=state.before_first_support[q.id];sec.append(el('p',(state.primer_views.length?'首次使用学习支持前：':'首次打开速查前：')+displayAnswer(q,before)+(a===before?'（未改）':'（交卷前有改动）'),'small orig'));}
- if(q.kind!=='rubric_steps'){const ok=a!==''&&(q.kind==='mcq'?Number(a)===q.answer_index:q.tolerance===0?decimalKey(a)===decimalKey(q.answer):Math.abs(Number(a)-q.answer)<=q.tolerance);state.objective[q.id]=ok?q.points:0;sec.append(el('p',title+displayAnswer(q,a)+'　·　自动 '+state.objective[q.id]+' / '+q.points));explanation(sec,q);continue;}
+ if(q.kind!=='rubric_steps'){const ok=a!==''&&(q.kind==='mcq'?Number(a)===q.answer_index:q.tolerance===0?decimalKey(a)===decimalKey(q.answer):Math.abs(Number(a)-q.answer)<=q.tolerance);state.objective[q.id]=ok?q.points:0;sec.append(el('p',title+displayAnswer(q,a)+'　·　自动 '+state.objective[q.id]+' / '+q.points));explanation(sec,q);if(d.id==="line-proof-30-v1"&&q.id==="q3"&&q.kind==="mcq"&&a!==""&&!ok)addExamBookmark(sec);continue;}
  sec.append(el('p',title+(a||'未记过程，不能从空白推断错因。'),'note orig'));explanation(sec,q);state.steps[q.id]={};
  for(const [j,s] of q.rubric_steps.entries()){const lab=el('label','','rub'),sel=el('select','');sel.setAttribute('aria-label',q.id+' 第 '+(j+1)+' 条证据');for(const [v,t] of [['','未核'],['有','原答有据'],['缺','原答缺此步']]){const o=el('option',t);o.value=v;sel.append(o);}const route=el('small','');lab.append(el('span','+'+s.points+'　'+s.label),sel);sec.append(lab,route);
  sel.onchange=()=>{state.steps[q.id][j]=sel.value;const active=$('#clinic');if(s.clinic&&sel.value!=='缺'&&active.dataset.clinicId===s.clinic.id){active.hidden=true;active.replaceChildren();delete active.dataset.clinicId;}route.textContent=sel.value==='缺'?'下一动作：'+s.route:'';if(sel.value==='缺'&&s.clinic)route.append(document.createTextNode(' '),clinicLink(q,j));score();};}

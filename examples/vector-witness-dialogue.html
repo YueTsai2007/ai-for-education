@@ -3,11 +3,20 @@
 /* One obvious way in; later evidence remains readable without a wall of panels. */
 main[data-stage=home] .sheet{box-shadow:none;border:0;border-top:1px solid var(--line);background:transparent;padding:16px 0 4px}main[data-stage=home] .sheet h2{margin:3px 0 8px}main[data-stage=home] #step,main[data-stage=home] #msg{display:none}.folio{border-width:1px}.head{margin:20px 0}.head h1{font-size:clamp(34px,6vw,52px)}.other-entry{margin:17px 0 2px;color:var(--blue)}.other-entry summary{padding:5px 0;font-size:15px}.other-entry button,#hint,#local-help{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;color:var(--blue);padding:5px 6px}.sheet{box-shadow:none;border-top-width:2px}.sheet .data{display:block}.data>div{padding:6px 0;border-bottom:1px solid var(--line);background:transparent}.focus-card{border-left-width:2px}.head p{color:var(--ink)}
 @media print{html{background:white}.sheet{box-shadow:none}.foot,button,#msg,.ruler{display:none}.head{margin:8px 0}}
+#tutor-bookmark{margin-top:1.5rem;line-height:1.65}#tutor-bookmark input[type=file]{width:100%;min-width:0}#tutor-page{margin-top:1.25rem;max-width:42rem}#tutor-page label{display:inline-block;margin:.35em 0}#tutor-page button{margin:.4em .3em .4em 0}#tutor-page{color:var(--ink);font:17px/1.8 "Noto Serif CJK SC",serif}#tutor-page h2{font:600 clamp(22px,3vw,31px)/1.5 "Noto Serif CJK SC",serif}#tutor-page figure{margin:1em 0}#tutor-page figcaption{max-width:34em;font-size:.9em;color:#43505a}#tutor-page button,#tutor-page summary,#tutor-page select{font:inherit}#tutor-bookmark:has(#tutor-station:not([hidden]))>p,#tutor-bookmark:has(#tutor-station:not([hidden]))>label,#tutor-bookmark:has(#tutor-station:not([hidden]))>input{display:none}main:has(#tutor-bookmark[open] #tutor-station:not([hidden])) .sheet,main:has(#tutor-bookmark[open] #tutor-station:not([hidden])) .foot{display:none}@media print{#tutor-bookmark{display:none}}
 </style><main>
 <div class="folio"><span>线性代数　／　桌边辅导</span></div>
 <header class="head"><div><h1>向量证人</h1><p>两组向量能拼出同样的结果吗？</p></div></header>
 <section class="sheet"><div class="step" id="step"></div><div id="body"></div><p role="status" id="msg"></p></section>
 <div class="foot"><span>一次只问一步。刷新会清空本页记录。</span><button id="tell" hidden>先直接讲解</button><button id="leave" hidden>停止练习</button></div>
+<details class="other-entry" id="tutor-bookmark"><summary>接续卷后的一道题</summary>
+<p>从试卷或复习路线选择一张本地书签，接着比较两个方向。可以不选文件，直接做本站练习；不联网、不自动保存，刷新重新开始。</p>
+<label for="tutor-receipt-file">选取学习书签（JSON）</label>
+<input id="tutor-receipt-file" type="file" accept=".json,application/json" style="max-width:100%">
+<p id="tutor-incoming" role="status"></p>
+<div id="tutor-review" hidden><button id="tutor-import">确认接续这道题</button> <button id="tutor-cancel">取消</button></div>
+<section id="tutor-station" aria-label="卷后补学" hidden><div id="tutor-page"></div></section>
+</details>
 <noscript>秩表示独立方向的个数。比较两组列空间时，还要检验它们能生成哪些向量。此页互动需要 JavaScript。</noscript></main>
 <script>
 'use strict';
@@ -111,4 +120,135 @@ function leave(){show('stop','已停笔　／　不再追问','练习已停止�
 function refreshLedger(){const n=root.querySelector('details.record');if(n)n.remove();ledger();}
 function ledger(){const dd=el('details','','ledger record'),ta=el('textarea','','log');ta.readOnly=true;ta.setAttribute('aria-label','本页证据摘要');ta.value=JSON.stringify({primer_views:log.primers,primer_attempts_unscored:log.primer_attempts,first_judgment:log.judgment,witness_attempts:log.witness.length,first_witness:log.witness[0]?.raw??null,last_witness:log.witness.at(-1)??null,before_local_explanation:log.before_local,local_explanations:log.local_support,next_activity:log.next_try,diagnostic:ui.diag,help_used:log.help.length>0||ui.assisted,direct_explanation:log.explanation,transfer_first_judgment:ui.transferChoice,transfer:log.transfer},null,2);dd.append(el('summary','查看可复制的本页证据摘要'),ta);root.append(dd);}
 $('#tell').onclick=lecture;$('#leave').onclick=leave;intro();
+</script><script>/* Offline education bookmarks, edition 1. No storage, DOM, transport or network. */
+(function (scope) {
+  "use strict";
+  const catalog = {"revision":"1","concept":"equal-rank-vs-equal-span","works":{"exam":["exam-prep-coach","锁定原卷后生成补学请求；回来的只是旁注"],"plan":["curriculum-designer","选择一个支援站，不计已完成或掌握"],"tutor":["socratic-tutor-practice","在新条件下交见证，回报不替代原题"],"course":["create-interactive-courseware","预测、观察与迁移须分别保存；本版未接入"],"article":["explorable-articles","可重现图版状态，不是答题成绩；本版未接入"],"lab":["virtual-lab-workbench","个人模拟读数不等于示范或现场实测；本版未接入"],"repro":["research-paper-repro","封存结果不等于本次重算；本版未接入"],"project":["project-based-learning","收据须绑定实现和夹具；本版未接入"]},"tasks":{"exam.q3":{"work":"exam","kind":"request","parents":[],"targets":["plan","tutor"],"label":"原卷 Q3：同秩与同空间"},"plan.rank":{"work":"plan","kind":"observation","parents":["exam.q3"],"targets":["tutor"],"label":"选择反例见证站"},"tutor.same":{"work":"tutor","kind":"response","parents":["exam.q3","plan.rank"],"targets":["exam"],"label":"原题：同一见证的练习或订正"},"tutor.different":{"work":"tutor","kind":"response","parents":["exam.q3","plan.rank"],"targets":["exam"],"label":"新条件：三维向量比例见证"}}}, schema = "edu-receipt/1", maxBytes = 8192;
+  const dict = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+  const exact = (v, ks) => dict(v) && Object.keys(v).length === ks.length && ks.every(k=>own(v,k));
+  const fail = () => { throw Error("不符合本版书签格式"); };
+  const keys = ["schema","event","attempt","source","task","revision","concept","kind","help","verdict","basis","origin","parent","via"];
+  const uid = v=>typeof v === "string" && /^[0-9a-f]{32}$/.test(v);
+  const gen = () => Array.from(scope.crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
+  // Read each object key before native JSON.parse: duplicate escaped keys must not silently win.
+  function read(s) {
+    if(typeof s!=="string" || s.length>maxBytes || new TextEncoder().encode(s).length>maxBytes) fail();
+    let i=0;
+    const ws=()=>{while(i<s.length && /[ \t\r\n]/.test(s[i])) i++;};
+    function str() {
+      const start=i;if(s[i++]!=='"')fail();
+      while(i<s.length){const c=s[i++];if(c==='"')return JSON.parse(s.slice(start,i));if(c==='\\')i++;}
+      fail();
+    }
+    function val(depth) {
+      if(depth>8)fail();ws();
+      if(s[i]==='"'){str();return;}
+      const obj=s[i]==='{', arr=s[i]==='[';
+      if(obj||arr){
+        const end=obj?'}':']', seen=new Set();i++;ws();if(s[i]===end){i++;return;}
+        for(;;){ws();if(obj){const k=str();if(seen.has(k)||["__proto__","constructor","prototype"].includes(k))fail();seen.add(k);ws();if(s[i++]!==':')fail();}
+          val(depth+1);ws();if(s[i]===end){i++;return;}if(s[i++]!==',')fail();}
+      }
+      const m=/^(?:null|true|false|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/.exec(s.slice(i));
+      if(!m)fail();i+=m[0].length;
+    }
+    val(0);ws();if(i!==s.length)fail();return JSON.parse(s);
+  }
+  function validate(r) {
+    if(!exact(r,keys)||r.schema!==schema||!uid(r.event)||!uid(r.attempt)||r.event===r.attempt||
+       !uid(r.origin)||typeof r.task!=="string"||!own(catalog.tasks,r.task))fail();
+    const t=catalog.tasks[r.task];
+    if(r.source!==t.work||r.kind!==t.kind||r.revision!==catalog.revision||r.concept!==catalog.concept)fail();
+    if(t.kind==='request'){
+      if(r.event!==r.origin||r.parent!==null||r.via!==null||r.help!=="unknown"||
+         !["accepted","rejected","unscored"].includes(r.verdict)||r.basis!==(r.verdict==="unscored"?"unscored":"producer-rule"))fail();
+    }else{
+      if(!uid(r.parent)||r.parent===r.event||r.origin===r.event||!t.parents.includes(r.via)||
+        (r.via==="exam.q3")!==(r.parent===r.origin))fail();
+      if(t.kind==="observation"){
+        if(r.verdict!=="unscored"||r.basis!=="unscored"||r.help!=="unknown")fail();
+      }else if(!["accepted","rejected","unscored"].includes(r.verdict)||!["none-reported","hint","solution","unknown"].includes(r.help)||
+               r.basis!==(r.verdict==="unscored"?"unscored":"producer-rule"))fail();
+    }
+    return Object.freeze(Object.fromEntries(keys.map(k=>[k,r[k]])));
+  }
+  function make(task,o={}) {
+    if(!own(catalog.tasks,task)||!dict(o)||Object.keys(o).some(k=>!["parent","attempt","help","verdict"].includes(k)))fail();
+    const t=catalog.tasks[task], p=o.parent==null?null:validate(o.parent),event=gen(),verdict=o.verdict===undefined?"unscored":o.verdict;
+    return validate({schema,event,attempt:o.attempt===undefined?gen():o.attempt,source:t.work,task,revision:catalog.revision,concept:catalog.concept,kind:t.kind,
+      help:o.help===undefined?"unknown":o.help,verdict,basis:verdict==="unscored"?"unscored":"producer-rule",origin:p?p.origin:event,parent:p?p.event:null,via:p?p.task:null});
+  }
+  const text=r=>JSON.stringify(validate(r),null,2);
+  const answer=(status,message,receipt)=>Object.freeze(receipt?{status,message,receipt}:{status,message});
+  function collision(r,ledger){
+    for(const old of ledger){
+      if(old.event===r.event) return text(old)===text(r)?answer("duplicate","已记录，不重复添加。"):answer("conflict","相同事件编号有不同内容，原记录未改。");
+      if(old.attempt===r.attempt)return answer("conflict","尝试编号已使用，不覆盖记录。");
+      if(old.parent===r.event && (old.origin!==r.origin||old.via!==r.task))return answer("conflict","已有关系与来件矛盾。");
+    }
+    return null;
+  }
+  function legacy(r){
+    return (exact(r,["bank_id","attempt_count","concepts","active_misconceptions"])&&typeof r.bank_id==="string"&&Number.isSafeInteger(r.attempt_count)&&r.attempt_count>=0&&dict(r.concepts)&&Array.isArray(r.active_misconceptions))||
+      (exact(r,["exam_id","study_opened_before_submit","auto_earned","auto_total","self_earned","self_total","elapsed_sec","triage_ranking"])&&typeof r.exam_id==="string"&&typeof r.study_opened_before_submit==="boolean"&&["auto_earned","auto_total","self_earned","self_total","elapsed_sec"].every(k=>typeof r[k]==="number"&&Number.isFinite(r[k])&&r[k]>=0)&&Array.isArray(r.triage_ranking));
+  }
+  function preview(raw,{target,ledger}={}) {
+    try{
+      if(!Array.isArray(ledger)||!["exam","plan","tutor"].includes(target))fail();
+      const v=read(raw);if(legacy(v))return answer("legacy","旧版汇总不含题级首答。未导入，可从本页独立开始。");
+      const r=validate(v),t=catalog.tasks[r.task];
+      if(!t.targets.includes(target))return answer("rejected","这份书签不适用于此作品。");
+      const c=collision(r,ledger);if(c)return c;
+      const parent=ledger.find(x=>x.event===r.parent), root=ledger.find(x=>x.event===r.origin);
+      if((parent&&(parent.task!==r.via||parent.origin!==r.origin))||(root&&root.task!=="exam.q3"))return answer("conflict","书签关系与已有出处不符。");
+      // A planner referral can orient a fresh tutor but asserts no knowledge or verified ancestry.
+      // An external outcome can only annotate the exact original local exam, never a blank/new exam.
+      if(r.kind==="response" && !root)return answer("unlinked","没有对应原卷书签；先回到原卷，可不导入继续。");
+      const label=r.kind==="response"?(r.task==="tutor.same"?"来源报告的同题练习／订正，不是新题，不改变原分。":"来源报告的异题作答，不改变原分。"):r.kind==="observation"?"来源建议一个练习站，不代表已学会。":"来源报告的 Q3 补学请求。";
+      return answer("ready",label,r);
+    }catch(_){return answer("rejected","无法读取此版本或格式；未改变记录，可继续本页。");}
+  }
+  function apply(raw,opts){const p=preview(raw,opts);if(p.status==="ready")opts.ledger.push(p.receipt);return p;}
+  function remember(ledger,r){r=validate(r);if(!Array.isArray(ledger))fail();const c=collision(r,ledger);if(c)return c;
+    if(r.parent!==null&&!ledger.some(x=>x.event===r.parent&&x.task===r.via&&x.origin===r.origin))return answer("unlinked","本地缺少所选父事件。");
+    ledger.push(r);return answer("ready","已记本页事件。",r);}
+  const api=Object.freeze({make,text,preview,apply,remember,maxBytes});scope.EduReceiptV1=api;
+  if(typeof module!=="undefined"&&module.exports)module.exports=api;
+})(globalThis);
+</script><script>(() => {
+'use strict';
+const api=globalThis.EduReceiptV1, q=id=>document.getElementById(id), page=q('tutor-page'),file=q('tutor-receipt-file'),live=q('tutor-incoming'), review=q('tutor-review');
+const records=[],opts={target:'tutor',ledger:records};
+let raw='',parent=null,seq=0,hinted=false,same=null,fresh=null,corrected=false;
+const make=(tag,text,id)=>{const a=document.createElement(tag);if(text!==undefined)a.textContent=text;if(id)a.id=id;return a;};
+const append=(tag,text)=>page.appendChild(make(tag,text));
+const btn=(text,id,fn)=>{const b=make('button',text,id);b.type='button';b.onclick=fn;page.append(b);return b;};
+function head(title){page.replaceChildren();const h=append('h2',title);h.tabIndex=-1;h.focus({preventScroll:true});}
+function input(label,id){const l=make('label',label+' '),i=make('input',undefined,id);i.type='text';i.maxLength=65;i.autocomplete='off';i.style.width='7em';l.append(i);page.append(l,make('br'));return i;}
+function num(s){s=s.trim().replace(/−/g,'-');if(!/^[+-]?\d{1,30}(?:\/[+-]?\d{1,30})?$/.test(s))return null;const [n,d='1']=s.split('/');return BigInt(d)!==0n?[BigInt(n),BigInt(d)]:null;}
+const eq=(r,n)=>r[0]===BigInt(n)*r[1];
+const feedback=()=>{const p=append('p','');p.setAttribute('role','status');return p;};
+function record(task,help,verdict){const r=api.make(task,{parent,help,verdict});if(api.remember(records,r).status!=='ready')throw Error('本页记录未保存');return r;}
+function offer(r){const d=make('details');d.append(make('summary','预览并带回这次记录'));const brief=make('p',(r.task==='tutor.same'?'同一命题补证':'三维变式首次作答')+' · '+(r.verdict==='accepted'?'关系核对成立':'关系尚未成立')+' · '+(r.help==='none-reported'?'本页该题未用提示':'本题使用过提示或经过订正')+'。文件仅含来源、任务、帮助状态与判定，不带你的答案或个人信息。');d.append(brief);
+const b=make('button','保存这张书签','tutor-download');b.type='button';b.onclick=()=>{const url=URL.createObjectURL(new Blob([api.text(r)],{type:'application/json'})),a=make('a');a.href=url;a.download='tutor-bookmark.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};d.append(b);page.append(d);}
+function initial(){head('同样只有一个方向，就一定是同一条线吗？');append('p','给原卷 Q3 补一个反例。取 z=0 的平面，甲只能沿横轴，乙只能沿纵轴。写一个甲能生成、乙不能生成的向量 (x,y,0)。');
+const x=input('横坐标 x','tutor-wx'),y=input('纵坐标 y','tutor-wy'),msg=feedback();
+btn('核对这个见证','tutor-witness',()=>{const a=num(x.value),b=num(y.value);if(!a||!b){msg.textContent='两项均请填整数或分数，分母不能为零。';return;}
+if(eq(a,0)||!eq(b,0)){corrected=true;msg.textContent=eq(a,0)&&eq(b,0)?'零向量两边都能生成，不能区分两条线。试一个只属于甲的点。':'核对两件事：它在横轴上吗？它也在纵轴上吗？';return;}
+same=record('tutor.same',hinted||corrected?'hint':'none-reported','accepted');head('这个向量区分了两条线');append('p','纵坐标为零，所以它在横轴上；横坐标不为零，所以它不在纵轴上。两条线同为一维，却不是同一条线。这是给原命题补证，不是新题。');btn('换到三维，不看图再试一次','tutor-new',novel);offer(same);});
+const hint=make('details');hint.append(make('summary','“能生成”是什么意思？'),make('p','图上看：两条轴线只在原点相交。换成算式：横轴上的点形如 a(1,0,0)，纵轴上的点形如 b(0,1,0)。要区分它们，就不要停在交点。'));// A fixed, local diagram of the same point used in the coefficient explanation.
+const fig=make('figure'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+svg.setAttribute('viewBox','0 0 240 130');svg.setAttribute('aria-hidden','true');svg.style.cssText='display:block;width:100%;max-width:20em;height:auto';
+for(const [tag,attrs,txt] of [['path',{d:'M12 85H222',stroke:'#244968','stroke-width':'2'},''],['path',{d:'M65 9V120',stroke:'#7d492e','stroke-width':'2','stroke-dasharray':'5 3'},''],['circle',{cx:155,cy:85,r:5,fill:'#173f63'},''],['text',{x:145,y:72},'P'],['text',{x:207,y:106},'甲'],['text',{x:73,y:24},'乙'],['text',{x:48,y:105},'0']]){const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));n.textContent=txt;svg.append(n);}
+fig.append(svg,make('figcaption','黑点 P = (2,0,0) 在实线甲上、不在虚线乙上；换成系数，P = 2(1,0,0)，却不是 (0,1,0) 的倍数。'));hint.append(fig);
+hint.ontoggle=()=>{if(hint.open)hinted=true;};page.append(hint);}
+function novel(){head('换一个空间：前两项对得上，就够了吗？');append('p','u = (1, −2, 3)，v = (−2, 4, 6)。两向量都非零。若两条线相同，必须有同一个非零的 k，使 v = ku。');
+const k=input('先看前两项，需要 k =','tutor-k'),z=input('按这个 k 算，ku 的第三项 =','tutor-z'),l=make('label','我的判断 '),sel=make('select',undefined,'tutor-choice');for(const [value,t] of [['','请选择'],['same','同一条线'],['different','不同的线']]){const o=make('option',t);o.value=value;sel.append(o);}l.append(sel);page.append(l);const msg=feedback();
+btn('交出这次独立判断','tutor-submit',()=>{const a=num(k.value),b=num(z.value);if(!a||!b||!sel.value){msg.textContent='先填两项计算，再选判断；尚未记录作答。';return;}
+const ok=eq(a,-2)&&eq(b,-6)&&sel.value==='different';fresh=record('tutor.different','none-reported',ok?'accepted':'rejected');head(ok?'三项都核对了':'回到第三项核对');append('p','前两项共同要求 k = −2，而 −2 × 3 = −6，不等于 v 的第三项 6。因此不存在同一个倍数，结论是两条线不同。');append('p','首次判断已经保留。这里只报告本页这道新题的结果，不改变原卷，也不能说明长期掌握。');offer(fresh);});}
+file.onchange=async()=>{const ticket=++seq;raw='';review.hidden=true;live.textContent='';const f=file.files[0];if(!f||parent)return;if(f.size>api.maxBytes){live.textContent='文件太大，未读取。';return;}try{const s=await f.text();if(ticket!==seq)return;const p=api.preview(s,opts);live.textContent=p.message;if(p.status==='ready'){raw=s;review.hidden=false;live.textContent+=' 确认后进入「区分两个方向」；本页不接收原答或姓名。';}}catch{live.textContent='文件未读取，可继续原练习。';}};
+q('tutor-cancel').onclick=()=>{seq++;raw='';file.value='';review.hidden=true;live.textContent='已取消，未改变记录。';};
+q('tutor-import').onclick=()=>{if(!raw||parent)return;const p=api.apply(raw,opts);raw='';review.hidden=true;live.textContent=p.message;if(p.status!=='ready')return;parent=p.receipt;file.disabled=true;q('tutor-station').hidden=false;initial();};
+})();
 </script></html>

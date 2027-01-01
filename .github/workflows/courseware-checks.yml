@@ -287,6 +287,21 @@ jobs:
       - name: Exercise every v4.3 work (per-skill numeric, interaction and print contracts)
         if: ${{ !cancelled() && steps.v4deps.outcome == 'success' && steps.node3d.outcome == 'success' }}
         run: python scripts/build_v43_flagships.py --test
+      - name: Verify the versioned v4.4 receipt core and bundled standalone copies
+        if: ${{ !cancelled() && steps.node3d.outcome == 'success' }}
+        run: |
+          python interop/v1/pack.py --check --sync-skills
+          node interop/v1/test.cjs
+      - name: Test offline receipt core and three individual adapters
+        if: ${{ !cancelled() && steps.v4deps.outcome == 'success' && steps.node3d.outcome == 'success' }}
+        run: |
+          python interop/v1/test_browser.py
+          python skills/exam-prep-coach/tests/test_exam_bookmark.py
+          python skills/curriculum-designer/tests/check_rank_bookmark_browser.py
+          python skills/socratic-tutor-practice/tests/test_receipt_clinic.py
+      - name: Navigate the real file-based learning journey across three works
+        if: ${{ !cancelled() && steps.v4deps.outcome == 'success' && steps.node3d.outcome == 'success' }}
+        run: python interop/v1/test_roundtrip.py
       - name: Retain the review PDF for visual inspection
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

@@ -1,0 +1,34 @@
+"""Browser file transfer, refusal, exact numeric proof, assistance and independent outcomes."""
+from pathlib import Path
+import os, shutil, tempfile, json, sys
+from playwright.sync_api import sync_playwright
+S=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(S/'scripts'))
+from build_witness_dialogue import build
+with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
+    f=Path(td)/'tutor.html'; f.write_text(build(json.loads((S/'examples/rank-witness-bank.json').read_text())))
+    b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'))
+    for width,via,good in [(320,'exam',True),(390,'plan',False),(1366,'exam',False)]:
+        ctx=b.new_context(offline=True,viewport={'width':width,'height':768});p=ctx.new_page();requests=[];p.on('request',lambda r:requests.append(r.url));p.goto(f.as_uri())
+        L=p.locator;L('#tutor-bookmark summary').first.click()
+        raw=p.evaluate("""via=>{const a=EduReceiptV1,r=a.make('exam.q3',{verdict:'rejected'});return a.text(via==='plan'?a.make('plan.rank',{parent:r}):r)}""",via)
+        def upload(s): L('#tutor-receipt-file').set_input_files({'name':'local.json','mimeType':'application/json','buffer':s.encode()})
+        upload('{"name":"no"}');p.wait_for_function("document.querySelector('#tutor-incoming').textContent.length>0");assert not L('#tutor-review').is_visible()
+        upload(raw);L('#tutor-cancel').click();assert not L('#tutor-station').is_visible()
+        upload(raw);L('#tutor-import').focus();p.keyboard.press('Enter');assert L('#tutor-wx').is_visible() and not L('#tutor-download').count()
+        L('#tutor-wx').fill('0');L('#tutor-wy').fill('0');L('#tutor-witness').click();assert '两边都' in L('#tutor-page').inner_text()
+        L('#tutor-page summary').click();L('#tutor-wx').fill('-1/3');L('#tutor-witness').click()
+        def read_receipt():
+            L('#tutor-page summary').click()
+            with p.expect_download() as dl:L('#tutor-download').click()
+            return json.loads(dl.value.path().read_text())
+        corr=read_receipt();assert corr['task']=='tutor.same' and corr['help']=='hint' and corr['verdict']=='accepted'
+        L('#tutor-new').click();assert not L('#tutor-download').count();L('#tutor-submit').click();assert not L('#tutor-download').count()
+        L('#tutor-k').fill('-4/2');L('#tutor-z').fill('-6' if good else '6');L('#tutor-choice').select_option('different');L('#tutor-submit').click()
+        new=read_receipt();assert (new['task'],new['help'],new['verdict'])==('tutor.different','none-reported','accepted' if good else 'rejected')
+        assert new['origin']==json.loads(raw)['origin'] and new['parent']==json.loads(raw)['event'] and new['via']==json.loads(raw)['task']
+        assert set(new)==set(corr) and not {'raw','answer','score','name','time','url'}.intersection(new)
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth') and not any(r.startswith(('http:','https:')) for r in requests)
+        ctx.close()
+    b.close()
+print('PASS: offline tutor receipts, 3 viewports; cancel, invalid, exact negative rational, hint, genuine 3D vs first-two-only, parent/origin, no raw answers.')
