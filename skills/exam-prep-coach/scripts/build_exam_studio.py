@@ -128,6 +128,7 @@ def build_exam_html(exam: dict) -> str:
   table code {{ white-space: nowrap; overflow-wrap: normal; }}
   .warn-txt {{ color: #9a3412; }}
   .item-card {{
+    overflow-wrap: anywhere;
     border: 1px solid var(--rule);
     border-radius: 8px;
     padding: 14px 16px;
@@ -424,7 +425,8 @@ def build_exam_html(exam: dict) -> str:
     submitted = true;
     document.querySelectorAll('input[name^="ans-"], input[id^="ans-"], #btn-timer-toggle, #btn-timer-reset')
       .forEach(el => el.disabled = true);
-    if (timerId) {{ clearInterval(timerId); timerId = null; document.getElementById("btn-timer-toggle").textContent = "已交卷"; }}
+    if (timerId) {{ clearInterval(timerId); timerId = null; }}
+    document.getElementById("btn-timer-toggle").textContent = "已交卷";
     const stats = Object.fromEntries(EXAM.topics.map((t) => [t.id, {{
       topic_id: t.id, title: t.title, skill: t.remediation_skill,
       auto_earned: 0, auto_max: 0, self_earned: 0, self_max: 0, lost: 0, overrun: 0,

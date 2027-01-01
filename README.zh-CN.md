@@ -2,9 +2,9 @@
 
 [English](README.md) · **简体中文**
 
-[v4.2 工程核验](evals/v4.2/README.md)：前四章线代速记、离线模拟卷与 A4 打印回归。[有／无 Skill 的六份首稿](evals/v4.2/comparison/README.md)各三份，已封存、未评分。独立评审、教师评价与学生学习成效均待验证。
+[v4.2 工程核验](evals/v4.2/README.md)：前四章线代速记、离线模拟卷与 A4 打印回归。两位 AI 评审分别给[同一任务的六份封存首稿](evals/v4.2/comparison/reviews/README.md)打分，结果一致：对照组三稿平均 **14.33/16**，Skill 组三稿平均 **15.00/16**。三份 Skill 稿都有实时考试计时器，对照稿都没有；两组的视觉与创意得分持平。尚无教师评价或学生学习成效数据。
 
-[v4.3–v5.0 开发路线](docs/roadmap-v4.3-v5.md) · [v4.1 教学正确性复核](docs/v4.1-review.md)
+[v4.3–v5.0 开发路线](docs/roadmap-v4.3-v5.md)各阶段均使用 `astra/v4.2` 同一工作分支。另见 [v4.1 教学正确性复核](docs/v4.1-review.md)
 
 八个可独立安装的教育 Skill，支持从教材、试题和论文构建离线 HTML。先试用[六个短课](examples/all.html)，或[选择其他教学形式](#更多教学形式)。在 GitHub 下载 HTML 原始文件后，用浏览器打开即可操作。
 

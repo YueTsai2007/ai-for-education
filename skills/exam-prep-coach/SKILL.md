@@ -24,3 +24,6 @@ description: 构建面向高校期末与专题复习的应试排雷与计时模�
    python3 skills/exam-prep-coach/scripts/exam_engine.py validate path/to/exam.json
    python3 skills/exam-prep-coach/scripts/build_exam_studio.py path/to/exam.json out/exam.html
    ```
+
+3. **验算术语，不只核答案**：把题干、选项、题眼、解析和量规中的关键动词还原成实际运算；选一个最简单的非退化输入代入。刻意再选一个会区分相反说法的反例。数值答案正确，不代表文字解释正确。
+4. **在交付的 HTML 上真做一遍**：启动倒计时，观察剩余时间确实减少（显示“45 分钟”或按钮变色不算）；作答、交卷、按步自评、打开交接结果。另在 **320 CSS 像素**宽度打开排雷模式的最长公式，再交卷并展开报告，检查公式/表格的最后一项可读且整页不横向滚动。逐态验收方法见[模拟分诊协议](references/exam-triage-protocol.md)。

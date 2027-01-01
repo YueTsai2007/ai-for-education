@@ -63,7 +63,7 @@
       "mathml": "<math display=\"block\"><mrow><mi>B</mi><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>6</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>)</mo></mrow></mrow></math>",
       "answer": 2,
       "tolerance": 0.01,
-      "method_cue": "先扫视行间倍数关系，做初等行变换消去成比例行，再数非零行。",
+      "method_cue": "先用行间倍数关系消元，再化成行阶梯形；数出阶梯形中的非零行，就得到秩。",
       "common_traps": [
         "看到 3×3 方阵未先检查行相关，误答 3",
         "误把第 1、3 行也看成成比例而错答 1"
@@ -84,10 +84,10 @@
         "相似矩阵的特征向量集合必然完全相同"
       ],
       "answer_index": 1,
-      "method_cue": "紧扣定义 Av = λv 且 v ≠ 0，等价于 (A − λI)v = 0 有非零解 ⇔ det(A − λI) = 0。",
+      "method_cue": "给定 v ≠ 0，先查 Av 是否等于 λv。要判定 λ 是否为特征值，则看 (A − λI)v = 0 是否存在非零解，即 det(A − λI) 是否为 0。",
       "common_traps": [
         "把负特征值（反向伸缩）排除在外",
-        "混淆“特征值相同”与“特征向量相同”（相似变换会旋转/变换特征向量基）"
+        "混淆“特征值相同”与“特征向量相同”（若 B = P⁻¹AP，则 Av = λv 对应 B(P⁻¹v) = λ(P⁻¹v)，方向未必不变）"
       ],
       "explanation": "特征值可正可负也可为零；Av = −2v 即 (A − (−2)I)v = 0，因存在非零解 v，故 det(A + 2I) = 0。"
     },
@@ -118,7 +118,7 @@
       "mathml": "<math display=\"block\"><mrow><mi>D</mi><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>)</mo></mrow></mrow></math>",
       "method_cue": "遇到重特征值立刻比较“几何重数 dim ker(D − λI)”与“代数重数”，不要凭上三角就乱下结论。",
       "common_traps": [
-        "看到重根就断言“所有有重根的矩阵都不可对角化”（错！单位矩阵 2I 可对角化）",
+        "看到重根就断言“所有有重根的矩阵都不可对角化”（错！数量矩阵 2I 本身就是对角矩阵）",
         "未算出 rank(D − 2I) = 1，仅凭直觉回答"
       ],
       "rubric_steps": [
@@ -127,7 +127,7 @@
         { "label": "求出 rank(D − 2I) = 1，故几何重数 dim ker(D − 2I) = 2 − 1 = 1", "points": 7 },
         { "label": "因几何重数 1 < 代数重数 2，得出结论：不可对角化", "points": 5 }
       ],
-      "explanation": "仅有 1 个线性无关特征向量 (1, 0)ᵀ，不足以张成 R²，因此 D 不可对角化。"
+      "explanation": "特征向量都是 (1, 0)ᵀ 的非零倍数，最多只能选出 1 个线性无关的特征向量，不足以张成 R²，因此 D 不可对角化。"
     },
     {
       "id": "q-ortho-proj",

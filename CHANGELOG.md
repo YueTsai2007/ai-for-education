@@ -5,8 +5,9 @@
 ## v4.2 · 四章线代复习样例与首稿对照
 
 - [样例与复跑方法](evals/v4.2/README.md)：19 节目录定位、四页速记与 12 道原创题；核验关键计算、离线交互和四张 A4 的分页、章内内容与文字边界。PDF 检查不取代印件审阅。
-- [首稿对照](evals/v4.2/comparison/README.md)：无 Skill、有 Skill 各三份原始交付，六份回执与原稿按指纹封存。封存不等于通过；尚无独立评分、教师盲评或学生学习成效数据。
-- 课件的[视觉设计指南](skills/create-interactive-courseware/references/visual-design.md)补充参照作品拆解与原创方案取舍；后续旗舰、八类作品及真人验证见 [v4.3–v5.0 路线图](docs/roadmap-v4.3-v5.md)，不计为本版已完成。
+- [首稿对照](evals/v4.2/comparison/README.md)：无 Skill、有 Skill 各三份原始交付，六份回执与原稿按指纹封存。[两位 AI 评审的独立评分](evals/v4.2/comparison/reviews/README.md)一致：对照组与 Skill 组分别平均 14.33/16、15.00/16。实时考试计时器仅见于三份 Skill 稿；视觉与创意得分持平。尚无教师评价或学生学习成效数据。
+- 评审后另行修订 `exam-prep-coach` 的线代术语及窄屏排版，并在 Linux Chromium 检查 320 CSS 像素下的页面溢出与实际倒计时。修订针对当前生成器和示例，不回填六份首稿，也不改变其评分。
+- 课件的[视觉设计指南](skills/create-interactive-courseware/references/visual-design.md)补充参照作品拆解与原创方案取舍；后续旗舰、八类作品及真人验证见 [v4.3–v5.0 路线图](docs/roadmap-v4.3-v5.md)，各阶段继续使用同一工作分支 `astra/v4.2`，不计为本版已完成。
 
 ## v4.1 · 教学正确性复核
 

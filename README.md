@@ -6,7 +6,9 @@ Build offline lessons, experiments and practice sessions from lecture notes, pap
 
 [Try six short lessons](examples/all.html) · [Choose a skill](#choose-a-skill) · [Install](#install-a-skill) · [Run the checks](#verification) · [Changelog](CHANGELOG.md)
 
-[v4.2 engineering checks](evals/v4.2/README.md) cover the four-chapter linear algebra review, offline exam and A4 printout. [Six first drafts](evals/v4.2/comparison/README.md) are sealed (three per arm), not scored. Independent review, teacher assessment and student outcomes are pending. [v4.3–v5.0 roadmap (中文)](docs/roadmap-v4.3-v5.md).
+[v4.2 engineering checks](evals/v4.2/README.md) cover the four-chapter linear algebra review, offline exam and A4 printout. Two independent AI reviewers scored [six sealed first drafts](evals/v4.2/comparison/reviews/README.md) for the same task. Both gave the three control drafts an average of **14.33/16** and the three Skill drafts **15.00/16**. All three Skill drafts had a live exam timer; none of the controls did. Visual design and creativity scores were tied. No teachers or learners took part.
+
+The [v4.3–v5.0 roadmap (中文)](docs/roadmap-v4.3-v5.md) uses one working branch, `astra/v4.2`, throughout.
 
 ## Start with a question
 

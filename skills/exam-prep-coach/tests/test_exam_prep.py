@@ -75,80 +75,123 @@ def test_engine_and_negatives() -> None:
     print("Exam engine + dual-track triage + error-tag advice + 6 negative controls PASS")
 
 
+def long_content_exam(exam: dict) -> dict:
+    """Stress text hidden until study/submit and a deliberately wide, valid MathML line."""
+    stress = copy.deepcopy(exam)
+    item = stress["items"][0]
+    identity = "dim(ker(A))+rank(A)=dim(ker(A))+dim(col(A))=dim(ker(A))+dim(row(A))=5"
+    item["method_cue"] += " 核对：" + identity
+    item["explanation"] += " 验算：" + identity
+    terms = "<mo>+</mo>".join(f"<mn>{i}</mn>" for i in range(1, 21))
+    item["mathml"] = f'<math display="block"><mrow>{terms}<mo>=</mo><mn>210</mn></mrow></math>'
+    return stress
+
+
+def assert_fits(page, state):
+    excess = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+    assert excess <= 1, f"{page.viewport_size['width']}px {state}: page overflows by {excess}px"
+    return excess
+
+
 def test_browser_offline() -> None:
     from playwright.sync_api import sync_playwright
 
     exam = json.loads(EXAM_PATH.read_text(encoding="utf-8"))
-    html_text = build_exam_studio.build_exam_html(exam)
-    with tempfile.TemporaryDirectory() as td:
-        out = Path(td) / "exam.html"
-        out.write_text(html_text, encoding="utf-8")
+    with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
         exe = shutil.which("chromium") or shutil.which("google-chrome")
-        with sync_playwright() as p:
-            browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
-            for width, height in ((1366, 768), (390, 844), (320, 640)):
-                ctx = browser.new_context(viewport={"width": width, "height": height})
-                page = ctx.new_page()
-                console_errs: list[str] = []
-                page_errs: list[str] = []
-                ext_reqs: list[str] = []
-                page.on("console", lambda m: console_errs.append(m.text) if m.type == "error" else None)
-                page.on("pageerror", lambda e: page_errs.append(str(e)))
-                page.on("request", lambda r: ext_reqs.append(r.url) if not r.url.startswith("file:") else None)
+        browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+        for width, height in ((1366, 768), (390, 844), (320, 640)):
+            narrow = width == 320
+            blueprint = long_content_exam(exam) if narrow else exam
+            out = Path(td) / f"exam-{width}.html"
+            out.write_text(build_exam_studio.build_exam_html(blueprint), encoding="utf-8")
+            ctx = browser.new_context(viewport={"width": width, "height": height}, offline=True)
+            page = ctx.new_page()
+            console_errs, page_errs, ext_reqs = [], [], []
+            page.on("console", lambda m: console_errs.append(m.text) if m.type == "error" else None)
+            page.on("pageerror", lambda e: page_errs.append(str(e)))
+            page.on("request", lambda r: ext_reqs.append(r.url) if not r.url.startswith("file:") else None)
+            page.goto(out.as_uri(), wait_until="load")
+            page.evaluate("document.fonts.ready")
+            initial = assert_fits(page, "mock")
+            assert not page.locator("merror").count()
+            assert page.locator("math").count() == (5 if narrow else 4)
+            assert page.locator("#cheat-panel").is_hidden()
+            assert page.locator("#steps-q-diag-judge").is_hidden()
 
-                page.goto(out.as_uri(), wait_until="load")
-                page.wait_for_timeout(120)
+            # Do not confuse an updated button label or per-item badge with a live total countdown.
+            def remaining():
+                minutes, seconds = map(int, page.inner_text("#timer-display").split(":"))
+                return minutes * 60 + seconds
 
-                assert not console_errs, f"{width} console errors: {console_errs}"
-                assert not page_errs, f"{width} page errors: {page_errs}"
-                assert not ext_reqs, f"{width} external requests: {ext_reqs}"
+            before = remaining()
+            assert before == exam["total_minutes"] * 60
+            page.locator('input[name="ans-q-rank-nullity"][value="2"]').check()
+            page.click("#btn-timer-toggle")
+            page.wait_for_function("""() => document.querySelector(
+                '.item-elapsed[data-item="q-rank-nullity"]').textContent !== '用时 00:00'""", timeout=5000)
+            page.click("#btn-timer-toggle")
+            after = remaining()
+            assert 0 < after < before, f"countdown did not decrease: {before} -> {after}"
+            if narrow:
+                page.wait_for_timeout(1150)  # more than one tick while paused
+                assert remaining() == after, "countdown continued while paused"
 
-                metrics = page.evaluate(
-                    """() => ({
-                        overflow: document.documentElement.scrollWidth - window.innerWidth,
-                        merrors: document.querySelectorAll('merror').length,
-                        mathCount: document.querySelectorAll('math').length,
-                    })"""
-                )
-                assert metrics["overflow"] <= 1, f"{width} overflow: {metrics['overflow']}px"
-                assert metrics["merrors"] == 0, f"{width} merrors"
-                assert metrics["mathCount"] == 4, f"{width} mathCount={metrics['mathCount']}"
+            if narrow:
+                page.click("#mode-study")
+                assert page.locator("#steps-q-diag-judge").is_visible()
+                assert page.locator("#rev-q-rank-nullity").is_visible()
+                study = assert_fits(page, "study with long formula")
+                # Both ends of the wide MathML must be reachable inside its own scroller.
+                eq = page.locator(".eq").first
+                assert eq.evaluate("""el => {
+                    const terms = el.querySelectorAll('mn');
+                    const box = el.getBoundingClientRect();
+                    const startsInside = terms[0].getBoundingClientRect().left >= box.left - 1;
+                    el.scrollLeft = el.scrollWidth;
+                    const last = terms[terms.length - 1].getBoundingClientRect();
+                    return startsInside && el.scrollLeft > 0 && last.right <= box.right + 1
+                        && last.left >= box.left - 1;
+                }"""), "wide equation is clipped, not locally scrollable"
+                page.click("#mode-mock")
+                assert page.locator("#rev-q-rank-nullity").is_hidden()
+            page.fill("#ans-q-rank-calc", "2")
+            page.locator('input[name="ans-q-eigen-trap"][value="0"]').check()
+            page.select_option('.err-tag[data-item="q-eigen-trap"]', "concept")
+            page.fill("#ans-q-eigen-max", "5")
+            page.locator('.overrun-chk[data-item="q-diag-judge"]').check()
+            page.click("#btn-submit")
+            assert page.locator("#triage-panel").is_visible()
+            assert page.locator("#cheat-panel").is_visible()
+            assert page.locator("#steps-q-diag-judge").is_visible()
+            assert page.locator("#ans-q-rank-calc").is_disabled()
+            assert page.locator("#btn-timer-toggle").is_disabled()
+            assert page.inner_text("#btn-timer-toggle") == "已交卷"
+            assert "40 / 50" in page.inner_text("#score-row") and "0 / 50" in page.inner_text("#score-row")
+            assert "相似对角化判别" in page.locator("#triage-body tr").first.inner_text()
+            assert "反例纠偏" in page.inner_text("#triage-body")
 
-                if width == 1366:
-                    # Cheat sheet and rubric steps hidden during mock mode
-                    assert page.locator("#cheat-panel").is_hidden()
-                    assert page.locator("#steps-q-diag-judge").is_hidden()
-                    # Start timer & focus q-rank-nullity -> per-item elapsed badge ticks
-                    page.click("#btn-timer-toggle")
-                    page.locator('input[name="ans-q-rank-nullity"][value="2"]').check()
-                    page.wait_for_timeout(1250)
-                    elapsed_txt = page.inner_text('.item-elapsed[data-item="q-rank-nullity"]')
-                    assert elapsed_txt != "用时 00:00", f"timer did not tick: {elapsed_txt}"
-                    # Answer remaining objective questions (3 correct = 40/50, miss q-eigen-trap)
-                    page.fill("#ans-q-rank-calc", "2")
-                    page.locator('input[name="ans-q-eigen-trap"][value="0"]').check()
-                    page.select_option('.err-tag[data-item="q-eigen-trap"]', "concept")
-                    page.fill("#ans-q-eigen-max", "5")
-                    page.locator('.overrun-chk[data-item="q-diag-judge"]').check()
-                    page.click("#btn-submit")
-                    assert not page.locator("#triage-panel").is_hidden()
-                    assert not page.locator("#cheat-panel").is_hidden()
-                    assert not page.locator("#steps-q-diag-judge").is_hidden()
-                    assert "40 / 50" in page.inner_text("#score-row")
-                    assert "相似对角化判别" in page.locator("#triage-body tr").first.inner_text()
-                    assert "反例纠偏" in page.inner_text("#triage-body")
-                    # Check handoff JSON export parses cleanly
-                    handoff_raw = page.input_value("#handoff-json")
-                    handoff = json.loads(handoff_raw)
-                    assert handoff["exam_id"] == exam["id"]
-                    assert len(handoff["triage_ranking"]) == len(exam["topics"])
-                    # Check a rubric step -> only self-score updates
-                    page.locator('.step-chk[data-item="q-diag-judge"][data-idx="0"]').check()
-                    assert "40 / 50" in page.inner_text("#score-row") and "5 / 50" in page.inner_text("#score-row")
-
-                ctx.close()
-                print(f"exam prep browser {width} PASS (overflow={metrics['overflow']}px, math={metrics['mathCount']})")
-            browser.close()
+            page.locator('.step-chk[data-item="q-diag-judge"][data-idx="0"]').check()
+            assert "40 / 50" in page.inner_text("#score-row") and "5 / 50" in page.inner_text("#score-row")
+            page.locator("#handoff-details summary").click()
+            assert page.locator("#handoff-json").is_visible()
+            handoff = json.loads(page.input_value("#handoff-json"))
+            assert handoff["exam_id"] == exam["id"]
+            assert len(handoff["triage_ranking"]) == len(exam["topics"])
+            assert (handoff["auto_earned"], handoff["auto_total"], handoff["self_earned"], handoff["self_total"]) == (40, 50, 5, 50)
+            assert handoff["study_opened_before_submit"] is narrow
+            report = assert_fits(page, "submitted report with open handoff")
+            if narrow:
+                assert page.locator("#triage-panel .table-wrap").evaluate("""el => {
+                    el.scrollLeft = el.scrollWidth;
+                    return el.scrollLeft > 0 && el.querySelector('th:last-child').getBoundingClientRect().right
+                        <= el.getBoundingClientRect().right + 1;
+                }"""), "report's last column cannot be reached"
+            assert not (console_errs or page_errs or ext_reqs), (console_errs, page_errs, ext_reqs)
+            ctx.close()
+            widths = f"mock={initial}px, " + (f"study={study}px, " if narrow else "") + f"report={report}px"
+            print(f"exam prep offline {width} PASS ({widths}; countdown {before}->{after}s; objective 40/50, self 5/50, handoff verified)")
+        browser.close()
 
 
 if __name__ == "__main__":
