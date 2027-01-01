@@ -91,7 +91,7 @@ def view(sig,report,key,idx):
         detail=f't=60 起真值从 0 升至 10 u；阶跃当点计第 1 点。输出首次达到 9 u 是 t={wit["crossing"]}，共 {v} 点。首次越线不表示之后一直稳定。这里放大横轴 54–74。'
         headline="首次到达 90%";unit="点";budget="必须 ≤ 5 点";status="通过" if row["passed"] else "未过"
     return f'''<article class="observation" data-state="{key}-{idx}" {"" if key=="A" and idx==0 else "hidden"}>
-<div class="instrument"><div class="insthead"><strong>信号记录</strong><span>FIG. 01 / PUBLIC</span></div>
+<div class="instrument"><div class="insthead"><strong>信号记录</strong><span>公开输入 · {key} / {"七点均值" if key=="A" else "三点均值"}</span></div>
 {chart(sig,report,FOCI[idx],False)}{chart(sig,report,FOCI[idx],True)}
 <div class="legend"><span><i class="lraw"></i>输入</span><span><i class="lout"></i>滤后输出</span><span><i class="ltrue"></i>无噪真值</span></div></div>
 <div class="ticket"><div class="ey">{ey}</div><h3>{title}</h3><p class="metricname">{headline}</p><div class="big">{v:.4f}<small>{unit}</small></div><div class="verdict">{status}　/　{budget}</div><p class="witness">{detail}</p></div></article>'''.replace(f"{v:.4f}<small>",f"{v}<small>" if idx==2 else f"{v:.4f}<small>")

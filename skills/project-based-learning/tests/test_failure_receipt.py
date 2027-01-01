@@ -39,6 +39,15 @@ def test_receipts():
         try: ac.evaluate_impl(p,"holdout",h)
         except ValueError as e:assert "SHA-256" in str(e)
         else:raise AssertionError("changed submission accepted")
+        # Even a previously successful design cannot lend its pass to a comment-only revision.
+        p.write_bytes((EX/'reference_solution.py').read_bytes())
+        prior=ac.evaluate_impl(p); assert prior['first_failure'] is None
+        p.write_bytes(p.read_bytes()+b'\n# next revision\n')
+        try: ac.evaluate_impl(p,'holdout',prior['impl_sha256'])
+        except ValueError as e: assert "submission SHA-256 mismatch" in str(e)
+        else: raise AssertionError("old success followed the changed draft")
+        fresh=ac.evaluate_impl(p); assert fresh['first_failure'] is None
+        assert fresh['impl_sha256']!=prior['impl_sha256'] and fresh['fixture_sha256']==prior['fixture_sha256']
         for field,bad in [("smoothed","[True]*len(xs)"),("smoothed","[float('nan')]*len(xs)"),("smoothed","[float('inf')]*len(xs)"),("spikes","[0]*len(xs)"),("spikes","[False]")]:
             default={"smoothed":"xs","spikes":"[False]*len(xs)"};default[field]=bad
             p.write_text("def filter_stream(xs): return {'smoothed':"+default["smoothed"]+",'spikes':"+default["spikes"]+"}\n")
@@ -98,6 +107,8 @@ def test_interaction():
             assert all(el.evaluate(bound_check) for el in p.locator('.scope-svg').all())
             if os.getenv("PBL_CAPTURE") and w in (1366,390):
                 p.screenshot(path=str(EX/"proofs"/("desktop.png" if w==1366 else "mobile.png")))
+            assert not p.locator('.controls').is_visible()
+            p.locator('.switch-drawer summary').focus();p.keyboard.press('Enter')
             for button in ('[data-key=B]','[data-focus="2"]'):
                 p.locator(button).focus();p.keyboard.press("Space")
             assert "3" in p.locator(".observation:visible .big").inner_text()
@@ -107,9 +118,23 @@ def test_interaction():
             assert p.locator("#status").inner_text()=="先写下你的决定。" and p.locator("#note").evaluate("n=>document.activeElement===n")
             assert "通过" in p.locator("#announce").inner_text()
             p.locator("#note").fill("保留首次越线约定；下一版先减小尖峰尾差。")
+            source=p.inner_text('#draft-source')
+            assert 'B · 真实阶跃' in source and ac.fixture('public')[1]['sha256']['public'][:8] in source
+            # Change BOTH the selected implementation and witness after writing. The draft is still about B.
+            for button in ('[data-key=A]','[data-focus="1"]'):
+                p.locator(button).focus();p.keyboard.press("Space")
+            assert source==p.inner_text('#draft-source')
             p.locator("#save").focus()
             with p.expect_download() as dw:p.keyboard.press("Enter")
             note=json.loads(Path(dw.value.path()).read_text());assert note["snapshot"]=="B" and note["check"]=="step" and note["type"]=="design-note-not-assessment"
+            assert note['snapshot_origin']=='author-build' and note['snapshot_fixture']=='public'
+            assert note['snapshot_impl_sha256']==hashlib.sha256((EX/'short_window.py').read_bytes()).hexdigest()
+            assert note['snapshot_input_sha256']==ac.fixture('public')[1]['sha256']['public']
+            assert p.inner_text('#status')=='已导出这版便签，未验收。'
+            p.locator('#note').fill('修改解释但不换依据')
+            assert p.inner_text('#status')=='草稿未导出，未验收。' and p.inner_text('#draft-source')==source
+            p.locator('#note').fill('');p.locator('#note').fill('新便签，比较另一个峰')
+            assert 'A · 孤立脉冲' in p.inner_text('#draft-source')
             with p.expect_download() as dw:p.get_by_text("↓ 学生包 ZIP",exact=True).click()
             assert "reference_solution.py" not in zipfile.ZipFile(dw.value.path()).namelist()
             p.get_by_text("复核台 · 教师结果与完整冻结包",exact=True).click()

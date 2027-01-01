@@ -15,6 +15,8 @@ with sync_playwright() as p:
   page.goto((root/'quadratic-frame-essay.html').as_uri());page.evaluate('document.fonts.ready');fit()
   page.screenshot(path=str(out/f'frame-{w}-start.png'))
   loc=page.locator
+  assert not loc('.calculation').evaluate('e=>e.open')
+  loc('.calculation summary').press('Enter');page.evaluate('scrollTo(0,0)')
   fixed=loc('[data-part=pin]').bounding_box(),loc('[data-part=curve]').bounding_box()
   for t in (0,22.5,45,-45):
    loc('.presets [data-angle="'+str(t)+'"]').click();assert loc('#angle').input_value()==str(t)
@@ -46,6 +48,21 @@ with sync_playwright() as p:
   loc('#mix-angle').press('Home');assert loc('#angle').input_value()=='-45'
   loc('.mix-presets [data-angle="45"]').click();assert loc('#cross').inner_text()=='0'
   assert abs(float(loc('#mix-tip').get_attribute('cy'))-76)<1e-7
+  # Paragraph -> exact object -> change angle -> return to that same sentence and frame.
+  for key,angle,slider,note,read in [('pin',45,'angle','return-pin','(2, 0)'),('mix',22.5,'mix-angle','return-mix','0.707')]:
+   trigger=loc(f'.intext[data-angle="{angle}"]');trigger.press('Enter')
+   assert loc('#'+slider).evaluate('n=>n===document.activeElement')
+   assert read in loc('#'+note).inner_text() and loc('.return-note:visible').count()==1
+   loc('#'+slider).press('End')
+   assert '复现' in loc('#'+note+' button').inner_text()
+   if key=='mix':
+    assert '−1' in loc('#'+note).inner_text()
+    if w==320:loc('#mix-figure').screenshot(path=str(out/'figure-reading-320.png'))
+   loc('#'+note+' button').press('Enter')
+   assert trigger.evaluate('e=>e===document.activeElement') and loc('#angle').input_value()==str(angle)
+   assert loc('#mix-angle').input_value()==str(angle) and loc('.return-note:visible').count()==0
+   assert loc('[data-part=pin]').get_attribute('cx')=='274'
+  loc('.mix-presets [data-angle="45"]').click()
   loc('#mix-figure').screenshot(path=str(out/f'mix-{w}.png'))
   loc('.witness').screenshot(path=str(out/f'wrong-locations-{w}.png'))
   assert len(set(loc('.witness svg circle,.witness svg rect,.witness svg path[fill="#266773"]').evaluate_all("es=>es.map(e=>e.getBBox().y)")))==3

@@ -34,3 +34,9 @@ description: 构建面向大学工程与编程实践的项目驱动学习（Proj
 ```bash
 python skills/project-based-learning/examples/sensor_filter_project/build_receipt.py examples/sensor-failure-receipt.html
 ```
+
+**把解释绑定到被解释的收据**：写便签时固定实现版本、夹具身份/指纹和验收项，不在导出时偷换成屏幕最后选中的工况；修改便签只生成新草稿，不授予通过。即便提交代码只改注释、数值完全相同，也不能拿旧字节指纹验新提交。 分镜与验收模板见[《从一张失败收据开始》](references/pbl-architecture.md)。
+
+### 体验优先的工具选择
+
+可采用成熟图表、评阅组件或浏览器计算环境改善工程任务；先用真实任务证明收益。版本锁定，学生材料与评阅材料分开，外部服务失败时不能给假通过，导出和联网需明确数据边界。

@@ -19,6 +19,11 @@ def build(d):
     for q in d['items']:
         if any(not s.get('route') for s in q.get('rubric_steps', [])): errors.append('missing step repair')
     if len(d['topics'])!=len(d['followups']): errors.append('each topic needs a fresh follow-up')
+    clinics=[s['clinic'] for q in d['items'] for s in q.get('rubric_steps',[]) if 'clinic' in s]
+    if any(not isinstance(c,dict) or not all(isinstance(c.get(k),str) and c[k].strip() for k in ('id','name','worked','task','label','check')) or type(c.get('answer')) is not int for c in clinics):
+        errors.append('incomplete worked or fresh repair step')
+    elif len({c['id'] for c in clinics})!=len(clinics) or len({c['task'] for c in clinics})!=len(clinics):
+        errors.append('different repair steps must not share an id or the same fresh question')
     if errors: raise ValueError('; '.join(errors))
     cards=[]
     for n,q in enumerate(d['items'],1):

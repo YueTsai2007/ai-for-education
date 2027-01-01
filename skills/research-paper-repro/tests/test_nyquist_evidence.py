@@ -171,7 +171,7 @@ def test_browser():
             page.select_option('#fixed-fs','7')
             assert page.locator('.metric b').all_text_contents()==["0.997509","0.996111"]
             page.select_option('#new-k','80')
-            assert page.locator('.metric b').nth(1).inner_text()=="0.995009"
+            assert page.locator('.metric b').nth(1).inner_text()=="0.995009", (page.locator('.metric b').all_text_contents(), page.locator('#new-k').input_value(), errors)
             page.click('[data-mode=rate]'); assert page.locator('#fixed-k').is_visible()
             assert page.locator('.metric b').all_text_contents()==["0.001481","0.996111"]
             points=page.locator('.panel').first.locator('svg').last.locator('polyline')
@@ -187,6 +187,20 @@ def test_browser():
             if shots:
                 page.locator('#pair').scroll_into_view_if_needed()
                 page.screenshot(path=str(d / f"residual-{width}.png"))
+            # The live view is a selection, not another run. Each panel points to its own frozen row.
+            for j,expected in enumerate((["16","160","0.001481229"],["7","160","0.9961115"])):
+                link=page.locator('.panel .metric a').nth(j);link.focus();page.keyboard.press('Enter')
+                target=page.locator(':target');assert target.locator('td').all_text_contents()[:3]==expected,(target.inner_text(),expected)
+                assert target.evaluate("e=>document.activeElement===e") and target.is_visible()
+            source=page.locator('#claim-theorem a')
+            assert source.get_attribute('href')==json.loads((CASE/'study.json').read_text())['paper']['url']
+            assert page.locator('#claim-indistinguishable a[href^=http]').count()==0
+            for k,val in ((80,'0.000028'),(160,'0.001224')):
+                link=page.get_by_role('link',name=f'K={k}：{val}')
+                link.focus();page.keyboard.press('Enter')
+                cells=page.locator(':target td').all_text_contents()
+                assert cells[:2]==['7',str(k)] and f'{float(cells[3]):.6f}'==val
+            assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
             page.locator('a[href="#case-alias"]').click()
             assert page.locator('#case-alias').is_visible() and page.locator('#ledger details').get_attribute("open") is not None
             for label in ("逐点 CSV","运行清单","独立脚本","验收配置","发布封存","发布原始输出"):

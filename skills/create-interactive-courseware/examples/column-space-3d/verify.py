@@ -83,12 +83,27 @@ def run_browser(browser,html,width,screens):
             assert el('#world').evaluate("""s=>{const box=s.viewBox.baseVal;return [...s.querySelectorAll('text')].every(t=>{
               const b=t.getBBox();return b.x>=box.x&&b.y>=box.y&&b.x+b.width<=box.x+box.width&&b.y+b.height<=box.y+box.height})}""")
         check_geometry(p,'top',2);view_size();shot('top')
+        require(el('#camera-tools').is_hidden() and el('#paper').is_hidden() and el('#preds button:visible').count()==2,'first slide must ask for one prediction, not expose a control panel')
         assert el('[data-v=section]').is_disabled() and not el('#quiz').is_visible()
         choice='no' if width==390 else 'yes'
         el(f'[data-p={choice}]').focus();p.keyboard.press('Enter')
         assert el('[data-v=section]').evaluate('e=>e===document.activeElement');p.keyboard.press('Space')
         check_geometry(p,'section',2)
         assert el('#height').is_disabled() and not el('#inputs').is_visible()
+        # Attack the observation, not the world: keep the marker in precisely the
+        # correct screen position but transplant a different trial's provenance.
+        el('#geometry [data-role=b]').evaluate("e=>e.dataset.frame='section:0'")
+        el('#point-note summary').press('Enter')
+        require('未核实' in el('#camnote').inner_text() and '不沿用' in el('#point-reading').inner_text(),'stale frame presented as current')
+        el('#qRead').fill('1');el('#bRead').fill('2');el('#bRead').press('Enter')
+        require(el('#height').is_disabled() and '不能确认' in el('#readMsg').inner_text(),'stale frame accepted')
+        # Missing marker is equally unknowable. No camera change earns a correct answer.
+        click(el('[data-v=section]'));el('#geometry [data-role=q]').evaluate('e=>e.remove()')
+        el('#bRead').press('Enter');assert '未核实' in el('#camnote').inner_text() and el('#height').is_disabled()
+        click(el('[data-v=section]'));el('#qRead').fill('');el('#bRead').fill('')
+        assert '初始组' in el('#point-reading').inner_text() and '上方' in el('#point-reading').inner_text()
+        el('#point-note summary').press('Enter')
+
         el('#qRead').focus();p.keyboard.type('2');p.keyboard.press('Tab');p.keyboard.type('1');p.keyboard.press('Enter')
         assert el('#height').is_disabled() and '竖线' in el('#readMsg').inner_text()
         el('#qRead').fill('1');el('#bRead').fill('2');p.keyboard.press('Enter')
@@ -101,6 +116,8 @@ def run_browser(browser,html,width,screens):
             assert el('#param').is_disabled()==(s!=1)
             assert el('#inGeo .solution').count()==int(s==1) and el('#inGeo .empty').count()==int(s!=1)
             if s==1:
+                click(el('#next-input'))
+                require(el('#inputs').is_visible() and el('#world').is_hidden() and el('#paper').is_hidden(),'slide competes with another task')
                 for t in [-1,0,1]:
                     el('#param').select_option(str(t));u=(2-t,1-2*t,t)
                     assert str(u).replace('-','−') in el('#inputval').inner_text() and '(2, 1, 1)' in el('#inputval').inner_text()
@@ -108,20 +125,40 @@ def run_browser(browser,html,width,screens):
                     assert near(tuple(float(inp.get_attribute(k)) for k in ('cx','cy')),oracle('source',u))
                     check_geometry(p,'section',s)
                 shot('input','.input-part')
+                click(el('.page-turns [href="#output-slide"]'));require(el('#inputs').is_hidden(),'input slide did not close')
             state=snap(p)
             for v in ('top','oblique','side','section'):
                 click(el('[data-v='+v+']'))
                 require(snap(p)==state,'camera changed world, answer, compatibility, or input')
                 check_geometry(p,v,s);view_size()
+                # An unchanged top silhouette may still belong to a new trial.
+                note=el('#point-reading').text_content()
+                assert ('对照甲','对照乙','初始组')[s] in note and '圆环 b、实点 q' in note and '不沿用' not in note
+                if v=='section':assert ('下方','重合','上方')[s] in note
+                if v=='side' and s!=1:assert '深度为 '+str(2-s) in note
                 if s==2 and v!='top':shot(v,'.instrument')
                 if width==320 and s==0 and v=='section':shot('negative','.instrument')
+        # Native page turns retain the observation and can be followed without a pointer.
+        el('#next-input').press('Enter');require(p.url.endswith('#inputs'),'output slide did not lead to inputs')
+        el('.page-turns [href="#output-slide"]').press('Enter');require(p.url.endswith('#output-slide'),'return lost output slide')
+        el('#next-input').press('Enter');el('.page-turns [href="#paper"]').press('Enter')
+        require(p.url.endswith('#paper'),'input slide did not lead to transfer')
         click(el('#paperStart'));no_leak(p)
         for key,val in [('ansS','−3'),('ansU','−1, 2, 0'),('ansV','−1, 2, 0')]:el('#'+key).fill(val)
+        el('#ansU').press('ArrowLeft')
+        require(el('#ansU').evaluate('e=>document.activeElement===e') and p.url.endswith('#paper'),'editing an answer advanced the presentation')
         el('#ansEye').select_option('no');click(el('#quiz button'));assert '相同' in el('#quizmsg').inner_text()
         el('#ansV').fill('−3, −2, 2');click(el('#quiz button'));assert '核对通过' in el('#quizmsg').inner_text()
         el('#ansEye').select_option('yes');assert not el('#quizmsg').inner_text()
         click(el('#quiz button'));assert '核对通过' not in el('#quizmsg').inner_text()
         el('#ansS').fill('0');click(el('#quiz button'));assert '可达高度' in el('#quizmsg').inner_text()
+        p.go_back()
+        require(el('#inputs').is_visible() and el('#quiz').is_hidden() and not el('#bench').is_hidden(),'browser Back left an empty presentation')
+        assert el('#ansU').input_value()=='−1, 2, 0'
+        p.go_forward()
+        require(el('#paper').is_visible() and el('#quiz').is_hidden() and not el('#quizmsg').inner_text(),'forward navigation exposed feedback while the task is closed')
+        p.reload()
+        require(el('#world').is_visible() and el('#paper').is_hidden() and el('#preds button:enabled').count()==2 and not el('#quizmsg').inner_text(),'reload via transfer hash bypassed the prediction')
         if screens and width==1366:
             p.emulate_media(media='print');assert el('#static article').is_visible()
         assert not err and not calls,(err,calls)
@@ -148,6 +185,7 @@ def mutations(browser,html,tmp):
         ("false top projection", "return [x+k*dot(i,p),y-k*dot(j,p)];", "return [x+k*dot(i,p),y-k*dot(j,p)+(v==='top'?3*p[2]:0)];", 'projected marker'),
         ("uncut projected as slice","const p=a=>project(a,v);","if(v==='side')v='section';const p=a=>project(a,v);",'uncut shadow'),
         ("camera corrupts right-hand side", "v=k.dataset.v;show();","v=k.dataset.v;if(v==='oblique')s=1;show();",'camera changed world'),
+        ("ignores trial stamp", "m.dataset.frame!==v+':'+s", "false", "stale frame presented as current"),
         ("answer prefill","if(writing)$('ansS').focus();","if(writing)$('ansS').value='−3';if(writing)$('ansS').focus();",'unearned answer'),
     ]
     for i,(label,good,bad,expect) in enumerate(variants):

@@ -13,9 +13,10 @@ section.audit{border-top:1px solid var(--ink);padding-top:16px;margin-top:34px}.
 .downloads,.actions{display:flex;gap:8px;flex-wrap:wrap}.download{text-decoration:none}.quiz{margin:15px 0}.quiz button{display:block;text-align:left;margin:4px 0}.quiz output{display:block;color:var(--teal);margin:8px 0}
 @media(max-width:600px){.claims{grid-template-columns:1fr}.mast{padding:12px 0 9px}.kicker{margin-top:17px}small,.folio{letter-spacing:0}.lead{margin-bottom:14px}td,th{padding:6px;font-size:13px}}
 @media print{body{background:white}main{max-width:none}.actions,button,input,select,.downloads{display:none!important}section{break-inside:auto}figure,article,tr{break-inside:avoid}details::details-content{display:block;content-visibility:visible}}
+tr:target{outline:2px solid var(--teal);outline-offset:-2px;background:#e6ecdf}tr[id]{scroll-margin-block:3rem}
 </style></head><body><main>
-<header><div class="mast"><span>复现实验刊 <i> / Evidence Notes</i></span><span class="folio">NO. $edition</span></div>
-<div class="kicker">独立数值实验　/　阅读与复核</div><h1>$title</h1><p class="lead">$subtitle</p></header>
+<header><div class="mast"><span>复现实验刊 </span><span class="folio">NO. $edition</span></div>
+<h1 style="margin-top:18px">$title</h1><p class="lead">$subtitle</p></header>
 <div id="lab-root"></div><noscript><p>脚本已关闭；仍可核读以下纸面证据、六组运行数值及定理边界。</p></noscript>
 <section class="audit" id="claims"><small>03　/　证据归属</small><h2>哪些话可以写进结论？</h2><p><a href="$source_link">$paper</a> · $author · $venue</p><p class="subtle">$setup</p><div class="claims">$claims</div>
 <details><summary>展开数学依据与符号</summary>$equations$symbols</details></section>

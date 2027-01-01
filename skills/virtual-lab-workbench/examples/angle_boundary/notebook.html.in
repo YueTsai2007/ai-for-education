@@ -20,30 +20,37 @@ h3{font-size:15px}.notebook{margin-top:16px}table{width:100%;border-collapse:col
 @media(max-width:450px){.chart text{font-size:18px}}
 @media(max-width:365px){body{font-size:14px}.sectiontop{gap:3px}.en{letter-spacing:0}h2{font-size:21px}.angleline{gap:3px}.actions button{padding:5px 8px}.figlabel{font-size:11px}.device{grid-template-columns:1.15fr 1fr}.events{padding-inline:6px}.specs{gap:2px 9px}td,th{font-size:11px}.folio::before{width:12px}}
 @media print{main{margin:0;box-shadow:none}.spread{display:block}.right{border:0}button:not(.recbtn),details,input[type=range]{display:none}.recbtn{padding:0;border:none;color:inherit}.tape,.plotbox,.claim,tr{break-inside:avoid}}
+.spread[data-stage=predict]{display:block}
+.spread[data-stage=predict]>.right,.spread[data-stage=predict] .run-controls{display:none}
+.spread[data-stage=predict]>.setup{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:0 6%;padding:24px 3.4%}
+.spread[data-stage=predict] .tape{margin:0}
+.spread[data-stage=predict] .setup>details{grid-column:1/-1}
+@media(max-width:780px){.spread[data-stage=predict]>.setup{display:block;padding-inline:5%}.spread[data-stage=predict] .tape{margin-top:16px}}
 </style></head>
 <body><main><header>
 <div class="mast"><span>力学实验手记　/　单摆</span><span class="folio">FIELD NOTES · 01</span></div>
-<div class="intro"><div><div class="kicker">近似的使用条件　/　误差边界</div><h1><small>摆角多大时，</small>误差超过 <i>1%</i>？</h1></div><p class="abstract">“小角度”不是一个固定角度。把小角公式当作待检验的预测：<strong>自己选角、计时，再用两个相邻测点把边界夹住。</strong></p></div>
+<div class="intro"><div><h1><small>摆角多大时，</small>误差超过 <i>1%</i>？</h1></div><p class="abstract">先猜一个角度范围，再给单摆计时。<strong>两个相邻测点，能把分界夹多紧？</strong></p></div>
 <div class="specs"><b>本页固定</b><span>摆长 L = 1 m</span><span>重力 g = 9.81 m/s²</span><span>理想模拟 · 无阻尼 · 静止释放 · 示值无噪声</span></div>
-</header><div class="spread"><section>
-<div class="sectiontop"><h2><span class="stepnum">01 /</span>猜一段，再动手</h2><span class="en">OBSERVE</span></div>
+</header><div class="spread" id="spread" data-stage="predict"><section class="setup"><div class="prep">
+<div class="sectiontop"><h2><span class="stepnum">01 /</span>猜一段，再动手</h2></div>
 <p class="contract preflight"><b>先约定：差多少算超差？</b><br>把小角公式的周期和模拟精确周期相比：相差量除以精确周期，超过 1% 才算超差，等于不算。</p>
 <form class="guess" id="predictForm"><p>你猜误差恰好为 1% 的摆角落在哪段？</p>
 <div class="line"><input id="guessL" aria-label="预测左端角度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required> ° 至 <input id="guessH" aria-label="预测右端角度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required> ° <button class="primary" id="lock">锁定预测</button></div>
-<div id="predictStatus" class="status" role="status">填 1–90° 内的整数。初猜可以很宽，不计对错。</div></form>
+<div id="predictStatus" class="status" role="status">填 1–90° 内的整数。初猜可以很宽，不计对错。</div></form></div>
 <div class="tape"><div class="figuretop"><span>图 A · 中线过零计时器</span><span id="state" role="status"></span></div><div class="device">
 <svg viewBox="0 0 280 145" role="img" aria-label="单摆从竖直线右侧静止释放，同向向左越过中线两次构成一周期"><path d="M38 26H242 M140 26V132" stroke="#738989" stroke-dasharray="3 4" fill="none"/><path d="M48 26A92 92 0 0 0 232 26" stroke="#97aba7" fill="none"/><path d="M122 20H158M122 16l-4 4m13-4-4 4m13-4-4 4m13-4-4 4m13-4-4 4" fill="none" stroke="#29495c" stroke-width="2"/><line id="releaseRod" x1="140" y1="26" stroke="#59797a" stroke-dasharray="3 3"/><path id="angleArc" fill="none" stroke="#9c3b26" stroke-width="1.8"/><circle id="releaseMark" r="6" stroke="#59797a" fill="none"/><line id="rod" x1="140" y1="26" x2="164" y2="115" stroke="#29495c" stroke-width="2.5"/><circle cx="140" cy="26" r="3.5" fill="#29495c"/><circle id="bob" cx="164" cy="115" r="7" fill="#a9462e" stroke="#693322"/><path d="M152 131H126l5-3m-5 3 5 3" fill="none" stroke="#9c3b26" stroke-width="1.5"/></svg>
 <div class="meter"><b>模拟时钟</b><span class="clock" id="simclock" aria-live="off">0.0000 s</span><span class="hint">释放角 <span id="theta"></span></span></div></div>
 <div class="events"><span>① 向左 <output id="stamp1">—</output></span><span>② 向左 <output id="stamp2">—</output></span></div></div>
-<div class="angleline"><label for="dial">选释放角</label><input id="dial" type="range" min="1" max="90" value="15" disabled><span><input id="angle" aria-label="释放角整数度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="15" disabled> °</span></div>
+<div class="run-controls"><div class="angleline"><label for="dial">待测角</label><input id="dial" type="range" min="1" max="90" value="15" disabled><span><input id="angle" aria-label="释放角整数度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="15" disabled> °</span></div>
 <div class="actions"><button id="play" disabled>播放到第一道刻痕</button><button id="step" disabled>步进至第一道刻痕</button></div>
 <p class="hint">虚线保留释放位置。① 与 ② 之间还会向右过线一次，不计时标。步进和播放读的是同一台模拟时钟。</p>
-<div class="line"><strong>周期 T = ② − ①</strong><output id="reading">—</output></div>
+<div class="line"><strong>本轮 T = ② − ①</strong><output id="reading">—</output></div>
+<p class="hint" id="last-shot">上次完整计时：尚无。</p>
 <button class="primary" id="log" disabled>记录本次读数</button>
 <p class="status" id="notice" role="status">记录完成后，换一个角度再试。</p><a class="jump" id="toClaim" href="#boundL" hidden>去填写区间结论 ↓</a>
-<details><summary>模型边界与演示记录</summary><p>这是理想质点摆的模拟时钟，不是实物测量。无质量定长悬线、均匀重力、无阻尼；忽略空气阻力、摆球尺寸和支点摩擦。周期由完全椭圆积分的算术–几何平均求得。运动画面近似积分，不参与计时。</p><p>演示可生成当前角的一条参考记录，不能代替你的计时、散点或结论。</p><button type="button" id="auto" disabled>把当前角记为自动演示</button></details>
+</div><details><summary>模型边界与演示记录</summary><p>这是理想质点摆的模拟时钟，不是实物测量。无质量定长悬线、均匀重力、无阻尼；忽略空气阻力、摆球尺寸和支点摩擦。周期由完全椭圆积分的算术–几何平均求得。运动画面近似积分，不参与计时。</p><p>演示可生成当前角的一条参考记录，不能代替你的计时、散点或结论。</p><button type="button" id="auto" disabled>把当前角记为自动演示</button></details>
 </section><section class="right">
-<div class="sectiontop"><h2><span class="stepnum">02 /</span>用测点夹住边界</h2><span class="en">FIELD RECORD</span></div>
+<div class="sectiontop"><h2><span class="stepnum">02 /</span>用测点夹住边界</h2></div>
 <p class="contract"><b>ε = 100 × |T − T₀| / T</b><br>分母是模拟精确周期 T。小角公式 T₀ = 2π√(L/g) = <output id="t0"></output>。</p>
 <div class="plotbox"><div class="key"><span class="figlabel">图 B · 本人测点</span><label><input id="zoom" type="checkbox"> 放大边界附近</label></div>
 <svg id="graph" class="chart" viewBox="0 0 480 186" role="img" aria-label="本人模拟测点的角度与误差散点图，虚线是百分之一；同一数据在下方记录表"></svg>

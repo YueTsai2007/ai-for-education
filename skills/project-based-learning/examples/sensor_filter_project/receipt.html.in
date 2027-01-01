@@ -8,16 +8,44 @@
 @media(max-width:560px){.holdout .held-compact{display:block}.holdout .held-wide{display:none}}
 @media(max-width:360px){.switches:not(.which){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.switches:not(.which) button{padding-inline:2px;font-size:13px}}
 @media print{.controls,.downloads,.save,.skip,.bar a{display:none}body{background:white}header{background:white;color:black}.observation{break-inside:avoid}.ticket{background:#eee}.wide{display:block}.compact{display:none}}
-</style><noscript><style>.controls,.note-editor{display:none}</style></noscript></head><body><a class="skip" href="#work">跳至实验记录</a><header><div class="bar"><span class="brand"><i class="mark"></i>工 程 习 作 室　/　信号组</span><a href="#packs">领学生包 ↓</a></div></header><main>
-<div class="mast"><div><div class="ey">FIELD NOTES　 /　01　·　遥测信号</div><h1>故障收据</h1><p>传感器上跳了一下。是该抹掉的尖峰，还是必须保住的变化？</p></div><span class="tag">离线项目工作簿</span></div>
-<section id="work" aria-label="公开波形故障收据"><div class="controls"><div class="switches" role="group" aria-label="查看条款"><button type="button" data-focus="0" aria-pressed="true">01　平稳窗</button><button type="button" data-focus="1" aria-pressed="false">02　孤立脉冲</button><button type="button" data-focus="2" aria-pressed="false">03　真实阶跃</button></div><div class="switches which" role="group" aria-label="查看构建时实跑结果"><button type="button" data-key="A" aria-pressed="true">A · 七点均值</button><button type="button" data-key="B" aria-pressed="false">B · 三点均值</button></div></div>@@VIEWS@@<noscript><p class="caption">当前显示 A 的首张收据。可展开同条件复测、下载学生包，在本机运行其他设计。</p></noscript><p class="caption">构建时实跑 · 公开波形 100 点。收据按合同顺序出示首个未过项，而不是寻找首个“错误采样”。切换查看已跑结果，不执行你的代码。</p><span class="sr" id="announce" aria-live="polite"></span></section>
+#work{padding-top:16px}.switch-drawer{padding:6px 0 0;border:0}.switch-drawer summary{color:#334a31;font-size:14px}.switch-drawer .controls{margin:6px 0}
+</style><noscript><style>.switch-drawer,.note-editor{display:none}</style></noscript></head><body><a class="skip" href="#work">跳至实验记录</a><header><div class="bar"><span class="brand"><i class="mark"></i>工 程 习 作 室　/　信号组</span><a href="#packs">领学生包 ↓</a></div></header><main>
+<div class="mast"><div><h1>故障收据</h1><p>先看平稳窗：为什么拉高误差的点，不是尖峰最高的点？</p></div></div>
+<section id="work" aria-label="公开波形故障收据">@@VIEWS@@<details class="switch-drawer"><summary>换一张收据：比较条款或实现</summary><div class="controls"><div class="switches" role="group" aria-label="查看条款"><button type="button" data-focus="0" aria-pressed="true">01　平稳窗</button><button type="button" data-focus="1" aria-pressed="false">02　孤立脉冲</button><button type="button" data-focus="2" aria-pressed="false">03　真实阶跃</button></div><div class="switches which" role="group" aria-label="查看构建时实跑结果"><button type="button" data-key="A" aria-pressed="true">A · 七点均值</button><button type="button" data-key="B" aria-pressed="false">B · 三点均值</button></div></div></details><noscript><p class="caption">当前显示 A 的首张收据。可展开同条件复测、下载学生包，在本机运行其他设计。</p></noscript><p class="caption">构建时实跑 · 公开波形 100 点。收据按合同顺序出示首个未过项，而不是寻找首个“错误采样”。切换查看已跑结果，不执行你的代码。</p><span class="sr" id="announce" aria-live="polite"></span></section>
 <div class="decision"><div><div class="ey">DESIGN DELTA　 /　只改一个决定</div><h2>缩短窗口，值不值？</h2><p>从七点均值改为三点均值，只改窗口。对一个孤立尖峰，它在输出里停留更久还是更短？峰顶会更矮还是更高？</p></div><details class="compare"><summary>揭开 A → B 的同条件复测</summary><div class="measure"><span>到达阶跃 90% · 点</span><b>@@RISE@@</b></div><div class="measure"><span>平稳段 RMSE · u</span><b>@@RMSE@@</b></div><div class="measure"><span>最大尖峰残差 · u</span><b>@@SPIKE@@</b></div><p>只看一个幅度为 D 的孤立脉冲，等权均值会把它分摊成 W 点，每点 D/W。窗口缩短，拖尾更短、峰顶更高；真实阶跃也更快越线。这不是说短窗对所有输入都更差。</p></details></div>
 <section class="notes" id="packs"><div class="ey">YOUR TURN　 /　交一条证据，不交一排绿勾</div><h2>接手下一版</h2><p>学生包内有任务书、空白决策单、起始代码和公开波形。先决定保留哪种变化，改一个设计，再用同一合同复测。没有学生提交，此页不产生个人成绩。</p>
 <div class="downloads"><a class="dl" href="data:application/zip;base64,@@STUDENT@@" download="sensor-student.zip">↓ 学生包 ZIP</a></div>
-<details class="note-editor"><summary>写一张设计便签（不上传）</summary><p>便签记录你对 A/B 的解释，不是代码验收。离开页面即清空；需要保留时手动下载。</p><label for="note">我会改什么？持什么证据？预计牺牲什么？</label><textarea id="note" rows="3" maxlength="3000" placeholder="例如：t=… 的残差来自…；我会保留…，单独改变…"></textarea><button type="button" class="save" id="save">下载我的便签</button> <span id="status" class="status" role="status"></span></details>
+<details class="note-editor"><summary>写一张设计便签（不上传）</summary><p>便签记录对一张公开收据的解释，不是代码验收。开始写时锁定所看的实现和输入；清空才换收据，离页不保留。</p><label for="note">我会改什么？持什么证据？预计牺牲什么？</label><textarea id="note" rows="3" maxlength="3000" placeholder="例如：t=… 的残差来自…；我会保留…，单独改变…"></textarea><p id="draft-source" role="status"></p><button type="button" class="save" id="save">下载我的便签</button> <span id="status" class="status" role="status"></span></details>
 <details><summary>复核台 · 教师结果与完整冻结包</summary><p>以下均为作者构建时实跑，不是学生成绩。每行共 6 条合同，其中接口、前缀和恒值是独立检查。两种教师设计可用同一标准通过，并不意味着已验证所有噪声或检测准确率。</p><figure class="holdout"><figcaption><b>冻结工况：</b>这次不是上升，而是 t=56 时从 2 降到 −6 u。看输入中的异常向上、向下偏离，而两种不同的可行设计仍跟上了真正的下降。</figcaption>@@HELD_FIG@@<div class="legend"><span><i class="lraw"></i>输入</span><span><i class="lout"></i>教师设计 Ⅰ</span><span><i class="ltrue"></i>教师设计 Ⅱ</span></div>@@HELD_SAMPLE@@</figure><div class="scroll" tabindex="0" role="region" aria-label="复核数表，可横向滚动"><table><thead><tr><th>实现</th><th>波形</th><th>RMSE / u</th><th>尖峰残差 / u</th><th>90% / 点</th><th>过项</th></tr></thead><tbody>@@ROWS@@</tbody></table></div><p>评阅者先保存提交哈希，再在冻结波形上复测：<code>python acceptance.py --impl my_filter.py --fixture holdout --expect-sha &lt;公开收据中的SHA256&gt;</code>。只执行可信代码。教师包放在此处供公开复核；看过后的复测不能叫盲验。</p><div class="downloads"><a class="dl light" href="data:application/zip;base64,@@REVIEWER@@" download="sensor-reviewer.zip">↓ 评阅包 ZIP</a><a class="dl light" href="data:application/json;base64,@@RUNS@@" download="sensor-build-receipts.json">↓ 8 条构建收据 JSON</a></div></details>
 <details><summary>坐标、验收约定与未测边界</summary><p>横轴是从 0 起的采样点，未假设采样率；纵轴是任意读数单位 u。曲线按各视图内全部数据定轴，不裁掉尖峰。阶跃当点计第 1 点；响应时刻是第一次越线，不是稳定时间。真值线只作比对，不可被滤波器读取。</p><p>前缀核对涵盖所有非空非完整前缀及其替换后缀，测量两路输出；这不是一般性证明。未测现场漂移、连续突发、功耗、真人学习效果。人工理由与设备指标不打包成“工程能力分”。</p><p>公开输入 SHA-256：<code>@@PUBHASH@@</code><br>冻结输入 SHA-256：<code>@@HOLDHASH@@</code></p></details></section>
 <div class="footer">工 程 习 作 室　 /　合成夹具 · 本机使用 · 无外部请求</div></main>
 <script>
-(()=>{let key='A',focus=0;const buttons=[...document.querySelectorAll('[data-key],[data-focus]')];function paint(){for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.key===key||Number(b.dataset.focus)===focus));for(const e of document.querySelectorAll('[data-state]'))e.hidden=e.dataset.state!==key+'-'+focus;const e=document.querySelector('[data-state]:not([hidden])');document.querySelector('#announce').textContent=key+'，'+e.querySelector('.metricname').textContent+'，'+e.querySelector('.big').textContent+'，'+e.querySelector('.verdict').textContent}for(const b of buttons)b.onclick=()=>{if(b.dataset.key)key=b.dataset.key;else focus=Number(b.dataset.focus);paint()};document.querySelector('#save').onclick=()=>{const n=document.querySelector('#note');if(!n.value.trim()){document.querySelector('#status').textContent='先写下你的决定。';n.focus();return}const a=document.createElement('a'),data={type:'design-note-not-assessment',snapshot:key,check:['baseline','impulse','step'][focus],snapshot_impl_sha256:@@HASHES@@[key==='A'?0:1],note:n.value};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=url;a.download='my-design-note.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);document.querySelector('#status').textContent='便签已生成。'}})();
+(()=>{let key='A',focus=0,basis=null;
+const buttons=[...document.querySelectorAll('[data-key],[data-focus]')];
+const hashes=@@HASHES@@,checks=['baseline','impulse','step'],names=['平稳窗','孤立脉冲','真实阶跃'];
+const note=document.querySelector('#note'),status=document.querySelector('#status'),source=document.querySelector('#draft-source');
+function paint(){
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.key===key||Number(b.dataset.focus)===focus));
+  for(const e of document.querySelectorAll('[data-state]'))e.hidden=e.dataset.state!==key+'-'+focus;
+  const e=document.querySelector('[data-state]:not([hidden])');
+  document.querySelector('#announce').textContent=key+'，'+e.querySelector('.metricname').textContent+'，'+e.querySelector('.big').textContent+'，'+e.querySelector('.verdict').textContent;
+}
+for(const b of buttons)b.onclick=()=>{if(b.dataset.key)key=b.dataset.key;else focus=Number(b.dataset.focus);paint()};
+function draft(){
+  if(!note.value.trim()){basis=null;source.textContent='';return;}
+  if(basis)return;
+  basis=Object.freeze({snapshot:key,check:checks[focus],snapshot_impl_sha256:hashes[key==='A'?0:1],
+    snapshot_fixture:'public',snapshot_input_sha256:'@@PUBHASH@@',snapshot_origin:'author-build'});
+  source.textContent='便签依据：'+key+' · '+names[focus]+'（实现 '+basis.snapshot_impl_sha256.slice(0,8)+' / 公开输入 '+basis.snapshot_input_sha256.slice(0,8)+'）。';
+}
+note.oninput=()=>{draft();status.textContent=note.value.trim()?'草稿未导出，未验收。':'';};
+document.querySelector('#save').onclick=()=>{
+  draft();
+  if(!basis){status.textContent='先写下你的决定。';note.focus();return}
+  const a=document.createElement('a'), data={type:'design-note-not-assessment',...basis,note:note.value};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.href=url;a.download='my-design-note.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  status.textContent='已导出这版便签，未验收。';
+};
+})();
 </script></body></html>

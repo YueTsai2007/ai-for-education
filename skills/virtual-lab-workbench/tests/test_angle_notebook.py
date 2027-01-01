@@ -41,11 +41,13 @@ def test_model_and_browser():
             assert page.locator('#step').is_disabled() and page.locator('#log').is_disabled()
             assert page.locator('#graph circle, #graph polyline, #graph path').count()==0
             assert '22°' not in page.locator('main').inner_text()
+            assert not page.locator('.right').is_visible() and not page.locator('.run-controls').is_visible()
+            assert page.locator('.tape').is_visible() and page.locator('#lock').is_visible()
             inspect(page,w,'blank')
             def key(id):
                 page.locator('#'+id).focus();page.keyboard.press('Enter')
             page.fill('#guessL','8'); page.fill('#guessH','34');key('lock')
-            assert page.evaluate("document.activeElement.id")=='angle'
+            assert page.evaluate("document.activeElement.id")=='angle' and page.locator('.right').is_visible()
             def angle(a):
                 page.locator('#angle').fill(str(a));page.locator('#angle').press('Tab')
             def measure(a):
@@ -61,6 +63,19 @@ def test_model_and_browser():
             angle(35);key('step');angle(10)
             assert all(page.inner_text('#'+i)=='—' for i in ('stamp1','stamp2','reading'))
             assert page.locator('#log').is_disabled() and '10°' in page.inner_text('#notice')
+            # A complete, unlogged A run remains attributed to A while B is typed.
+            key('step');key('play')
+            last=page.inner_text('#last-shot')
+            assert '10°' in last and page.inner_text('#reading') in last
+            page.fill('#angle','11') # before blur, even a keyboard submit cannot log A as B
+            assert page.inner_text('#last-shot')==last and page.inner_text('#theta')=='11°'
+            assert page.locator('#log').is_disabled() and page.inner_text('#reading')=='—'
+            page.fill('#angle','0')
+            assert page.locator('#step').is_disabled() and page.locator('#auto').is_disabled()
+            page.locator('summary').focus();page.keyboard.press('Enter')
+            assert page.inner_text('#last-shot')==last and page.inner_text('#nmanual')=='0'
+            assert page.locator('#records tr').count()==0 and page.inner_text('#predictStatus').startswith('已封存：8°')
+            page.keyboard.press('Enter')
             measure(10)
             assert '低于 1%' in page.inner_text('#notice') and '0.190356%' in page.inner_text('#notice')
             key('log')

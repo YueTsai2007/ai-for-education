@@ -18,8 +18,8 @@ def build(d):
         if bool(det(direction(p['U']),direction(p['V'])))!=should_differ:raise ValueError(f'{name}: relation contradicts learning path')
     # The printed bridge uses horizontal/vertical axes and the exit prose names (1,2).
     # Reject otherwise mathematically valid edits until the accompanying story is revised.
-    if direction(d['contrast']['U'])[1]!=0 or direction(d['contrast']['V'])[0]!=0:
-        raise ValueError('contrast directions disagree with the printed witness diagram')
+    if d['contrast']!={'U':[[1,0],[0,0]],'V':[[0,0],[0,1]]}:
+        raise ValueError('contrast columns disagree with the worked coefficients and diagram')
     if d['transfer']!={'U':[[1,2],[2,4]],'V':[[-3,0],[-6,0]]}:
         raise ValueError('transfer matrices disagree with the original worked explanation')
     template=Path(__file__).resolve().parents[1]/'assets/witness-dialogue.html'

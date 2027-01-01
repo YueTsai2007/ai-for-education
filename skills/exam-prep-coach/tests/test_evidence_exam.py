@@ -46,15 +46,16 @@ def test_browser():
             p.on('pageerror',lambda e:fault.append(str(e)));p.on('request',lambda r:net.append(r.url) if not r.url.startswith('file:') else None)
             p.goto(html.as_uri());p.evaluate('document.fonts.ready')
             def fits():assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-            fits(); assert p.locator('#report').is_hidden() and p.locator('#guide').is_hidden()
+            fits(); assert p.locator('#start').is_visible() and p.locator('#study').is_hidden() and p.locator('#hand').is_hidden()
+            assert p.locator('#report').is_hidden() and p.locator('#guide').is_hidden()
             for key in [q['explanation'] for q in DATA['items']]+[f['answer'] for f in DATA['followups']]:
                 assert key not in p.locator('main').aria_snapshot() and key not in p.locator('body').inner_text()
 
             if w>320:p.screenshot(path=str(refs/'exam-paper.jpg'),type='jpeg',quality=80)
             p.click('#start');p.locator('#clock').filter(has_text="29:59").wait_for(timeout=5000);p.click('#start');t=p.inner_text('#clock');p.wait_for_timeout(1100);assert p.inner_text('#clock')==t
             p.fill('[name=q1]','1');p.fill('[name=q2]','4');p.check('[name=q3][value="1"]');p.check('[name=q4][value="1"]');p.fill('[name=q7]','方向 (1,−1,1)；特解 (-1,0,2)。')
-            if w==320:p.fill('[name=q1]','7');p.locator('#study').focus();p.keyboard.press('Enter');assert p.evaluate('document.activeElement.id')=='guide-title';p.keyboard.press('Tab');assert p.evaluate('document.activeElement.id')=='close';fits();p.screenshot(path=str(refs/'exam-study-320.jpg'),type='jpeg',quality=78);p.keyboard.press('Enter');assert p.evaluate('document.activeElement.id')=='study';p.fill('[name=q1]','1');p.click('#study');p.click('#close')
-            p.click('#hand');fits();assert p.inner_text('#auto')=='12 / 12' and '待核' in p.inner_text('#self');assert p.locator('[name=q7]').is_disabled()
+            if w==320:p.locator('#paper-tools summary').focus();p.keyboard.press('Enter');p.fill('[name=q1]','7');p.locator('#study').focus();p.keyboard.press('Enter');assert p.evaluate('document.activeElement.id')=='guide-title';p.keyboard.press('Tab');assert p.evaluate('document.activeElement.id')=='close';fits();p.screenshot(path=str(refs/'exam-study-320.jpg'),type='jpeg',quality=78);p.keyboard.press('Enter');assert p.evaluate('document.activeElement.id')=='study';p.fill('[name=q1]','1');p.click('#study');p.click('#close')
+            p.click('#hand' if w==320 else '#hand2');fits();assert p.inner_text('#auto')=='12 / 12' and '待核' in p.inner_text('#self');assert p.locator('[name=q7]').is_disabled()
             assert ('辅助' in p.inner_text('#mode'))==(w==320)
             p.locator('select[aria-label="q7 第 3 条证据"]').select_option('有');p.locator('select[aria-label="q7 第 2 条证据"]').select_option('缺');assert p.inner_text('#self')=='2 分自认有据 · 未核 24 分'
             rec=json.loads(p.input_value('#log'));assert rec['first']['q7'].startswith('方向') and rec['first']['q1']=='1' and rec['study']==(w==320)
@@ -63,7 +64,13 @@ def test_browser():
             assert '常量项' in p.inner_text('#priority')
             f=p.locator('#feedback details').nth(2);f.locator('summary').click();f.locator('button').click();assert f.locator('textarea').is_enabled();f.locator('textarea').fill('甲方向对，乙少参数。');f.locator('button').click();assert f.locator('textarea').is_disabled() and json.loads(p.input_value('#log'))['first']==rec['first']
             if w==320:p.locator('#report').scroll_into_view_if_needed();p.evaluate("document.querySelector('#report').scrollIntoView()");p.screenshot(path=str(refs/'exam-report-320.jpg'),type='jpeg',quality=80)
+            assert p.locator('#solution-q7').is_hidden()
+            why=p.locator('[aria-controls="solution-q7"]');why.focus();p.keyboard.press('Enter');assert p.locator('#solution-q7').is_visible();p.keyboard.press('Enter')
+            assert p.locator('#solution-q7').is_hidden() and json.loads(p.input_value('#log'))['first']==rec['first']
             if w>320:
+                p.evaluate("window.print=()=>{}");p.click('#printreview');p.emulate_media(media='print')
+                assert p.locator('#solution-q7').is_visible() and DATA['items'][6]['explanation'] in p.locator('main').aria_snapshot()
+                p.evaluate("window.onafterprint()")
                 p.emulate_media(media='print')
                 tree=p.locator('main').aria_snapshot()
                 assert not any(s in tree for s in ('radio ', '[checked]', 'textbox ', '速查笺', '首答：','h=6',rec['first']['q7']))
@@ -74,7 +81,7 @@ def test_browser():
                 assert not any(v in ''.join(pages) for v in ('特解 (-1,0,2)','待核','h=6','速查笺'))
             assert not fault and not net,(fault,net);ctx.close()
         ctx=b.new_context(offline=True,viewport={'width':320,'height':800});p=ctx.new_page();p.goto(html.as_uri());p.fill('[name=q1]','8')
-        p.click('#warmMap');assert p.locator('#warm h3').count()==4 and 'p145' in p.inner_text('#warm');p.locator('#warm button').last.click()
+        p.locator('#paper-tools summary').click();p.click('#warmMap');assert p.locator('#warm h3').count()==4 and 'p145' in p.inner_text('#warm');p.locator('#warm button').last.click()
         for id,wrong,key in [('A','2','5'),('B','8','9')]:
             p.click('#warm'+id);p.fill('#warm-value',wrong);p.locator('#warm form button').click();assert not p.inner_text('#warm [role=status]').startswith('对。')
             p.fill('#warm-value',key);p.locator('#warm form button').click();assert p.inner_text('#warm [role=status]').startswith('对。')
@@ -93,4 +100,62 @@ def test_browser():
         assert p.inner_text('#self')=='28 分自认有据 · 未核 0 分' and 'Q1' in p.inner_text('#priority')
         ctx.close()
         ctx=b.new_context(offline=True);p=ctx.new_page();p.goto(html.as_uri());p.clock.install();p.click('#start');p.clock.fast_forward(1800001);assert p.inner_text('#clock')=='00:00' and json.loads(p.input_value('#log'))['reason']=='到时';ctx.close();b.close()
-if __name__=='__main__':test_oracles();test_browser();print('PASS: score oracles, 4 malformed blueprints, deadline/lock, transfer, 320px, 2-page print.')
+def test_equal_scores_different_repairs():
+    from playwright.sync_api import sync_playwright
+    clinics=[s['clinic'] for s in DATA['items'][6]['rubric_steps'] if 'clinic' in s]
+    a,b=clinics;assert 2*(-1)-3*a['answer']==7 and 3*4-2*b['answer']==0
+    assert 1+2*2==5 and -2+2*1==0  # two worked examples, not the fresh answers
+    for field in ('id','task','answer'):
+        d=copy.deepcopy(DATA);x,y=[s['clinic'] for s in d['items'][6]['rubric_steps'] if 'clinic' in s]
+        y[field]=None if field=='answer' else x[field]
+        try:build(d)
+        except ValueError:pass
+        else:raise AssertionError('accepted invalid/undifferentiated repair '+field)
+    with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
+        br=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or shutil.which('chromium'));pairs=[]
+        refs=Path(os.environ.get('EVIDENCE_DIR',td));refs.mkdir(parents=True,exist_ok=True)
+        for c,missing,original,raw in [(a,2,'起点 (0,0,0)；方向 (−1,1,−1)。','-3'),(b,3,'起点 (3,0,2)；方向 (0,0,0)。','6'),(b,3,'起点 (3,0,2)；以零向量作方向。','8')]:
+            ctx=br.new_context(offline=True,viewport={'width':320,'height':740});p=ctx.new_page();net=[];err=[]
+            p.on('request',lambda r:net.append(r.url) if not r.url.startswith('file:') else None);p.on('pageerror',lambda e:err.append(str(e)))
+            p.goto((SKILL.parents[1]/'examples/evidence-exam-30.html').as_uri())
+            def key(selector):
+                p.locator(selector).focus();p.keyboard.press('Enter');assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            def receipt():return json.loads(p.input_value('#log'))
+            def leakcheck():
+                tree=p.locator('main').aria_snapshot();txt=p.inner_text('main')
+                for z in clinics: assert z['check'] not in tree and z['check'] not in txt
+            leakcheck()
+            p.fill('[name=q1]','1');p.fill('[name=q7]',original);key('#hand2')
+            assert not p.locator('#priority [data-clinic]').count()  # free text does not automatically diagnose
+            for j in (2,3):
+                sel=p.locator(f'select[aria-label="q7 第 {j} 条证据"]');sel.focus()
+                p.keyboard.press('End' if j==missing else 'Home')
+                if j!=missing:p.keyboard.press('ArrowDown')
+                p.keyboard.press('Tab')
+            assert p.inner_text('#self')=='2 分自认有据 · 未核 24 分'
+            before=receipt();link='#priority [data-clinic="'+c['id']+'"]';key(link)
+            assert c['name'] in p.inner_text('#clinic') and c['task'] not in p.inner_text('#clinic')
+            if raw!='8':
+                key('#clinic-worked');assert c['worked'] in p.inner_text('#clinic') and not p.locator('#clinic-value').count()
+                key('#clinic-close');assert p.locator('#clinic').is_hidden() and receipt()['repairs'][c['id']]['new_first'] is None
+                key(link)
+            key('#clinic-fresh');assert c['task'] in p.inner_text('#clinic') and c['worked'] not in p.inner_text('#clinic');leakcheck()
+            key('#clinic-seal');assert receipt()['repairs'][c['id']]['new_first'] is None
+            p.locator('#clinic-value').focus();p.keyboard.type(raw);p.keyboard.press('Enter')
+            assert not p.locator('#clinic-value').count() and c['check'] in p.inner_text('#clinic')
+            done=receipt();r=done['repairs'][c['id']]['new_first'];assert r['correct']==(raw!='8') and r['after_worked_example']==(raw!='8') and r['source']=='exact_numeric'
+            assert p.inner_text('#auto')=='3 / 12' and p.inner_text('#self')=='2 分自认有据 · 未核 24 分'
+            for k in ('first','objective','steps','self_assessment'):assert before[k]==done[k]
+            if raw!='8':
+                pairs.append((done['objective'],done['self_assessment'],c['task']))
+                p.locator('#clinic').screenshot(path=str(refs/('exam-clinic-'+c['id']+'-320.png')))
+            key('#clinic-close');key(link);assert not p.locator('#clinic-value').count() and receipt()['repairs']==done['repairs']
+            # Withdrawing the self-diagnosis removes its live panel, not the sealed evidence.
+            sel=p.locator(f'select[aria-label="q7 第 {missing} 条证据"]')
+            sel.select_option('有');assert p.locator('#clinic').is_hidden() and not p.locator(link).count()
+            assert receipt()['repairs']==done['repairs'] and receipt()['first']==done['first']
+            sel.select_option('缺');key(link);assert not p.locator('#clinic-value').count() and receipt()['repairs']==done['repairs']
+            assert not net and not err,(net,err);ctx.close()
+        assert pairs[0][:2]==pairs[1][:2] and pairs[0][2]!=pairs[1][2]
+        br.close()
+if __name__=='__main__':test_oracles();test_browser();test_equal_scores_different_repairs();print('PASS: score oracles, 4 malformed blueprints, deadline/lock, transfer, 320px, 2-page print, same-score divergent repairs, 3 repair negatives.')

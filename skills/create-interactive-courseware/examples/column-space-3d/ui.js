@@ -4,6 +4,33 @@
   const names={top:'俯视',oblique:'斜视总图',side:'侧视整面',section:'正视 b₂ = 1 剖面'};
   const notes={top:'沿 b₃ 轴往下看，只留下 (b₁, b₂)。',oblique:'平行投影；粗绿线是切片位置。为便于比较，点与轴均保留可见，不按遮挡隐藏。',side:'沿 b₂ 轴看整张面：绿色区域叠加了不同深度。与正视剖面用同一镜头、同一刻度。',section:'只保留 b₂ = 1 的截面，横读 b₁、竖读 b₃。轴的单位长度相同。'};
   const signed=x=>x>0?'+'+x:String(x).replace('-','−'), fmt=u=>'('+u.join(', ').replaceAll('-','−')+')';
+  // Read the *rendered* pair, not just the requested camera or target. Graphs
+  // can look identical from above even when they belong to different trials.
+  function currentPair(){
+    const marks=['q','b'].map(id=>$('geometry').querySelector('[data-role="'+id+'"]'));
+    return marks.every((m,i)=>{
+      if(!m||m.dataset.frame!==v+':'+s)return false;
+      const p=Lab.project(i?Lab.target(s):Lab.plane(2,1),v);
+      return ['cx','cy'].every((k,j)=>m.hasAttribute(k)&&Math.abs(Number(m.getAttribute(k))-p[j])<.001);
+    });
+  }
+  function readPair(){
+    const fresh=currentPair(), tag=['对照甲','对照乙','初始组'][s];
+    $('point-note').hidden=!predicted;
+    if(!fresh){
+      $('camnote').textContent='图版 01 · 当前点对未核实。请重新选择观察方向，再读标记。';
+      $('stageTitle').textContent='当前视图缺少或不匹配的点对，不能读数。';
+      $('point-reading').textContent='这不是当前条件下可核验的 b、q 点对；不沿用上次读数。';
+    }else{
+      const yes=s===1, depth=2-s;
+      $('point-reading').textContent='图版 01 · '+tag+' / '+names[v]+' · 圆环 b、实点 q：'+
+        (v==='top'?'横、纵位置都读作 (2, 1)。镜头舍去了高度；即使套在一起，也不能由这幅图断言空间重合。':
+        v==='side'?('镜头舍去深度 b₂。'+(yes?'此时 b 与 q 确实是同一点，但不能只拿阴影作证。':checked?'与圆环同影的面上点深度为 '+depth+'，不是目标的深度 1。':'同影的面上点不一定在目标的深度；切到 b₂ = 1 再读。')):
+        v==='section'?'深度同为 1，横坐标同为 2。只需比较纵轴高度：'+(yes?'两标记重合。':'圆环在实点'+(s>1?'上方。':'下方。')):
+        '沿粗线寻找固定深度的切口。斜视只帮助定位；要量高度，请在正视剖面的刻度上读。');
+    }
+    return fresh;
+  }
   function show(){
     const b=Lab.target(s),d=Lab.residual(b),u=Lab.input(t);
     $('geometry').innerHTML=Lab.draw(v,s);$('stageTitle').textContent=names[v]+'：输出目标 b 与平面参照 q。'+notes[v]+(v==='section'?'横坐标均为 2，参照 q 的高度 1；目标 b 的高度 '+s+'。':'');
@@ -14,20 +41,55 @@
     $('inputs').hidden=!checked;$('inGeo').innerHTML=Lab.draw('source',s,t);$('param').disabled=!!d;
     $('rule').textContent=d?'解集 ∅。目标不在输出面上；不是只有零向量这一个解。':'u(t) = (2 − t, 1 − 2t, t)，t 可取任意实数。下列三个值只用来取样。';
     $('inputval').textContent=d?'没有输入解。':'输入 u = '+fmt(u)+'；验算 A u = '+fmt(Lab.apply(u))+'。沿解线多走一步就加 k = (−1, −2, 1)；Ak = 0，所以输出不变。所有 tk 组成 A 的零空间。';
+    $('camera-tools').hidden=!predicted;
+    $('preds').hidden=!!predicted;
+    $('question').classList.toggle('answered',!!predicted);
+    $('next-input').hidden=$('height-tools').hidden=!checked;
+    $('paper').hidden=!checked;
+    all('[data-v]').forEach(k=>k.hidden=!!predicted&&!checked&&k.dataset.v!=='section');
+    $('observation').querySelector('h2').textContent=checked?'只改目标高度，会怎样？':'在同一个横坐标，读两个高度。';
+    $('observation').querySelector('div>p:not(.eyebrow)').textContent=checked?'换一个 s，用圆环与实点核对相容条件。':'选「正视剖面」，沿 b₁ = 2 的竖线读 q 和 b。';
+    readPair();
   }
+  $('point-note').addEventListener('toggle',()=>{if($('point-note').open)readPair();});
   all('[data-p]').forEach(k=>k.addEventListener('click',()=>{
     if(predicted)return;predicted=k.dataset.p;all('[data-p]').forEach(b=>{b.setAttribute('aria-pressed',String(k===b));b.disabled=true;});
-    $('predmsg').textContent=predicted==='yes'?'你把屏上的重合当成了空间重合。先别改点：按「正视剖面」，读出两个高度。':'俯视没有给出第三个坐标。按「正视剖面」，看看缺掉的证据。';show();document.querySelector('[data-v="section"]').focus();
+    $('predmsg').textContent=predicted==='yes'?'你的预测：能。让剖面的高度检验它。':'你的预测：不能。俯视没有给出高度。';show();document.querySelector('[data-v="section"]').focus();
   }));
   all('[data-v]').forEach(k=>k.addEventListener('click',()=>{v=k.dataset.v;show();}));
   $('heightCheck').addEventListener('submit',e=>{e.preventDefault();
+    if(v!=='section'||!readPair()){$('readMsg').textContent='当前剖面没有可核验的点对，不能确认读数。';return;}
     const q=nums($('qRead').value,1),b=nums($('bRead').value,1);
     if(!q||!b||q[0]!==1||b[0]!==2){$('readMsg').textContent='沿 b₁ = 2 的竖线分别找实点 q、圆环 b，再向左对齐纵轴的刻度。';return;}
     checked=true;show();$('height').focus();
   });
   $('height').addEventListener('change',()=>{s=Number($('height').value);show();});
   $('param').addEventListener('change',()=>{t=Number($('param').value);show();});
-  $('paperStart').addEventListener('click',()=>{writing=!writing;$('bench').hidden=writing;$('quiz').hidden=!writing;$('paperStart').textContent=writing?'返回观测台':'收起图，开始作答 →';$('static').hidden=writing;$('quizmsg').textContent='';if(writing)$('ansS').focus();else $('paperStart').focus();});
+  // One sheet at a time; only the current question participates in tab order.
+  // Native links and Back retain their meaning. No arrow key is stolen from a form.
+  const sheets={'#output-slide':'output','#inputs':'inputs','#paper':'paper'};
+  function present(hash,focus=true){
+    const id=sheets[hash]&&checked?hash:'#output-slide';
+    if(id!=='#paper'&&writing){
+      writing=false;$('quizmsg').textContent='';$('bench').hidden=false;$('static').hidden=false;$('quiz').hidden=true;
+      $('paper-back').hidden=false;$('paperStart').textContent='开始作答 →';
+    }
+    document.documentElement.dataset.slide=sheets[id];
+    if(focus)$(id.slice(1)).focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  all('a[href^="#"]').forEach(a=>{if(sheets[a.hash])a.addEventListener('click',e=>{
+    e.preventDefault();if(!checked)return;
+    if(location.hash===a.hash)present(a.hash);
+    else {present(a.hash);location.hash=a.hash;}
+  });});
+  window.addEventListener('hashchange',()=>present(location.hash));
+  $('paperStart').addEventListener('click',()=>{
+    writing=!writing;$('bench').hidden=writing;$('quiz').hidden=!writing;$('paper-back').hidden=writing;
+    $('paperStart').textContent=writing?'回看输出图':'开始作答 →';$('static').hidden=writing;$('quizmsg').textContent='';
+    if(writing)$('ansS').focus();else {present('#output-slide');location.hash='output-slide';}
+  });
+  present('#output-slide',false);
   function nums(str,howMany){const raw=str.trim().replaceAll('−','-').replace(/^[（(]|[）)]$/g,'').split(/[，,、\s]+/);
     return raw.length===howMany&&raw.every(a=>/^[+-]?\d+$/.test(a)&&Number.isSafeInteger(+a)&&Math.abs(+a)<=1e9)?raw.map(Number):null;}
   $('quiz').addEventListener('input',()=>$('quizmsg').textContent='');

@@ -25,7 +25,9 @@
 
 **换个题目怎么办？** [八种教学方法工作台](docs/v4.3-methodology.md)把“观察了哪种实物、换学科如何用、故意做错哪里应露馅”一一对照。长文的下一幅图要回答上一段的疑问，路线的下一站要回答学生此时的困难。[Bartosz 实物对标](docs/research/v4.3/bartosz-benchmark.md)与[八件作品的独立视觉审阅](docs/research/v4.3/portfolio-visual-review.md)记录了具体取舍、修订及剩余差距，不宣称艺术水准或教学效果同级。
 
-**公开范围：** 八件作品中，以独立空间观测课作为交互课件代表作；与特定教材对齐的完整复习课件已另行私下交付与核验，不公开其源码、课件或验证材料。见[公开 3D 设计研究](docs/research/v4.3/v43-3d-learning-plan.md)与[候选版核验记录](docs/v4.3-verification.md)。八件公开作品均已本地核验，最终远端 CI 仍待核；没有真人学习成效结论。
+**竞品与技术取舍：** [七个开源教育项目](docs/research/v4.4/competitive-synthesis.md) 和 [八个框架](docs/research/v4.4/education-frameworks.md) 的机制支撑第二轮打磨。课件逐页单重点，其他教学形式保留各自最合适的阅读路径；依赖以体验收益与验证成本决定，零依赖不是硬约束。
+
+**公开范围：** 八件作品中，以独立空间观测课作为交互课件代表作；与特定教材对齐的完整复习课件已另行私下交付与核验，不公开其源码、课件或验证材料。见[公开 3D 设计研究](docs/research/v4.3/v43-3d-learning-plan.md)与[候选版核验记录](docs/v4.3-verification.md)。首轮公开检查点的 [CI 已通过](https://github.com/YueTsai2007/ai-for-education/actions/runs/53109509024)，后续增量须另行验证；没有真人学习成效结论。
 
 ## v3.1 · 遇到新教材怎样决定讲法
 

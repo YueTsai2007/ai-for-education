@@ -31,6 +31,11 @@
     }
     id('mix-b').textContent='沿 v：b = '+fmt(b)+(Math.abs(b)<1e-12?'，没有纵向分量':'');
     part('knob').setAttribute('transform','rotate('+(-val)+' 184 158)');
+    if(bookmark){
+      const note=bookmark.note, K=bookmark.from.dataset.angle;
+      note.firstElementChild.textContent=bookmark.kind==='pin'?'看黑钉：两段沿轴位移的终点仍是 '+pair(x*c-y*s,x*s+y*c)+'。':'看 Au 的虚线：沿 v 的分量为 '+fmt(b)+'，交叉项系数是它的两倍。';
+      note.querySelector('button').textContent=+K===val?'带着这处证据回原句 ↩':'回原句，复现 '+K+'° ↩';
+    }
     preset.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.angle)===val)));
   }
   const handle=part('knob'), paper=handle.ownerSVGElement;
@@ -47,6 +52,19 @@
   handle.addEventListener('lostpointercapture',()=>{pointer=null});
   id('mix-angle').addEventListener('input',e=>set(+e.target.value));
   id('angle').addEventListener('input', e=>set(+e.target.value));
-  preset.forEach(b=>b.onclick=()=>{set(+b.dataset.angle); if(b.classList.contains('intext')) {(b.dataset.angle==='22.5'?id('mix-angle'):id('angle')).focus();}});
+  let bookmark=null;
+  document.querySelectorAll('.return-note button').forEach(btn=>btn.onclick=()=>{
+    if(!bookmark)return;
+    const {from,note}=bookmark; bookmark=null;note.hidden=true;
+    set(+from.dataset.angle);from.focus(); // Return to this argument, not the top of the article.
+  });
+  preset.forEach(b=>b.onclick=()=>{
+    if(b.classList.contains('intext')){
+      if(bookmark)bookmark.note.hidden=true;
+      const kind=b.getAttribute('aria-controls')==='mix-figure'?'mix':'pin', note=id('return-'+kind);
+      bookmark={from:b,kind,note};note.hidden=false;set(+b.dataset.angle);
+      id(kind==='mix'?'mix-angle':'angle').focus();
+    }else set(+b.dataset.angle);
+  });
   document.documentElement.classList.add('enhanced');set(0);
 })();

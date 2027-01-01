@@ -16,6 +16,9 @@ with sync_playwright() as p:
   page.goto((root/'linalg-review-routes.html').as_uri());page.evaluate('document.fonts.ready');fit();page.screenshot(path=str(out/f'route-{w}-start.png'))
   assert '3 分' in loc('#next-title').inner_text() and '入口' in loc('#next-title').inner_text()
   assert loc('.schedule li:visible').count()==7
+  assert not loc('.time-ledger').evaluate('e=>e.open')
+  loc('.time-ledger summary').press('Enter');assert '30 分钟' in loc('#budget').inner_text()
+  loc('.time-ledger summary').press('Enter')
   loc('#deep').focus();loc('#deep').press('Enter');assert loc('#deep').get_attribute('aria-pressed')=='true'
   loc('#quick').focus();loc('#quick').press('Space');assert loc('#quick').get_attribute('aria-pressed')=='true'
   loc('#jump').click();loc('[data-read=entry]').check();assert '甲' in loc('#next-title').inner_text()
@@ -52,5 +55,29 @@ with sync_playwright() as p:
  assert loc('#jump').get_attribute('href')=='#stop-c' and loc('#probe-repair').is_hidden()
  assert '未提交' in loc('#progress').inner_text()
  page.reload();assert loc('[data-probe=contradiction]').is_disabled() and loc('#jump').get_attribute('href')=='#stop-c'
+ # Same correct choice, opposite rules. A temporary worked example is not an attempt.
+ for why,jump in [('equation','#stop-c'),('zero','#stop-a'),('skip','#stop-entry')]:
+  ctx=b.new_context(offline=True,viewport={'width':320,'height':790},reduced_motion='reduce');page=ctx.new_page();loc=page.locator
+  page.goto((root/'linalg-review-routes.html').as_uri())
+  loc('#entry-probe summary').press('Enter');loc('[data-probe=contradiction]').press('Enter')
+  assert '理由未提供' in loc('#probe-result').inner_text() and '理由未辨' in loc('#probe-decision').inner_text()
+  loc(f'[data-why={why}]').press('Enter');assert loc('#jump').get_attribute('href')==jump
+  assert not loc('[data-read=entry]').is_checked() and '未提交出口' in loc('#progress').inner_text()
+  if why=='zero':
+   read=lambda:page.evaluate("JSON.parse(localStorage.getItem('v43.linear.routes.review.1'))")
+   prior=read();loc('#once-example button').press('Enter');assert loc('#once-example p').is_visible() and read()==prior
+   loc('#deep').click();loc('#quick').click();assert read()==prior
+   loc('#entry-probe').screenshot(path=str(out/'route-same-answer-320.png'))
+   page.reload();assert loc('#once-example button').get_attribute('aria-expanded')=='false'
+   loc('#entry-probe summary').press('Enter');loc('[data-repair=no-constraint]').press('Enter')
+   assert loc('#jump').get_attribute('href')=='#stop-c' and read()['why']=='zero' and read()['done']==prior['done']
+  elif why=='skip':
+   assert '未验证' in loc('#probe-result').inner_text() and loc('#probe-repair').is_hidden()
+  ctx.close()
+ ctx=b.new_context(offline=True);page=ctx.new_page();loc=page.locator
+ page.goto((root/'linalg-review-routes.html').as_uri());loc('#entry-probe summary').click();loc('[data-probe=unsure]').click()
+ assert '原因未定' in loc('#probe-result').inner_text() and '相符' not in loc('#probe-decision').inner_text()
+ assert loc('#jump').get_attribute('href')=='#stop-entry' and '暂缓' not in loc('#probe-decision').inner_text()
+ ctx.close()
  b.close()
 print('PASS: offline browser and static fallback; evidence:',out)

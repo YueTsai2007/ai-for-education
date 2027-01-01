@@ -15,7 +15,7 @@ const Lab = (() => {
     const line=(a,b,c,more='')=>{out+='<line class="'+c+'" x1="'+n(p(a)[0])+'" y1="'+n(p(a)[1])+'" x2="'+n(p(b)[0])+'" y2="'+n(p(b)[1])+'" '+more+'/>';};
     const label=(a,dx,dy,txt,c='axis-label')=>{out+='<text class="'+c+'" x="'+n(p(a)[0]+dx)+'" y="'+n(p(a)[1]+dy)+'">'+txt+'</text>';};
     const poly=(a,c)=>{out+='<polygon class="'+c+'" points="'+a.map(k=>xy(p(k))).join(' ')+'"/>';};
-    const circle=(a,rad,c,role)=>{out+='<circle class="'+c+'" data-role="'+role+'" cx="'+n(p(a)[0])+'" cy="'+n(p(a)[1])+'" r="'+rad+'"/>';};
+    const circle=(a,rad,c,role)=>{out+='<circle class="'+c+'" data-role="'+role+'" data-frame="'+v+':'+s+'" cx="'+n(p(a)[0])+'" cy="'+n(p(a)[1])+'" r="'+rad+'"/>';};
     const axis=(a,b,txt,dx,dy)=>{line(a,b,'axis');const [x,y]=p(b),[ax,ay]=p(a),d=Math.atan2(y-ay,x-ax);
       const tip=sign=>[x-7*Math.cos(d)+sign*3*Math.sin(d),y-7*Math.sin(d)-sign*3*Math.cos(d)];
       out+='<polygon class="arrow" points="'+[tip(1),[x,y],tip(-1)].map(xy).join(' ')+'"/>';label(b,dx,dy,txt);};

@@ -33,13 +33,15 @@ def render(study, study_path, runs):
     widget = (study_path.parent / study["interactive_lab"]["widget_script"]).read_text(encoding="utf-8")
     widget = widget.replace("</script", "<\\/script")
     manifest = evidence["manifest"]
-    labels = {"claimed_only": "原文定理", "reproduced": "本例实跑", "gap": "未验证"}
+    labels = {"claimed_only": "原文定理", "reproduced": "本例独立计算", "gap": "未验证"}
     exp_titles = {c["id"]: c["title"] if "title" in c else c["id"]
                   for c in study["experiments"] + study["counterexamples"]}
     def check_links(claim):
+        if claim["status"] == "claimed_only" and paper.get("url"):
+            return f'<a href="{esc(paper["url"])}">阅读原文所列位置 ↗</a>'
         return " ".join(f'<a href="#case-{esc(key)}">核查：{esc(exp_titles[key])}</a>'
                         for key in claim.get("experiments", []) if key in exp_titles)
-    claims = "".join(f'<article><small>{labels[c["status"]]}</small><h3>{esc(c["statement"])}</h3>'
+    claims = "".join(f'<article id="claim-{esc(c["id"])}"><small>{labels[c["status"]]}</small><h3>{esc(c["statement"])}</h3>'
                      f'<p>{esc(c["paper_locator"])}。{esc(" ".join(c["assumptions"]))} '
                      f'{esc(c.get("gap_reason", ""))}</p>{check_links(c)}</article>' for c in study["claims"])
     equations = "".join(f'<h3>{esc(eq["label"])}</h3><div class="formula">{eq["mathml"]}</div>'
@@ -48,8 +50,8 @@ def render(study, study_path, runs):
     symbols = "".join('<p><b>'+esc(s["symbol"])+'</b> · '+esc(s["meaning"])+'（'+esc(s["unit"])+'）</p>'
                       for s in study["symbols"])
     header = "".join(f'<th scope="col">{esc(h)}</th>' for h in evidence["summary_labels"])
-    rows = "".join('<tr>'+''.join('<td>'+esc(format(x,'.7g') if isinstance(x,float) else x)+'</td>'
-                       for x in row)+'</tr>' for row in evidence["summary"])
+    rows = "".join(f'<tr id="summary-{i}" tabindex="-1">'+''.join('<td>'+esc(format(x,'.7g') if isinstance(x,float) else x)+'</td>'
+                       for x in row)+'</tr>' for i,row in enumerate(evidence["summary"]))
     bounds = []
     for case in study["experiments"] + study["counterexamples"]:
         vals = metrics if publication else runs[case["id"]]["output"]["metrics"]

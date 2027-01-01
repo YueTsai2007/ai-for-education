@@ -7,7 +7,13 @@
 - 从[方法与实物对照](docs/v4.3-methodology.md)查八项 Skill 的制作规则、原创离线作品及具体拒收条件。线代课件、短卷、向量辅导、限时路线和坐标长文各有不同的学习动作；摆角实验、采样推论与滤波项目不套复习课件的格式。
 - 增加公开[实物、开源机制与教育研究](docs/research/v4.3/)拆解。交互课件的公开代表作是[空间观测室](examples/column-space-3d-view.html)，通过俯视歧义、显式剖切与镜头／模型分离检验空间判断。特定教材对齐的完整复习课件及其源码、验证材料另行私下交付，不纳入公开示例。参照优秀交互长文的是论证节奏，不是页面皮肤或效果背书。
 - 应试和辅导分别增加两节零基础微课；应试另有四章识题地图与 19 节回查锚点，和计时卷证据分开。规划实际按入口证据改变下一站；长文的尺端可拖，局部矩阵图与错点解释跟正文推进。[Bartosz 对标与剩余差距](docs/research/v4.3/bartosz-benchmark.md)及[独立视觉审阅](docs/research/v4.3/portfolio-visual-review.md)。
-- 八个候选输出各有构建入口与反例检查，见[运行索引](scripts/build_v43_flagships.py)。保持同一工作分支 `astra/v4.2`。[候选核验记录](docs/v4.3-verification.md)汇总逐项实物复核。八件公开作品已本地核验，最终远端 CI 待核；这里不宣布发布标签或提分。
+- 八个候选输出各有构建入口与反例检查，见[运行索引](scripts/build_v43_flagships.py)。保持同一工作分支 `astra/v4.2`。[候选核验记录](docs/v4.3-verification.md)汇总逐项实物复核。首轮八件公开作品 [CI 已通过](https://github.com/YueTsai2007/ai-for-education/actions/runs/53109509024)，本轮新修订须另行核验；这里不宣布发布标签或提分。
+
+### 第二轮精修
+
+- [七个教育开源项目](docs/research/v4.4/competitive-synthesis.md)按机制取舍：定点解释、原卷与补学分离、可回查的图和读数、证据归属。八种 Skill 同步补充作者规则和反例；跨作品最小证据交换留给 v4.4。
+- 课件逐页单重点和明确翻页；规划、辅导、短卷、实验等采用各自合适的单主任务与渐进披露。简洁不以删除教学证据为代价。
+- [教学框架选型](docs/research/v4.4/education-frameworks.md)将依赖视为体验决策，比较 Reveal.js、Slidev、KaTeX、JSXGraph、D3、Three.js、H5P、JupyterLite 的用途、运行与验收；未声称已引入每种框架。
 
 ## v4.2 · 四章线代复习样例与首稿对照
 

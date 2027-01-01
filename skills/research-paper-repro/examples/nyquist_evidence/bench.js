@@ -16,7 +16,7 @@ window.PAPER_LAB_MOUNT = function(root, D) {
   <svg id="witness" role="img" aria-label="7 Hz 的八个固定采样点与所选的连续候选波"></svg>
   <div class="key">○ 固定样本　　线：候选波　　纵轴：归一化幅度</div>
   <div class="actions" id="tones" aria-label="连续候选波"><button data-tone="5" aria-pressed="true">5 Hz 原波</button><button data-tone="2" aria-pressed="false">2 Hz 候选</button><button data-tone="both" aria-pressed="false">叠看两条</button></div></figure>
-  <aside><strong>01.</strong><h3>换一条线，不换一个点。</h3><p>按下「2 Hz 候选」，盯住空心圆。若仪器只交给你这八个数，你有理由排除第二条线吗？</p><p id="witness-note" aria-live="polite"></p></aside></div>
+  <aside><h3>换成 2 Hz，哪一个圆点动了？</h3><p>选择「2 Hz 候选」，只看八个空心圆。</p><p id="witness-note" aria-live="polite"></p></aside></div>
   <div class="strip"><small>SHANNON / 1949　·　独立示例，未运行原作者代码</small><a href="#claims">核对原文与推论 ↓</a></div>
   <section class="worktop"><small>02　/　控制变量</small><h2>多加几项，能把原波找回来吗？</h2>
   <p>K=40 表示只取最近采样点及其左右各 40 点，共 81 项。两组共享同一输入和评价时刻；让 A、B 之间只差一个条件。</p>
@@ -32,6 +32,18 @@ window.PAPER_LAB_MOUNT = function(root, D) {
   <p class="subtle">均方根误差 RMSE 使用全部 101 个残差，不是探针这一点。每个数值都来自发布版实跑；切换预设仅查看快照。<a href="#ledger">六组摘要、逐点数据与代码 ↓</a></p></section>`;
   const $ = s => root.querySelector(s);
   const vals = E.records, S = E.summary, ns = 'http://www.w3.org/2000/svg';
+  // Link to the exact published row, never the row number from another display order.
+  const rowFor=(rate,k)=>S.findIndex(row=>row[0]===rate&&row[1]===k);
+  const negative=document.createElement('p');
+  negative.className='subtle';
+  negative.append('加窗不保证更准。固定 7 Hz，对同一 2 Hz 候选的 RMSE：');
+  for(const [j,k] of [80,160].entries()){
+    const i=rowFor(7,k),a=document.createElement('a');
+    a.href='#summary-'+i; a.textContent='K='+k+'：'+S[i][3].toFixed(6);
+    if(j)negative.append(' → ');negative.append(a);
+  }
+  negative.append('。后者反而更大；这不是对原定理的反驳。');
+  document.querySelector('#claim-indistinguishable').append(negative);
   let tone='5', mode='window';
   function press(parent, key, value){$(parent).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===value)));}
   function elem(parent,tag,attrs,txt){const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(txt!==undefined)node.textContent=txt;parent.append(node);return node;}
@@ -57,7 +69,7 @@ window.PAPER_LAB_MOUNT = function(root, D) {
     if(tone!=='2')f.path(points.map(r=>[r[0],r[1]]),'#edb480','',2.3);
     if(tone!=='5')f.path(points.map(r=>[r[0],r[2]]),'#a5dbcf','6 4',2.4);
     E.samples.forEach(([t,y])=>elem(svg,'circle',{cx:f.x(t),cy:f.y(y),r:4.4,fill:'#173a37',stroke:'#fff8e5','stroke-width':2}));
-    $('#witness-note').textContent=tone==='5'?'当前：实线为 5 Hz；空心圆是固定证据。':tone==='2'?'当前：虚线为 2 Hz；圆点位置和样本值都没变。':'不止这两条。试想 9 Hz：每隔 1/7 秒，它比 2 Hz 恰好多走一整圈。';
+    $('#witness-note').textContent=tone==='5'?'':tone==='2'?'八个点都没动。叠看两条线，再看点与点之间。':'不止这两条。试想 9 Hz：每隔 1/7 秒，它比 2 Hz 恰好多走一整圈。';
   }
   function signed(v){return v===0?'0':Math.abs(v)<1e-4?v.toExponential(3):v.toFixed(6);}
   function draw(){
@@ -75,7 +87,7 @@ window.PAPER_LAB_MOUNT = function(root, D) {
       const mixedScale=mode==='rate' && $('#zoom').checked;
       const axisNote=zoom?'纵轴 ±0.014 · 放大 ×150':mixedScale?'纵轴 ±2.1 · 未放大':'共同纵轴 ±2.1';
       const pane=document.createElement('div');pane.className='panel';
-      pane.innerHTML=`<header><span class="letters">${letter}</span><h3>${rate} Hz · 半窗 ${span}</h3></header><figure><figcaption>幅度（无量纲）　实线：原波　虚线：重建</figcaption><svg role="img" aria-label="${letter}组原波和重建随时间的曲线"></svg></figure><figure><figcaption>残差 ŷ−x（幅度）　${axisNote}</figcaption><svg role="img" aria-label="${letter}组有符号残差与零线"></svg></figure><div class="metric"><small>RMSE · 全部时刻</small><b>${metric.toFixed(6)}</b><a href="#ledger">核查 ↘</a></div>`;
+      pane.innerHTML=`<header><span class="letters">${letter}</span><h3>${rate} Hz · 半窗 ${span}</h3></header><figure><figcaption>幅度（无量纲）　实线：原波　虚线：重建</figcaption><svg role="img" aria-label="${letter}组原波和重建随时间的曲线"></svg></figure><figure><figcaption>残差 ŷ−x（幅度）　${axisNote}</figcaption><svg role="img" aria-label="${letter}组有符号残差与零线"></svg></figure><div class="metric"><small>封存 RMSE · 全部时刻</small><b>${metric.toFixed(6)}</b><a href="#summary-${rowFor(rate,span)}" aria-label="核查封存底稿：${rate} Hz，半窗 ${span}">核查本行 ↘</a></div>`;
       $('#pair').append(pane);
       const [wave,res]=pane.querySelectorAll('svg');
       const w=frame(wave,124,1.1,false,false),f=frame(res,105,lim,false,true);

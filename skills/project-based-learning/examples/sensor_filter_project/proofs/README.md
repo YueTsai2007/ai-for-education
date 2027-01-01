@@ -2,6 +2,8 @@
 
 The PNGs are actual local-file Chromium captures of the default public failure receipt, not design mockups. Desktop: 1366 × 860. Mobile: 390 × 844. Recreate with `PBL_CAPTURE=1 python skills/project-based-learning/tests/test_failure_receipt.py` (optionally set `PLAYWRIGHT_CHROMIUM_EXECUTABLE`). A 320 × 640 viewport, keyboard selection, note export and the downloadable student ZIP are also exercised offline. A JS-disabled page retains the first witness, CLI exercise and downloads. No external requests or console errors were observed. No screen-reader user session or human learner study was run.
 
+On opening, only the first failure receipt is on the bench. The other terms and implementations sit below it in one keyboard-accessible disclosure. A design note pins the visible implementation bytes, public fixture bytes and check when writing begins; switching views cannot relabel an existing draft. Editing after export invalidates the “exported” status, not a score: a note is never an acceptance run.
+
 The four bundled implementations were rerun against the same frozen 100-point public and 112-point descending holdout files and budgets. Checking the published file hashes verifies input identity, not the chronology of original tuning. The contract is identical across both; the baseline/short-window intervention changes one design variable. Two unlike reference implementations also meet the frozen contract. All digits below are metrics computed by the Python verifier (display rounded).
 
 | Input | Implementation | Baseline RMSE (u) | Max impulse residual (u) | First 90% (inclusive samples) | Checks |

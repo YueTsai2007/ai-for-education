@@ -15,6 +15,7 @@ const P = (() => {
   return {L,g,t0,period,error,side,shot};
 })();
 const $=id=>document.getElementById(id);
+let lastShot=null, draftValid=true;
 let prediction=null, phase=0, deg=15, clock=0, raf=0, rows=[], focusId=0, missingClaim=false;
 function rad(x) {return x*Math.PI/180}
 function svgPose(theta) {
@@ -38,10 +39,10 @@ const angleOk=x=>Number.isInteger(x)&&x>=1&&x<=90;
 function controls() {
   const active=!!prediction, busy=!!raf;
   $('angle').disabled=$('dial').disabled=!active||busy;
-  $('step').disabled=!active||phase>=2||busy;
-  $('play').disabled=!active||phase>=2||busy;
-  $('log').disabled=!active||phase!==2||busy;
-  $('auto').disabled=!active||busy;
+  $('step').disabled=!active||!draftValid||phase>=2||busy;
+  $('play').disabled=!active||!draftValid||phase>=2||busy;
+  $('log').disabled=!active||!draftValid||phase!==2||busy;
+  $('auto').disabled=!active||!draftValid||busy;
   $('download').disabled=!rows.length;
   $('check').disabled=!rows.some(r=>r.source==='manual');
   if(phase===2){$('play').textContent='播放已到终点';$('step').textContent='两道刻痕已齐';return}
@@ -60,9 +61,15 @@ function resetShot() {
 }
 function setAngle(x) {
   if(!prediction||raf||!angleOk(x))return;
-  deg=x; $('angle').value=$('dial').value=x; resetShot(); notify(deg+'° 已重新布置；从第一道刻痕开始。此前的记录保留在手记中。');
+  draftValid=true; deg=x; $('angle').value=$('dial').value=x; resetShot(); notify(deg+'° 已重新布置；从第一道刻痕开始。此前的记录保留在手记中。');
 }
-$('angle').onchange=()=>{const x=Number($('angle').value); if(angleOk(x))setAngle(x);else{$('angle').value=deg;notify('请选择 1–90 的整数角度。');}};
+$('angle').oninput=()=>{
+  const raw=$('angle').value.trim(), x=Number(raw);
+  if(/^\d{1,2}$/.test(raw)&&angleOk(x)){setAngle(x);return;}
+  draftValid=false;resetShot();$('theta').textContent='—';
+  $('state').textContent='待设置 · 尚未计时';notify('请选择 1–90 的整数角度。');
+};
+$('angle').onblur=()=>{if(!draftValid)setAngle(deg);};
 $('dial').oninput=()=>setAngle(Number($('dial').value));
 function notify(s){$('notice').textContent=s}
 $('predictForm').onsubmit=e=>{
@@ -71,16 +78,20 @@ $('predictForm').onsubmit=e=>{
   if(!angleOk(l)||!angleOk(h)||l>=h){$('predictStatus').textContent='请给两个不同整数，左端小于右端。';return}
   prediction=[l,h]; $('guessL').disabled=$('guessH').disabled=$('lock').disabled=true;
   $('predictStatus').textContent='已封存：'+l+'° 至 '+h+'°。之后用记录检验它。';
-  resetShot(); $('angle').focus();
+  $('spread').dataset.stage='measure'; resetShot(); $('angle').focus();
 };
 function advance(animate) {
-  if(!prediction||phase>=2||raf)return;
+  if(!prediction||!draftValid||phase>=2||raf)return;
   const trigger=document.activeElement, s=P.shot(deg,'manual'), goal=phase===0?s.start:s.end;
   function finish(){
     raf=0; clock=goal; phase++; svgPose(0);
     $(phase===1?'stamp1':'stamp2').textContent=clock.toFixed(6)+' s';
     $('state').textContent=(phase===1?'① 首次':'② 再次')+'过中线 · 向左 ←';
-    if(phase===2)$('reading').textContent=s.t.toFixed(6)+' s';
+    if(phase===2){
+      lastShot=Object.freeze(s);
+      $('reading').textContent=s.t.toFixed(6)+' s';
+      $('last-shot').textContent='上次完整计时：'+s.angle+'° · '+s.t.toFixed(6)+' s（模拟）。';
+    }
     controls();
     if(phase===2){
       notify('两次向左过线已齐。记录后才会生成本人的散点。');
@@ -96,10 +107,10 @@ function advance(animate) {
 $('step').onclick=()=>advance(false); $('play').onclick=()=>advance(true);
 const fmt=e=>e.toFixed(6)+'%';
 function add(source){
-  if(!prediction || raf || (source==='manual' && phase!==2))return;
+  if(!prediction || !draftValid || raf || (source==='manual' && (phase!==2 || lastShot?.angle!==deg)))return;
   const old=rows.find(r=>r.angle===deg&&r.source===source);
   if(old){showRow(old.id);notify('同角度、同来源已记为 #'+old.id+'。重复不增加证据。');return}
-  const r={...P.shot(deg,source),id:rows.length+1};rows.push(r);
+  const r={...(source==='manual'?lastShot:P.shot(deg,source)),id:rows.length+1};rows.push(r);
   const tr=document.createElement('tr');
   [r.id.toString().padStart(2,'0'),deg+'°',r.t.toFixed(6),fmt(r.err),r.source==='manual'?'本人':'演示'].forEach(s=>{const td=document.createElement('td');td.textContent=s;tr.append(td)});
   const pick=document.createElement('button');pick.type='button';pick.className='recbtn';
