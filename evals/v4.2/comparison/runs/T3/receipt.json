@@ -1,0 +1,12 @@
+{
+  "slot": "T3",
+  "session_id": "p05",
+  "started_at": "2027-01-01T07:05:07Z",
+  "ended_at": "2027-01-01T07:07:49.348Z",
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "medium",
+  "timing_source": "parent_observed_batch_window; includes scheduling and queue; not model inference runtime",
+  "cohort_sha256": "936c232cc45e099f69b11126eadf94126ada97ea46585b2c8e2fd547c7a56d74",
+  "arm_map_sha256": "1abf11eb510bc365c0717e95d240b0716be553d846300fee960ceba34836ee47",
+  "draft_sha256": "8b83654043f44c950b579515d6a33615583a60b135393c6230873e7166e493ce"
+}

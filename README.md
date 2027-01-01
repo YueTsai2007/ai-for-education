@@ -6,6 +6,8 @@ Build offline lessons, experiments and practice sessions from lecture notes, pap
 
 [Try six short lessons](examples/all.html) · [Choose a skill](#choose-a-skill) · [Install](#install-a-skill) · [Run the checks](#verification) · [Changelog](CHANGELOG.md)
 
+[v4.2 engineering checks](evals/v4.2/README.md) cover the four-chapter linear algebra review, offline exam and A4 printout. [Six first drafts](evals/v4.2/comparison/README.md) are sealed (three per arm), not scored. Independent review, teacher assessment and student outcomes are pending. [v4.3–v5.0 roadmap (中文)](docs/roadmap-v4.3-v5.md).
+
 ## Start with a question
 
 What happens to the voltage across a charged ideal capacitor when you disconnect it? Ask students to predict the result, then open the [RC experiment](skills/create-interactive-courseware/examples/rc-studio.html) and compare two switch positions from the same initial state. Ask them to identify the current path that would allow the voltage to change.

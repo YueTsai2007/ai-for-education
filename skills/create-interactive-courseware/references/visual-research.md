@@ -79,3 +79,5 @@ python tests/visual_editorial_figures.py out/all.html --evidence out/figure-scre
 ## 把作品里的做法带回自己的课
 
 不要写成“本章参考了某某风格”。说清借它来解决哪个困难，以及哪一处有意不用。例如教移位寄存器，想借连续运动表现“一位从哪来到哪去”，却不该把一次时钟沿画成从左到右先后更新。换初值时若错误的逐级更新和正确的同时采样恰好给出相同结果，就换一组能区分它们的初值。最后拿掉动画，留一道纸上能做的新题。这些是设计取舍，不是新的必填分镜或审美评分。如需实现与验收，见[设计系统](design-system.md)和[排版验收](layout.md)。
+
+**迁移一例：从图层到补测。** [Observable Plot · Marks](https://observablehq.com/plot/features/marks) 用可以叠加的点、线、参考线构图；[Red Blob Games · Introduction to A*](https://www.redblobgames.com/pathfinding/a-star/introduction.html) 让读者移动起点或终点，看路径如何改变。借到[采样草图](visual-design.md#two-sketches)的不是它们的网页外观：点是题目给定的模拟样本，线是两个候选模型，探针是学生选的下一次测量。这里有意不用自动播放，因为它会替学生作决定。图、措辞和数值例子自行设计，不复制原作的代码、截图或素材；链接是归因，不是转载授权。

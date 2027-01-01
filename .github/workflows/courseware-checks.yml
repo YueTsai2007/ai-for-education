@@ -224,17 +224,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          # Read the exact historical Skill, not a later revision from the working tree.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install Playwright Chromium and CJK fonts
+      - name: Install Playwright Chromium, CJK fonts and PDF text extraction
         run: |
           python -m venv "$RUNNER_TEMP/v4-venv"
           PATH="$RUNNER_TEMP/v4-venv/bin:$PATH"
           python -m pip install --disable-pip-version-check "playwright==1.55.0"
           export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/v4-browsers"
           python -m playwright install --with-deps chromium
-          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk poppler-utils
           BINARY=$(python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()")
           test -x "$BINARY"
           mkdir -p "$RUNNER_TEMP/v4-bin"
@@ -257,5 +259,24 @@ jobs:
         run: python skills/project-based-learning/tests/test_pbl.py
       - name: Test exam-prep-coach
         run: python skills/exam-prep-coach/tests/test_exam_prep.py
-      - name: Verify textbook scope, numerical controls and offline exam behavior
-        run: python evals/v4.2/verify.py --browser
+      - name: Verify textbook scope, offline exam behavior and actual A4 output
+        run: python evals/v4.2/verify.py --browser --print-pdf "$RUNNER_TEMP/v42-review.pdf"
+      - name: Verify the frozen treatment payload against the historical commit
+        run: |
+          BASE=7457c7150bbfe5ef9bdded9c1fc7d2d13c717b36
+          SKILL=skills/exam-prep-coach
+          STAGE=$(mktemp -d)
+          git archive "$BASE" "$SKILL/SKILL.md" "$SKILL/references" "$SKILL/scripts" "$SKILL/assets" | tar -x -C "$STAGE"
+          python evals/v4.2/comparison/verify.py --check-skill "$STAGE/$SKILL"
+      - name: Verify the closed comparison cohort (all six original receipts required)
+        run: python evals/v4.2/comparison/verify.py --sealed
+      - name: Test comparison evidence validator
+        run: python -m unittest discover -s evals/v4.2/comparison -p 'test_verify.py'
+      - name: Retain the review PDF for visual inspection
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: v42-review-print
+          path: ${{ runner.temp }}/v42-review.pdf
+          if-no-files-found: warn
+          retention-days: 7

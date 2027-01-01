@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Validate as cohort.json or a runs/<slot>/receipt.json; verify.py also checks cross-record constraints and digests.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "base_commit",
+        "skill_path",
+        "slots",
+        "sha256",
+        "model",
+        "reasoning_effort",
+        "skill_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "base_commit": {
+          "const": "7457c7150bbfe5ef9bdded9c1fc7d2d13c717b36"
+        },
+        "skill_path": {
+          "const": "skills/exam-prep-coach"
+        },
+        "slots": {
+          "const": [
+            "C1",
+            "C2",
+            "C3",
+            "T1",
+            "T2",
+            "T3"
+          ]
+        },
+        "sha256": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "task.md",
+            "source.md",
+            "treatment.md",
+            "rubric.md"
+          ],
+          "properties": {
+            "task.md": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "source.md": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "treatment.md": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "rubric.md": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "model": {
+          "const": "gpt-6.2-astra"
+        },
+        "reasoning_effort": {
+          "const": "medium"
+        },
+        "skill_sha256": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "SKILL.md",
+            "assets/icon.svg",
+            "references/exam-triage-protocol.md",
+            "references/scoring-and-boundaries.md",
+            "scripts/build_exam_studio.py",
+            "scripts/exam_engine.py"
+          ],
+          "properties": {
+            "SKILL.md": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "assets/icon.svg": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "references/exam-triage-protocol.md": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "references/scoring-and-boundaries.md": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "scripts/build_exam_studio.py": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "scripts/exam_engine.py": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "session_id",
+        "model",
+        "reasoning_effort",
+        "started_at",
+        "ended_at",
+        "timing_source",
+        "cohort_sha256",
+        "arm_map_sha256",
+        "draft_sha256"
+      ],
+      "properties": {
+        "slot": {
+          "enum": [
+            "C1",
+            "C2",
+            "C3",
+            "T1",
+            "T2",
+            "T3"
+          ]
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "const": "gpt-6.2-astra"
+        },
+        "reasoning_effort": {
+          "const": "medium"
+        },
+        "started_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|\\+00:00)$"
+        },
+        "ended_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|\\+00:00)$"
+        },
+        "timing_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cohort_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "arm_map_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "draft_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  ]
+}

@@ -4,16 +4,22 @@ import copy
 import json
 import re
 import shutil
+import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+if not __debug__:
+    raise RuntimeError("Run this verifier without -O; it uses assertions.")
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "skills/exam-prep-coach/scripts"))
 from build_exam_studio import build_exam_html
 from exam_engine import validate_exam, grade_and_triage
 
-exam = json.loads((HERE / "exam.json").read_text())
-notes = (HERE / "review.html").read_text()
+exam = json.loads((HERE / "exam.json").read_text(encoding="utf-8"))
+notes = (HERE / "review.html").read_text(encoding="utf-8")
 pages = [[1,9,15,25], [38,45,55,62], [73,81,88,95,104], [116,123,129,133,138,145]]
 expected = [(str(c), str(s), str(p)) for c, chapter in enumerate(pages,1)
             for s,p in enumerate(chapter,1)]
@@ -81,17 +87,75 @@ def check():
     print("19 section anchors, math controls, 40+60 points, 8 wrong keys PASS")
 
 
-def browser_check():
+def check_print_pdf(pdf):
+    # Inspect the printed artifact, not the source DOM or its @page rule.
+    if not shutil.which("pdftotext"):
+        raise RuntimeError("PDF verification needs pdftotext (Poppler).")
+    xml = subprocess.run(["pdftotext", "-enc", "UTF-8", "-bbox", "-", "-"],
+                         input=pdf, stdout=subprocess.PIPE, check=True).stdout
+    sheets = ET.fromstring(xml).findall(".//{*}page")
+    assert len(sheets) == len(pages), f"expected 4 printed sheets, got {len(sheets)}"
+    titles = ("线性方程组与矩阵", "方阵的行列式", "向量空间与线性方程组解的结构", "相似矩阵及二次型")
+    worked = ("例题未知矩阵在哪一侧？", "例题参数什么时候使方阵不可逆？",
+              "例题从两行读出整个解集", "例题同一个二次型，两种核对方法")
+    answer_ends = ("(AB)⁻¹=B⁻¹A⁻¹。", "出现0=1，无解。", "否则产生矛盾行。", "仅半正定。")
+    for chapter, (sheet, title, starts, example, end) in enumerate(
+            zip(sheets, titles, pages, worked, answer_ends), 1):
+        w, h = (float(sheet.attrib[k]) for k in ("width", "height"))
+        # CSS mm→PDF points involves fractional-pixel rounding in Chromium.
+        assert abs(w - 595.28) < 1 and abs(h - 841.89) < 1, (chapter, w, h)
+        words = sheet.findall(".//{*}word")
+        for word in words:
+            x0, y0, x1, y1 = (float(word.attrib[key])
+                               for key in ("xMin", "yMin", "xMax", "yMax"))
+            assert -1 <= x0 < x1 <= w + 1 and -1 <= y0 < y1 <= h + 1, (
+                f"sheet {chapter}: text outside A4", word.text, x0, y0, x1, y1)
+        text = "".join("".join(sheet.itertext()).split())
+        anchors = re.findall(r"§(\d+)\.(\d+)p\.(\d+)", text)
+        assert anchors == [(str(chapter), str(i), str(start))
+                            for i, start in enumerate(starts, 1)], (chapter, anchors)
+        contrast = "重根对照" if chapter == 4 else "考场易错"
+        for marker in (title, example, contrast, "遮答案做", "核对", end, f"{chapter:02d}/04"):
+            assert marker in text, f"sheet {chapter}: missing {marker!r}"
+    print("PDF: 4 A4 sheets; chapter titles, 19 section references, worked examples, exercises, answer endings and folios PASS")
+
+
+def observe_page(page):
+    problems = []
+    page.on("pageerror", lambda exc: problems.append(str(exc)))
+    # An offline context alone would silently accept unused or broken web assets.
+    page.on("request", lambda req: problems.append(f"external resource: {req.url}")
+            if req.url.startswith(("http:", "https:")) else None)
+    page.on("requestfailed", lambda req: problems.append(f"failed: {req.url}: {req.failure}"))
+    return problems
+
+
+def browser_check(print_pdf=None):
     from playwright.sync_api import expect, sync_playwright
-    with sync_playwright() as pw:
+    with TemporaryDirectory() as tmp, sync_playwright() as pw:
+        exam_file = Path(tmp) / "mock.html"
+        exam_file.write_text(build_exam_html(exam), encoding="utf-8")
         b = pw.chromium.launch(executable_path=shutil.which("chromium"))
+        review = b.new_page(offline=True)
+        review_errors = observe_page(review)
+        review.goto((HERE / "review.html").as_uri())
+        review.emulate_media(media="print")
+        review.evaluate("document.fonts.ready")
+        pdf = review.pdf(prefer_css_page_size=True, print_background=True,
+                         display_header_footer=False)
+        if print_pdf:
+            print_pdf.write_bytes(pdf)
+        check_print_pdf(pdf)
+        assert not review_errors, review_errors
+        review.close()
         for width in (1366,390,320):
             p = b.new_page(offline=True,viewport={"width":width,"height":800})
-            errors = []
-            p.on("pageerror", lambda e:errors.append(str(e)))
-            p.set_content(notes)
+            errors = observe_page(p)
+            p.goto((HERE / "review.html").as_uri())
+            p.evaluate("document.fonts.ready")
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), width
-            p.set_content(build_exam_html(exam))
+            p.goto(exam_file.as_uri())
+            p.evaluate("document.fonts.ready")
             assert p.locator(".step-box:visible, #cheat-panel:visible").count() == 0
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), width
             p.click("#btn-timer-toggle")
@@ -129,6 +193,11 @@ def browser_check():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--browser",action="store_true")
+    parser.add_argument("--print-pdf", type=Path, metavar="PATH",
+                        help="keep the actual review PDF generated by --browser")
+    args = parser.parse_args()
+    if args.print_pdf and not args.browser:
+        parser.error("--print-pdf requires --browser")
     check()
-    if parser.parse_args().browser:
-        browser_check()
+    if args.browser:
+        browser_check(args.print_pdf)

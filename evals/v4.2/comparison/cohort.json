@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "base_commit": "7457c7150bbfe5ef9bdded9c1fc7d2d13c717b36",
+  "skill_path": "skills/exam-prep-coach",
+  "slots": [
+    "C1",
+    "C2",
+    "C3",
+    "T1",
+    "T2",
+    "T3"
+  ],
+  "sha256": {
+    "task.md": "bdee695202b95191708312e8094940bd96467bf3043b9acd41e116d90ba1323a",
+    "source.md": "a8e3eb79f3f2f24b554b9a674a0a74b081f19f84db616256d1f80241478df9c8",
+    "treatment.md": "66eb4cf0ec94984863102d74b3b132fbbd72f8ebaf9946fee42944c0eeead06f",
+    "rubric.md": "3517d91ce8c71862de57348a95ba01195d7afd46c6249ec89cb90b4154746ecc"
+  },
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "medium",
+  "skill_sha256": {
+    "SKILL.md": "561367bb2c212db6155049b3cd2448a41c28cf5a0a8544b25e203541a2fccc3f",
+    "assets/icon.svg": "ab3e0ab04491658743e9786c642318e5f6b688416fb1fba1c1080f345c359ed1",
+    "references/exam-triage-protocol.md": "f9c29e2dcaa51284fee6bd865f58c526b411c1198b1f6edbb603dc63f3afc22a",
+    "references/scoring-and-boundaries.md": "2eb65d941b2fb016a3d9e9cd02fd34a87bccf46d5ada56bceb416d9647caf242",
+    "scripts/build_exam_studio.py": "b4e090bf54405cb0b202181c648be1ce61925202c1c97d2541b64a1a7568c482",
+    "scripts/exam_engine.py": "64b6cc402d9dc03680bcfe33175b624922719e1710afbacc529ea42ef214235a"
+  }
+}
