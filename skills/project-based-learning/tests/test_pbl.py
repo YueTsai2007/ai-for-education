@@ -85,11 +85,15 @@ def test_browser_offline() -> None:
                 assert overflow <= 1, f"{width} overflow: {overflow}px"
 
                 if width == 1366:
-                    # Changing kSigma to max 12 lets spikes pass -> residual climbs!
-                    page.locator("#sl-k").fill("12.0")
-                    page.locator("#sl-k").dispatch_event("input")
-                    ro = page.inner_text("#sig-readout")
-                    assert "尖峰最大残差" in ro
+                    # Canonical integer value for range input (Playwright 1.55 rejects "12.0")
+                    page.locator("#sl-k").fill("12")
+                    assert page.inner_text("#val-k").strip() == "12.0"
+                    # Tightening kSigma to 1.5 increases false-positive spike flags (5 -> 14)
+                    page.locator("#sl-k").fill("1.5")
+                    assert "拦截异常点数：14" in page.inner_text("#sig-readout"), page.inner_text("#sig-readout")
+                    # Lowering EMA alpha to 0.15 increases step latency (5 -> 17 samples)
+                    page.locator("#sl-alpha").fill("0.15")
+                    assert "阶跃 90% 延迟：17 点" in page.inner_text("#sig-readout"), page.inner_text("#sig-readout")
                     # Self-report checkbox updates only self-reported score
                     page.locator(".rub-self").first.check()
                     sc = page.inner_text("#score-summary")
