@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>A fieldbook for learning · AI for Education</title><style>
+*{box-sizing:border-box}html{background:#faf8f1;color:#262924;font:100%/1.65 Georgia,"Songti SC","Noto Serif CJK SC",serif}
+body{max-width:45rem;margin:auto;padding:0 clamp(1.15rem,5vw,3rem) 4rem}
+header,footer{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:.9rem}
+header{border-bottom:1px solid #aaa99d;padding:1.2rem 0 .75rem}
+h1,h2,p,figure{margin:0} h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.17;letter-spacing:-.025em;text-wrap:balance;max-width:18ch;margin:.5rem 0 1.15rem}
+h2{font-size:1.4rem;line-height:1.35;margin:0 0 .5rem}
+p{max-width:60ch}a{color:#245646;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}a:focus-visible,summary:focus-visible{outline:2px solid #245646;outline-offset:3px}
+.lead{padding:clamp(2.2rem,6vw,4rem) 0 1.85rem}
+.kicker,figcaption,.genre,footer{color:#51564c;font-size:.88rem}
+figure{display:grid;grid-template-columns:minmax(0,15rem) 1fr;align-items:center;gap:1rem;margin:1.1rem 0 1rem}
+svg{display:block;width:100%;height:auto}figcaption{max-width:28ch}
+.cta{font-size:1.12rem;font-weight:bold}
+section+section,footer{border-top:1px solid #aaa99d;padding-top:1.4rem;margin-top:1.4rem}
+ol{padding-left:2rem}li{padding:.48rem 0 .48rem .28rem}li::marker{color:#656858;font-variant-numeric:tabular-nums}
+.genre{display:block}details{margin-top:.8rem}summary{cursor:pointer;color:#245646}details p{margin:.55rem 0}
+code{font-size:.86em;overflow-wrap:anywhere}footer{flex-wrap:wrap}
+@media(max-width:29rem){figure{display:block}svg{max-width:14rem}figcaption{max-width:none;margin-top:.2rem}}
+</style>
+<header><span>AI for Education</span><a href="index.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+<main><section class="lead"><p class="kicker">A fieldbook · Opening question</p>
+<h1>One shadow. Must it mean one point?</h1>
+<p>Thread two beads onto a vertical wire. Looking straight down, can you tell how far apart they are?</p>
+<figure><svg aria-hidden="true" viewBox="0 0 236 110" xmlns="http://www.w3.org/2000/svg"><g stroke="#687065" fill="none"><path d="M49 9v85 M15 94h68 M148 75h53"/><circle cx="49" cy="29" r="6" fill="#245646"/><circle cx="49" cy="68" r="6" fill="#faf8f1" stroke-width="2"/><circle cx="175" cy="55" r="6" fill="#245646"/></g><g font-family="sans-serif" font-size="11" fill="#444c42" text-anchor="middle"><text x="49" y="108">Side view</text><text x="175" y="92">Top view</text></g></svg><figcaption>Fig. 1. From the side, one bead sits above the other. From directly above, they appear as one dot.</figcaption></figure>
+<a class="cta" href="column-space-3d-view.html">Open the first study (in Chinese): change the view →</a></section>
+<section><h2>Contents</h2><p>The first five studies revisit linear algebra; the last three explore measurement, sampling and design. Start with any question. The studies themselves are in Chinese.</p>
+<ol><li><a href="column-space-3d-view.html">Separate two points with the same shadow</a><span class="genre">Illustrated lesson</span></li><li><a href="evidence-exam-30.html">Find the missing step in an exam solution</a><span class="genre">Timed practice</span></li><li><a href="vector-witness-dialogue.html">Use one vector to tell two spaces apart</a><span class="genre">Guided dialogue</span></li><li><a href="linalg-review-routes.html">With half an hour left, which problem comes first?</a><span class="genre">Review plan</span></li><li><a href="quadratic-frame-essay.html">Turn the axes. Did the point move?</a><span class="genre">Illustrated essay</span></li><li><a href="pendulum-boundary-notebook.html">When is the small-angle approximation no longer good enough?</a><span class="genre">Lab notebook</span></li><li><a href="nyquist-evidence.html">Distinguish slow sampling from a short observation</a><span class="genre">Research brief</span></li><li><a href="sensor-failure-receipt.html">Revise a filter after a failed test, then test again</a><span class="genre">Design project</span></li></ol></section>
+<section><h2>Using the fieldbook</h2>
+<p>For a short sequence rather than a single study, see the <a href="learning-path.en.html">three-study reading path</a>.</p>
+<details><summary>Offline reading or a missing chapter?</summary><p>Download and fully extract the repository, then open examples/index.en.html. The contents page alone does not include the studies. If GitHub shows source code, open the extracted file instead. No Python installation is needed for reading.</p></details>
+<details><summary>For authors: make your own lesson</summary><p>Choose a learning task first. For interactive courseware, copy the entire skills/create-interactive-courseware directory from the extract into ~/.agents/skills/ for personal Codex use. Stop if that directory already exists; do not overwrite it.</p>
+<p>Give Codex a specific misconception: “Make a circuit lesson. Students expect capacitor voltage to vanish the instant a switch opens. Ask for a prediction, then compare two circuits.”</p>
+<a href="../docs/v4.5-installation.en.md">Installation and example commands for all eight skills (plain text)</a></details></section></main>
+<footer><span>A fieldbook for learning</span><span>AI for Education</span></footer></html>

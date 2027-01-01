@@ -302,6 +302,15 @@ jobs:
       - name: Navigate the real file-based learning journey across three works
         if: ${{ !cancelled() && steps.v4deps.outcome == 'success' && steps.node3d.outcome == 'success' }}
         run: python interop/v1/test_roundtrip.py
+      - name: Rebuild each standalone installed Skill without network or site packages
+        if: ${{ !cancelled() && steps.node3d.outcome == 'success' }}
+        run: python scripts/test_v45_standalone.py --offline
+      - name: Verify bilingual textbook shelf and detached reader bundle
+        if: ${{ !cancelled() && steps.v4deps.outcome == 'success' }}
+        run: |
+          python scripts/build_v45_shelf.py --check
+          python scripts/test_v45_shelf.py
+          python scripts/test_v45_reader_bundle.py
       - name: Retain the review PDF for visual inspection
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

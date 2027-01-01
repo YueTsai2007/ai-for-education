@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>一本实验读本 · AI for Education</title><style>
+*{box-sizing:border-box}html{background:#faf8f1;color:#262924;font:100%/1.65 Georgia,"Songti SC","Noto Serif CJK SC",serif}
+body{max-width:45rem;margin:auto;padding:0 clamp(1.15rem,5vw,3rem) 4rem}
+header,footer{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:.9rem}
+header{border-bottom:1px solid #aaa99d;padding:1.2rem 0 .75rem}
+h1,h2,p,figure{margin:0} h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.17;letter-spacing:-.025em;text-wrap:balance;max-width:18ch;margin:.5rem 0 1.15rem}
+h2{font-size:1.4rem;line-height:1.35;margin:0 0 .5rem}
+p{max-width:60ch}a{color:#245646;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}a:focus-visible,summary:focus-visible{outline:2px solid #245646;outline-offset:3px}
+.lead{padding:clamp(2.2rem,6vw,4rem) 0 1.85rem}
+.kicker,figcaption,.genre,footer{color:#51564c;font-size:.88rem}
+figure{display:grid;grid-template-columns:minmax(0,15rem) 1fr;align-items:center;gap:1rem;margin:1.1rem 0 1rem}
+svg{display:block;width:100%;height:auto}figcaption{max-width:28ch}
+.cta{font-size:1.12rem;font-weight:bold}
+section+section,footer{border-top:1px solid #aaa99d;padding-top:1.4rem;margin-top:1.4rem}
+ol{padding-left:2rem}li{padding:.48rem 0 .48rem .28rem}li::marker{color:#656858;font-variant-numeric:tabular-nums}
+.genre{display:block}details{margin-top:.8rem}summary{cursor:pointer;color:#245646}details p{margin:.55rem 0}
+code{font-size:.86em;overflow-wrap:anywhere}footer{flex-wrap:wrap}
+@media(max-width:29rem){figure{display:block}svg{max-width:14rem}figcaption{max-width:none;margin-top:.2rem}}
+</style>
+<header><span>AI for Education</span><a href="index.en.html" lang="en" hreflang="en">English</a></header>
+<main><section class="lead"><p class="kicker">实验读本 · 开卷</p>
+<h1>影子重合，点也重合吗？</h1>
+<p>把两颗珠子穿在一根竖直的细线上。从正上方看，你能分辨它们相隔多远吗？</p>
+<figure><svg aria-hidden="true" viewBox="0 0 236 110" xmlns="http://www.w3.org/2000/svg"><g stroke="#687065" fill="none"><path d="M49 9v85 M15 94h68 M148 75h53"/><circle cx="49" cy="29" r="6" fill="#245646"/><circle cx="49" cy="68" r="6" fill="#faf8f1" stroke-width="2"/><circle cx="175" cy="55" r="6" fill="#245646"/></g><g font-family="sans-serif" font-size="11" fill="#444c42" text-anchor="middle"><text x="49" y="108">侧视</text><text x="175" y="92">俯视</text></g></svg><figcaption>图 1　侧面看，一颗在上，一颗在下；从正上方看，两颗叠成一个点。</figcaption></figure>
+<a class="cta" href="column-space-3d-view.html">翻开第一篇：换个角度看 →</a></section>
+<section><h2>目录</h2><p>线性代数期末复习占前五篇；后三篇转向测量、采样和设计。按手头的问题选读，不必从头学起。</p>
+<ol><li><a href="column-space-3d-view.html">从侧面分开两个重合的影子</a><span class="genre">三视图课件</span></li><li><a href="evidence-exam-30.html">找出答卷里缺失的得分步骤</a><span class="genre">限时自测</span></li><li><a href="vector-witness-dialogue.html">用一个向量证明两个空间不同</a><span class="genre">引导式对话</span></li><li><a href="linalg-review-routes.html">只剩半小时，先复习哪一道题？</a><span class="genre">复习规划</span></li><li><a href="quadratic-frame-essay.html">坐标轴转了，那个点动了吗？</a><span class="genre">图解长文</span></li><li><a href="pendulum-boundary-notebook.html">摆角多大时，小角近似不再够准？</a><span class="genre">实验记录</span></li><li><a href="nyquist-evidence.html">区分采样过慢与观察时间太短</a><span class="genre">研究证据</span></li><li><a href="sensor-failure-receipt.html">根据一次失败修改滤波方案，再测一次</a><span class="genre">工程项目</span></li></ol></section>
+<section><h2>怎样使用这本读本</h2>
+<p>想把几篇串起来读？看<a href="learning-path.html">三篇连读路线</a>。</p>
+<details><summary>离线阅读，或找不到某一篇？</summary><p>下载并完整解压仓库，在 examples 文件夹中双击 index.html。不要只保存目录页。若 GitHub 显示源代码，请打开解压后的本地文件；阅读不需要安装 Python。</p></details>
+<details><summary>作者：制作自己的教材</summary><p>先选学习任务。要做互动课件，把解压仓库中的整个 skills/create-interactive-courseware 文件夹复制到个人 Codex 的 ~/.agents/skills/ 下。如果已经有同名目录，先停下核对版本，不要覆盖。</p>
+<p>在 Codex 中提出一个具体的错觉：“做一页电路课件。学生以为开关断开后电容电压会立刻归零。先让他们预测，再对照两个回路。”</p>
+<a href="../docs/v4.5-installation.md">八种技能的安装与示例命令（纯文本）</a></details></section></main>
+<footer><span>一本实验读本</span><span>AI for Education</span></footer></html>
