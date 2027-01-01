@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<title>小角近似的边界 · 摆角实验手记</title>
+<style>
+:root{--ink:#202d34;--blue:#224d61;--soft:#526368;--paper:#faf7ee;--edge:#cac7b8;--red:#9c3b26;--pale:#e9e3d1;--serif:"Noto Serif CJK SC","Songti SC","SimSun",serif}
+*{box-sizing:border-box}body{margin:0;background:#e8e5db;color:var(--ink);font:15px/1.62 system-ui,"Noto Sans CJK SC",sans-serif}
+main{max-width:1210px;margin:24px auto 40px;background:var(--paper);border:1px solid #bab7aa;box-shadow:0 8px 26px #26303710}
+header,footer{padding:0 3.4%}.mast,.sectiontop,.figuretop,.spreadhead,.folio{display:flex;align-items:center;justify-content:space-between;gap:.75rem}.mast{border-bottom:1px solid var(--ink);padding:13px 0;color:var(--blue);font-size:12px;letter-spacing:.09em;font-weight:700}.folio,.en,.num,.tag,output,td,.mono{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums}.en,.folio,.tag{font-size:11px;letter-spacing:.11em}.folio::before{content:"";width:25px;border-top:3px double var(--blue)}
+.intro{display:grid;grid-template-columns:1.35fr .8fr;column-gap:3em;align-items:end;padding:22px 0 21px}.kicker,.figlabel{color:var(--red);font-size:12px;font-weight:700;letter-spacing:.08em}
+h1,h2,h3,p{margin:0}h1,h2,.bigNum{font-family:var(--serif);line-height:1.25}h1{font-size:clamp(32px,4.4vw,62px);font-weight:700;letter-spacing:-.06em;margin:5px 0 0}h1 i{color:var(--red);font-style:normal}h1 small{font-size:.51em;display:block;letter-spacing:.025em;margin:0 0 5px;color:var(--blue)}
+.abstract{color:var(--soft);font-size:14px;max-width:31em}.abstract strong{color:var(--ink)}.specs{display:flex;flex-wrap:wrap;gap:5px 15px;border-block:1px solid var(--edge);padding:7px 0;color:var(--soft);font-size:12px}.specs b{color:var(--ink)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}section{min-width:0;padding:24px 6.8%}.right{border-left:1px solid var(--edge);background:#fcfaf3}.sectiontop{align-items:baseline;margin-bottom:14px}h2{font-size:24px;letter-spacing:-.04em}.stepnum{color:var(--red);font-size:14px;font-weight:normal;margin-right:.45em}.en,.figlabel{white-space:nowrap}.en{color:var(--soft)}
+form{margin:0}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--blue);border-radius:3px;padding:6px 12px;min-height:38px;background:transparent;color:var(--blue);font-weight:650}button.primary{background:var(--blue);color:white}button:disabled{opacity:.53;cursor:default}input:disabled{opacity:.7}input[inputmode=numeric]{width:4em;max-width:100%;height:38px;padding:4px 5px;background:#fffdf6;border:0;border-bottom:1px solid var(--ink);color:var(--ink);font-family:monospace;text-align:center;border-radius:0}input[type=range]{width:100%;accent-color:var(--blue);height:30px}:focus-visible{outline:3px solid #b15827;outline-offset:2px}
+.guess{border-left:3px solid #b99a5f;padding-left:12px}.line,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.line{margin:6px 0}.hint,.status,.caption{font-size:13px;color:var(--soft)}.status{margin-top:5px;color:var(--blue);min-height:1.5em}.tape{margin:18px 0 0;background:#eaf0ed;border:1px solid #aebdb5;border-radius:2px}.figuretop{padding:6px 12px;border-bottom:1px solid #bdcac3;font-size:12px;color:var(--blue);font-weight:700}.device{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;background-image:linear-gradient(#29495c0a 1px,transparent 1px),linear-gradient(90deg,#29495c0a 1px,transparent 1px);background-size:14px 14px}
+.device svg{width:100%;display:block}.meter{padding:10px 8px 10px 0}.meter b{font-size:11px;letter-spacing:.07em;color:var(--soft)}.meter .clock{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;display:block;color:var(--ink);font-size:clamp(17px,2vw,24px);margin:1px 0}.events{display:flex;gap:5px;justify-content:space-between;padding:5px 10px;border-top:1px solid #bdcac3;font-size:12px;flex-wrap:wrap}.angleline{display:grid;grid-template-columns:auto minmax(45px,1fr) auto;align-items:center;gap:7px;margin:12px 0 6px}.angleline label{font-weight:650}.actions{margin:8px 0}.plotbox{border-block:1px solid var(--edge);padding:6px 0;margin-top:9px}.plotbox svg{display:block;width:100%;height:auto}.chart text{fill:var(--soft);font-size:13px}.chart .threshold{fill:var(--red);font-weight:700}.axis{stroke:#6b7879}.limit{stroke:var(--red);stroke-width:1.5;stroke-dasharray:5 4}.hollow,.filled{stroke:var(--blue);stroke-width:2;fill:var(--paper)}.filled{fill:var(--blue)}.marker{display:inline-block;width:.8em;height:.8em;border:1.5px solid var(--blue);border-radius:100%;vertical-align:baseline}.marker.over{background:var(--blue)}.jump{color:var(--blue);font-size:13px;text-underline-offset:3px}.key{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px;font-size:12px;color:var(--blue)}
+h3{font-size:15px}.notebook{margin-top:16px}table{width:100%;border-collapse:collapse;margin-top:5px;font-size:13px;text-align:right}th{font-weight:500;color:var(--soft);font-size:12px}td,th{border-bottom:1px solid var(--edge);padding:5px 2px}.recbtn{min-height:28px;min-width:30px;padding:0 3px;border:0;border-bottom:1px dotted var(--blue);font:inherit}td:first-child,th:first-child{text-align:left}tr.selected{background:#efe9d9}.empty{padding:12px 0;border-bottom:1px solid var(--edge);color:var(--soft);font-size:13px}
+.claim{margin:18px 0 0;padding:13px 14px;background:#f1ecdd;border-left:3px solid var(--red)}details{font-size:13px;margin:12px 0;color:var(--soft)}summary{cursor:pointer;color:var(--blue);font-weight:650}details p{margin:7px 0}.detailsline{margin:9px 0}.contract{color:var(--blue);font-size:13px}.preflight{margin-bottom:12px}.boundary{border-top:1px solid var(--edge);margin-top:8px;padding-top:5px}.contract b{font:600 18px var(--serif);color:var(--ink)}footer{border-top:1px solid var(--ink);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-block:9px;font-size:12px;color:var(--soft)}
+@media(max-width:780px){main{margin:0 auto;border-inline:0}.intro{grid-template-columns:1fr;gap:11px}.spread{grid-template-columns:1fr}.right{border-left:0;border-top:1px solid var(--ink)}header,section,footer{padding-inline:5%}section{padding-block:18px}.abstract{max-width:40em}.intro{padding-block:16px}h1 small{font-size:.63em}.en,.folio{font-size:10px}.figuretop{gap:5px;flex-wrap:wrap}.events{font-size:11px}.chart text{font-size:15px}}
+@media(max-width:450px){.chart text{font-size:18px}}
+@media(max-width:365px){body{font-size:14px}.sectiontop{gap:3px}.en{letter-spacing:0}h2{font-size:21px}.angleline{gap:3px}.actions button{padding:5px 8px}.figlabel{font-size:11px}.device{grid-template-columns:1.15fr 1fr}.events{padding-inline:6px}.specs{gap:2px 9px}td,th{font-size:11px}.folio::before{width:12px}}
+@media print{main{margin:0;box-shadow:none}.spread{display:block}.right{border:0}button:not(.recbtn),details,input[type=range]{display:none}.recbtn{padding:0;border:none;color:inherit}.tape,.plotbox,.claim,tr{break-inside:avoid}}
+</style></head>
+<body><main><header>
+<div class="mast"><span>力学实验手记　/　单摆</span><span class="folio">FIELD NOTES · 01</span></div>
+<div class="intro"><div><div class="kicker">近似的使用条件　/　误差边界</div><h1><small>摆角多大时，</small>误差超过 <i>1%</i>？</h1></div><p class="abstract">“小角度”不是一个固定角度。把小角公式当作待检验的预测：<strong>自己选角、计时，再用两个相邻测点把边界夹住。</strong></p></div>
+<div class="specs"><b>本页固定</b><span>摆长 L = 1 m</span><span>重力 g = 9.81 m/s²</span><span>理想模拟 · 无阻尼 · 静止释放 · 示值无噪声</span></div>
+</header><div class="spread"><section>
+<div class="sectiontop"><h2><span class="stepnum">01 /</span>猜一段，再动手</h2><span class="en">OBSERVE</span></div>
+<p class="contract preflight"><b>先约定：差多少算超差？</b><br>把小角公式的周期和模拟精确周期相比：相差量除以精确周期，超过 1% 才算超差，等于不算。</p>
+<form class="guess" id="predictForm"><p>你猜误差恰好为 1% 的摆角落在哪段？</p>
+<div class="line"><input id="guessL" aria-label="预测左端角度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required> ° 至 <input id="guessH" aria-label="预测右端角度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required> ° <button class="primary" id="lock">锁定预测</button></div>
+<div id="predictStatus" class="status" role="status">填 1–90° 内的整数。初猜可以很宽，不计对错。</div></form>
+<div class="tape"><div class="figuretop"><span>图 A · 中线过零计时器</span><span id="state" role="status"></span></div><div class="device">
+<svg viewBox="0 0 280 145" role="img" aria-label="单摆从竖直线右侧静止释放，同向向左越过中线两次构成一周期"><path d="M38 26H242 M140 26V132" stroke="#738989" stroke-dasharray="3 4" fill="none"/><path d="M48 26A92 92 0 0 0 232 26" stroke="#97aba7" fill="none"/><path d="M122 20H158M122 16l-4 4m13-4-4 4m13-4-4 4m13-4-4 4m13-4-4 4" fill="none" stroke="#29495c" stroke-width="2"/><line id="releaseRod" x1="140" y1="26" stroke="#59797a" stroke-dasharray="3 3"/><path id="angleArc" fill="none" stroke="#9c3b26" stroke-width="1.8"/><circle id="releaseMark" r="6" stroke="#59797a" fill="none"/><line id="rod" x1="140" y1="26" x2="164" y2="115" stroke="#29495c" stroke-width="2.5"/><circle cx="140" cy="26" r="3.5" fill="#29495c"/><circle id="bob" cx="164" cy="115" r="7" fill="#a9462e" stroke="#693322"/><path d="M152 131H126l5-3m-5 3 5 3" fill="none" stroke="#9c3b26" stroke-width="1.5"/></svg>
+<div class="meter"><b>模拟时钟</b><span class="clock" id="simclock" aria-live="off">0.0000 s</span><span class="hint">释放角 <span id="theta"></span></span></div></div>
+<div class="events"><span>① 向左 <output id="stamp1">—</output></span><span>② 向左 <output id="stamp2">—</output></span></div></div>
+<div class="angleline"><label for="dial">选释放角</label><input id="dial" type="range" min="1" max="90" value="15" disabled><span><input id="angle" aria-label="释放角整数度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="15" disabled> °</span></div>
+<div class="actions"><button id="play" disabled>播放到第一道刻痕</button><button id="step" disabled>步进至第一道刻痕</button></div>
+<p class="hint">虚线保留释放位置。① 与 ② 之间还会向右过线一次，不计时标。步进和播放读的是同一台模拟时钟。</p>
+<div class="line"><strong>周期 T = ② − ①</strong><output id="reading">—</output></div>
+<button class="primary" id="log" disabled>记录本次读数</button>
+<p class="status" id="notice" role="status">记录完成后，换一个角度再试。</p><a class="jump" id="toClaim" href="#boundL" hidden>去填写区间结论 ↓</a>
+<details><summary>模型边界与演示记录</summary><p>这是理想质点摆的模拟时钟，不是实物测量。无质量定长悬线、均匀重力、无阻尼；忽略空气阻力、摆球尺寸和支点摩擦。周期由完全椭圆积分的算术–几何平均求得。运动画面近似积分，不参与计时。</p><p>演示可生成当前角的一条参考记录，不能代替你的计时、散点或结论。</p><button type="button" id="auto" disabled>把当前角记为自动演示</button></details>
+</section><section class="right">
+<div class="sectiontop"><h2><span class="stepnum">02 /</span>用测点夹住边界</h2><span class="en">FIELD RECORD</span></div>
+<p class="contract"><b>ε = 100 × |T − T₀| / T</b><br>分母是模拟精确周期 T。小角公式 T₀ = 2π√(L/g) = <output id="t0"></output>。</p>
+<div class="plotbox"><div class="key"><span class="figlabel">图 B · 本人测点</span><label><input id="zoom" type="checkbox"> 放大边界附近</label></div>
+<svg id="graph" class="chart" viewBox="0 0 480 186" role="img" aria-label="本人模拟测点的角度与误差散点图，虚线是百分之一；同一数据在下方记录表"></svg>
+<p class="caption" id="scope" aria-live="polite"></p><div class="key"><span><i class="marker" aria-hidden="true"></i> 不超过 1%　<i class="marker over" aria-hidden="true"></i> 超过 1%</span><span>空白 = 未测</span></div></div>
+<div class="notebook"><div class="spreadhead"><h3>测量记录</h3><span class="tag">本人 <span id="nmanual">0</span> 点</span></div>
+<table aria-label="按操作次序记录的模拟读数"><thead><tr><th>编号</th><th>释放角</th><th>T / s</th><th>ε / %</th><th>来源</th></tr></thead><tbody id="records"></tbody></table>
+<p class="empty" id="empty">尚未取样。你的第一笔读数会出现在这里。</p>
+<p class="status" id="inspection" aria-live="polite"></p></div>
+<form class="claim" id="claimForm"><h3>我的区间结论</h3><p class="hint">左端不超差，右端超差。用相邻的两个整数角填空。</p>
+<div class="line"><input id="boundL" aria-label="结论左端角度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required> ° 至 <input id="boundH" aria-label="结论右端角度" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required> ° <button id="check" disabled>核对证据</button></div><p class="status" id="claimResult" role="status">待提交本人记录。</p><p class="hint boundary">仅限本模型：误差随释放角连续、严格递增。若不单调，两点不能确定唯一分界。</p></form>
+<div class="detailsline"><button id="download" disabled>导出记录 CSV ↓</button></div>
+</section></div><footer><span>实验手记　/　理想单摆 · 模拟实验</span><span>刷新前请导出 CSV　/　角度分辨率 1°</span></footer></main><noscript>请启用 JavaScript 进行离线测量。页面不访问网络。</noscript><script>
+// Ideal model, separate from the legacy pendulum lab whose denominator is T0.
+const P = (() => {
+  const L=1, g=9.81, t0=2*Math.PI*Math.sqrt(L/g);
+  function period(deg) {
+    let a=1, b=Math.cos(deg*Math.PI/360);
+    for(let n=0;n<20 && Math.abs(a-b)>1e-15;n++) [a,b]=[(a+b)/2,Math.sqrt(a*b)];
+    return t0/((a+b)/2);
+  }
+  const error=t=>100*Math.abs(t-t0)/t;
+  const side=e=> e===1 ? '等于' : e>1 ? '超过' : '低于';
+  function shot(deg,source) {
+    const t=period(deg), start=t/4, end=5*t/4;
+    return {angle:deg,start,end,t:end-start,err:error(end-start),source};
+  }
+  return {L,g,t0,period,error,side,shot};
+})();
+const $=id=>document.getElementById(id);
+let prediction=null, phase=0, deg=15, clock=0, raf=0, rows=[], focusId=0, missingClaim=false;
+function rad(x) {return x*Math.PI/180}
+function svgPose(theta) {
+  const x=140+92*Math.sin(theta), y=26+92*Math.cos(theta);
+  $('rod').setAttribute('x2',x); $('rod').setAttribute('y2',y);
+  $('bob').setAttribute('cx',x); $('bob').setAttribute('cy',y);
+  $('simclock').textContent=clock.toFixed(4)+' s';
+}
+function poseAt(t) {
+  // RK4 is illustrative only. Timing and event coordinates use the model period.
+  let q=rad(deg), v=0, n=Math.max(1,Math.ceil(t/.025)), h=t/n;
+  const f=x=>-P.g/P.L*Math.sin(x);
+  for(let i=0;i<n;i++) {
+    const a=f(q), b=f(q+h*v/2), c=f(q+h*(v+h*a/2)/2), d=f(q+h*(v+h*b/2));
+    q+=h*(v+2*(v+h*a/2)+2*(v+h*b/2)+(v+h*c))/6;
+    v+=h*(a+2*b+2*c+d)/6;
+  }
+  return q;
+}
+const angleOk=x=>Number.isInteger(x)&&x>=1&&x<=90;
+function controls() {
+  const active=!!prediction, busy=!!raf;
+  $('angle').disabled=$('dial').disabled=!active||busy;
+  $('step').disabled=!active||phase>=2||busy;
+  $('play').disabled=!active||phase>=2||busy;
+  $('log').disabled=!active||phase!==2||busy;
+  $('auto').disabled=!active||busy;
+  $('download').disabled=!rows.length;
+  $('check').disabled=!rows.some(r=>r.source==='manual');
+  if(phase===2){$('play').textContent='播放已到终点';$('step').textContent='两道刻痕已齐';return}
+  $('play').textContent=phase===1?'播放到第二道刻痕':'播放到第一道刻痕';
+  $('step').textContent=phase===1?'步进至第二道刻痕':'步进至第一道刻痕';
+}
+function resetShot() {
+  phase=0; clock=0; const q=rad(deg);
+  const x=140+92*Math.sin(q), y=26+92*Math.cos(q);
+  $('releaseRod').setAttribute('x2',x); $('releaseRod').setAttribute('y2',y);
+  $('releaseMark').setAttribute('cx',x); $('releaseMark').setAttribute('cy',y);
+  $('angleArc').setAttribute('d','M140 48 A22 22 0 0 0 '+(140+22*Math.sin(q))+' '+(26+22*Math.cos(q)));
+  svgPose(q); $('theta').textContent=deg+'°';
+  $('stamp1').textContent=$('stamp2').textContent='—'; $('reading').textContent='—';
+  $('state').textContent=prediction?'已布置 · 从右侧静止释放':'待布置 · 先锁定预测'; controls();
+}
+function setAngle(x) {
+  if(!prediction||raf||!angleOk(x))return;
+  deg=x; $('angle').value=$('dial').value=x; resetShot(); notify(deg+'° 已重新布置；从第一道刻痕开始。此前的记录保留在手记中。');
+}
+$('angle').onchange=()=>{const x=Number($('angle').value); if(angleOk(x))setAngle(x);else{$('angle').value=deg;notify('请选择 1–90 的整数角度。');}};
+$('dial').oninput=()=>setAngle(Number($('dial').value));
+function notify(s){$('notice').textContent=s}
+$('predictForm').onsubmit=e=>{
+  e.preventDefault();
+  const l=Number($('guessL').value),h=Number($('guessH').value);
+  if(!angleOk(l)||!angleOk(h)||l>=h){$('predictStatus').textContent='请给两个不同整数，左端小于右端。';return}
+  prediction=[l,h]; $('guessL').disabled=$('guessH').disabled=$('lock').disabled=true;
+  $('predictStatus').textContent='已封存：'+l+'° 至 '+h+'°。之后用记录检验它。';
+  resetShot(); $('angle').focus();
+};
+function advance(animate) {
+  if(!prediction||phase>=2||raf)return;
+  const trigger=document.activeElement, s=P.shot(deg,'manual'), goal=phase===0?s.start:s.end;
+  function finish(){
+    raf=0; clock=goal; phase++; svgPose(0);
+    $(phase===1?'stamp1':'stamp2').textContent=clock.toFixed(6)+' s';
+    $('state').textContent=(phase===1?'① 首次':'② 再次')+'过中线 · 向左 ←';
+    if(phase===2)$('reading').textContent=s.t.toFixed(6)+' s';
+    controls();
+    if(phase===2){
+      notify('两次向左过线已齐。记录后才会生成本人的散点。');
+      if([trigger,document.body].includes(document.activeElement) && [ $('play'), $('step') ].includes(trigger)) $('log').focus({preventScroll:true});
+    }
+  }
+  if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches) {finish();return}
+  const tStart=performance.now(),tOld=clock;
+  function frame(now){clock=Math.min(goal,tOld+(now-tStart)/1000);
+    if(clock>=goal){finish();return} svgPose(poseAt(clock)); raf=requestAnimationFrame(frame)}
+  raf=requestAnimationFrame(frame);controls(); $('state').textContent='运行中 · 等待下一次向左过线';
+}
+$('step').onclick=()=>advance(false); $('play').onclick=()=>advance(true);
+const fmt=e=>e.toFixed(6)+'%';
+function add(source){
+  if(!prediction || raf || (source==='manual' && phase!==2))return;
+  const old=rows.find(r=>r.angle===deg&&r.source===source);
+  if(old){showRow(old.id);notify('同角度、同来源已记为 #'+old.id+'。重复不增加证据。');return}
+  const r={...P.shot(deg,source),id:rows.length+1};rows.push(r);
+  const tr=document.createElement('tr');
+  [r.id.toString().padStart(2,'0'),deg+'°',r.t.toFixed(6),fmt(r.err),r.source==='manual'?'本人':'演示'].forEach(s=>{const td=document.createElement('td');td.textContent=s;tr.append(td)});
+  const pick=document.createElement('button');pick.type='button';pick.className='recbtn';
+  pick.textContent=tr.firstChild.textContent;pick.setAttribute('aria-label','查看记录 '+r.id);
+  pick.onclick=()=>showRow(r.id);tr.firstChild.replaceChildren(pick);
+  tr.id='row-'+r.id; $('records').append(tr); $('empty').hidden=true;
+  draw(); showRow(r.id); controls(); $('nmanual').textContent=rows.filter(r=>r.source==='manual').length;
+  const manual=rows.filter(r=>r.source==='manual'),lo=manual.filter(s=>s.err<=1),hi=manual.filter(s=>s.err>1);
+  if(source==='manual' && missingClaim && [Number($('boundL').value),Number($('boundH').value)].includes(deg)){
+    $('claimResult').textContent='端点证据已更新；请重新核对区间。';missingClaim=false;
+  }
+  const adjacent=lo.length&&hi.length&&Math.min(...hi.map(s=>s.angle))-Math.max(...lo.map(s=>s.angle))===1;
+  $('toClaim').hidden=!adjacent;
+  const result='已记 #'+r.id+'：'+deg+'°，ε = '+fmt(r.err)+'，'+P.side(r.err)+' 1%。';
+  notify(source==='auto'?'演示只入账，不画入本人证据图，也不用于结论。':
+    result+(lo.length&&hi.length?(adjacent?'已有相邻的跨线点，可以填写区间结论。':'已有跨线的本人点。它们还不相邻，再选一个中间角。'):'目前只测到一侧，下一次往哪个方向找？'));
+}
+$('log').onclick=()=>add('manual');$('auto').onclick=()=>add('auto');
+function showRow(id) {
+  const r=rows.find(v=>v.id===id);if(!r)return;focusId=id;
+  document.querySelectorAll('#graph [data-rid]').forEach(pt=>pt.setAttribute('r', Number(pt.dataset.rid)===id?7:5));
+  document.querySelectorAll('#records tr').forEach(t=>{const selected=t.id==='row-'+id;t.classList.toggle('selected',selected);t.querySelector('button').setAttribute('aria-pressed',String(selected))});
+  $('inspection').textContent='#'+String(id).padStart(2,'0')+' · '+r.angle+'° · '+fmt(r.err)+'（'+P.side(r.err)+' 1%） · '+(r.source==='manual'?'本人计时':'自动演示')+'。时标 ① '+r.start.toFixed(6)+' s，② '+r.end.toFixed(6)+' s。'+(r.source==='manual'&&!document.querySelector('#graph [data-rid=\"'+id+'\"]')?'该点在当前局部坐标外。':'');
+}
+const ns='http://www.w3.org/2000/svg';
+function mark(type,attrs,parent,label){
+  const e=document.createElementNS(ns,type);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+  if(label!==undefined)e.textContent=label;parent.append(e);return e;
+}
+function draw() {
+  const pts=rows.filter(r=>r.source==='manual'), plot=$('graph');plot.replaceChildren();
+  let xmin=0,xmax=90, ymin=0, inspectBand=false;
+  const left=pts.filter(r=>r.err<=1).sort((a,b)=>b.angle-a.angle)[0];
+  const right=pts.filter(r=>r.err>1).sort((a,b)=>a.angle-b.angle)[0];
+  if($('zoom').checked&&pts.length){xmin=Math.max(0,Math.min(...pts.map(r=>r.angle))-1);xmax=Math.min(90,Math.max(...pts.map(r=>r.angle))+1)}
+  if($('zoom').checked&&left&&right){
+    xmin=Math.max(0,left.angle-1);xmax=Math.min(90,right.angle+1);inspectBand=true;
+  }
+  const visible=pts.filter(r=>r.angle>=xmin&&r.angle<=xmax);
+  let yy=Math.max(1.6,Math.ceil(Math.max(0,...visible.map(r=>r.err))*1.15*10)/10);
+  if(inspectBand){
+    const v=visible.map(r=>r.err), pad=Math.max(.025,(Math.max(...v)-Math.min(...v))*.45);
+    ymin=Math.max(0,Math.floor((Math.min(...v)-pad)*100)/100);
+    yy=Math.ceil((Math.max(...v)+pad)*100)/100;
+  }
+  $('scope').textContent=($('zoom').checked&&pts.length)?'局部坐标：'+xmin+'–'+xmax+'°；仅显示 '+visible.length+' / '+pts.length+' 个本人点。':'';
+  const px=x=>66+(x-xmin)/(xmax-xmin)*384,py=y=>136-(y-ymin)/(yy-ymin)*106;
+  const line=(x1,y1,x2,y2,cls)=>mark('line',{x1,y1,x2,y2,class:cls},plot);
+  const txt=(x,y,label,attrs={})=>mark('text',{x,y,...attrs},plot,label);
+  txt(11,17,'误差 ε / %');line(66,30,66,136,'axis');line(66,136,450,136,'axis');
+  txt(61,140,String(ymin),{'text-anchor':'end'});txt(61,34,String(yy),{'text-anchor':'end'});
+  line(66,py(1),450,py(1),'limit');line(308,13,340,13,'limit');txt(347,17,'容差 1%',{class:'threshold'});
+  let ticks=[xmin,Math.round(xmin+(xmax-xmin)/3),Math.round(xmin+2*(xmax-xmin)/3),xmax];
+  for(const t of new Set(ticks)){line(px(t),136,px(t),141,'axis');txt(px(t),157,t+'°',{'text-anchor':'middle'})}
+  txt(248,178,'释放角 θ₀',{'text-anchor':'middle'});
+  for(const r of visible){
+    const x=px(r.angle),y=py(r.err);
+    const el=mark('circle',{cx:x,cy:y,r:r.id===focusId?7:5,'data-rid':r.id,class:r.err>1?'filled':'hollow'},plot);
+    const caption='#'+r.id+' / '+r.angle+'° / '+fmt(r.err);
+    if(inspectBand&&(r===left||r===right)){
+      // Point labels face toward the interior at the limits (including 1° / 90°).
+      const align=r===left ? (x<130?'start':'end') : (x>346?'end':'start');
+      txt(x+(align==='end'?-8:8),y-11,'#'+r.id+' · '+r.angle+'°',{'text-anchor':align});
+    }
+    mark('title',{},el,caption); el.onclick=()=>showRow(r.id);
+  }
+}
+$('zoom').onchange=()=>{draw(); if(focusId)showRow(focusId)};
+$('claimForm').oninput=()=>{missingClaim=false;$('claimResult').textContent='区间已编辑。请核对这两个端点的本人记录。'};
+$('claimForm').onsubmit=e=>{
+  e.preventDefault();const l=Number($('boundL').value),h=Number($('boundH').value);
+  const a=rows.find(r=>r.angle===l&&r.source==='manual'),b=rows.find(r=>r.angle===h&&r.source==='manual');
+  let msg; missingClaim=false;
+  if(!angleOk(l)||!angleOk(h)||l>=h)msg='区间写法：左端角度必须小于右端。';
+  else if(!a||!b){missingClaim=true;msg='缺少对应角度的本人记录。自动演示或未测点不能作为端点。'}
+  else if(a.err>1||b.err<=1)msg='这两次读数没有从「不超过」跨到「超过」。请对照记录本。';
+  else if(h-l!==1)msg='两点已跨线，但相隔 '+(h-l)+'°。在中间补测，直到两点相邻。';
+  else msg='证据成立：#'+a.id+' 与 #'+b.id+' 在 1° 网格上夹住分界。'+(a.err===1?'ε 恰等于 1% 的摆角为 '+l+'°。':'ε 恰等于 1% 的摆角在 ('+l+'°, '+h+'°) 内。')+h+'° 是首个超差的整数角，不是精确临界角。'+(prediction[0]<=l&&prediction[1]>=h?'这段落在你的预测范围内。':'这段不全在你的预测范围内。');
+  $('claimResult').textContent=msg;
+};
+const csvFields=['record_id','source','guess_low_deg','guess_high_deg','release_angle_deg','length_m','gravity_m_s2','release_velocity_rad_s','damping','readout_noise','event1_left_s','event2_left_s','period_exact_s','period_small_s','relative_error_exact_pct','denominator','clock','model'];
+function csv(){
+  return [csvFields,...rows.map(r=>[r.id,r.source,...prediction,r.angle,P.L,P.g,0,0,0,r.start,r.end,r.t,P.t0,r.err,'period_exact_s','ideal_simulation','undamped_AGM_v1'])].map(row=>row.join(',')).join('\r\n')+'\r\n';
+}
+$('download').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='pendulum-evidence.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+$('t0').textContent=P.t0.toFixed(6)+' s';draw();resetShot();
+
+</script></body></html>

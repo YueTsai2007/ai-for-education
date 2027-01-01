@@ -63,6 +63,9 @@ def build_brief_html(study_path: Path) -> str:
         raise ValueError("Refusing to build unverified study: " + "; ".join(res["errors"]))
 
     runs = res["runs"]
+    if (study.get("interactive_lab") or {}).get("layout") == "evidence-first":
+        from evidence_spread import render
+        return render(study, study_path, runs)
     check_rows = _build_check_rows(study["experiments"], runs, is_cx=False) + _build_check_rows(
         study["counterexamples"], runs, is_cx=True
     )

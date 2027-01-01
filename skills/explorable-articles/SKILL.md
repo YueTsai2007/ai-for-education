@@ -39,3 +39,9 @@ description: 创作 Bartosz Ciechanowski / Distill 风格的交互式科学长�
    python3 skills/explorable-articles/scripts/build_article.py path/to/essay.json out/essay.html
    ```
    `build_article.py` 会强制先执行 `validate_article.py`（检查路径安全、内联触发无悬空引用、可选 `oracle_script` 数值对拍及边界声明完整性）。
+
+### 一个主图也可以撑起一篇长文
+
+遇到「同一对象换表示」的命题，优先选一个能揭穿错误的见证点。先猜什么会变，再读同一点的位置与数值，最后故意只换半边让错值露出来。若三段话追的都是同一枚钉子，**不要为了三段配三份控件**：用 [单图文章源](examples/quadratic-frame/article.html.in) 与 [固定几何和静态双图的构建器](examples/quadratic-frame/build.py) 而非多图 schema；它是作者选择，不是新模板要求。运行 `python3 skills/explorable-articles/examples/quadratic-frame/build.py` 可重建[《转动尺子，钉子去哪了？》](../../examples/quadratic-frame-essay.html)。
+
+检查“单图”时问：对象要不要搬走，证据要不要靠近正文？二次型例把一个尺角传给纸面全景与正文内的分量图，另用静态错点叠图标出错误答案究竟在何处。可交互不等于已解释；逐段验收表及直接观察见 [机制与成品的对照](../../docs/research/v4.3/bartosz-benchmark.md)。

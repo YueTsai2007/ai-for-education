@@ -1,117 +1,138 @@
-"""Deterministic acceptance benchmark for the 1D causal sensor filter PBL project."""
+"""One offline contract for baseline, alternatives, reference and learner implementations.
+Only execute trusted local Python. This is an engineering fixture, not a security sandbox.
+"""
 from __future__ import annotations
-
 import argparse
-import importlib.util
+import hashlib
 import json
 import math
-import random
-import sys
 from pathlib import Path
 
-
-def _load_filter(path: Path):
-    spec = importlib.util.spec_from_file_location(f"pbl_impl_{path.stem}", path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"Cannot load {path}")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.filter_stream
+HERE = Path(__file__).resolve().parent
+FIXTURES = HERE / "fixtures"
 
 
-def build_benchmark_signal() -> dict:
-    rng = random.Random(42)
-    n = 100
-    clean = [0.0 if i < 60 else 10.0 for i in range(n)]
-    spike_indices = {20, 42, 82}
-    raw = []
-    for i, c in enumerate(clean):
-        val = c + rng.gauss(0.0, 0.45)
-        if i in spike_indices:
-            val += 12.0 if i != 42 else -12.0
-        raw.append(round(val, 4))
-    return {"clean": clean, "raw": raw, "spike_indices": sorted(spike_indices), "step_index": 60}
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
 
 
-def evaluate_impl(path: Path) -> dict:
-    fn = _load_filter(path)
-    sig = build_benchmark_signal()
-    clean = sig["clean"]
-    raw = sig["raw"]
-    spike_idx = sig["spike_indices"]
-    step_idx = sig["step_index"]
-
-    out = fn(raw)
-    sm = out["smoothed"]
-    flags = out["spikes"]
-
-    # Check 1: Causality — perturbing future sample t=50 must not change outputs [0..49]
-    pert = list(raw)
-    pert[50] += 999.0
-    sm_pert = fn(pert)["smoothed"]
-    causal_ok = len(sm) == len(raw) and all(math.isclose(sm[i], sm_pert[i], abs_tol=1e-12) for i in range(50))
-
-    # Check 2: Baseline noise RMSE on spike-free region [10..55] excluding spikes
-    base_idxs = [i for i in range(10, 56) if i not in spike_idx]
-    rmse_base = math.sqrt(sum((sm[i] - clean[i]) ** 2 for i in base_idxs) / len(base_idxs))
-    raw_rmse = math.sqrt(sum((raw[i] - clean[i]) ** 2 for i in base_idxs) / len(base_idxs))
-    base_ok = rmse_base < 0.35
-
-    # Check 3: Impulse spike rejection max residual at spike indices
-    spike_res = max(abs(sm[i] - clean[i]) for i in spike_idx)
-    spike_ok = spike_res < 0.90
-
-    # Check 4: Genuine step response (90% rise <= 5 samples after step_index=60)
-    rise_samples = 99
-    for k in range(step_idx, len(clean)):
-        if sm[k] >= 9.0:
-            rise_samples = k - step_idx + 1
-            break
-    step_ok = rise_samples <= 5
-
-    # Check 5: Zero-variance flatline robustness (finite outputs, exact steady value)
-    flat = [5.0] * 12 + [50.0] + [5.0] * 12
-    flat_sm = fn(flat)["smoothed"]
-    flat_ok = all(math.isfinite(v) for v in flat_sm) and abs(flat_sm[12] - 5.0) < 1.0
-
-    checks = [
-        {"id": "chk-causal", "milestone": "M1", "label": "严格因果性（不偷看未来采样）", "passed": causal_ok, "value": 1 if causal_ok else 0, "threshold": "== 1"},
-        {"id": "chk-baseline-rmse", "milestone": "M1", "label": "基线平稳段降噪 RMSE", "passed": base_ok, "value": round(rmse_base, 4), "threshold": "< 0.35"},
-        {"id": "chk-spike-reject", "milestone": "M2", "label": "脉冲尖峰最大残差", "passed": spike_ok, "value": round(spike_res, 4), "threshold": "< 0.90"},
-        {"id": "chk-step-rise", "milestone": "M3", "label": "阶跃 90% 响应延迟（采样点）", "passed": step_ok, "value": rise_samples, "threshold": "<= 5"},
-        {"id": "chk-flatline", "milestone": "M3", "label": "零方差平直线抗孤立异常", "passed": flat_ok, "value": round(abs(flat_sm[12] - 5.0), 4), "threshold": "< 1.0"},
-    ]
-    return {
-        "impl": path.name,
-        "checks": checks,
-        "metrics": {
-            "raw_rmse": round(raw_rmse, 4),
-            "rmse_base": round(rmse_base, 4),
-            "spike_max_residual": round(spike_res, 4),
-            "step_rise_samples": rise_samples,
-            "detected_spikes": sum(1 for f in flags if f),
-        },
-        "trace": [round(v, 4) for v in sm],
-    }
+def fixture(name):
+    manifest = json.loads((FIXTURES / "manifest.json").read_text())
+    blob = (FIXTURES / (name + ".json")).read_bytes()
+    if digest(blob) != manifest["sha256"][name]:
+        raise ValueError("fixture SHA-256 mismatch: " + name)
+    return json.loads(blob), manifest
 
 
-def main() -> int:
+def checked(fn, xs):
+    out = fn(list(xs))
+    if not isinstance(out, dict):
+        raise ValueError("interface: expected dict")
+    for key, pred in [
+        ("smoothed", lambda x: type(x) in (int, float) and math.isfinite(x)),
+        ("spikes", lambda x: type(x) is bool),
+    ]:
+        arr = out.get(key)
+        if not isinstance(arr, list) or len(arr) != len(xs):
+            raise ValueError(f"interface: {key} length must be {len(xs)}")
+        for i, x in enumerate(arr):
+            if not pred(x):
+                raise ValueError(f"interface: invalid {key}[{i}]")
+    # A legitimate implementation may reuse its output buffers on the next call.
+    return {key: list(out[key]) for key in ("smoothed", "spikes")}
+
+
+def prefix_witness(fn, xs, full):
+    # Compare every truncated prefix AND the same prefix attached to a different suffix.
+    for end in range(1, len(xs)):
+        for change, seq in (("cut", xs[:end]), ("replace", xs[:end] + [73.25-i for i in range(len(xs)-end)])):
+            other = checked(fn, seq)
+            for key in ("smoothed", "spikes"):
+                for i in range(end):
+                    if full[key][i] != other[key][i]:
+                        return {"prefix_end": end-1, "index": i, "field": key, "operation": change}
+    return None
+
+
+def evaluate_impl(path, name="public", expected_sha=None):
+    path = Path(path)
+    code = path.read_bytes()
+    code_hash = digest(code)
+    if expected_sha and code_hash != expected_sha.lower():
+        raise ValueError("submission SHA-256 mismatch")
+    sig, mf = fixture(name)
+    raw, clean = sig["raw"], sig["clean"]
+    impulses, step = sig["spike_indices"], sig["step_index"]
+    lim = mf["limits"]
+    receipt = {"impl": path.name, "impl_sha256": code_hash, "fixture": name,
+               "fixture_sha256": mf["sha256"][name], "contract": mf["contract"],
+               "evaluator_sha256": digest(Path(__file__).read_bytes()), "limits": lim}
+    # Use the exact bytes just hashed, not an import cache from a previous revision.
+    env = {"__file__": str(path), "__name__": "submitted_filter"}
+    rows = []
+    def row(cid, milestone, label, ok, value, threshold, witness):
+        rows.append(dict(id="chk-"+cid, milestone=milestone, label=label, passed=bool(ok),
+                         value=value, threshold=threshold, witness=witness))
+    try:
+        exec(compile(code, str(path), "exec"), env)
+        fn = env["filter_stream"]
+        checked(fn, [])
+        out = checked(fn, raw)
+        witness = prefix_witness(fn, raw, out)
+        flat = checked(fn, [5.0]*12 + [50.0] + [5.0]*12)["smoothed"]
+    except Exception as e:
+        row("interface", "M1", "输出接口", False, type(e).__name__, "有限数值 / 布尔 / 同长", {"reason": str(e)})
+        return {**receipt, "checks": rows, "first_failure": rows[0], "metrics": {}}
+    sm, flags = out["smoothed"], out["spikes"]
+    row("interface","M1","接口与有限值",True,"合规","有限数值 / 布尔 / 同长",None)
+    row("causal","M1","前缀与替换后缀检验",witness is None,int(witness is None),"== 1",witness)
+    lo, hi = sig["base_window"]
+    indices = [i for i in range(lo,hi+1) if i not in impulses]
+    def rmse(arr):
+        return math.sqrt(sum((arr[i]-clean[i])**2 for i in indices)/len(indices))
+    rms = rmse(sm)
+    worst = max(indices, key=lambda i: abs(sm[i]-clean[i]))
+    row("baseline-rmse","M1","平稳段 RMSE",rms<lim["baseline_rmse_lt"],round(rms,4),"< 0.35",
+        {"window":[lo,hi],"excluded":[i for i in impulses if lo<=i<=hi],"count":len(indices),
+         "largest_contributor":worst,"output":sm[worst],"truth":clean[worst]})
+    i = max(impulses,key=lambda j: abs(sm[j]-clean[j]))
+    res = abs(sm[i]-clean[i])
+    row("spike-reject","M2","尖峰时刻最大残差",res<lim["impulse_residual_lt"],round(res,4),"< 0.90",
+        {"index":i,"raw":raw[i],"truth":clean[i],"output":sm[i]})
+    direction = 1 if clean[step]>clean[step-1] else -1
+    target = clean[step-1]+.9*(clean[step]-clean[step-1])
+    hit = next((i for i in range(step,len(sm)) if direction*(sm[i]-target)>=0),None)
+    rise = None if hit is None else hit-step+1
+    row("step-rise","M3","到达 90% 的点数",rise is not None and rise<=lim["rise_inclusive_le"],rise,"≤ 5",
+        {"step_index":step,"crossing":hit,"level":target,"convention":"step is sample 1"})
+    diff = max(abs(x-5) for x in flat)
+    row("flatline","M3","平直线上插入孤立异常",diff<lim["flat_residual_lt"],round(diff,4),"< 1.0",
+        {"index":max(range(len(flat)),key=lambda i:abs(flat[i]-5)), "tested_window":[0,len(flat)-1]})
+    return {**receipt,"checks":rows,"first_failure":next((r for r in rows if not r["passed"]),None),
+            "metrics":{"raw_rmse":round(rmse(raw),4),"rmse_base":round(rms,4),"spike_max_residual":round(res,4),
+                       "step_rise_samples":rise,"detected_spikes":sum(flags),
+                       "labelled_impulses_flagged":sum(flags[i] for i in impulses)},
+            "trace":sm}
+
+
+def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--impl", type=Path, help="Single implementation file to evaluate")
+    cli.add_argument("--impl",type=Path)
+    cli.add_argument("--fixture",choices=["public","holdout"],default="public")
+    cli.add_argument("--expect-sha",help="Refuse if submission bytes changed since public receipt")
     args = cli.parse_args()
-    here = Path(__file__).resolve().parent
+    if args.impl is None and not (HERE/"reference_solution.py").is_file():
+        args.impl = HERE/"starter.py"  # student-only bundle: no teacher module required
+    if args.fixture == "holdout" and not (FIXTURES/"holdout.json").is_file():
+        cli.error("holdout fixture is available only in the reviewer pack")
     if args.impl:
-        print(json.dumps(evaluate_impl(args.impl), ensure_ascii=False))
-        return 0
-    sig = build_benchmark_signal()
-    out = {
-        "signal": sig,
-        "starter": evaluate_impl(here / "starter.py"),
-        "reference": evaluate_impl(here / "reference_solution.py"),
-    }
-    print(json.dumps(out, ensure_ascii=False))
+        report = evaluate_impl(args.impl,args.fixture,args.expect_sha)
+    else:
+        report = {"signal":fixture(args.fixture)[0],"starter":evaluate_impl(HERE/"starter.py",args.fixture),
+                  "reference":evaluate_impl(HERE/"reference_solution.py",args.fixture)}
+    print(json.dumps(report,ensure_ascii=False,allow_nan=False))
     return 0
 
 
-if __name__ == "__main__":
+if __name__=="__main__":
     raise SystemExit(main())

@@ -10,6 +10,23 @@
 
 [create-interactive-courseware](skills/create-interactive-courseware/SKILL.md) 是一个制作交互式自学课件的 Agent Skill，也附有能生成离线 HTML 的构建器。输入可以是教材、教师讲义、试卷或项目代码；输出的目的不是让学生把一串动画看完，而是让他在换一道题后，仍能解释自己的判断。
 
+## v4.3 候选作品｜按下一步要做的事来选
+
+| 我现在想…… | 打开这份离线作品 |
+|---|---|
+| 俯视影子重合，能否断言空间中的点重合？ | [空间观测室：影子重合，就有解吗？](examples/column-space-3d-view.html) |
+| 先学两节零基础短课、查四章识题地图，或限时做卷后找缺步 | [30 分钟证据卷](examples/evidence-exam-30.html) |
+| 从向量、线性组合和秩开始，再给出一个能作证的向量 | [一问一答：向量证人](examples/vector-witness-dialogue.html) |
+| 用一道入口题判断下一站，比较半小时和一小时的取舍 | [双线限时复习单](examples/linalg-review-routes.html) |
+| 盯住同一枚钉，弄清换坐标时究竟什么在转 | [交互长文：转动尺子，钉子去哪了？](examples/quadratic-frame-essay.html) |
+| 自己挑下一次测量角度，夹住误差越界的位置 | [摆角实验手记](examples/pendulum-boundary-notebook.html) |
+| 从两组干预的残差，区分采样不足与截断误差 | [采样定理证据对页](examples/nyquist-evidence.html) |
+| 拿着未达标的那条指标改滤波器，再验同一份提交 | [传感器故障收据](examples/sensor-failure-receipt.html) |
+
+**换个题目怎么办？** [八种教学方法工作台](docs/v4.3-methodology.md)把“观察了哪种实物、换学科如何用、故意做错哪里应露馅”一一对照。长文的下一幅图要回答上一段的疑问，路线的下一站要回答学生此时的困难。[Bartosz 实物对标](docs/research/v4.3/bartosz-benchmark.md)与[八件作品的独立视觉审阅](docs/research/v4.3/portfolio-visual-review.md)记录了具体取舍、修订及剩余差距，不宣称艺术水准或教学效果同级。
+
+**公开范围：** 八件作品中，以独立空间观测课作为交互课件代表作；与特定教材对齐的完整复习课件已另行私下交付与核验，不公开其源码、课件或验证材料。见[公开 3D 设计研究](docs/research/v4.3/v43-3d-learning-plan.md)与[候选版核验记录](docs/v4.3-verification.md)。八件公开作品均已本地核验，最终远端 CI 仍待核；没有真人学习成效结论。
+
 ## v3.1 · 遇到新教材怎样决定讲法
 
 从 [Skill 入口](skills/create-interactive-courseware/SKILL.md) 开始。先用真实题目定位学生需要独立作出的判断，比较两种解释，选能区分它们的证据，再决定表现形式。制作端按需调用下列工具。既有课件无需更换引擎。

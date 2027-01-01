@@ -1,0 +1,148 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-9x4kN+bQdpoQAcEMsUJ6Mg6t0xeBZOWo40POQ17SFm8='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>影子重合，就有解吗？｜空间观测室</title><style>:root{--ink:#182f34;--muted:#466066;--line:#b9c9bd;--leaf:#106657;--rust:#a74120;--cream:#f6f4e9;--serif:"Noto Serif CJK SC","Songti SC",SimSun,serif;--sans:system-ui,"Noto Sans CJK SC",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.65 var(--sans)}main{width:min(1112px,calc(100% - 64px));margin:auto}.mast,footer,.inst-head,figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px}.mast{height:59px;border-bottom:1px solid var(--ink);font-weight:750}.mast span:last-child,footer span,figcaption span:last-child,.inst-head span:last-child,.eyebrow,.label{font:700 11px/1.6 "Noto Sans CJK SC",sans-serif;letter-spacing:.1em}.logo{display:inline-grid;place-items:center;width:27px;height:27px;margin-right:8px;background:var(--ink);color:var(--cream);font-size:24px;vertical-align:middle;line-height:1}.hero{padding:29px 0 25px}.eyebrow{color:var(--leaf);margin:0 0 7px}.hero h1{font:850 clamp(38px,5vw,67px)/1.14 var(--serif);letter-spacing:-.045em;margin:0 0 12px}.hero>p:last-child{color:var(--muted);margin:0}.small{display:none}.station{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:clamp(22px,4vw,53px);align-items:start}.instrument{border:1px solid #56776d;background:#faf9ef}.inst-head,figcaption{padding:10px 17px;background:#213e40;color:white;font:700 13px/1.4 var(--sans)}.inst-head i{display:inline-block;width:8px;height:8px;border:1px solid #e7efdb;background:#b5d6b2;border-radius:50%;margin-right:4px}.stage,.input-fig svg,.static-pair svg{background-color:#f6f7eb;background-image:radial-gradient(#bdcbbd .65px,transparent .8px);background-size:11px 11px}.stage svg,.input-fig svg,.static-pair svg{width:100%;display:block}.plane{fill:#c4ddbd;stroke:#518678;stroke-width:1.4}.grid-line{stroke:#86af9a;stroke-width:.85}.section-grid{stroke:#c1cec1;stroke-width:.8}.axis{stroke:#3f5558;stroke-width:1.3}.arrow{fill:#3f5558}.cut,.solution{stroke:var(--leaf);stroke-width:3;stroke-linecap:round}.solution{stroke:#943b24}.gap{stroke:var(--rust);stroke-width:2.5;stroke-dasharray:3 3}.q-dot{fill:#184d47;stroke:#fff;stroke-width:1.5}.b-ring{fill:none;stroke:#ad3d19;stroke-width:3}.input-dot{fill:#943b24;stroke:#fff;stroke-width:2}.axis-label,.point-label,.line-label,.tick,.empty{font:700 15px var(--sans);fill:var(--ink);paint-order:stroke fill;stroke:#f5f7eb;stroke-width:3px;stroke-linejoin:round}.tick,.line-label{font-size:12px}.empty{font-size:53px}.point-label{font-size:14px}.line-label{fill:#16544f}.legend{padding:8px 16px;display:flex;gap:15px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.legend b{display:inline-block;vertical-align:middle;margin-right:5px}.ring{width:11px;height:11px;border:2px solid var(--rust);border-radius:50%}.dot{width:8px;height:8px;background:#184d47;border-radius:50%}.swatch{width:15px;height:9px;border:1px solid #518678;background:#c4ddbd}.camera{padding:12px 16px;border-top:1px solid var(--line)}.buttons{display:flex;flex-wrap:wrap;gap:6px}.label{display:block;margin-bottom:6px;color:var(--muted)}button,select,input{font:inherit;color:var(--ink);border:1px solid #7d9186;border-radius:3px;background:#fbfbf1;padding:8px 12px;max-width:100%}button,select{min-height:44px}button{cursor:pointer;font-weight:650}button:hover:not(:disabled){background:#e4eddf}button[aria-pressed=true],button[aria-pressed=true]:hover:not(:disabled),.dark,.dark:hover:not(:disabled){background:var(--ink);color:white}button:disabled,select:disabled{color:#5c6660;background:#ededdf;border-style:dashed;cursor:not-allowed}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a44600;outline-offset:3px}.camera p,.reply,.facts p,.input-fig p,#quizmsg{font-size:14px;margin:9px 0 0}.inquiry{padding:21px 0}.inquiry h2,h2{font:800 clamp(25px,2.5vw,37px)/1.32 var(--serif);letter-spacing:-.025em;margin:3px 0 13px}.inquiry>p:not(.eyebrow){max-width:32em}.preds{display:grid;gap:8px;margin:18px 0 12px}.preds button{text-align:left}.preds button::before{content:'◇';margin-right:9px}.preds button[aria-pressed=true]::before{content:'◆'}.reply{border-left:3px solid var(--rust);padding-left:10px;color:#75412a}.reveal,.input-part,.paper,details{border-top:1px solid #91a49a;margin-top:35px;padding:24px 0 0}.reveal,.input-part{display:grid;grid-template-columns:1fr 1fr;gap:40px}.reveal h2,.input-part h2,.paper h2{font-size:clamp(24px,3vw,34px)}.facts,.map{background:#e5ecdc;padding:16px 20px}.facts .label{color:var(--ink)}output{display:block;font-weight:650;margin:8px 0 0}.input-fig,.static-pair figure{margin:0;border:1px solid var(--line);align-self:start}.input-fig p{padding:0 12px 9px}.formula,.map{font:600 16px/1.6 var(--sans)}.paper{max-width:100%}.map{margin:13px 0}.paper p{max-width:54em}#quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}#quiz input,#quiz select{width:100%;display:block;margin-top:4px}#quiz button{justify-self:start}.static-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}summary{cursor:pointer;padding:10px 0;font-weight:bold}footer{border-top:1px solid var(--ink);margin:32px 0 20px;padding-top:12px;font-size:12px}.notice{border:1px solid var(--rust);padding:9px}[hidden]{display:none!important}
+@media(max-width:740px){main{width:calc(100% - 30px)}.hero{padding:20px 0}.station,.reveal,.input-part{grid-template-columns:1fr;gap:16px}.hero h1{font-size:clamp(33px,8vw,48px)}.inquiry{padding:0}.inquiry h2 br{display:none}.reveal,.input-part,.paper,details{margin-top:22px;padding-top:17px}.camera{padding:8px 10px}.camera p,.reply{font-size:13px}.legend{gap:10px;padding:7px 10px}.buttons button{font-size:14px;padding:6px 9px}.static-pair,#quiz{grid-template-columns:1fr}.inst-head,figcaption{padding:8px 12px}.mast{height:47px}.mast span:last-child{font-size:9px}.inquiry p{margin:7px 0}.preds{margin:10px 0}.input-part{gap:12px}.hero>p:last-child{font-size:14px}}
+@media(max-width:355px){.small{display:block}.hero h1{font-size:36px}.hero{padding:16px 0}.buttons{gap:4px}.buttons button{padding:6px}.legend{font-size:11px}.mast span:last-child{letter-spacing:0}}
+@media print{body{background:white;font:11pt/1.5 var(--sans);color:black}main{width:100%}.mast,.hero,#bench,.paper,summary,footer,.notice{display:none!important}details{border:0;padding:0;margin:0}details:not([open])>article{display:block!important}details::details-content{display:block;content-visibility:visible}article{display:block!important}.static-pair{display:grid;grid-template-columns:1fr 1fr}figcaption{background:white;color:black;border-bottom:1px solid black}.static-pair svg{background:white}.ring,.b-ring,.q-dot,.cut{stroke:black}.cut{stroke-width:2}.stage{break-inside:avoid}}
+
+.swatch.cut-key{height:0;border:0;border-top:3px solid var(--leaf)}
+@media(max-width:740px){.axis-label{font-size:18px}.tick,.line-label{font-size:15px}.point-label{font-size:17px}}
+
+@page{size:A4;margin:16mm}
+@media print{.written{line-height:2.3;max-width:100%;border-top:1px solid #777;padding-top:10pt}.written span{display:block}}
+.read-pair{display:flex;gap:10px;margin:7px 0}.read-pair label{flex:1;min-width:0;font-size:14px}.read-pair input{display:block;width:100%;margin-top:3px}#heightCheck{margin-bottom:16px}fieldset{min-width:0;margin:0;border:1px solid #97ae9d;padding:12px}legend{font-weight:700}.distance{margin:14px 0;padding:0;border:0;font-size:14px}.distance summary{color:var(--leaf);padding:2px 0}.distance p{margin:5px 0}
+@media(min-width:741px){.static-pair{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.static-pair{grid-template-columns:repeat(2,minmax(0,1fr))}#static[hidden]{display:block!important}.static-pair svg{print-color-adjust:exact}}
+
+.ledger table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.ledger th,.ledger td{text-align:center;padding:5px 2px;border-bottom:1px solid var(--line)}.ledger p{margin:8px 12px;color:var(--muted);font-size:.9em}
+@media(max-width:355px){.buttons{display:grid;grid-template-columns:1fr 1fr}}
+@media print{.static-pair{gap:8pt}.ledger table{font-size:10pt}.ledger p{font-size:9pt}.written span{line-height:2.5}}
+</style>
+<body><main><header class="mast"><span><b class="logo">⌖</b> 空间观测室</span><span>LINEAR ALGEBRA　/　03</span></header>
+<section class="hero"><p class="eyebrow">FIELD NOTES　/　列空间与解集</p><h1>影子重合，<br class="small">就有解吗？</h1>
+<p>一枚目标点，一张可达平面。先别算，让我们从一张会丢掉信息的图开始。</p></section>
+<noscript><style>#bench,.paper{display:none!important}</style><p class="notice">当前未启用脚本。下方「纸上观测」保留对照图、模型与迁移题，可以完整作答。</p></noscript>
+<div id="bench"><section class="station"><div class="instrument"><div class="inst-head"><span><i></i> 输出空间 V</span><span>PLATE　01</span></div><div class="stage">
+<svg id="world" viewBox="54 0 380 255" role="img" aria-labelledby="stageTitle"><title id="stageTitle">俯视：输出目标与平面参照点的投影重合</title><g id="geometry"><polygon class="plane" points="104.4,213.4 322.8,213.4 322.8,41.8 104.4,41.8"/><line class="grid-line" x1="146" y1="213.4" x2="146" y2="41.8" /><line class="grid-line" x1="198" y1="213.4" x2="198" y2="41.8" /><line class="grid-line" x1="250" y1="213.4" x2="250" y2="41.8" /><line class="grid-line" x1="302" y1="213.4" x2="302" y2="41.8" /><line class="grid-line" x1="104.4" y1="177" x2="322.8" y2="177" /><line class="grid-line" x1="104.4" y1="125" x2="322.8" y2="125" /><line class="grid-line" x1="104.4" y1="73" x2="322.8" y2="73" /><line class="axis" x1="95.56" y1="177" x2="387.8" y2="177" /><polygon class="arrow" points="380.8,174 387.8,177 380.8,180"/><text class="axis-label" x="392.8" y="181">b₁</text><line class="axis" x1="146" y1="219.64" x2="146" y2="19.96" /><polygon class="arrow" points="143,26.96 146,19.96 149,26.96"/><text class="axis-label" x="153" y="26.96">b₂</text><text class="tick" x="194" y="195">1</text><text class="tick" x="246" y="195">2</text><text class="tick" x="298" y="195">3</text><text class="tick" x="127" y="129">1</text><text class="tick" x="127" y="77">2</text><text class="axis-label" x="129" y="194">O</text><circle class="q-dot" data-role="q" cx="250" cy="125" r="5"/><circle class="b-ring" data-role="b" cx="250" cy="125" r="9"/><text class="point-label" x="266" y="112">b、q 的投影</text></g></svg></div>
+<div class="legend"><span><b class="ring"></b>目标 b</span><span><b class="dot"></b>参照 q</span><span><b id="surfaceKey" class="swatch"></b><span id="surfaceText">可达面（局部）</span></span></div>
+<div class="camera"><span class="label">观察方向</span><div class="buttons" id="cams"><button type="button" data-v="top" aria-pressed="true">① 俯视</button><button type="button" data-v="oblique" disabled aria-pressed="false">② 斜视</button><button type="button" data-v="side" disabled aria-pressed="false">③ 侧视整面</button><button type="button" data-v="section" disabled aria-pressed="false">④ 正视剖面</button></div><p id="camnote" aria-live="polite">沿 b₃ 轴往下看，只留下 (b₁, b₂)。</p></div></div>
+<div class="inquiry"><p class="eyebrow">01　/　先预测</p><h2>圆环套着实点，<br>证明了什么？</h2><p>初始目标 b 和面上的参照 q 都投在 <strong>(2, 1)</strong>。不查第三个坐标，只凭这张俯视图，能断定 b 在可达面上吗？</p>
+<div id="preds" class="preds"><button type="button" data-p="yes">能，两点已经对齐</button><button type="button" data-p="no">不能，这张图还不够</button></div><p class="reply" id="predmsg" aria-live="polite">先作一次判断，再打开第二个视角。</p></div></section>
+<section class="reveal" id="observation" hidden><div><p class="eyebrow">02　/　证据</p><h2>把高度还给图像。</h2>
+<p>按「正视剖面」：横读 b₁、竖读 b₃。在 b₁ = 2 处，实点和圆环各有多高？再比较「侧视整面」：镜头不动，只改变是否保留 b₂ ≠ 1 的点。</p></div>
+<div class="facts"><form id="heightCheck" hidden><fieldset><legend>先读剖面 · 初始目标</legend><div class="read-pair"><label>参照 q 的高度<input id="qRead" inputmode="numeric" autocomplete="off"></label><label>目标 b 的高度<input id="bRead" inputmode="numeric" autocomplete="off"></label></div><button type="submit">核对两次读数</button><p id="readMsg" aria-live="polite"></p></fieldset></form><label class="label" for="height">改目标高度 s（改变方程右端）</label><select id="height" disabled><option value="0">s = 0</option><option value="1">s = 1</option><option value="2" selected>s = 2</option></select><p id="heightHint">先看一次正视剖面，再改高度。</p><output id="mem" aria-live="polite"></output></div></section>
+<section class="input-part" id="inputs" hidden><div class="input-copy"><p class="eyebrow">03　/　追问来处</p><h2>目标在 V；解却在 U。</h2><p>矩阵 A 把<strong>输入系数 u</strong> 送到输出 b。前两行给出 b₁ = u₁ + u₃、b₂ = u₂ + 2u₃，第三行是前两行之差。因此每个输出都满足 b₃ = b₁ − b₂；反过来，取 u₃ = 0 就能到达该面上任一点。</p>
+<details class="distance"><summary>为什么竖直差不是垂距？</summary><p>Δ 沿 b₃ 轴量，从面上的 q 竖直到 b；该轴并不垂直于斜面。面法向量为 (−1, 1, 1)，长度 √3，所以点到面的最短距离为 |Δ|/√3，不带正负号。</p></details><p class="formula" id="rule"></p><label for="param" class="label">改变输入参数 t</label><select id="param"><option value="-1">t = −1</option><option selected value="0">t = 0</option><option value="1">t = 1</option></select><output id="inputval" aria-live="polite"></output></div>
+<figure class="input-fig"><figcaption><span>输入空间 U</span><span>PLATE　02</span></figcaption><svg viewBox="54 0 380 255" role="img" aria-label="输入空间中产生目标的系数集合"><g id="inGeo"></g></svg><p>这不是输出平面里的另一条线。两幅图的轴不同。</p></figure></section></div>
+<section class="paper" id="paper"><p class="eyebrow">04　/　无图迁移</p><h2>换一枚目标，自己找两条来路。</h2><p>现在 <strong>b = (−1, 2, s)</strong>，矩阵不变。收起观测台，算出相容高度，再给两组<strong>不同的整数输入</strong>，并判断俯视图能否辨认高度变化。</p>
+<div class="map">A u = (u₁ + u₃, u₂ + 2u₃, u₁ − u₂ − u₃)</div><button id="paperStart" class="dark" type="button">收起图，开始作答 →</button>
+<form id="quiz" hidden><label>相容高度 s<input id="ansS" inputmode="text" placeholder="一个整数"></label><label>第一组输入 u<input id="ansU" placeholder="三个整数，以逗号分开"></label><label>第二组输入 v<input id="ansV" placeholder="不同于第一组"></label><label>仅凭俯视能辨认高度改变吗？<select id="ansEye"><option value="">请选择</option><option value="yes">能</option><option value="no">不能</option></select></label><button type="submit" class="dark">核对我的证据</button></form><p id="quizmsg" aria-live="polite"></p></section>
+<details id="static"><summary>纸上观测 · 不操作也能读图</summary><article><h2>先比较三张静图</h2><p>目标 b = (2,1,2)，参照 q = (2,1,1)。① 从上看，它们是否位于同一屏幕位置？② 侧视时目标仍落在着色区域内，这能证明目标在平面上吗？③ 不动侧视镜头，只保留 b₂ = 1 的截面，点 b 在直线上吗？</p>
+<div class="static-pair"><figure><figcaption>① 俯视 · 丢弃高度</figcaption><svg viewBox="54 0 380 255" role="img" aria-label="两个点的俯视位置都为 (2,1)"><polygon class="plane" points="104.4,213.4 322.8,213.4 322.8,41.8 104.4,41.8"/><line class="grid-line" x1="146" y1="213.4" x2="146" y2="41.8" /><line class="grid-line" x1="198" y1="213.4" x2="198" y2="41.8" /><line class="grid-line" x1="250" y1="213.4" x2="250" y2="41.8" /><line class="grid-line" x1="302" y1="213.4" x2="302" y2="41.8" /><line class="grid-line" x1="104.4" y1="177" x2="322.8" y2="177" /><line class="grid-line" x1="104.4" y1="125" x2="322.8" y2="125" /><line class="grid-line" x1="104.4" y1="73" x2="322.8" y2="73" /><line class="axis" x1="95.56" y1="177" x2="387.8" y2="177" /><polygon class="arrow" points="380.8,174 387.8,177 380.8,180"/><text class="axis-label" x="392.8" y="181">b₁</text><line class="axis" x1="146" y1="219.64" x2="146" y2="19.96" /><polygon class="arrow" points="143,26.96 146,19.96 149,26.96"/><text class="axis-label" x="153" y="26.96">b₂</text><text class="tick" x="194" y="195">1</text><text class="tick" x="246" y="195">2</text><text class="tick" x="298" y="195">3</text><text class="tick" x="127" y="129">1</text><text class="tick" x="127" y="77">2</text><text class="axis-label" x="129" y="194">O</text><circle class="q-dot" data-role="q" cx="250" cy="125" r="5"/><circle class="b-ring" data-role="b" cx="250" cy="125" r="9"/><text class="point-label" x="266" y="112">b、q 的投影</text></svg></figure><figure><figcaption>② 侧视整面 · 不同深度叠加</figcaption><svg viewBox="54 0 380 255" role="img" aria-label="整面的局部侧投影覆盖一块区域。目标圆环也落在这块区域内。"><polygon class="plane" points="110.8,167.4 295.6,-17.4 295.6,127.8 110.8,312.6"/><line class="grid-line" x1="146" y1="132.2" x2="146" y2="277.4" /><line class="grid-line" x1="190" y1="88.2" x2="190" y2="233.4" /><line class="grid-line" x1="234" y1="44.2" x2="234" y2="189.4" /><line class="grid-line" x1="278" y1="0.2" x2="278" y2="145.4" /><line class="grid-line" x1="110.8" y1="198.2" x2="295.6" y2="13.4" /><line class="grid-line" x1="110.8" y1="242.2" x2="295.6" y2="57.4" /><line class="grid-line" x1="110.8" y1="286.2" x2="295.6" y2="101.4" /><line class="axis" x1="95.4" y1="163" x2="346.2" y2="163" /><polygon class="arrow" points="339.2,160 346.2,163 339.2,166"/><text class="axis-label" x="351.2" y="168">b₁</text><line class="axis" x1="146" y1="235.6" x2="146" y2="28.8" /><polygon class="arrow" points="143,35.8 146,28.8 149,35.8"/><text class="axis-label" x="152" y="28.8">b₃</text><text class="tick" x="186" y="181">1</text><text class="tick" x="230" y="181">2</text><text class="tick" x="274" y="181">3</text><text class="tick" x="123" y="212">−1</text><text class="tick" x="123" y="124">1</text><text class="tick" x="123" y="80">2</text><text class="tick" x="130" y="180">0</text><line class="gap" x1="234" y1="119" x2="234" y2="75" /><circle class="q-dot" data-role="q" cx="234" cy="119" r="5"/><circle class="b-ring" data-role="b" cx="234" cy="75" r="9"/><text class="point-label" x="210" y="134">q</text><text class="point-label" x="248" y="71">b</text></svg></figure><figure><figcaption>③ 正视剖面 · 固定深度</figcaption><svg viewBox="54 0 380 255" role="img" aria-label="横坐标 2 处，可达高度 1，目标高度 2"><line class="section-grid" x1="102" y1="229" x2="102" y2="42" /><line class="section-grid" x1="146" y1="229" x2="146" y2="42" /><line class="section-grid" x1="190" y1="229" x2="190" y2="42" /><line class="section-grid" x1="234" y1="229" x2="234" y2="42" /><line class="section-grid" x1="278" y1="229" x2="278" y2="42" /><line class="section-grid" x1="102" y1="207" x2="333" y2="207" /><line class="section-grid" x1="102" y1="163" x2="333" y2="163" /><line class="section-grid" x1="102" y1="119" x2="333" y2="119" /><line class="section-grid" x1="102" y1="75" x2="333" y2="75" /><line class="axis" x1="95.4" y1="163" x2="346.2" y2="163" /><polygon class="arrow" points="339.2,160 346.2,163 339.2,166"/><text class="axis-label" x="351.2" y="168">b₁</text><line class="axis" x1="146" y1="235.6" x2="146" y2="28.8" /><polygon class="arrow" points="143,35.8 146,28.8 149,35.8"/><text class="axis-label" x="152" y="28.8">b₃</text><text class="tick" x="186" y="181">1</text><text class="tick" x="230" y="181">2</text><text class="tick" x="274" y="181">3</text><text class="tick" x="123" y="212">−1</text><text class="tick" x="123" y="124">1</text><text class="tick" x="123" y="80">2</text><text class="tick" x="130" y="180">0</text><line class="cut" x1="120.48" y1="232.52" x2="305.28" y2="47.72" data-role="section-line"/><text class="line-label" x="310.28" y="49.72">b₃ = b₁ − 1</text><line class="gap" x1="234" y1="119" x2="234" y2="75" /><circle class="q-dot" data-role="q" cx="234" cy="119" r="5"/><circle class="b-ring" data-role="b" cx="234" cy="75" r="9"/><text class="point-label" x="210" y="134">q</text><text class="point-label" x="248" y="71">b</text></svg></figure><figure class="ledger"><figcaption>对照读数 · 固定前两项为 (2,1)</figcaption><table><thead><tr><th scope="col">目标 s</th><th scope="col">竖直差 Δ</th><th scope="col">最短距离</th><th scope="col">解集</th></tr></thead><tbody><tr><th scope="row">0</th><td>−1</td><td>1/√3</td><td>∅</td></tr><tr><th scope="row">1</th><td>0</td><td>0</td><td>一条线</td></tr><tr><th scope="row">2</th><td>+1</td><td>1/√3</td><td>∅</td></tr></tbody></table><p>竖直差有方向；最短距离没有正负。</p></figure></div>
+<p>输出面 b₃ = b₁ − b₂ 来自 A 的第三行等于第一行减第二行。在 (2,1) 上方，面高为 1。s = 2 时，竖直差为 +1，无输入可达；s = 1 时，竖直差为 0，输入线为 (2−t, 1−2t, t)。解线每前进一步，输入就增加 (−1,−2,1)，它被 A 送到零；输出不变。</p><p>模型：A u = (u₁ + u₃, u₂ + 2u₃, u₁ − u₂ − u₃)。各坐标无量纲。</p><p class="written"><strong>纸笔迁移：b = (−1,2,s)。</strong><span>相容的 s = _____；两组输入：____________、____________。</span> <span>验算 A u = ___________________________________________</span><span>验算 A v = ___________________________________________</span> <span>为什么俯视不能验证高度？________________________________</span></p></article></details>
+<footer>空间观测室　 /　列空间手记 <span>END OF PLATE　■</span></footer></main><script>// Two independent world spaces. Only this camera function returns screen coordinates.
+const Lab = (() => {
+  const A=[[1,0,1],[0,1,2],[1,-1,-1]], dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0);
+  const apply=u=>A.map(row=>dot(row,u)), input=t=>[2-t,1-2*t,t];
+  const plane=(x,y)=>[x,y,x-y], target=s=>[2,1,s], residual=b=>b[2]-(b[0]-b[1]);
+  const r=Math.sqrt(29), ob=[[.8,.6,0],[-1.2/r,1.6/r,5/r]];
+  const front=[[1,0,0],[0,0,1],44,[146,163]];
+  const camera={top:[[1,0,0],[0,1,0],52,[146,177]],side:front,section:front,
+    oblique:[...ob,35,[169,145]],source:[[-1/Math.sqrt(2),1/Math.sqrt(2),0],[-1/Math.sqrt(6),-1/Math.sqrt(6),2/Math.sqrt(6)],21,[225,118]]};
+  function project(p,v){const [i,j,k,[x,y]]=camera[v];return [x+k*dot(i,p),y-k*dot(j,p)];}
+  const n=a=>Number(a.toFixed(3)), xy=p=>p.map(n).join(','), point=(x,y,z)=>[x,y,z];
+  function draw(v,s,t=0){
+    const p=a=>project(a,v);
+    let out='';
+    const line=(a,b,c,more='')=>{out+='<line class="'+c+'" x1="'+n(p(a)[0])+'" y1="'+n(p(a)[1])+'" x2="'+n(p(b)[0])+'" y2="'+n(p(b)[1])+'" '+more+'/>';};
+    const label=(a,dx,dy,txt,c='axis-label')=>{out+='<text class="'+c+'" x="'+n(p(a)[0]+dx)+'" y="'+n(p(a)[1]+dy)+'">'+txt+'</text>';};
+    const poly=(a,c)=>{out+='<polygon class="'+c+'" points="'+a.map(k=>xy(p(k))).join(' ')+'"/>';};
+    const circle=(a,rad,c,role)=>{out+='<circle class="'+c+'" data-role="'+role+'" cx="'+n(p(a)[0])+'" cy="'+n(p(a)[1])+'" r="'+rad+'"/>';};
+    const axis=(a,b,txt,dx,dy)=>{line(a,b,'axis');const [x,y]=p(b),[ax,ay]=p(a),d=Math.atan2(y-ay,x-ax);
+      const tip=sign=>[x-7*Math.cos(d)+sign*3*Math.sin(d),y-7*Math.sin(d)-sign*3*Math.cos(d)];
+      out+='<polygon class="arrow" points="'+[tip(1),[x,y],tip(-1)].map(xy).join(' ')+'"/>';label(b,dx,dy,txt);};
+    // The clipped display window is not the full unbounded mathematical set.
+    const xl=-.8,xh=3.4,yl=-.7,yh=2.6;
+    const q=plane(2,1), b=target(s);
+    if(v==='source'){
+      if(residual(b)!==0) return '<text x="240" y="125" text-anchor="middle" class="empty">∅</text><text x="240" y="159" text-anchor="middle" class="axis-label">没有输入能产生这个输出</text>';
+      const o=[0,0,0];axis(o,[4.6,0,0],'u₁',5,6);axis(o,[0,5.2,0],'u₂',1,-8);axis(o,[0,0,2.8],'u₃',-16,-5);
+      line(input(-2),input(2),'solution');circle(input(t),7,'input-dot','input');label(input(t),-43,-8,'u('+t+')','point-label');
+      label(o,8,18,'O');return out;
+    }
+    if(v!=='section'){
+      poly([plane(xl,yl),plane(xh,yl),plane(xh,yh),plane(xl,yh)],'plane');
+      for(let i=0;i<=3;i++) line(plane(i,yl),plane(i,yh),'grid-line');
+      for(let i=0;i<=2;i++) line(plane(xl,i),plane(xh,i),'grid-line');
+    }
+    if(v==='top'){
+        axis([-.97,0,0],[4.65,0,0],'b₁',5,4);axis([0,-.82,0],[0,3.02,0],'b₂',7,7);
+        for(let i=1;i<=3;i++) label([i,0,0],-4,18,i,'tick');
+        for(let i=1;i<=2;i++) label([0,i,0],-19,4,i,'tick');
+        label([0,0,0],-17,17,'O');
+      }else if(v==='oblique'){
+        axis([0,0,0],[4.25,0,0],'b₁',4,6);axis([0,0,0],[0,5.15,0],'b₂',4,-6);axis([0,0,0],[0,0,3.4],'b₃',-18,-5);
+        label([0,0,0],-16,16,'O');
+        line(plane(xl,1),plane(xh,1),'cut');label(plane(xl,1),-40,22,'b₂ = 1','tick');
+    }else{
+      // Same camera for the full side projection and the analytically intersected slice.
+      if(v==='section'){
+        for(let i=-1;i<=3;i++) line(point(i,1,-1.5),point(i,1,2.75),'section-grid');
+        for(let i=-1;i<=2;i++) line(point(-1,1,i),point(4.25,1,i),'section-grid');
+      }
+      axis([-1.15,1,0],[4.55,1,0],'b₁',5,5);
+      axis([0,1,-1.65],[0,1,3.05],'b₃',6,0);
+      for(let i=1;i<=3;i++)label([i,1,0],-4,18,i,'tick');
+      for(const i of [-1,1,2])label([0,1,i],-23,5,String(i).replace('-','−'),'tick');
+      label([0,1,0],-16,17,'0','tick');
+      if(v==='section'){line(plane(-.58,1),plane(3.62,1),'cut','data-role="section-line"');label(plane(3.62,1),5,2,'b₃ = b₁ − 1','line-label');}
+    }
+    if(v!=='top' && s!==1){line(q,b,'gap');}
+    circle(q,5,'q-dot','q');circle(b,9,'b-ring','b');
+    if(v==='top'||s===1){label(b,16,-13,v==='top'?'b、q 的投影':'b = q','point-label');}
+    else{label(q,-24,s>1?15:-5,'q','point-label');label(b,14,s<1?5:-4,'b','point-label');}
+    return out;
+  }
+  return {apply,input,plane,target,residual,project,draw};
+})();
+if(typeof module!=='undefined')module.exports=Lab;
+
+(() => {
+  const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
+  let v='top', s=2, t=0, predicted=null, checked=false, writing=false;
+  const names={top:'俯视',oblique:'斜视总图',side:'侧视整面',section:'正视 b₂ = 1 剖面'};
+  const notes={top:'沿 b₃ 轴往下看，只留下 (b₁, b₂)。',oblique:'平行投影；粗绿线是切片位置。为便于比较，点与轴均保留可见，不按遮挡隐藏。',side:'沿 b₂ 轴看整张面：绿色区域叠加了不同深度。与正视剖面用同一镜头、同一刻度。',section:'只保留 b₂ = 1 的截面，横读 b₁、竖读 b₃。轴的单位长度相同。'};
+  const signed=x=>x>0?'+'+x:String(x).replace('-','−'), fmt=u=>'('+u.join(', ').replaceAll('-','−')+')';
+  function show(){
+    const b=Lab.target(s),d=Lab.residual(b),u=Lab.input(t);
+    $('geometry').innerHTML=Lab.draw(v,s);$('stageTitle').textContent=names[v]+'：输出目标 b 与平面参照 q。'+notes[v]+(v==='section'?'横坐标均为 2，参照 q 的高度 1；目标 b 的高度 '+s+'。':'');
+    const depthWitness=v==='side'&&checked?' 此时面上点 '+fmt([2,2-s,s])+' 与目标 b = '+fmt(b)+' 的侧影重合。'+(d?'两者的 b₂ 不同。':'此时它就是 b 本身。'):'';
+    $('camnote').textContent=notes[v]+depthWitness;$('surfaceText').textContent=v==='section'?'截面交线':'可达面（局部）';$('surfaceKey').classList.toggle('cut-key',v==='section');all('[data-v]').forEach(k=>{k.disabled=!predicted&&k.dataset.v!=='top';k.setAttribute('aria-pressed',String(k.dataset.v===v));});
+    $('observation').hidden=!predicted;$('heightCheck').hidden=v!=='section'||checked;$('height').disabled=!checked;$('heightHint').textContent=checked?'只改 s；A 与整张输出平面不变。':'先在正视剖面读出两个高度，再改 s。';
+    $('mem').textContent=checked?'输出 b = '+fmt(b)+'。竖直差 Δ = s − 1 = '+signed(d)+'（沿 b₃ 轴）；最短距离 '+(d?'1/√3':'0')+'。消元末行 0 = '+signed(d)+'。秩 A / 增广秩：2 / '+(d?3:2)+'。':'';
+    $('inputs').hidden=!checked;$('inGeo').innerHTML=Lab.draw('source',s,t);$('param').disabled=!!d;
+    $('rule').textContent=d?'解集 ∅。目标不在输出面上；不是只有零向量这一个解。':'u(t) = (2 − t, 1 − 2t, t)，t 可取任意实数。下列三个值只用来取样。';
+    $('inputval').textContent=d?'没有输入解。':'输入 u = '+fmt(u)+'；验算 A u = '+fmt(Lab.apply(u))+'。沿解线多走一步就加 k = (−1, −2, 1)；Ak = 0，所以输出不变。所有 tk 组成 A 的零空间。';
+  }
+  all('[data-p]').forEach(k=>k.addEventListener('click',()=>{
+    if(predicted)return;predicted=k.dataset.p;all('[data-p]').forEach(b=>{b.setAttribute('aria-pressed',String(k===b));b.disabled=true;});
+    $('predmsg').textContent=predicted==='yes'?'你把屏上的重合当成了空间重合。先别改点：按「正视剖面」，读出两个高度。':'俯视没有给出第三个坐标。按「正视剖面」，看看缺掉的证据。';show();document.querySelector('[data-v="section"]').focus();
+  }));
+  all('[data-v]').forEach(k=>k.addEventListener('click',()=>{v=k.dataset.v;show();}));
+  $('heightCheck').addEventListener('submit',e=>{e.preventDefault();
+    const q=nums($('qRead').value,1),b=nums($('bRead').value,1);
+    if(!q||!b||q[0]!==1||b[0]!==2){$('readMsg').textContent='沿 b₁ = 2 的竖线分别找实点 q、圆环 b，再向左对齐纵轴的刻度。';return;}
+    checked=true;show();$('height').focus();
+  });
+  $('height').addEventListener('change',()=>{s=Number($('height').value);show();});
+  $('param').addEventListener('change',()=>{t=Number($('param').value);show();});
+  $('paperStart').addEventListener('click',()=>{writing=!writing;$('bench').hidden=writing;$('quiz').hidden=!writing;$('paperStart').textContent=writing?'返回观测台':'收起图，开始作答 →';$('static').hidden=writing;$('quizmsg').textContent='';if(writing)$('ansS').focus();else $('paperStart').focus();});
+  function nums(str,howMany){const raw=str.trim().replaceAll('−','-').replace(/^[（(]|[）)]$/g,'').split(/[，,、\s]+/);
+    return raw.length===howMany&&raw.every(a=>/^[+-]?\d+$/.test(a)&&Number.isSafeInteger(+a)&&Math.abs(+a)<=1e9)?raw.map(Number):null;}
+  $('quiz').addEventListener('input',()=>$('quizmsg').textContent='');
+  $('quiz').addEventListener('submit',ev=>{ev.preventDefault();const h=nums($('ansS').value,1),u=nums($('ansU').value,3),w=nums($('ansV').value,3),eye=$('ansEye').value;
+    const ok=a=>Lab.apply(a).every((x,i)=>x===[-1,2,-3][i]);
+    $('quizmsg').textContent=!h||!u||!w||!eye?'请填完四项。示例输入格式：0, 0, 0（每项整数绝对值不超过十亿）。':h[0]!==-3?'先由输出的前两项算出可达高度：第三项等于第一项减第二项。':!ok(u)||!ok(w)?'高度正确。把两组输入分别乘回 A，检查每个输出分量。':u.every((x,i)=>x===w[i])?'这两个输入相同。任选另一个 u₃，再解前两行。':eye!=='no'?'两组不同输入都已验回。再想：俯视留下的是哪两个分量？':'核对通过：两组不同输入都产生 (−1, 2, −3)。输出面没有变；改变目标时，所求的输入集合可以改变。俯视丢掉高度。';});
+  show();
+})();
+</script></body></html>

@@ -30,3 +30,9 @@ description: 面向大学课程与个人自学路径做逆向课程设计：校�
    python3 skills/curriculum-designer/scripts/build_roadmap.py path/to/curriculum.json out/roadmap.html
    ```
    `build_roadmap.py` 会强制先运行 `validate_curriculum.py`；出现循环依赖、先修周次倒置、超负荷或未覆盖目标时拒绝构建。
+
+### 限时复习不必做成周计划
+
+先问「多给半小时，什么能做得更深，什么证据却不能省？」画一张**分叉支援、共用出口**的时间账。结构示例 [双线复习单](examples/review-routes/routes.json) 沿用 schema 1；[小型构建器](examples/review-routes/build.py) 先运行原校验器，再逐路径查总分钟、重复站、硬先修、公共出口。运行 `python3 skills/curriculum-designer/examples/review-routes/build.py` 可重建 [限时路线实物](../../examples/linalg-review-routes.html)。若用户要学期路线，继续用原 DAG 构建器，不硬套双线格式。
+
+**路线还要解释为什么现在走这一步。** 若题目要求个性化规划，用一个真实阻塞及等价表示做分诊；保留初答，记录支援后的新观察。验证同一预算下正确、错误、恢复三种状态分别推荐什么，明确未覆盖项。见[可观察的改道方法](references/curriculum-design.md#4-把-explorable-essay-的因果推进变成一个真正可改道的决定)和[实物对标笔记](../../docs/research/v4.3/bartosz-benchmark.md)。

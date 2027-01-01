@@ -43,6 +43,11 @@ def validate_exam(exam: object) -> dict:
     if type(exam.get("total_minutes")) is not int or exam["total_minutes"] <= 0:
         errors.append("total_minutes must be a positive integer")
 
+    target = exam.get("total_points", 100)
+    if type(target) is not int or target <= 0:
+        errors.append("total_points must be a positive integer")
+        target = 100
+
     topics = exam.get("topics")
     topic_weights: dict[str, int] = {}
     topic_item_sums: dict[str, int] = {}
@@ -114,8 +119,9 @@ def validate_exam(exam: object) -> dict:
             elif type(ans) is not int or not (0 <= ans < len(opts)):
                 errors.append(f"item {iid}: invalid answer_index '{ans}'")
         elif kind == "numeric":
-            if not _is_num(it.get("answer")) or not _is_pos_num(it.get("tolerance", 0.01)):
-                errors.append(f"item {iid}: numeric item needs finite answer and positive tolerance")
+            tol = it.get("tolerance", 0.01)
+            if not _is_num(it.get("answer")) or not _is_num(tol) or tol < 0:
+                errors.append(f"item {iid}: numeric item needs finite answer and non-negative tolerance")
         elif kind == "rubric_steps":
             steps = it.get("rubric_steps")
             if not isinstance(steps, list) or len(steps) < 2:
@@ -130,11 +136,11 @@ def validate_exam(exam: object) -> dict:
                 if step_sum != pts:
                     errors.append(f"item {iid}: rubric_steps sum ({step_sum}) != item points ({pts})")
 
-    if total_pts != 100:
-        errors.append(f"item points must sum to 100, got {total_pts}")
+    if total_pts != target:
+        errors.append(f"item points must sum to {target}, got {total_pts}")
     for tid, w in topic_weights.items():
-        if topic_item_sums.get(tid, 0) != w:
-            errors.append(f"topic {tid}: item points ({topic_item_sums.get(tid, 0)}) != topic weight ({w})")
+        if topic_item_sums.get(tid, 0) * 100 != w * target:
+            errors.append(f"topic {tid}: item points ({topic_item_sums.get(tid, 0)}) != topic allocation ({w}% of {target})")
 
     return {
         "errors": errors,

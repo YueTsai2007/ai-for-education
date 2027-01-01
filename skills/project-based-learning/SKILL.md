@@ -24,3 +24,13 @@ description: 构建面向大学工程与编程实践的项目驱动学习（Proj
    python3 skills/project-based-learning/scripts/build_pbl_studio.py path/to/project.json out/pbl.html
    ```
    `build_pbl_studio.py` 会强制先运行 `validate_project(..., run_code=True)`；里程碑成环、权重不为 100、路径越界或基线/参考解不符合非平凡校验时拒绝构建。
+
+## 失败收据，而非一排绿勾
+
+若任务涉及相互冲突的预算，先出示第一条未过合同：统计量给窗口、排除规则和最大贡献样本；事件给输入、真值、输出与时刻。让学习者在改动前预言代价，一次改变一个决策，在同一合同上比较并解释接受/否决哪条反馈。课堂外发表不是默认要求。参考实施和合成夹具不代表学生作答；可让多种设计通过，不把实现细节当合同。
+
+[传感器设计工作簿源文件](examples/sensor_filter_project/)：先生成可拆分发放的学生包和评阅包，不靠折叠区保密。学生包中只有公开波形与任务；评阅包在修订锁定后比对实际代码 SHA-256，再跑冻结输入。此例的 HTML 下载是构建时结果，切换不宣称“重新仿真”。
+
+```bash
+python skills/project-based-learning/examples/sensor_filter_project/build_receipt.py examples/sensor-failure-receipt.html
+```

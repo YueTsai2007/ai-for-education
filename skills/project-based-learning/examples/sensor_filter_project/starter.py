@@ -1,4 +1,4 @@
-"""Starter implementation: naive causal moving average (passes baseline noise, fails spikes & fast step)."""
+"""Baseline: seven-sample causal mean; valid interface, but spike tails contaminate the baseline RMSE."""
 from __future__ import annotations
 
 from collections import deque

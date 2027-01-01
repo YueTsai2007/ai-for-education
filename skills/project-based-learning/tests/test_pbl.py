@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -29,7 +30,8 @@ def test_validator_and_negatives() -> None:
     assert all(rf_checks.values())
 
     rows = res["run"]["reference"]["checks"]
-    for altered in (rows[:-1], rows + rows[:1], [dict(rows[0], passed="false"), *rows[1:]]):
+    for altered in (rows[:-1], rows + rows[:1], [dict(rows[0], passed="false"), *rows[1:]],
+                    [dict(rows[0], threshold="different budget"), *rows[1:]]):
         assert not validate_project.comparable_checks(altered, rows)
     # Discipline 2: CS / Systems LRU Cache (NO custom JS plugin -> generic chart!)
     lru_spec = json.loads(PROJ_LRU.read_text(encoding="utf-8"))
@@ -90,7 +92,7 @@ def test_browser_offline() -> None:
 
     h_filter = build_pbl_studio.build_pbl_html(PROJ_FILTER)
     h_lru = build_pbl_studio.build_pbl_html(PROJ_LRU)
-    exe = shutil.which("chromium") or shutil.which("google-chrome")
+    exe = os.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE") or shutil.which("chromium") or shutil.which("google-chrome")
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
 

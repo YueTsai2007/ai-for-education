@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 import json
 import shutil
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -128,8 +129,10 @@ def test_browser_offline() -> None:
             assert before == exam["total_minutes"] * 60
             page.locator('input[name="ans-q-rank-nullity"][value="2"]').check()
             page.click("#btn-timer-toggle")
-            page.wait_for_function("""() => document.querySelector(
-                '.item-elapsed[data-item="q-rank-nullity"]').textContent !== '用时 00:00'""", timeout=5000)
+            # Locator waits do not ask Chromium to eval a predicate under the strict CSP.
+            page.locator('.item-elapsed[data-item="q-rank-nullity"]').filter(
+                has_text=re.compile(r"用时 (?!00:00)\d{2}:\d{2}")
+            ).wait_for(timeout=5000)
             page.click("#btn-timer-toggle")
             after = remaining()
             assert 0 < after < before, f"countdown did not decrease: {before} -> {after}"

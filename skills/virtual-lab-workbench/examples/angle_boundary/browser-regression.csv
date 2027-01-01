@@ -1,0 +1,6 @@
+record_id,source,guess_low_deg,guess_high_deg,release_angle_deg,length_m,gravity_m_s2,release_velocity_rad_s,damping,readout_noise,event1_left_s,event2_left_s,period_exact_s,period_small_s,relative_error_exact_pct,denominator,clock,model
+1,manual,8,34,10,1,9.81,0,0,0,0.5024731568246502,2.512365784123251,2.009892627298601,2.0060666807106475,0.19035577005402476,period_exact_s,ideal_simulation,undamped_AGM_v1
+2,manual,8,34,22,1,9.81,0,0,0,0.5061774008334724,2.530887004167362,2.0247096033338896,2.0060666807106475,0.9207701979851636,period_exact_s,ideal_simulation,undamped_AGM_v1
+3,auto,8,34,23,1,9.81,0,0,0,0.5066147815854487,2.5330739079272435,2.026459126341795,2.0060666807106475,1.0063092497680988,period_exact_s,ideal_simulation,undamped_AGM_v1
+4,manual,8,34,60,1,9.81,0,0,0,0.538218666720129,2.691093333600645,2.152874666880516,2.0060666807106475,6.8191608377551765,period_exact_s,ideal_simulation,undamped_AGM_v1
+5,manual,8,34,23,1,9.81,0,0,0,0.5066147815854487,2.5330739079272435,2.026459126341795,2.0060666807106475,1.0063092497680988,period_exact_s,ideal_simulation,undamped_AGM_v1

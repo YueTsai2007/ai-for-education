@@ -12,3 +12,7 @@
 ## 2. 安全边界
 
 `validate_project.py` 仅允许执行 `project.json` 所在目录（或其子目录）内的相对路径 `.py` 脚本，拒绝绝对路径和 `..` 穿越，并限制单次运行 15 秒超时；可选前端沙盒插件 `sandbox.widget_script` 同样强制校验安全相对路径。
+
+### 把不可见的失败变成一份可复查的收据
+对工程夹具先锁定输入指纹、事件定义、预算与顺序，再看任何实现的结果。失败报告需回答「哪个合同」「比哪条界线差多少」「在何处重看」；首个未过的指标不是时间轴第一个错点。给窗口统计标出样本量、排除项及最大贡献点；不可逐点判分的设计不强造唯一波形。保留原版与单改版，指出改好一项时失去什么。设计理由可以否决自动建议，前提是提出可复核证据。
+借鉴 [Nand2Tetris Project 2 的分层合同](https://www.nand2tetris.org/project02)、[JPL 乘员舱的试验与修订](https://www.jpl.nasa.gov/edu/resources/lesson-plan/design-a-crew-exploration-vehicle/) 与 [PBLWorks 的选择、反馈、修订](https://www.pblworks.org/blog/gold-standard-pbl-essential-project-design-elements)。只借方法，非学习成效证据。

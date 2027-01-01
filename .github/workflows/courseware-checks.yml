@@ -219,7 +219,8 @@ jobs:
 
   v4-education-forms:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Reuse the same browser install for the historical and current offline suites.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -230,6 +231,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install Playwright Chromium, CJK fonts and PDF text extraction
+        id: v4deps
         run: |
           python -m venv "$RUNNER_TEMP/v4-venv"
           PATH="$RUNNER_TEMP/v4-venv/bin:$PATH"
@@ -242,7 +244,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/v4-bin"
           ln -s "$BINARY" "$RUNNER_TEMP/v4-bin/chromium"
           printf '%s\n' "$RUNNER_TEMP/v4-venv/bin" "$RUNNER_TEMP/v4-bin" >> "$GITHUB_PATH"
-          printf '%s\n' "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH" >> "$GITHUB_ENV"
+          printf '%s\n' "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH" \
+            "CHROMIUM=$BINARY" "CHROMIUM_PATH=$BINARY" "CHROMIUM_BIN=$BINARY" "PLAYWRIGHT_CHROMIUM_EXECUTABLE=$BINARY" >> "$GITHUB_ENV"
       - name: Verify v4 public offline demos match builders
         run: python scripts/build_v4_demos.py --check
       - name: Test socratic-tutor-practice
@@ -272,6 +275,18 @@ jobs:
         run: python evals/v4.2/comparison/verify.py --sealed
       - name: Test comparison evidence validator
         run: python -m unittest discover -s evals/v4.2/comparison -p 'test_verify.py'
+      - name: Set up Node for the public column-space example's offline static frames
+        id: node3d
+        if: ${{ !cancelled() }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify all eight public v4.3 HTMLs against their own builders
+        if: ${{ !cancelled() && steps.node3d.outcome == 'success' }}
+        run: python -S scripts/build_v43_flagships.py --check
+      - name: Exercise every v4.3 work (per-skill numeric, interaction and print contracts)
+        if: ${{ !cancelled() && steps.v4deps.outcome == 'success' && steps.node3d.outcome == 'success' }}
+        run: python scripts/build_v43_flagships.py --test
       - name: Retain the review PDF for visual inspection
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

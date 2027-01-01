@@ -2,15 +2,15 @@
   "schema": 1,
   "id": "shannon-nyquist-1949",
   "title": "奈奎斯特—香农采样定理精读简报：无失真重建与欠采样混叠",
-  "subtitle": "无需定制前端插件，直接复用通用轨迹图对比 f_s = 16 Hz 精确重建与 f_s = 7 Hz 混叠成 2 Hz 鬼影波",
+  "subtitle": "无需定制前端插件：比较 16 Hz 下的有限窗近似重建，以及 7 Hz 下与 2 Hz 候选不可分辨的离散样本",
   "paper": {
     "title": "Communication in the Presence of Noise",
     "authors": "C. E. Shannon",
     "venue_year": "Proceedings of the IRE, 37(1):10–21, 1949",
-    "companion_reference": "H. Nyquist (1928) 采样带宽下界定理",
-    "problem_setting": "单频余弦信号 x(t) = cos(2π · 5t)（最高频率 B = 5 Hz，奈奎斯特率 2B = 10 Hz），分别以 f_s = 16 Hz（过采样）与 f_s = 7 Hz（欠采样）采集离散样本并做截断 sinc 重建。"
+    "problem_setting": "单频余弦信号 x(t) = cos(2π · 5t)（最高频率 B = 5 Hz，奈奎斯特率 2B = 10 Hz），分别以 f_s = 16 Hz（过采样）与 f_s = 7 Hz（欠采样）采集离散样本并做截断 sinc 重建。",
+    "url": "https://fab.cba.mit.edu/classes/S62.12/docs/Shannon_noise.pdf#page=2"
   },
-  "scope_note": "本简报仅使用纯 Python 有限截断 sinc 求和（±160 采样点）验证理想单频信号重建与混叠频率；不涵盖抗混叠模拟滤波器滚降、ADC 量化噪声或非带限突发信号。",
+  "scope_note": "独立合成检验：纯 Python 截断 sinc 求和（半窗 160），未执行原作者代码。采样率、阈值、窗宽与结果数字不是论文原始数据；不涵盖模拟滤波器、量化或非带限输入。",
   "scope_labels": {
     "signal": "信号参数",
     "sampling": "采样参数",
@@ -26,7 +26,7 @@
     },
     {
       "symbol": "2B",
-      "meaning": "奈奎斯特临界采样率（无混叠最低频率下界）",
+      "meaning": "本例频谱带宽的两倍；正常组严格过采样，不检验临界端点",
       "unit": "Hz",
       "value_in_case": "10",
       "scope": "sampling"
@@ -40,7 +40,7 @@
     },
     {
       "symbol": "f_alias",
-      "meaning": "欠采样后折叠回主频带的假频 |B − f_s|",
+      "meaning": "折叠到 [0, f_s/2] 的频率：单频 f 到最近采样率整数倍的距离；本例 |5−7| = 2",
       "unit": "Hz",
       "value_in_case": "2（|5 − 7|）",
       "scope": "error"
@@ -57,30 +57,32 @@
     {
       "id": "eq-nyquist",
       "label": "采样定理充分条件",
-      "paper_locator": "Shannon 1949, Theorem 1",
+      "paper_locator": "Shannon 1949，§II 定理 1 与式 (7)，印刷页 11–12；此处用严格过采样写法",
       "mathml": "<math display=\"block\"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>&gt;</mo><mn>2</mn><mi>B</mi><mo>⇒</mo><mi>x</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mo>-</mo><mo>∞</mo></mrow><mo>∞</mo></munderover><mi>x</mi><mo>(</mo><mi>n</mi><msub><mi>T</mi><mi>s</mi></msub><mo>)</mo><mspace width=\"0.2em\"></mspace><mtext>sinc</mtext><mo>(</mo><mfrac><mrow><mi>t</mi><mo>-</mo><mi>n</mi><msub><mi>T</mi><mi>s</mi></msub></mrow><msub><mi>T</mi><mi>s</mi></msub></mfrac><mo>)</mo></mrow></math>",
-      "note": "当信号严格带限于 (−B, B) 且采样频率严格大于 2B 时，无限 sinc 插值可唯一还原原连续函数。"
+      "note": "信号不含高于 B 的频率且 f_s > 2B 时，理想无限均匀样本可用无限项 sinc 插值还原带内信号。此处避开 f_s = 2B 时的边界谱线问题。"
     },
     {
       "id": "eq-alias",
       "label": "欠采样混叠折叠频率",
       "paper_locator": "频谱周期延拓推论（|f_sig − f_s| < f_s/2）",
       "mathml": "<math display=\"block\"><mrow><mo>cos</mo><mo>(</mo><mn>2</mn><mi>π</mi><mo>·</mo><mn>5</mn><mi>n</mi><mo>/</mo><mn>7</mn><mo>)</mo><mo>=</mo><mo>cos</mo><mo>(</mo><mn>2</mn><mi>π</mi><mo>·</mo><mn>2</mn><mi>n</mi><mo>/</mo><mn>7</mn><mo>)</mo></mrow></math>",
-      "note": "在 7 Hz 采样点上，5 Hz 原信号与 2 Hz 鬼影余弦的采样值逐点完全重合，任何后端算法都无法区分。"
+      "note": "在 7 Hz 的所有采样时刻，5 Hz 与 2 Hz 零初相余弦的值逐点相同；没有额外先验，单凭这个离散序列不能区分。"
     }
   ],
   "claims": [
     {
       "id": "claim-exact-recon",
       "statement": "对于 5 Hz 单频余弦，当 f_s = 16 Hz > 10 Hz 时，有限截断 sinc 重建与原信号在 [0, 1] s 上几乎重合（RMSE < 0.01，相关系数 > 0.999）。",
-      "paper_locator": "Shannon 1949, Theorem 1",
+      "paper_locator": "本例独立数值检验；理论依据为 Shannon 1949 §II 定理 1、式 (7)",
       "assumptions": [
         "信号严格带限于 5 Hz",
         "采用 ±160 样本截断窗近似无限求和",
         "理想无噪声均匀采样"
       ],
       "status": "reproduced",
-      "experiments": ["exp-nyquist-safe"]
+      "experiments": [
+        "exp-nyquist-safe"
+      ]
     },
     {
       "id": "claim-aliasing-collapse",
@@ -91,12 +93,14 @@
       ],
       "status": "reproduced",
       "evidence_kind": "counterexample",
-      "experiments": ["cx-sub-nyquist"]
+      "experiments": [
+        "cx-sub-nyquist"
+      ]
     },
     {
       "id": "claim-quantization-finite",
-      "statement": "在存在 ADC 量化噪声、时钟抖动及严格时限截断的实际采集系统中，重建信噪比满足 Shannon 信道容量公式的精确边界。",
-      "paper_locator": "Shannon 1949, §4–§5（含噪信道容量）",
+      "statement": "本例未测量实际硬件的重建误差，不提供含噪信道容量结论。",
+      "paper_locator": "本例验证范围之外；不是论文断言",
       "assumptions": [
         "有限字长量化、时钟抖动与加性高斯白噪声信道"
       ],
@@ -107,13 +111,29 @@
   "experiments": [
     {
       "id": "exp-nyquist-safe",
-      "title": "过采样精确重建（f_s = 16 Hz > 2B = 10 Hz）",
+      "title": "过采样下的有限窗近似重建（16 Hz > 2B = 10 Hz）",
       "script": "repro.py",
       "description": "在 [0, 1] s 上以 0.01 s 间隔评估截断 sinc 重建与真实 5 Hz 余弦的偏差与相关性。",
       "checks": [
-        { "metric": "nyquist_hz", "kind": "match", "expected": 10.0, "tolerance": 1e-6, "note": "2B = 10 Hz" },
-        { "metric": "recon_rmse_fs16", "kind": "bound_lt", "threshold": 0.01, "note": "16 Hz 重建 RMSE 极小（截断误差约 1.5e-3）" },
-        { "metric": "recon_corr_fs16", "kind": "bound_gt", "threshold": 0.999, "note": "与原信号高度重合" }
+        {
+          "metric": "nyquist_hz",
+          "kind": "match",
+          "expected": 10.0,
+          "tolerance": 1e-06,
+          "note": "2B = 10 Hz"
+        },
+        {
+          "metric": "recon_rmse_fs16",
+          "kind": "bound_lt",
+          "threshold": 0.01,
+          "note": "16 Hz 重建 RMSE 极小（截断误差约 1.5e-3）"
+        },
+        {
+          "metric": "recon_corr_fs16",
+          "kind": "bound_gt",
+          "threshold": 0.999,
+          "note": "与原信号高度重合"
+        }
       ]
     }
   ],
@@ -123,17 +143,27 @@
       "title": "欠采样混叠反例（f_s = 7 Hz < 2B = 10 Hz）",
       "script": "repro.py",
       "violated_assumption": "违反奈奎斯特采样条件 f_s > 2B（7 Hz < 10 Hz）。",
-      "takeaway": "一旦采样点本身丢失了高频相位信息，再高精度的 sinc 插值也只能忠实还原出 2 Hz 的假频余弦。",
+      "takeaway": "两种候选在采样点取相同值，没有附加先验时无法唯一选择；本例有限窗 sinc 重建接近带内的 2 Hz 候选。",
       "checks": [
-        { "metric": "alias_rmse_vs_true", "kind": "bound_gt", "threshold": 0.9, "note": "对原 5 Hz 信号重建完全失真" },
-        { "metric": "alias_corr_vs_ghost_2hz", "kind": "bound_gt", "threshold": 0.999, "note": "实际重建结果精确变成 2 Hz 鬼影波" }
+        {
+          "metric": "alias_rmse_vs_true",
+          "kind": "bound_gt",
+          "threshold": 0.9,
+          "note": "对原 5 Hz 信号重建完全失真"
+        },
+        {
+          "metric": "alias_corr_vs_ghost_2hz",
+          "kind": "bound_gt",
+          "threshold": 0.999,
+          "note": "有限窗重建与 2 Hz 候选高度相关，非逐点无误差"
+        }
       ]
     }
   ],
   "comprehension_checks": [
     {
       "id": "cc-alias-fix",
-      "prompt": "当 5 Hz 信号已被 7 Hz 采样并混叠成 2 Hz 假频序列后，能否靠事后运行更好的插值算法恢复出原本的 5 Hz 波形？",
+      "prompt": "仅凭 7 Hz 均匀采样所得的序列，不知道原波频率，能否靠更好的插值算法唯一认定原来是 5 Hz 而不是 2 Hz？",
       "options": [
         "可以，只要把 sinc 求和窗口加长到 10000 项",
         "不能，因为 5 Hz 与 2 Hz 在 7 Hz 的所有采样时刻取值完全相同，信息已经在采样阶段丢失",
@@ -141,14 +171,14 @@
         "只有当信号振幅大于 1 时才不能恢复"
       ],
       "answer_index": 1,
-      "explanation": "cos(2π·5n/7) ≡ cos(2π·2n/7) 对所有整数 n 恒成立，采样前没有抗混叠滤波或提高 f_s，后端算法无法凭空分辨两个完全相同的离散序列。"
+      "explanation": "cos(2π·5n/7) = cos(2π·2n/7) 对所有整数 n 成立。若要保留可能高达 5 Hz 的原波，可在采集前把采样率提到 10 Hz 以上。维持 7 Hz 时，抗混叠低通会抑制 5 Hz，而不是找回它。"
     },
     {
       "id": "cc-nyquist-gap",
       "prompt": "本复现脚本为什么把 recon_rmse_fs16 的阈值设成 < 0.01 而不是精确等于 0？",
       "options": [
         "因为 Python 浮点不支持三角函数",
-        "因为实际求和截断在 ±160 个采样点而非数学上的 −∞ 到 +∞，且采样本身在 [0, 1] 边界上存在有限截断误差",
+        "因为仅对有限的 321 项求和，而不是从 −∞ 到 +∞；[0, 1] s 只是评价区间",
         "因为 16 Hz 其实小于 10 Hz",
         "因为 Shannon 定理本身有 1% 固有误差"
       ],

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "contract": "sensor-contract-01",
+  "sha256": {
+    "public": "44fbd998e78aef51baa39a69c57d255b21cb912cac6d27b5c3c83cd04ae6efb0",
+    "holdout": "8eb3f3b82d09eefd9c6e14e3d968c8bc3aa3bf378c7b2ba55e69e6baaa985a18"
+  },
+  "limits": {
+    "baseline_rmse_lt": 0.35,
+    "impulse_residual_lt": 0.9,
+    "rise_inclusive_le": 5,
+    "flat_residual_lt": 1.0
+  },
+  "design": "Public: original 100-point 0→10 benchmark; holdout: Random(731), 112 points, 2→−6, transition 56, impulses 17/38/87, Gaussian σ=0.45, frozen before testing. Same thresholds; full generation details belong to the reviewer."
+}

@@ -1,0 +1,333 @@
+{
+  "schema": 1,
+  "id": "two-review-routes",
+  "title": "线代复习，两种走法",
+  "target_learner": "已学过前四章，需要在考前抽查而非从头学习。",
+  "scope_note": "只抽取四个决策，预算不是学时实测。",
+  "total_hours_budget": 1,
+  "max_hours_per_week": 1,
+  "outcomes": [
+    {
+      "id": "o1",
+      "statement": "从乘积的行或列乘回检验候选矩阵解。"
+    },
+    {
+      "id": "o2",
+      "statement": "区分单行倍乘与全阵数乘对行列式的影响。"
+    },
+    {
+      "id": "o3",
+      "statement": "用增广末行判断一个参数右端是否相容。"
+    },
+    {
+      "id": "o4",
+      "statement": "以非零方向的函数值鉴别严格正定。"
+    }
+  ],
+  "modules": [
+    {
+      "id": "entry",
+      "title": "入口｜读出等式",
+      "minutes": 3,
+      "week": 1,
+      "estimated_hours": 0.05,
+      "objectives": [
+        "不查书，把增广矩阵的末行 [0　0｜3] 念成等式。用一句话判断能不能同时满足全部方程。"
+      ],
+      "deliverable": "纸上写一行等式和判断。",
+      "key": "0 = 3 不成立，所以无解。若不会读增广线，先看「入口卡住，先补什么？」；还不会就延后丙站，不把它记作覆盖。",
+      "prerequisites": [],
+      "form": "exam-prep",
+      "recommended_skill": "exam-prep-coach",
+      "outcomes": [
+        "o1",
+        "o2",
+        "o3",
+        "o4"
+      ],
+      "route_role": "shared"
+    },
+    {
+      "id": "a",
+      "title": "甲｜把候选解乘回去",
+      "minutes": 4,
+      "week": 1,
+      "estimated_hours": 0.06666666666666667,
+      "objectives": [
+        "A 的两行是 (1, 1)、(0, 2)。候选 Y 的两列是 (1, 0)ᵀ、(−1, 1)ᵀ。问 AY 是否是对角元 1、2 的对角阵？"
+      ],
+      "deliverable": "写下 AY 的两列。",
+      "key": "A 逐列作用，得到 (1, 0)ᵀ 与 (0, 2)ᵀ，故是。两列都要查。",
+      "prerequisites": [],
+      "form": "exam-prep",
+      "recommended_skill": "exam-prep-coach",
+      "outcomes": [
+        "o1"
+      ],
+      "route_role": "shared"
+    },
+    {
+      "id": "sa",
+      "title": "甲的支援｜换边",
+      "minutes": 8,
+      "week": 1,
+      "estimated_hours": 0.13333333333333333,
+      "objectives": [
+        "沿用甲的 A 和 Y，改查 YA 是否也得到同一个对角阵。对比第 (1, 2) 项。"
+      ],
+      "deliverable": "圈出不一样的那一项。",
+      "key": "YA 的第一行是 (1, −1)，而 AY 的第一行是 (1, 0)。不能把乘法换边。",
+      "prerequisites": [
+        "a"
+      ],
+      "form": "exam-prep",
+      "recommended_skill": "exam-prep-coach",
+      "outcomes": [
+        "o1"
+      ],
+      "route_role": "support"
+    },
+    {
+      "id": "b",
+      "title": "乙｜追踪动过的行",
+      "minutes": 4,
+      "week": 1,
+      "estimated_hours": 0.06666666666666667,
+      "objectives": [
+        "三阶矩阵 D 的行列式是 −3。只把第二行乘 2，再把第一行加到第三行。"
+      ],
+      "deliverable": "写两步后的行列式，各标一次倍率。",
+      "key": "−3 → −6 → −6。只放大一行乘 2；倍加另一行不变。",
+      "prerequisites": [],
+      "form": "exam-prep",
+      "recommended_skill": "exam-prep-coach",
+      "outcomes": [
+        "o2"
+      ],
+      "route_role": "shared"
+    },
+    {
+      "id": "sb",
+      "title": "乙的支援｜从原阵重新出发",
+      "minutes": 8,
+      "week": 1,
+      "estimated_hours": 0.13333333333333333,
+      "objectives": [
+        "这次将 D 的整张矩阵乘 2。和只改第二行的做法相比，哪两行还额外变了？"
+      ],
+      "deliverable": "分三次写入三个倍率。",
+      "key": "三行全乘 2：行列式由 −3 变为 −24；勿从乙的终态继续。",
+      "prerequisites": [
+        "b"
+      ],
+      "form": "exam-prep",
+      "recommended_skill": "exam-prep-coach",
+      "outcomes": [
+        "o2"
+      ],
+      "route_role": "support"
+    },
+    {
+      "id": "c",
+      "title": "丙｜只改右端",
+      "minutes": 4,
+      "week": 1,
+      "estimated_hours": 0.06666666666666667,
+      "objectives": [
+        "两行方程是 x + y = 2、2x + 2y = h。只改 h，不改左边。"
+      ],
+      "deliverable": "消去第二行，写出有解的 h 及一个解。",
+      "key": "末行是 0 = h − 4；h = 4 时有解，如 (2, 0)；其余无解。",
+      "prerequisites": [
+        "entry"
+      ],
+      "form": "exam-prep",
+      "recommended_skill": "exam-prep-coach",
+      "outcomes": [
+        "o3"
+      ],
+      "route_role": "shared"
+    },
+    {
+      "id": "sc",
+      "title": "丙的支援｜两个解为什么不冲突",
+      "minutes": 8,
+      "week": 1,
+      "estimated_hours": 0.13333333333333333,
+      "objectives": [
+        "令丙站的 h 取相容值。再写一个不同的解，减去原来的解。"
+      ],
+      "deliverable": "将差向量代回两行齐次式。",
+      "key": "(1, 1) − (2, 0) = (−1, 1)，代回两行都为零。解不唯一不是方程自相矛盾。",
+      "prerequisites": [
+        "c"
+      ],
+      "form": "exam-prep",
+      "recommended_skill": "exam-prep-coach",
+      "outcomes": [
+        "o3"
+      ],
+      "route_role": "support"
+    },
+    {
+      "id": "d",
+      "title": "丁｜找严格不等号的边界",
+      "minutes": 4,
+      "week": 1,
+      "estimated_hours": 0.06666666666666667,
+      "objectives": [
+        "q = (x − y)² + t y²。令 t = 0，能找到非零点使 q = 0 吗？"
+      ],
+      "deliverable": "交一个非零向量和代入值；据此判断正定。",
+      "key": "(1, 1) 给出 q = 0，不是正定。只拿原点没有用。",
+      "prerequisites": [],
+      "form": "exam-prep",
+      "recommended_skill": "exam-prep-coach",
+      "outcomes": [
+        "o4"
+      ],
+      "route_role": "shared"
+    },
+    {
+      "id": "sd",
+      "title": "丁的支援｜换参数不换方向",
+      "minutes": 6,
+      "week": 1,
+      "estimated_hours": 0.1,
+      "objectives": [
+        "继续沿 (1, 1) 和 (1, 0) 检查 t = −1，再判断 t > 0 时两项能否同时为零。"
+      ],
+      "deliverable": "解释边界两侧各是什么情形。",
+      "key": "t = −1 时前一方向取负，后一方向取正；t > 0 时只有原点使两项同为零，故正定。",
+      "prerequisites": [
+        "d"
+      ],
+      "form": "exam-prep",
+      "recommended_skill": "exam-prep-coach",
+      "outcomes": [
+        "o4"
+      ],
+      "route_role": "support"
+    },
+    {
+      "id": "exit",
+      "title": "出口｜四个没做过的数",
+      "minutes": 8,
+      "week": 1,
+      "estimated_hours": 0.13333333333333333,
+      "objectives": [
+        "合上参考。完成页面末尾的四个独立短问，每题先写依据再填数。"
+      ],
+      "deliverable": "四个首答和四行纸面依据。",
+      "key": "系统只比对数字，推理仍待复核。",
+      "prerequisites": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "form": "exam-prep",
+      "recommended_skill": "exam-prep-coach",
+      "outcomes": [
+        "o1",
+        "o2",
+        "o3",
+        "o4"
+      ],
+      "route_role": "shared"
+    },
+    {
+      "id": "flex",
+      "title": "机动｜收起本次记录",
+      "minutes": 3,
+      "week": 1,
+      "estimated_hours": 0.05,
+      "objectives": [
+        "在纸上标记一处最想复查的步骤。哪怕时间用尽也保留没做的站，不把未覆盖涂成完成。"
+      ],
+      "deliverable": "写一条下次开场动作。",
+      "key": "复核这四个样本不能代替覆盖全章。",
+      "prerequisites": [
+        "exit"
+      ],
+      "form": "exam-prep",
+      "recommended_skill": "exam-prep-coach",
+      "outcomes": [
+        "o1",
+        "o2",
+        "o3",
+        "o4"
+      ],
+      "route_role": "shared"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "first",
+      "title": "同一组闭卷出口",
+      "criteria": "四个新题首答及书面理由；机器仅判数值。",
+      "module_ids": [
+        "exit"
+      ],
+      "evidence_type": "independent"
+    }
+  ],
+  "routes": [
+    {
+      "id": "quick",
+      "budget": 30,
+      "nodes": [
+        "entry",
+        "a",
+        "b",
+        "c",
+        "d",
+        "exit",
+        "flex"
+      ]
+    },
+    {
+      "id": "deep",
+      "budget": 60,
+      "nodes": [
+        "entry",
+        "a",
+        "sa",
+        "b",
+        "sb",
+        "c",
+        "sc",
+        "d",
+        "sd",
+        "exit",
+        "flex"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "A 的两行是 (2, 1)、(0, 1)。若 AY 的第一列是 (7, 3)ᵀ，Y 的第一列第一个数是多少？",
+      "label": "第一个数",
+      "answer": 2,
+      "reason": "Y 的第一列记成 (u, v)ᵀ。v = 3，2u + 3 = 7。"
+    },
+    {
+      "prompt": "四阶矩阵的行列式是 −2。把整张矩阵乘 −2 后，新行列式是多少？",
+      "label": "新行列式",
+      "answer": -32,
+      "reason": "每一行都乘 −2，共四行；倍率是 (−2)⁴ = 16。"
+    },
+    {
+      "prompt": "3x − y = 4，−6x + 2y = h。使这两行同时有解的 h 是多少？",
+      "label": "相容的 h",
+      "answer": -8,
+      "reason": "第二行左端是第一行的 −2 倍，右端也必须是 −8。"
+    },
+    {
+      "prompt": "q = (2x + y)² + (k − 3)y²。严格正定要求 k 大于某个临界值。这个临界值是多少？",
+      "label": "临界值",
+      "answer": 3,
+      "reason": "k > 3 时两个非负项同时为零仅在原点；k = 3 时非零方向 (1, −2) 取零；k < 3 时沿该方向取负。"
+    }
+  ]
+}

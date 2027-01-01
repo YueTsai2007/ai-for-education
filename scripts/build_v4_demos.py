@@ -3,6 +3,7 @@
 python scripts/build_v4_demos.py --rebuild
 python scripts/build_v4_demos.py --check
 
+For the eight separate v4.3 flagships, see scripts/build_v43_flagships.py.
 Requires Python 3.10+ stdlib only (no browser, npm packages, or network access).
 """
 from __future__ import annotations
@@ -35,9 +36,12 @@ class _ResourceScanner(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.external: list[tuple[str, str]] = []
+        self.has_csp = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         d = dict(attrs)
+        if tag == "meta" and (d.get("http-equiv") or "").lower() == "content-security-policy" and d.get("content"):
+            self.has_csp = True
         if tag == "link":
             ref = d.get("href")
         elif tag in {"script", "img", "iframe", "audio", "video", "source"}:
@@ -50,14 +54,14 @@ class _ResourceScanner(HTMLParser):
             self.external.append((tag, "srcset"))
 
 
-def _verify_html(name: str, text: str) -> bytes:
+def verified_html(name: str, text: str) -> bytes:
     low = text.lower()
     if not low.lstrip().startswith("<!doctype html>") or "</html>" not in low:
         raise ValueError(f"{name}: not a standalone HTML document")
-    if "content-security-policy" not in low:
-        raise ValueError(f"{name}: missing Content-Security-Policy meta tag")
     scanner = _ResourceScanner()
     scanner.feed(text)
+    if not scanner.has_csp:
+        raise ValueError(f"{name}: missing Content-Security-Policy meta tag")
     if scanner.external:
         raise ValueError(f"{name}: external resources forbidden: {scanner.external}")
     return text.encode("utf-8")
@@ -83,13 +87,13 @@ def render_all() -> dict[str, bytes]:
     exam = json.loads((ROOT / "skills/exam-prep-coach/examples/linear_algebra_final_mock.json").read_text(encoding="utf-8"))
 
     return {
-        "tutor-practice-demo.html": _verify_html("tutor-practice-demo.html", bp.build_html(bank)),
-        "paper-repro-demo.html": _verify_html("paper-repro-demo.html", br.build_brief_html(study_path)),
-        "curriculum-roadmap-demo.html": _verify_html("curriculum-roadmap-demo.html", bm.build_roadmap_html(curriculum)),
-        "explorable-article-demo.html": _verify_html("explorable-article-demo.html", ba.build_article_html(essay_path)),
-        "virtual-lab-demo.html": _verify_html("virtual-lab-demo.html", bv.build_lab_html(lab_path)),
-        "pbl-studio-demo.html": _verify_html("pbl-studio-demo.html", bl.build_pbl_html(proj_path)),
-        "exam-prep-demo.html": _verify_html("exam-prep-demo.html", be.build_exam_html(exam)),
+        "tutor-practice-demo.html": verified_html("tutor-practice-demo.html", bp.build_html(bank)),
+        "paper-repro-demo.html": verified_html("paper-repro-demo.html", br.build_brief_html(study_path)),
+        "curriculum-roadmap-demo.html": verified_html("curriculum-roadmap-demo.html", bm.build_roadmap_html(curriculum)),
+        "explorable-article-demo.html": verified_html("explorable-article-demo.html", ba.build_article_html(essay_path)),
+        "virtual-lab-demo.html": verified_html("virtual-lab-demo.html", bv.build_lab_html(lab_path)),
+        "pbl-studio-demo.html": verified_html("pbl-studio-demo.html", bl.build_pbl_html(proj_path)),
+        "exam-prep-demo.html": verified_html("exam-prep-demo.html", be.build_exam_html(exam)),
     }
 
 

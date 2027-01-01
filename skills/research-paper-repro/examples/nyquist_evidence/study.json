@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "id": "shannon-1949-two-interventions",
+  "title": "同一组采样点，能画出几条波？",
+  "subtitle": "一条 5 Hz 余弦，两种失真。先看采样时留下什么，再决定加宽插值窗有没有用。",
+  "paper": {
+    "title": "Communication in the Presence of Noise",
+    "authors": "C. E. Shannon",
+    "venue_year": "Proceedings of the IRE, 37(1):10–21, 1949",
+    "problem_setting": "定理讨论带限函数与理想均匀采样。本文固定振幅 1、零初相、无限持续的 5 Hz 余弦；用 7 或 16 Hz 采样，在同一组 101 个时刻比较有限项 sinc 和。",
+    "url": "https://fab.cba.mit.edu/classes/S62.12/docs/Shannon_noise.pdf#page=2"
+  },
+  "scope_note": "独立合成算例；未运行 Shannon 原作者代码，不是论文数据重放。",
+  "scope_labels": {
+    "signal": "信号参数",
+    "sampling": "采样参数",
+    "error": "重建误差"
+  },
+  "symbols": [
+    {
+      "symbol": "B",
+      "meaning": "带限信号的最高频率分量",
+      "unit": "Hz",
+      "value_in_case": "5",
+      "scope": "signal"
+    },
+    {
+      "symbol": "2B",
+      "meaning": "本例信号的奈奎斯特率；正常组取严格大于该率，避开临界端点",
+      "unit": "Hz",
+      "value_in_case": "10",
+      "scope": "sampling"
+    },
+    {
+      "symbol": "f_s",
+      "meaning": "实际均匀采样频率（采样间隔 T_s = 1/f_s）",
+      "unit": "Hz",
+      "value_in_case": "16（安全）/ 7（欠采样）",
+      "scope": "sampling"
+    },
+    {
+      "symbol": "f_alias",
+      "meaning": "折叠到 [0, f_s/2] 的频率：单频 f 到最近采样率整数倍的距离；本例 |5−7| = 2",
+      "unit": "Hz",
+      "value_in_case": "2（|5 − 7|）",
+      "scope": "error"
+    },
+    {
+      "symbol": "RMSE",
+      "meaning": "重建信号与原始 5 Hz 余弦在 [0, 1] s 上的均方根误差",
+      "unit": "幅度",
+      "value_in_case": "0.00148（16 Hz）/ 0.996（7 Hz）",
+      "scope": "error"
+    }
+  ],
+  "equations": [
+    {
+      "id": "eq-nyquist",
+      "label": "理想参照：无限项 sinc 插值",
+      "paper_locator": "Shannon 1949 · §II 定理 1、式 (7)；此处用严格过采样写法",
+      "mathml": "<math display=\"block\"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>&gt;</mo><mn>2</mn><mi>B</mi><mo>⇒</mo><mi>x</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mo>-</mo><mo>∞</mo></mrow><mo>∞</mo></munderover><mi>x</mi><mo>(</mo><mi>n</mi><msub><mi>T</mi><mi>s</mi></msub><mo>)</mo><mspace width=\"0.2em\"></mspace><mtext>sinc</mtext><mo>(</mo><mfrac><mrow><mi>t</mi><mo>-</mo><mi>n</mi><msub><mi>T</mi><mi>s</mi></msub></mrow><msub><mi>T</mi><mi>s</mi></msub></mfrac><mo>)</mo></mrow></math>",
+      "note": "把每个离散样本展开成一条 sinc 再相加。sinc(u)=sin(πu)/(πu)，sinc(0)=1。原文以间距 1/(2W) 表述；本例不测试临界频率的谱线。"
+    },
+    {
+      "id": "eq-alias",
+      "label": "本例推论：两个连续候选在格点相同",
+      "paper_locator": "由余弦的周期性与偶性独立推得，不是原文数值结果",
+      "mathml": "<math display=\"block\"><mrow><mo>cos</mo><mo>(</mo><mn>2</mn><mi>π</mi><mo>·</mo><mn>5</mn><mi>n</mi><mo>/</mo><mn>7</mn><mo>)</mo><mo>=</mo><mo>cos</mo><mo>(</mo><mn>2</mn><mi>π</mi><mo>·</mo><mn>2</mn><mi>n</mi><mo>/</mo><mn>7</mn><mo>)</mo></mrow></math>",
+      "note": "5n/7 = n − 2n/7。减去整数周不变，余弦又是偶函数。不只两条：对所有非负整数 m，频率 2+7m Hz 的零初相余弦都留下相同样本。若事先只允许 [0, 3.5) Hz 内的单频余弦，则这一族中只剩 2 Hz。"
+    }
+  ],
+  "claims": [
+    {
+      "id": "theorem",
+      "statement": "频谱带限且均匀采样足够密时，理想的无限样本序列可以唯一确定带内信号；式 (7) 使用双向无限和。",
+      "paper_locator": "Shannon 1949 · §II 定理 1 与式 (7)，印刷页 11–12",
+      "assumptions": [
+        "理想带限信号、无限均匀样本；本例用严格过采样避开带边。"
+      ],
+      "status": "claimed_only"
+    },
+    {
+      "id": "finite-window",
+      "statement": "在 16 Hz 的三个有限窗上，拉长窗使本例对 5 Hz 原波的误差变小，但不为零。",
+      "paper_locator": "本例独立检验，非原文报告值",
+      "assumptions": [
+        "振幅、初相、101 点评价网格和窗中心规则不变。"
+      ],
+      "status": "reproduced",
+      "experiments": [
+        "safe"
+      ]
+    },
+    {
+      "id": "indistinguishable",
+      "statement": "在 7 Hz 组，加宽到 321 项也没有找回 5 Hz；它反而逼近另一个符合样本的 2 Hz 余弦。",
+      "paper_locator": "本例独立反例，不是否定原定理",
+      "assumptions": [
+        "归一化幅度、评价网格、K 和取样项数保持不变；同一 K 的物理时长随采样率而变。未提供原频率先验。"
+      ],
+      "status": "reproduced",
+      "evidence_kind": "counterexample",
+      "experiments": [
+        "alias"
+      ]
+    },
+    {
+      "id": "hardware",
+      "statement": "这组数值不能回答实际采集卡的重建误差。",
+      "paper_locator": "本例范围之外；非原文断言",
+      "assumptions": [
+        "输入来自解析函数，不是硬件测量。"
+      ],
+      "status": "gap",
+      "gap_reason": "没有 ADC 量化、时钟抖动、抗混叠模拟滤波器或实测数据。"
+    }
+  ],
+  "experiments": [
+    {
+      "id": "safe",
+      "title": "16 Hz · 保留带限条件",
+      "script": "repro.py",
+      "checks": [
+        {
+          "metric": "rmse_16_40",
+          "kind": "bound_lt",
+          "threshold": 0.007,
+          "note": "对原 5 Hz 波形的 RMSE；本例验收上限"
+        },
+        {
+          "metric": "rmse_16_80",
+          "kind": "bound_lt",
+          "threshold": 0.004,
+          "note": "对原 5 Hz 波形的 RMSE；本例验收上限"
+        },
+        {
+          "metric": "rmse_16_160",
+          "kind": "bound_lt",
+          "threshold": 0.002,
+          "note": "对原 5 Hz 波形的 RMSE；本例验收上限"
+        },
+        {
+          "metric": "safe_ratio_160_to_40",
+          "kind": "bound_lt",
+          "threshold": 0.3,
+          "note": "长窗 / 短窗 RMSE 比值"
+        },
+        {
+          "metric": "safe_largest_step_ratio",
+          "kind": "bound_lt",
+          "threshold": 0.55,
+          "note": "两次加宽的后/前 RMSE 比值均小于 0.55，仅对本例三档窗成立"
+        }
+      ]
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "alias",
+      "title": "7 Hz · 破坏采样条件",
+      "script": "repro.py",
+      "violated_assumption": "采样率 7 Hz 小于本例的 2B = 10 Hz。",
+      "takeaway": "后端加项不能区分在每个采样点都相等的两个候选。",
+      "checks": [
+        {
+          "metric": "rmse_7_40",
+          "kind": "bound_gt",
+          "threshold": 0.9,
+          "note": "对真实输入 5 Hz 的 RMSE 仍大"
+        },
+        {
+          "metric": "rmse_7_80",
+          "kind": "bound_gt",
+          "threshold": 0.9,
+          "note": "对真实输入 5 Hz 的 RMSE 仍大"
+        },
+        {
+          "metric": "rmse_7_160",
+          "kind": "bound_gt",
+          "threshold": 0.9,
+          "note": "对真实输入 5 Hz 的 RMSE 仍大"
+        },
+        {
+          "metric": "alt_rmse_7_160",
+          "kind": "bound_lt",
+          "threshold": 0.003,
+          "note": "同一重建对 2 Hz 候选更接近"
+        },
+        {
+          "metric": "sample_difference_7",
+          "kind": "bound_lt",
+          "threshold": 1e-12,
+          "note": "图中八个格点的最大差；全体整数的等式另见推导"
+        }
+      ]
+    }
+  ],
+  "comprehension_checks": [
+    {
+      "id": "cc-alias-fix",
+      "prompt": "仅凭 7 Hz 均匀采样所得的序列，不知道原波频率，能否靠更好的插值算法唯一认定原来是 5 Hz 而不是 2 Hz？",
+      "options": [
+        "可以，只要把 sinc 求和窗口加长到 10000 项",
+        "不能，因为 5 Hz 与 2 Hz 在 7 Hz 的所有采样时刻取值完全相同，信息已经在采样阶段丢失",
+        "可以，只要改用三次样条插值即可",
+        "只有当信号振幅大于 1 时才不能恢复"
+      ],
+      "answer_index": 1,
+      "explanation": "cos(2π·5n/7) = cos(2π·2n/7) 对所有整数 n 成立。若要保留可能高达 5 Hz 的原波，可在采集前把采样率提到 10 Hz 以上。维持 7 Hz 时，抗混叠低通会抑制 5 Hz，而不是找回它。"
+    },
+    {
+      "id": "cc-nyquist-gap",
+      "prompt": "为什么本例对 16 Hz 长窗的验收是 RMSE < 0.002，而非等于 0？",
+      "options": [
+        "因为 Python 浮点不支持三角函数",
+        "有限窗只加了 321 项，不是无限和；[0, 1] s 是评价区间，不是采样记录的边界",
+        "因为 16 Hz 其实小于 10 Hz",
+        "因为 Shannon 定理本身有 1% 固有误差"
+      ],
+      "answer_index": 1,
+      "explanation": "理想定理假设无限求和；工程脚本使用 ±160 截断窗，因此存在 ~1.5×10⁻³ 的有限截断残差，这是模型边界的一部分。"
+    },
+    {
+      "id": "cc-fresh-tone",
+      "prompt": "换个频率：仪器每秒采 7 次。只看所有离散样本，零初相 9 Hz 余弦与哪一条低频余弦仍无法区分？",
+      "options": [
+        "1 Hz",
+        "2 Hz",
+        "3 Hz",
+        "多采几秒就一定能区分"
+      ],
+      "answer_index": 1,
+      "explanation": "每隔 1/7 秒，9 Hz 比 2 Hz 正好多走一整圈。在 t=n/7 时两者相差 n 整圈，所以延长记录也不能区分。此题是代数推论，不是额外实跑的工况。"
+    }
+  ],
+  "interactive_lab": {
+    "widget_script": "bench.js",
+    "layout": "evidence-first",
+    "edition": "01",
+    "title": "采样点之间",
+    "publication": {
+      "file": "published_run.json",
+      "sha256": "0b7fe0d6d37adbf2c1f9a8cc1346bcab6540ff07a6125431c5b9e28418eb8a02",
+      "output_file": "published_output.json",
+      "output_sha256": "f71cf091e15ce081dcd777f0414640e1f4e7f43120aae112f236e3b5b73f05ba"
+    }
+  }
+}

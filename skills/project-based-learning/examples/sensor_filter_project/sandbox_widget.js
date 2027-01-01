@@ -75,12 +75,13 @@ window.PBL_SANDBOX_MOUNT = function (root, DATA) {
     svg.innerHTML = "";
     const m = { l: 42, r: 16, t: 16, b: 48 };
     const w = 760 - m.l - m.r, h = 292 - m.t - m.b;
-    const yMin = -13.5, yMax = 14.5;
+    const allValues = [...RAW, ...CLEAN, ...ST_TRACE, ...out];
+    const yMin = 5 * Math.floor((Math.min(...allValues)-1)/5), yMax = 5 * Math.ceil((Math.max(...allValues)+1)/5);
     const sx = (i) => m.l + (i / (RAW.length - 1)) * w;
-    const sy = (v) => m.t + ((yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin)) * h;
+    const sy = (v) => m.t + ((yMax - v) / (yMax - yMin)) * h;
 
     svg.appendChild(el("rect", { x: m.l, y: m.t, width: w, height: h, fill: "#fafcff", stroke: "#dde3ea" }));
-    [-10, 0, 5, 10].forEach((yv) => {
+    Array.from({length: 1 + (yMax-yMin)/5}, (_,i) => yMin + 5*i).forEach((yv) => {
       svg.appendChild(el("line", { x1: m.l, x2: m.l + w, y1: sy(yv), y2: sy(yv), stroke: "#e5eaf1" }));
       svg.appendChild(el("text", { x: m.l - 6, y: sy(yv) + 4, "font-size": 10.5, fill: "#525866", "text-anchor": "end" }, String(yv)));
     });

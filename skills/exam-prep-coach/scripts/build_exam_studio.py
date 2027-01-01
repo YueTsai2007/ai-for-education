@@ -456,7 +456,7 @@ def build_exam_html(exam: dict) -> str:
         autoM += it.points; st.auto_max += it.points;
         const raw = document.getElementById(`ans-${{it.id}}`).value.trim();
         const val = parseFloat(raw);
-        const ok = raw !== "" && Number.isFinite(val) && Math.abs(val - it.answer) <= (it.tolerance || 0.01);
+        const ok = raw !== "" && Number.isFinite(val) && Math.abs(val - it.answer) <= (it.tolerance ?? 0.01);
         const earned = ok ? it.points : 0;
         autoE += earned; st.auto_earned += earned; st.lost += it.points - earned;
         rev.className = "review-box " + (ok ? "ok" : "bad");

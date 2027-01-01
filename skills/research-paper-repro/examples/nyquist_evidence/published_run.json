@@ -1,0 +1,35 @@
+{
+  "manifest": {
+    "mode": "independent_synthetic_experiment",
+    "original_author_code_run": false,
+    "primary_source": "C. E. Shannon (1949), §II, Theorem 1 and (7), pp. 11–12",
+    "source_url": "https://fab.cba.mit.edu/classes/S62.12/docs/Shannon_noise.pdf#page=2",
+    "implementation": "Author of this teaching case; extends the bundled nyquist_sampling example",
+    "command": "python3 repro.py",
+    "csv_command": "python3 repro.py --csv > rows.csv",
+    "manifest_command": "python3 repro.py --manifest > manifest.json",
+    "interpreter": "CPython 3.12.16",
+    "dependencies": "Python standard library only",
+    "randomness": "none",
+    "input": "cos(2π·5t), unit amplitude, zero phase, unlimited duration",
+    "evaluation": "101 common times i*0.01 s for i=0..100 inclusive; not acquisition times",
+    "fs_Hz": [
+      16,
+      7
+    ],
+    "half_span_samples": [
+      40,
+      80,
+      160
+    ],
+    "window": "n from round(t/(1/fs))−K to round(t/(1/fs))+K inclusive; Python round ties to even",
+    "residual": "reconstruction minus original, dimensionless amplitude",
+    "metric": "RMSE = sqrt(sum(residual**2)/101), no rounding before subtraction",
+    "acceptance_source": "case author, not paper-reported numbers; see study.json",
+    "limits": "No hardware measurements, original data, original code execution or general theorem proof.",
+    "sha256_script": "37dfb457a2663b2ada05f0691575509eaca505d46349c7feb97928013d0e4c7e",
+    "sha256_csv_utf8_lf": "cc93433eda7ca042027cf9984e9eafad22ee696fc51510c9b00e2c9e36bcc215",
+    "csv_data_rows": 606
+  },
+  "sha256_output": "509ac0e82f53a7ed9aa61b19a1f1805f3d2e9c78732b721b7b49fe2e3a0d01f3"
+}

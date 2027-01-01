@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>$title · 复现实验刊</title><style>
+:root{--ink:#172b28;--soft:#52615a;--rule:#b9c2b6;--sheet:#f7f6ef;--accent:#a53e20;--teal:#256a60;--serif:Georgia,"Noto Serif CJK SC","Songti SC",serif}
+*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;background:var(--sheet);color:var(--ink);font:16px/1.58 system-ui,"Noto Sans CJK SC",sans-serif}main{max-width:1120px;margin:auto;padding:0 clamp(14px,4vw,56px) 64px}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid var(--ink);padding:18px 0 13px;font-size:13px;font-weight:700}
+.mast i{font:italic 19px Georgia,serif}.kicker,small,.folio{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.04em;color:var(--soft)}.kicker{color:var(--accent);margin:26px 0 6px}
+h1,h2,h3,p{margin:0}h1,h2{font-family:var(--serif);letter-spacing:-.04em;line-height:1.22}h1{text-wrap:balance;font-size:clamp(31px,4.3vw,58px);max-width:18em}h2{font-size:clamp(24px,3vw,36px);margin:7px 0 12px}h3{font-size:17px;line-height:1.5;margin:6px 0}p{margin:8px 0}.lead{font-size:clamp(15px,1.5vw,20px);color:var(--soft);margin:12px 0 20px}
+a{color:var(--teal);text-underline-offset:3px}a:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #ad441f;outline-offset:3px}
+button,select,.download{font:inherit;font-size:14px;background:transparent;color:var(--ink);border:1px solid #7f9187;border-radius:3px;padding:8px 13px;min-height:40px;cursor:pointer}button:hover,.download:hover{background:#e8ece2}button[aria-pressed=true],button.picked{background:var(--ink);border-color:var(--ink);color:white}
+section.audit{border-top:1px solid var(--ink);padding-top:16px;margin-top:34px}.subtle{color:var(--soft);font-size:14px}.claims{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}.claims article{border-left:3px solid var(--teal);padding-left:12px}.claims p,details p{font-size:14px;color:var(--soft)}details{padding:13px 0;border-bottom:1px solid var(--rule)}summary{font-weight:700;cursor:pointer}details h3{margin-top:16px}
+.scroll{overflow:auto;max-width:100%}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:left;border-bottom:1px solid var(--rule);padding:8px 10px}th{background:#e9eee4}td{overflow-wrap:anywhere}.formula{overflow-x:auto;max-width:100%;padding:10px;background:#eeefe7}code{overflow-wrap:anywhere}
+.downloads,.actions{display:flex;gap:8px;flex-wrap:wrap}.download{text-decoration:none}.quiz{margin:15px 0}.quiz button{display:block;text-align:left;margin:4px 0}.quiz output{display:block;color:var(--teal);margin:8px 0}
+@media(max-width:600px){.claims{grid-template-columns:1fr}.mast{padding:12px 0 9px}.kicker{margin-top:17px}small,.folio{letter-spacing:0}.lead{margin-bottom:14px}td,th{padding:6px;font-size:13px}}
+@media print{body{background:white}main{max-width:none}.actions,button,input,select,.downloads{display:none!important}section{break-inside:auto}figure,article,tr{break-inside:avoid}details::details-content{display:block;content-visibility:visible}}
+</style></head><body><main>
+<header><div class="mast"><span>复现实验刊 <i> / Evidence Notes</i></span><span class="folio">NO. $edition</span></div>
+<div class="kicker">独立数值实验　/　阅读与复核</div><h1>$title</h1><p class="lead">$subtitle</p></header>
+<div id="lab-root"></div><noscript><p>脚本已关闭；仍可核读以下纸面证据、六组运行数值及定理边界。</p></noscript>
+<section class="audit" id="claims"><small>03　/　证据归属</small><h2>哪些话可以写进结论？</h2><p><a href="$source_link">$paper</a> · $author · $venue</p><p class="subtle">$setup</p><div class="claims">$claims</div>
+<details><summary>展开数学依据与符号</summary>$equations$symbols</details></section>
+<section class="audit" id="ledger"><small>04　/　运行底稿</small><h2>让数字可以逐行复核。</h2><p>$scope</p><div class="scroll"><table><caption>实跑输出摘要 · 幅度为无量纲</caption><thead><tr>$header</tr></thead><tbody>$rows</tbody></table></div>
+<details><summary>本例验收界限：预设门槛与本次实算</summary><p>这些门槛是本例选择，不是原文报告值。</p><div class="scroll"><table><thead><tr><th>关联项</th><th>指标</th><th>门槛</th><th>本次值</th></tr></thead><tbody>$bounds</tbody></table></div></details>
+<p class="subtle">$interpreter · $run_label离线页面只读取快照，不调用 Python。脚本 SHA-256：<code id="code-sha">$sha</code></p><div class="downloads" id="downloads"></div><p class="subtle" id="command"></p></section>
+<section class="audit"><small>05　/　自查</small><h2>换一种说法，你还同意吗？</h2><div id="quiz"></div></section></main>
+<script type="application/json" id="payload">$data</script><script>$widget</script><script>
+const D=JSON.parse(document.querySelector('#payload').textContent), e=D.evidence;
+window.PAPER_LAB_MOUNT(document.querySelector('#lab-root'),D);
+const sourceFile=D.study.experiments[0].script;
+const downloads=[['逐点 CSV','rows.csv','text/csv',e.csv],['运行清单','manifest.json','application/json',JSON.stringify(e.manifest,null,2)],['独立脚本',sourceFile,'text/plain',D.source],['验收配置','study.json','application/json',JSON.stringify(D.study,null,2)]];
+if(D.publication) downloads.push(['发布封存',D.publication_file,'application/json',D.publication_text],['发布原始输出',D.output_file,'application/json',D.output_text]);
+for(const [name,filename,mime,body] of downloads){
+ const a=document.createElement('a');a.textContent=name+' ↓';a.className='download';a.download=filename;a.href=URL.createObjectURL(new Blob([body],{type:mime}));document.querySelector('#downloads').append(a);
+}
+document.querySelector('#command').textContent='本地重算：'+e.manifest.csv_command+'　•　输出 CSV 是 UTF-8 / LF，不含舍入后的屏显值。';
+for(const q of D.checks){const b=document.createElement('div');b.className='quiz';const h=document.createElement('h3');h.textContent=q.prompt;b.append(h);const out=document.createElement('output');out.setAttribute('aria-live','polite');q.options.forEach((o,i)=>{const bt=document.createElement('button');bt.textContent=o;bt.onclick=()=>{for(const x of b.querySelectorAll('button'))x.classList.remove('picked');bt.classList.add('picked');out.textContent=(i===q.answer_index?'正确。':'再看条件。')+q.explanation;};b.append(bt);});b.append(out);document.querySelector('#quiz').append(b);}
+</script></body></html>

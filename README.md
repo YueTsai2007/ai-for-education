@@ -10,6 +10,25 @@ Build offline lessons, experiments and practice sessions from lecture notes, pap
 
 The [v4.3–v5.0 roadmap (中文)](docs/roadmap-v4.3-v5.md) uses one working branch, `astra/v4.2`, throughout.
 
+## Eight offline works to try · v4.3 candidate
+
+Download a raw HTML file, then open it locally. Choose by **what the learner needs to do next**:
+
+| I want to… | Open this work |
+|---|---|
+| Distinguish two spatial points whose overhead shadows coincide | [Do coincident shadows imply a solution?](examples/column-space-3d-view.html) |
+| Choose two beginner micro-lessons and a problem-type map, or take a blank timed paper and find missing steps | [30-minute exam and step rubric](examples/evidence-exam-30.html) |
+| Learn vectors and rank from two tiny exercises, then explain why two spaces differ | [Vector witness dialogue](examples/vector-witness-dialogue.html) |
+| Use an entry question to choose the next station within a 30- or 60-minute budget | [30- and 60-minute review routes](examples/linalg-review-routes.html) |
+| Follow one point through a change of coordinates | [Quadratic forms: turn the ruler, not the point](examples/quadratic-frame-essay.html) |
+| Choose the next measurement to bracket an error threshold | [Pendulum boundary notebook](examples/pendulum-boundary-notebook.html) |
+| Decide whether a short window or a low sampling rate explains a residual | [Sampling evidence spread](examples/nyquist-evidence.html) |
+| Revise a design against a failed contract and test the same submission again | [Sensor filter failure receipt](examples/sensor-failure-receipt.html) |
+
+[Author’s field guide (中文)](docs/v4.3-methodology.md): eight ways to turn a source into a teaching decision, a counterexample and an acceptance check. For instance, a longform article should earn each new figure; a plan should earn each optional detour. [Bartosz benchmark](docs/research/v4.3/bartosz-benchmark.md) and [portfolio visual review](docs/research/v4.3/portfolio-visual-review.md) document observed strengths, revisions and remaining gaps; they do not certify artistic parity or learner outcomes.
+
+**Public-release scope:** The eight public examples include the independent column-space lesson as the courseware representative. The full textbook-aligned review is a separately verified private deliverable, not part of this repository; its source and evidence are not redistributed. See the [public 3D design study](docs/research/v4.3/v43-3d-learning-plan.md) and [candidate verification record](docs/v4.3-verification.md). All eight public examples have local verification evidence; final remote CI is pending. No human learning-effect trial has been performed.
+
 ## Start with a question
 
 What happens to the voltage across a charged ideal capacitor when you disconnect it? Ask students to predict the result, then open the [RC experiment](skills/create-interactive-courseware/examples/rc-studio.html) and compare two switch positions from the same initial state. Ask them to identify the current path that would allow the voltage to change.
