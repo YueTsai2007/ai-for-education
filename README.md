@@ -8,6 +8,8 @@
 
 维护时用[独立任务评测](skills/create-interactive-courseware/tests/skill-routing.md)区分自动选择、教学设计、只审查和最小修复。
 
+[查看 v3.1 逐项核验](docs/v3.1-verification.md)，包含分镜复测记录、运行时检查和未验证范围。
+
 | 遇到的问题 | 先读 | 可执行核验 |
 |---|---|---|
 | 公式、器件或路径跨页后认不出来 | [连续推演](skills/create-interactive-courseware/references/continuous-scenes.md) | 对象身份、反向拖动、切页中断和离散拓扑 |
