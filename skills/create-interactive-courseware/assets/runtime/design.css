@@ -325,6 +325,25 @@ article:has(.panorama) h1 {
   }
 }
 
+/* Leave room for the saved comparison's extra two lines at 720–800px
+   desktop heights; the screenshot showed the playback controls cropped.
+   Do not change chart size, typography, or the mobile reading order. */
+@media screen and (min-width: 901px) and (max-height: 800px) {
+  body:not(.reading) #rc-lab article {
+    padding-block: 10px 6px;
+  }
+  body:not(.reading) #rc-lab article h1 {
+    margin-bottom: 10px;
+  }
+  body:not(.reading) #rc-lab .grid[data-lab] {
+    row-gap: 4px;
+  }
+  body:not(.reading) #rc-lab .chart output,
+  body:not(.reading) #rc-lab .saved {
+    margin-top: 4px;
+  }
+}
+
 /* BEGIN CW-COMPOSE */
 /* v2.5 opt-in compositions. Nothing below selects a page outside .cw-compose.
    The grid follows source order; named recipes are examples, not a contract for
