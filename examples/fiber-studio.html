@@ -1,0 +1,601 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>光纤的单模边界</title>
+<style>
+*{box-sizing:border-box}body{font:17px/1.6 system-ui,"Noto Sans CJK SC",sans-serif;color:#111b29;margin:auto;padding:3vh 4vw;max-width:1320px}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,small,figcaption,summary{color:#486079;font-size:14px}header{border-bottom:1px solid #d9e2ef;padding-bottom:12px}
+h1{font-size:clamp(26px,3.1vw,46px);line-height:1.25;margin:24px 0 12px;text-wrap:balance}
+p{margin:.4em 0 1em}main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:5%;align-items:center}
+figure{margin:0}svg{display:block;width:100%;touch-action:pan-y;cursor:grab}
+figcaption{text-align:center}button,input{font:inherit;accent-color:#135ab7}button{border:1px solid #cad8e7;border-radius:6px;min-height:42px;padding:5px 12px;background:white;color:#104e99;cursor:pointer;font-size:15px}button:hover{background:#eef6ff}button:disabled{opacity:.52;cursor:default}
+#next,button[aria-pressed=true]{background:#125ab9;color:white}
+aside{min-width:0}#formula{font:clamp(24px,2vw,34px) Georgia,serif;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+#formula b{color:#155ab6;font-weight:500;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#e6edf6;margin:22px 0 6px;position:relative;border-radius:5px}
+#fill{background:#186dd3;height:100%;border-radius:inherit}
+#edge{position:absolute;top:-6px;height:22px;border-left:2px solid #aa4319}
+#result{font-weight:600;color:#913911;font-size:16px}
+label{display:flex;align-items:center;gap:12px;min-height:42px;font-size:15px}input{min-width:0;flex:1}output{font-variant-numeric:tabular-nums}
+nav{border-top:1px solid #d9e2ef;margin-top:22px;padding-top:14px}nav input{min-width:80px}
+details{margin-top:14px}summary{cursor:pointer}a{color:#125ab9}
+@media(max-width:850px){body{font-size:16px;padding:15px 5vw}main{display:block}aside{margin-top:16px}nav{gap:5px}main{display:flex;flex-direction:column;align-items:stretch;gap:0} aside{margin-top:10px}button{padding:4px 8px;font-size:14px}label{gap:6px}h1{margin-top:16px}nav input{flex-basis:100%;order:3}}
+@media print{button,input,nav,summary{display:none}body{font-size:14px}details>*{display:block}}
+</style>
+<header><strong>光波导　 /　 阶跃型光纤</strong><span id="chapter"></span></header>
+<h1 id="title"></h1><p id="guide"></p>
+<main><figure>
+<svg id="solid" viewBox="0 0 640 328" role="img" aria-label="半透明包层中的圆柱形纤芯，白线表示半径">
+<defs><linearGradient id="glass" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#91b8db"/><stop offset=".25" stop-color="#f5faff"/><stop offset=".7" stop-color="#b5d7ef"/><stop offset="1" stop-color="#6495be"/></linearGradient></defs>
+<g fill="#395475" text-anchor="middle" font-size="22"><text x="570" y="55">正截面</text>
+<circle cx="570" cy="164" r="68" stroke="#6685a5" fill="#eaf3ff"/><circle id="core" cx="570" cy="164" fill="#1870cd"/>
+<line id="measure" x1="570" y1="164" y2="164" stroke="white" stroke-width="3"/>
+<text x="570" y="273">半径 a</text></g></svg>
+<figcaption>深蓝为纤芯，浅蓝为包层。外径和长度为示意。</figcaption>
+<label>视角<input type="range" id="yaw" min="0" max="90" value="35"><output id="angle"></output></label>
+<div class="line"><button id="end">正看端面</button><button id="cut">切开一段</button><button id="explode">分离纤芯</button></div>
+</figure>
+<aside>
+<div id="formula"><math><mi>V</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>a</mi></mrow><mi>λ</mi></mfrac><mi mathvariant="normal">NA</mi><mo>=</mo></math><b id="number"></b></div>
+<div class="bar"><div id="fill"></div><i id="edge"></i></div>
+<div class="line"><small>0</small><small>截止约 2.405</small><small>4.81</small></div>
+<p id="result" role="status"></p>
+<label>半径 a<input id="radius" type="range" min="2" max="7" step=".01"><output id="a"></output></label>
+<label>波长 λ<input id="wave" type="range" min="1.2" max="1.65" step=".01"><output id="w"></output></label>
+<p id="why"></p>
+<small>圆对称弱导阶跃模型，NA 固定为 0.12。只判断可导引模式，不预测实际激励功率。</small>
+</aside></main>
+<nav><button id="prev">← 上一步</button><button id="play">播放</button><input id="time" type="range" min="0" max="4" step=".01" aria-label="讲解进度"><button id="reset">复位</button><button id="next">下一步 →</button></nav>
+<!-- practice -->
+<details><summary>模型来源与适用边界</summary>λ 是真空波长。V 与半径成正比，与波长成反比。改变视角、轴向截面、展示间距不会改变判据。真实光纤的 NA 可能随波长变化。参考 <a href="https://www.rp-photonics.com/v_number.html">RP Photonics · V Number</a>。图形为正交投影，未求解矢量模场。</details>
+<noscript>此交互需要 JavaScript。半径 4 μm、波长 1.55 μm 时 V 约为 1.946，固定波长将半径增至 6 μm 后 V 约为 2.919。</noscript>
+<script>// Shared by standalone and generated decks. The lesson owns the steps and state.
+const Presentation = (() => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const excluded = [
+    "a",
+    "button",
+    "input",
+    "label",
+    "select",
+    "textarea",
+    "summary",
+    "form",
+    "video",
+    "audio",
+    "canvas",
+    "iframe",
+    "svg",
+    "nav",
+    "dialog",
+    "[contenteditable]",
+    "[role=button]",
+    "[role=slider]",
+    "[role=link]",
+    "[data-no-advance]",
+    "[draggable=true]",
+  ].join(",");
+  const motions = new WeakMap();
+  function ease(el, direction = 1, distance = 16, ms = 315) {
+    if (!el) return;
+    motions.get(el)?.cancel();
+    if (reduced.matches || !el.animate || !el.getClientRects().length) return;
+    const animation = el.animate(
+      [
+        {
+          opacity: 0.32,
+          transform:
+            "translate3d(" +
+            direction * Math.min(distance, innerWidth * 0.026) +
+            "px,0,0)",
+        },
+        { opacity: 1, transform: "translate3d(0,0,0)" },
+      ],
+      { duration: ms, easing: "cubic-bezier(.2,.72,.19,1)" },
+    );
+    motions.set(el, animation);
+  }
+  function bind({ area, enabled, move }) {
+    let down = null;
+    const editingSelector =
+      "input:not([type=button]):not([type=submit]):not([type=reset]):not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,[contenteditable]";
+    const selected = () => !window.getSelection()?.isCollapsed;
+    const blocked = (e) =>
+      e.defaultPrevented ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      e.target.closest(excluded);
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        const active = document.activeElement;
+        const blurringField =
+          active &&
+          active.closest(editingSelector) &&
+          !active.contains(e.target);
+        down =
+          e.isPrimary &&
+          e.button === 0 &&
+          !blurringField &&
+          !blocked(e) &&
+          !selected() &&
+          area.contains(e.target)
+            ? {
+                x: e.clientX,
+                y: e.clientY,
+                at: performance.now(),
+                id: e.pointerId,
+              }
+            : null;
+      },
+      true,
+    );
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        if (
+          down &&
+          (down.id !== e.pointerId ||
+            Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7)
+        )
+          down = null;
+      },
+      true,
+    );
+    for (const type of [
+      "pointercancel",
+      "dragstart",
+      "scroll",
+      "contextmenu",
+    ]) {
+      document.addEventListener(
+        type,
+        () => {
+          down = null;
+        },
+        true,
+      );
+    }
+    document.addEventListener("click", (e) => {
+      const start = down;
+      down = null;
+      if (
+        !start ||
+        !enabled() ||
+        e.detail !== 1 ||
+        e.button !== 0 ||
+        blocked(e) ||
+        selected() ||
+        !area.contains(e.target) ||
+        performance.now() - start.at > 650 ||
+        Math.hypot(e.clientX - start.x, e.clientY - start.y) > 7
+      )
+        return;
+      move(1);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (
+        !enabled() ||
+        e.repeat ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.defaultPrevented ||
+        e.isComposing ||
+        selected() ||
+        e.target.closest(
+          "input,select,textarea,[contenteditable],video,audio,[role=slider]",
+        )
+      )
+        return;
+      if (e.key === " " && e.target.closest(excluded)) return;
+      const dir = ["ArrowRight", "PageDown", " "].includes(e.key)
+        ? 1
+        : ["ArrowLeft", "PageUp"].includes(e.key)
+          ? -1
+          : 0;
+      if (dir) {
+        e.preventDefault();
+        move(dir);
+      }
+    });
+  }
+  return { bind, ease, reduced };
+})();
+
+;// Deterministic model-time samples. No state is inferred from a previous frame.
+(function (root) {
+  function timeline({ frames, draw, ms = 650, env = globalThis }) {
+    if (
+      !Array.isArray(frames) ||
+      frames.length < 2 ||
+      !Number.isFinite(ms) ||
+      ms <= 0 ||
+      typeof draw !== "function"
+    )
+      throw TypeError("timeline configuration");
+    const keys = Object.keys(frames[0]),
+      end = frames.length - 1;
+    if (!keys.length) throw TypeError("empty frame");
+    const data = Array.from(frames, (f) => {
+      if (
+        !f ||
+        Object.keys(f).length !== keys.length ||
+        keys.some((k) => !Number.isFinite(f[k]))
+      )
+        throw TypeError("frame mismatch");
+      return { ...f };
+    });
+    const reduce = env.matchMedia("(prefers-reduced-motion: reduce)");
+    let pos = 0,
+      goal = 0,
+      raf = null,
+      dead = false,
+      epoch = 0;
+    function pause() {
+      if (raf !== null) env.cancelAnimationFrame(raf);
+      raf = null;
+      epoch++;
+    }
+    function show(t) {
+      pos = t;
+      const lo = Math.min(end - 1, Math.floor(t)),
+        u = t - lo;
+      const sample = Object.fromEntries(
+        keys.map((k) => [k, (1 - u) * data[lo][k] + u * data[lo + 1][k]]),
+      );
+      draw(Object.freeze(sample), {
+        time: t,
+        goal,
+        end,
+        running: raf !== null,
+      });
+    }
+    function go(to, instant = false) {
+      if (dead) return;
+      if (!Number.isFinite(to)) throw TypeError("invalid time");
+      pause();
+      goal = Math.max(0, Math.min(end, to));
+      if (instant || goal === pos || reduce.matches) {
+        show(goal);
+        return;
+      }
+      const id = epoch,
+        from = pos,
+        start = env.performance.now(),
+        duration = ms * Math.abs(goal - from);
+      function tick(now) {
+        if (epoch !== id) return;
+        const u = Math.max(0, Math.min(1, (now - start) / duration));
+        raf = u < 1 ? env.requestAnimationFrame(tick) : null;
+        show(u === 1 ? goal : from + (goal - from) * u * u * (3 - 2 * u));
+      }
+      raf = env.requestAnimationFrame(tick);
+      show(pos);
+    }
+    function step(n) {
+      if (n !== 1 && n !== -1) throw TypeError("direction");
+      const base = raf === null ? pos : goal;
+      go(n === 1 ? Math.floor(base) + 1 : Math.ceil(base) - 1);
+    }
+    function stop() {
+      if (!dead) {
+        pause();
+        show(pos);
+      }
+    }
+    function resume() {
+      go(goal);
+    }
+    function change() {
+      if (reduce.matches && raf !== null) go(goal, true);
+    }
+    function leave() {
+      if (env.document.hidden && raf !== null) stop();
+    }
+    reduce.addEventListener("change", change);
+    env.document.addEventListener("visibilitychange", leave);
+    env.document.addEventListener("coursechange", stop);
+    function dispose() {
+      pause();
+      dead = true;
+      reduce.removeEventListener("change", change);
+      env.document.removeEventListener("visibilitychange", leave);
+      env.document.removeEventListener("coursechange", stop);
+    }
+    show(0);
+    return {
+      go,
+      step,
+      pause: stop,
+      resume,
+      seek: (t) => go(t, true),
+      dispose,
+      get time() {
+        return pos;
+      },
+      get running() {
+        return raf !== null;
+      },
+    };
+  }
+  root.CourseTimeline = timeline;
+})(globalThis);
+
+;// Orthographic projection of a coaxial cylindrical segment. Local axis +x faces viewer.
+globalThis.CourseSolid = function (svg) {
+  const ns = "http://www.w3.org/2000/svg";
+  function element(name, attrs) {
+    const el = document.createElementNS(ns, name);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    svg.append(el);
+    return el;
+  }
+  const faces = [];
+  for (const [fill, stroke, alpha] of [
+    ["#e9f2ff", "#829aba", 1],
+    ["#2471cc", "#144890", 1],
+    ["#1366c6", "#144890", 1],
+    ["url(#glass)", "#7893af", 0.62],
+    ["#eaf3ff", "#6685a5", 0.93],
+    ["#1870cd", "#124586", 1],
+  ]) {
+    faces.push(
+      element("path", { fill, stroke, opacity: alpha, "stroke-width": 1.4 }),
+    );
+  }
+  const radius = element("path", {
+    stroke: "#fff",
+    "stroke-width": 2.3,
+    fill: "none",
+  });
+  const center = element("circle", { r: 3, fill: "white" });
+  function project({ yaw, pitch, cut, core, outer, explode = 0 }) {
+    if (
+      ![yaw, pitch, cut, core, outer, explode].every(Number.isFinite) ||
+      yaw < 0 ||
+      yaw > 90 ||
+      Math.abs(pitch) > 12 ||
+      cut < 0 ||
+      cut > 1 ||
+      core <= 0 ||
+      core >= outer ||
+      explode < 0 ||
+      explode > 1
+    )
+      throw RangeError("geometry outside domain");
+    const rad = Math.PI / 180,
+      c = Math.cos(rad * yaw),
+      s = Math.sin(rad * yaw),
+      u = Math.cos(rad * pitch),
+      v = Math.sin(rad * pitch);
+    function point(x, y, z) {
+      const a = x * c - z * s;
+      return [248 + a * u - y * v, 164 + a * v + y * u];
+    }
+    const back = -150,
+      front = 30 + 120 * cut,
+      end = front + 65 * explode;
+    const r = (107 * core) / outer;
+    const pair = (p) => p.map((x) => x.toFixed(3)).join(" ");
+    const ring = (x, R) =>
+      "M" +
+      Array.from({ length: 96 }, (_, i) =>
+        pair(
+          point(
+            x,
+            R * Math.sin((i * Math.PI) / 48),
+            R * Math.cos((i * Math.PI) / 48),
+          ),
+        ),
+      ).join("L") +
+      "Z";
+    // The back edge follows its projected half-ring, not a straight chord.
+    const side = (x, R) =>
+      "M" +
+      [
+        point(x, -R, 0),
+        point(x, R, 0),
+        ...Array.from({ length: 49 }, (_, i) => {
+          const t = Math.PI * (0.5 - i / 48);
+          return point(back, R * Math.sin(t), R * Math.cos(t));
+        }),
+      ]
+        .map(pair)
+        .join("L") +
+      "Z";
+    const shapes = [
+      ring(back, 107),
+      side(end, r),
+      ring(back, r),
+      side(front, 107),
+      ring(front, 107) + (explode ? ring(front, r) : ""),
+      ring(end, r),
+    ];
+    faces[4].setAttribute("fill-rule", "evenodd");
+    shapes.forEach((d, i) => faces[i].setAttribute("d", d));
+    const origin = point(end, 0, 0);
+    center.setAttribute("cx", origin[0]);
+    center.setAttribute("cy", origin[1]);
+    radius.setAttribute(
+      "d",
+      "M" + pair(origin) + "L" + pair(point(end, -r, 0)),
+    );
+    return origin;
+  }
+  return project;
+};
+
+;(() => {
+  const $ = (id) => document.getElementById(id),
+    frame = CourseSolid($("solid"));
+  const beats = [
+    [
+      "转动光纤，纤芯真的变粗了吗？",
+      "横向拖动模型，或点“正看端面”。留意白线和 V 值。",
+      "斜着看，圆变成椭圆。改变的只是投影，半径和允许传播的模式都没变。",
+    ],
+    [
+      "哪一段长度决定模式的多少？",
+      "白线从圆心到纤芯边缘，只量半径。切去一段均匀光纤，比较前后的 V。",
+      "V 衡量横向尺寸相对于波长有多大。轴向长度没有出现在式子里。",
+    ],
+    [
+      "纤芯变粗，什么时候多出高阶模？",
+      "固定波长，把半径从 4 μm 增大到 6 μm。看蓝条怎样越过竖线。",
+      "V 随半径等比例增长。用 2.405 × λ ÷ (2π NA) 估算，1.55 μm 时临界半径约 4.94 μm。",
+    ],
+    [
+      "把半径调回去，换一个条件",
+      "保持半径 4 μm。下一步只把波长从 1.55 μm 缩短到 1.20 μm，先猜蓝条会往哪边走。",
+      "前一拍改变的是分子。这一次改变分母，保持纤芯和数值孔径不变。",
+    ],
+    [
+      "不改变纤芯，还能越过截止线吗？",
+      "同一个纤芯，换一种波长。沿时间轴往回拖，分清哪一步改变了哪个量。",
+      "同样的纤芯能容纳更多个短波长。保持 NA 不变，减小 λ 也能增大 V。",
+    ],
+  ];
+  const presets = [
+    { a: 4, w: 1.55, y: 65 },
+    { a: 4, w: 1.55, y: 15 },
+    { a: 6, w: 1.55, y: 15 },
+    { a: 4, w: 1.55, y: 15 },
+    { a: 4, w: 1.2, y: 15 },
+  ];
+  $("time").max = 4;
+  let lastManual,
+    state,
+    clock,
+    exploring = false,
+    cut = 1,
+    explode = 0,
+    position = 0;
+  function paint() {
+    const { a, w, y } = state,
+      V = (2 * Math.PI * a * 0.12) / w;
+    frame({
+      yaw: y,
+      pitch: -10 * (1 - y / 90),
+      cut,
+      core: a,
+      outer: 9,
+      explode,
+    });
+    $("core").setAttribute("r", (68 * a) / 9);
+    $("measure").setAttribute("x2", 570 + (68 * a) / 9);
+    $("radius").value = a;
+    $("wave").value = w;
+    $("yaw").value = y;
+    $("angle").textContent = Math.round(y) + "°";
+    $("a").textContent = a.toFixed(2) + " μm";
+    $("w").textContent = w.toFixed(2) + " μm";
+    $("number").textContent = V.toFixed(3);
+    $("fill").style.width = (V / 4.81) * 100 + "%";
+    $("edge").style.left = "50%";
+    const verdict =
+      Math.abs(V - 2.405) < 0.0005
+        ? "接近截止，需更精确判据"
+        : V < 2.405
+          ? "低于截止 · 仅基模可导引"
+          : "越过截止 · 可支持 LP₁₁";
+    if ($("result").textContent !== verdict) $("result").textContent = verdict;
+  }
+  function draw(s, { time, goal, running }) {
+    position = time;
+    if (exploring && !running && time === lastManual) return;
+    exploring = false;
+    state = { ...s };
+    const i = Math.min(4, Math.floor(time + 1e-7));
+    $("chapter").textContent = "0" + (i + 1) + " / 05";
+    for (const [k, id] of ["title", "guide", "why"].entries())
+      $(id).textContent = beats[i][k];
+    $("prev").disabled = time === 0 && !running;
+    $("next").disabled = time === 4 && !running;
+    $("time").value = time;
+    $("play").textContent = running ? "暂停" : time === 4 ? "重播" : "播放";
+    paint();
+  }
+  clock = CourseTimeline({ frames: presets, ms: 1150, draw });
+  function manual() {
+    const copy = { ...state };
+    clock.pause();
+    state = copy;
+    exploring = true;
+    lastManual = position;
+    $("chapter").textContent = "自由观察 · 推进后回到讲解参数";
+    $("why").textContent =
+      "试着固定其中一个量。半径增大，V 增大。波长增大，V 减小。";
+    $("title").textContent = "哪种操作会改变 V？";
+    $("guide").textContent = "转动、剖切和分离只改变画法。试试改变半径或波长。";
+  }
+  function step(n) {
+    clock.step(n);
+  }
+  $("prev").onclick = () => step(-1);
+  $("next").onclick = () => step(1);
+  $("time").oninput = (e) => clock.seek(+e.target.value);
+  $("play").onclick = () => {
+    if (clock.running) clock.pause();
+    else {
+      if (position === 4) clock.seek(0);
+      clock.go(4);
+    }
+  };
+  function reset() {
+    exploring = false;
+    cut = 1;
+    explode = 0;
+    for (const id of ["explode", "cut"])
+      $(id).setAttribute("aria-pressed", "false");
+    clock.seek(0);
+  }
+  $("reset").onclick = reset;
+  function edit(key, value) {
+    manual();
+    state[key] = value;
+    paint();
+  }
+  for (const [id, k] of [
+    ["radius", "a"],
+    ["wave", "w"],
+    ["yaw", "y"],
+  ])
+    $(id).oninput = (e) => edit(k, +e.target.value);
+  $("end").onclick = () => edit("y", 90);
+  $("cut").onclick = () => {
+    manual();
+    cut = cut === 1 ? 0.15 : 1;
+    $("cut").setAttribute("aria-pressed", cut !== 1);
+    paint();
+  };
+  $("explode").onclick = () => {
+    manual();
+    explode = 1 - explode;
+    $("explode").setAttribute("aria-pressed", !!explode);
+    paint();
+  };
+  const model = $("solid");
+  let start;
+  model.onpointerdown = (e) => {
+    if (e.isPrimary && e.button === 0) {
+      manual();
+      start = [e.clientX, state.y];
+      model.setPointerCapture(e.pointerId);
+    }
+  };
+  model.onpointermove = (e) => {
+    if (model.hasPointerCapture(e.pointerId))
+      edit(
+        "y",
+        Math.min(90, Math.max(0, start[1] + (e.clientX - start[0]) * 0.45)),
+      );
+  };
+  Presentation.bind({ area: document.body, enabled: () => true, move: step });
+  reset();
+})();
+</script></html>

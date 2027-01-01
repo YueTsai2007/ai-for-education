@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>光纤的单模边界</title>
+<style>
+*{box-sizing:border-box}body{font:17px/1.6 system-ui,"Noto Sans CJK SC",sans-serif;color:#111b29;margin:auto;padding:3vh 4vw;max-width:1320px}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,small,figcaption,summary{color:#486079;font-size:14px}header{border-bottom:1px solid #d9e2ef;padding-bottom:12px}
+h1{font-size:clamp(26px,3.1vw,46px);line-height:1.25;margin:24px 0 12px;text-wrap:balance}
+p{margin:.4em 0 1em}main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:5%;align-items:center}
+figure{margin:0}svg{display:block;width:100%;touch-action:pan-y;cursor:grab}
+figcaption{text-align:center}button,input{font:inherit;accent-color:#135ab7}button{border:1px solid #cad8e7;border-radius:6px;min-height:42px;padding:5px 12px;background:white;color:#104e99;cursor:pointer;font-size:15px}button:hover{background:#eef6ff}button:disabled{opacity:.52;cursor:default}
+#next,button[aria-pressed=true]{background:#125ab9;color:white}
+aside{min-width:0}#formula{font:clamp(24px,2vw,34px) Georgia,serif;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+#formula b{color:#155ab6;font-weight:500;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#e6edf6;margin:22px 0 6px;position:relative;border-radius:5px}
+#fill{background:#186dd3;height:100%;border-radius:inherit}
+#edge{position:absolute;top:-6px;height:22px;border-left:2px solid #aa4319}
+#result{font-weight:600;color:#913911;font-size:16px}
+label{display:flex;align-items:center;gap:12px;min-height:42px;font-size:15px}input{min-width:0;flex:1}output{font-variant-numeric:tabular-nums}
+nav{border-top:1px solid #d9e2ef;margin-top:22px;padding-top:14px}nav input{min-width:80px}
+details{margin-top:14px}summary{cursor:pointer}a{color:#125ab9}
+@media(max-width:850px){body{font-size:16px;padding:15px 5vw}main{display:block}aside{margin-top:16px}nav{gap:5px}main{display:flex;flex-direction:column;align-items:stretch;gap:0} aside{margin-top:10px}button{padding:4px 8px;font-size:14px}label{gap:6px}h1{margin-top:16px}nav input{flex-basis:100%;order:3}}
+@media print{button,input,nav,summary{display:none}body{font-size:14px}details>*{display:block}}
+</style>
+<header><strong>光波导　 /　 阶跃型光纤</strong><span id="chapter"></span></header>
+<h1 id="title"></h1><p id="guide"></p>
+<main><figure>
+<svg id="solid" viewBox="0 0 640 328" role="img" aria-label="半透明包层中的圆柱形纤芯，白线表示半径">
+<defs><linearGradient id="glass" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#91b8db"/><stop offset=".25" stop-color="#f5faff"/><stop offset=".7" stop-color="#b5d7ef"/><stop offset="1" stop-color="#6495be"/></linearGradient></defs>
+<g fill="#395475" text-anchor="middle" font-size="22"><text x="570" y="55">正截面</text>
+<circle cx="570" cy="164" r="68" stroke="#6685a5" fill="#eaf3ff"/><circle id="core" cx="570" cy="164" fill="#1870cd"/>
+<line id="measure" x1="570" y1="164" y2="164" stroke="white" stroke-width="3"/>
+<text x="570" y="273">半径 a</text></g></svg>
+<figcaption>深蓝为纤芯，浅蓝为包层。外径和长度为示意。</figcaption>
+<label>视角<input type="range" id="yaw" min="0" max="90" value="35"><output id="angle"></output></label>
+<div class="line"><button id="end">正看端面</button><button id="cut">切开一段</button><button id="explode">分离纤芯</button></div>
+</figure>
+<aside>
+<div id="formula"><math><mi>V</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>a</mi></mrow><mi>λ</mi></mfrac><mi mathvariant="normal">NA</mi><mo>=</mo></math><b id="number"></b></div>
+<div class="bar"><div id="fill"></div><i id="edge"></i></div>
+<div class="line"><small>0</small><small>截止约 2.405</small><small>4.81</small></div>
+<p id="result" role="status"></p>
+<label>半径 a<input id="radius" type="range" min="2" max="7" step=".01"><output id="a"></output></label>
+<label>波长 λ<input id="wave" type="range" min="1.2" max="1.65" step=".01"><output id="w"></output></label>
+<p id="why"></p>
+<small>圆对称弱导阶跃模型，NA 固定为 0.12。只判断可导引模式，不预测实际激励功率。</small>
+</aside></main>
+<nav><button id="prev">← 上一步</button><button id="play">播放</button><input id="time" type="range" min="0" max="4" step=".01" aria-label="讲解进度"><button id="reset">复位</button><button id="next">下一步 →</button></nav>
+<!-- practice -->
+<details><summary>模型来源与适用边界</summary>λ 是真空波长。V 与半径成正比，与波长成反比。改变视角、轴向截面、展示间距不会改变判据。真实光纤的 NA 可能随波长变化。参考 <a href="https://www.rp-photonics.com/v_number.html">RP Photonics · V Number</a>。图形为正交投影，未求解矢量模场。</details>
+<noscript>此交互需要 JavaScript。半径 4 μm、波长 1.55 μm 时 V 约为 1.946，固定波长将半径增至 6 μm 后 V 约为 2.919。</noscript>
+<script>/* scripts */</script></html>

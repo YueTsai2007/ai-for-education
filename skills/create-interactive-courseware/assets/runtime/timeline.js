@@ -86,7 +86,7 @@
       if (reduce.matches && raf !== null) go(goal, true);
     }
     function leave() {
-      if (env.document.hidden) stop();
+      if (env.document.hidden && raf !== null) stop();
     }
     reduce.addEventListener("change", change);
     env.document.addEventListener("visibilitychange", leave);
