@@ -1,0 +1,12 @@
+{
+ "goal":"辨认两路充电的快慢",
+ "valid":"固定 C，R 增大使同一时刻的充电电压更低",
+ "misconception":"相同终值意味着充电全程一样",
+ "cases":[
+ {"id":"end","kind":"numeric","condition":"初值 0 V，电源 5 V，比较稳态","observe":"两路电压差","unit":"V","expected":0,"alternative":0,"uncertainty":0.01,"representation":"两个读数","limit":"稳态丢失速度信息"},
+ {"id":"during","kind":"numeric","condition":"初值 0 V，电源 5 V，C=1 μF，R 分别为 1、2 kΩ，t=1 ms","observe":"第一路减第二路电压","unit":"V","expected":1.19326,"alternative":0,"uncertainty":0.01,"representation":"同一时刻的两点","limit":"电容和初始电压必须相同"}
+ ],
+ "transfer":"两路均从 5 V 向 0 V 放电，哪一路剩余电压较高？",
+ "changed":"充电换成放电，电压高低次序反转",
+ "verify":"代入 u=5 exp(−t/RC)，t>0 时电阻较大者剩余电压较高"
+}
