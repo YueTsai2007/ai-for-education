@@ -2,6 +2,28 @@
 
 版本名对应仓库中的功能批次，不代表已发布同名 Git 标签、软件包或通过了后续版本的测试。查验某一修订时，以提交及其对应的 CI 运行为准。
 
+## v4.0 · 多教学形式 Skill
+
+- 在不改动 `skills/create-interactive-courseware/` 的前提下（并同步合并最新 `v2.7.1-release-gates` 首屏回归修复），新增七个可独立安装、仅依赖 Python 3.10+ 标准库构建、输出严格离线 CSP 单文件 HTML 的教育 Skill：
+  - `socratic-tutor-practice`（误区诊断辅导与无提示迁移练习）
+  - `research-paper-repro`（论文精读与强制实测对拍/超界反例复现）
+  - `curriculum-designer`（先修 DAG 与周学时校验、支持全部七类教学形式路由）
+  - `explorable-articles`（Bartosz 式交互式科学长文：单栏阅读、内联状态触发与可拖拽光学图）
+  - `virtual-lab-workbench`（虚拟仿真实验台：预习预测、表笔原理图、双踪示波器、先散点后理论与控制变量混淆审计）
+  - `project-based-learning`（项目驱动学习：里程碑 DAG、ADR 权衡、非平凡 Starter vs Reference 自动验收与双轨量规）
+  - `exam-prep-coach`（期末/专题应试复习：蓝图分值校验、计时模拟隐藏提示、双轨计分与失分超时优先级分诊）
+- **P0 插件化架构解耦与第二学科验证（共 11 组示例）**：将四个重交互 Skill 的构建器/校验器拆分为「通用外壳 + 安全相对路径插件/独立校验脚本」，新增 `..`/绝对路径拦截并各增第二学科示例：
+  - `research-paper-repro`：`widget_script` 插件 + 通用多序列 SVG 回退；新增 `nyquist_sampling`（零自定义 JS）。
+  - `project-based-learning`：`sandbox.widget_script` 插件 + 通用验收矩阵 SVG 回退；新增 `lru_cache_project`（零自定义 JS）。
+  - `explorable-articles`：`figure_runtime` + 内置 `curve-series` + 可选 `oracle_script`；新增 `fourier_epicycles`（方波部分和与 Gibbs 精确首峰 `π/(N+1)`）。
+  - `virtual-lab-workbench`：`bench_script` + 可选 `model_script` + 声明式 `coverage_checks`；新增 `pendulum_lab`（AGM 完全椭圆积分精确解）。
+- **P1 联动与交互增强**：
+  - `exam-prep-coach`：新增逐题聚焦用时统计与超时自动勾选、错因标签差异化复盘建议及 `#handoff-json` 导出。
+  - `socratic-tutor-practice`：新增带异常保护的 `localStorage` 断点续练与 `#session-handoff` 诊断摘要 JSON 导出。
+  - `curriculum-designer`：新增本地进度勾选、已完成节点 `✓` 标记与解锁后续模块高亮（绿虚线 + “当前可学”）。
+- `scripts/build_v4_demos.py` 统一构建并逐字节校验 `examples/` 下全部七份离线示例 HTML；`.github/workflows/courseware-checks.yml` 的 `v4-education-forms` 任务运行七套负例与三视口离线 Chromium 回归。
+- 边界声明：示例验证均在本地合成/玩具模型与 Chromium 离线视口完成，不代表真实学生学习效果、完整物理仿真/工业现场可靠性、非凸/SGD 论文复现或真实考场成绩预测。
+
 ## v3.1 · 交付前六视角审稿
 
 - 在原有八项检查和八类历史风险之上，按六个视角记录质疑、观察、证据与定位。新增草稿、复验队列与版本检查。默认草稿全部待核验，不自动签发通过。

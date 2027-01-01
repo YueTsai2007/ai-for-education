@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "id": "rlc-series-resonance",
+  "title": "RLC 串联谐振虚拟实验台",
+  "subtitle": "频率响应、品质因数 Q 与带宽测量：先做预习预测与单变量扫频记录，再叠加理论曲线核对误差",
+  "workbench_title": "1. 原理图探针与双踪示波器",
+  "workbench_subtitle": "点击探针按钮切换虚拟电压表表笔接法；切换信号源频率观察电流与电源电压的相位差 φ 变化。",
+  "bench_script": "rlc_bench.js",
+  "model_script": "rlc_model.py",
+  "defaults": {
+    "v_source": 5.0,
+    "f_hz": 1200,
+    "r_ohm": 50,
+    "l_mh": 20,
+    "c_uf": 0.5
+  },
+  "noise_pct": 1.5,
+  "noise_keys": ["i_ma", "z_ohm", "v_r", "v_l", "v_c", "v_lc"],
+  "autosweep_values": [400, 800, 1200, 1400, 1590, 1800, 2100, 2500, 2900],
+  "autosweep_label": "自动 9 点扫频参考（标注为 auto）",
+  "model_assumptions": [
+    "电源为理想正弦交流源 Vs = 5.0 Vrms，电路已进入正弦稳态。",
+    "电阻 R、电感 L 与电容 C 均为理想线性集总参数元件，无相互电磁耦合。",
+    "开启“模拟 1.5% 示值噪声”时采用固定伪随机函数生成读数扰动，便于体会实验误差与理论曲线的偏离。"
+  ],
+  "model_boundaries": [
+    "忽略电感线圈直流电阻（ESR）与电容介质损耗：真实实验台谐振电流峰通常低于 Vs/R，实测 Q 值偏低。",
+    "忽略高频寄生电容、引线电感与磁芯非线性，不适用于射频或大功率饱和场景。",
+    "忽略示波器/万用表探头负载效应与上电暂态振荡。",
+    "安全提醒：在真实高压或高 Q 实验台上，谐振时 VL = VC = Q·Vs 可能远高于电源电压（默认 R=50 Ω 时达 20 Vrms）。"
+  ],
+  "prelab_prediction": {
+    "prompt": "在 R = 50 Ω、L = 20 mH、C = 0.5 μF、电源 Vs = 5.0 Vrms 的串联谐振点附近，电感两端电压有效值 VL 与电源电压 Vs 相比会如何？",
+    "options": [
+      "始终小于 Vs，因为串联分压不可能超过总电压",
+      "恰好等于 Vs，因为电感和电容完全抵消",
+      "可以远大于 Vs（约 Q·Vs = 20 Vrms），因为 VL 与 VC 反相抵消后总压降仍等于 Vs",
+      "趋近于 0 V，因为谐振时总阻抗最小"
+    ],
+    "answer_index": 2,
+    "explanation": "谐振时 XL = XC，两者压降幅度相等但相位相差 180° 相互抵消，使 V_LC ≈ 0、回路电流达到最大 I = Vs/R；此时单个电感或电容上的有效压降可达到 Q·Vs（默认 Q = 4.0，即 20 Vrms）。"
+  },
+  "variables": [
+    {
+      "id": "f_hz",
+      "label": "信号源频率 f",
+      "role": "independent",
+      "unit": "Hz",
+      "control": { "kind": "range", "min": 200, "max": 3000, "step": 10, "decimals": 0 }
+    },
+    {
+      "id": "r_ohm",
+      "label": "电阻 R",
+      "role": "control",
+      "unit": "Ω",
+      "control": { "kind": "options", "values": [20, 50, 100, 200], "button_unit": "Ω", "decimals": 0 }
+    },
+    {
+      "id": "l_mh",
+      "label": "电感 L",
+      "role": "control",
+      "unit": "mH",
+      "control": { "kind": "range", "min": 5, "max": 40, "step": 1, "decimals": 0 }
+    },
+    {
+      "id": "c_uf",
+      "label": "电容 C",
+      "role": "control",
+      "unit": "μF",
+      "control": { "kind": "range", "min": 0.1, "max": 2.0, "step": 0.05, "decimals": 2 }
+    },
+    { "id": "i_ma", "label": "回路电流 I (mA)", "role": "measured" },
+    { "id": "phi_deg", "label": "阻抗相角 φ (°)", "role": "measured" },
+    { "id": "v_l", "label": "电感电压 VL (Vrms)", "role": "measured" },
+    { "id": "v_c", "label": "电容电压 VC (Vrms)", "role": "measured" }
+  ],
+  "meters": [
+    { "key": "i_ma", "label": "回路电流 I", "unit": "mA", "decimals": 2 },
+    { "key": "z_ohm", "label": "总阻抗 |Z|", "unit": "Ω", "decimals": 1, "invert_noise": true },
+    { "key": "v_l", "label": "电感电压 VL", "unit": "V", "decimals": 2, "warn_gt_key": "v_source", "warn_mult": 1.05 },
+    { "key": "v_c", "label": "电容电压 VC", "unit": "V", "decimals": 2, "warn_gt_key": "v_source", "warn_mult": 1.05 },
+    { "key": "v_lc", "label": "LC 合成压降", "unit": "V", "decimals": 2 },
+    { "key": "f0_hz", "label": "理论 f₀ / Q", "unit": "Hz", "decimals": 0, "secondary_key": "q_factor", "secondary_decimals": 2 }
+  ],
+  "plots": [
+    {
+      "id": "if",
+      "title": "幅频响应：电流 I(f) (mA)",
+      "hint": "实心点 = 记录值",
+      "empty_hint": "点击「记录本次读数」添加实测点",
+      "x_key": "f_hz",
+      "y_key": "i_ma",
+      "x_label": "频率 f (Hz)",
+      "x_range": [200, 3000],
+      "x_ticks": [500, 1000, 1500, 2000, 2500, 3000],
+      "y_range": "auto",
+      "y_floor": 0,
+      "y_min_max": 120
+    },
+    {
+      "id": "phif",
+      "title": "相频响应：阻抗相角 φ(f) (°)",
+      "hint": "φ=0 为谐振点",
+      "empty_hint": "先记录至少 3 点后再对照理论曲线",
+      "x_key": "f_hz",
+      "y_key": "phi_deg",
+      "x_label": "频率 f (Hz)",
+      "x_range": [200, 3000],
+      "x_ticks": [500, 1000, 1500, 2000, 2500, 3000],
+      "y_range": [-95, 95],
+      "y_ticks": [-90, 0, 90],
+      "zero_line": true
+    }
+  ],
+  "notebook_columns": [
+    { "key": "f_hz", "label": "f (Hz)", "decimals": 0 },
+    { "key": "r_ohm", "label": "R (Ω)", "decimals": 0 },
+    { "key": "l_mh", "label": "L (mH)", "decimals": 0 },
+    { "key": "c_uf", "label": "C (μF)", "decimals": 2 },
+    { "key": "i_ma", "label": "I (mA)", "decimals": 2 },
+    { "key": "phi_deg", "label": "φ (°)", "decimals": 1 },
+    { "key": "v_l", "label": "VL (V)", "decimals": 2 },
+    { "key": "v_c", "label": "VC (V)", "decimals": 2 }
+  ],
+  "tasks": [
+    {
+      "id": "task-sweep-f",
+      "title": "任务一：单变量扫频测谐振峰与相角过零",
+      "description": "保持 R、L、C 不变，在 200–3000 Hz 范围内手动记录至少 5 个频点（需同时覆盖谐振点左侧与右侧），观察 I(f) 峰值与相角 φ 符号翻转。",
+      "min_trials": 5,
+      "varied_variable": "f_hz",
+      "held_constants": ["r_ohm", "l_mh", "c_uf"],
+      "target_metric": "f0_hz",
+      "tolerance": 150.0,
+      "coverage_checks": [
+        { "kind": "straddle_value", "var": "f_hz", "ref_key": "f0_hz", "label": "采样频率需同时覆盖谐振点 f₀ 两侧" },
+        { "kind": "any_gt", "vars": ["v_l", "v_c"], "ref_key": "v_source", "label": "需采到 VL 或 VC 高于电源电压 5 V 的谐振过压点" }
+      ]
+    }
+  ],
+  "footer_note": "本实验台为严格离线自包含 HTML（零外部资源请求）。电路读数由 rlc_bench.js / rlc_model.py 以理想正弦稳态相量公式计算，审计逻辑见 lab_verifier.py。"
+}

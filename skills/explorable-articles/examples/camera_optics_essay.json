@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "id": "camera-optics-progressive",
+  "title": "相机为什么不能只有一个小孔",
+  "subtitle": "从一块裸露的感光传感器出发，每引入一个光学元件，都只为了解决上一步暴露的那一个物理矛盾。",
+  "reading_minutes": 6,
+  "figure_runtime": "camera_optics_stages.js",
+  "oracle_script": "camera_optics_oracle.py",
+  "meta_summary": "4 幅可直接拖拽与内联联动的几何光学示意图",
+  "boundaries_intro": "本文所有光路和读数均由浏览器内联的解析几何光学公式实时计算：",
+  "model_assumptions": [
+    "全篇采用近轴几何光线光学近似：光线沿直线传播，只在理想薄透镜平面发生一次折射。",
+    "薄透镜焦距固定为 f = 50 mm，忽略透镜玻璃厚度与内部多次反射。",
+    "相对进光量仅按有效通光孔径面积 D² 比例计算，用于横向比较不同设定。"
+  ],
+  "model_boundaries": [
+    "未模拟波动衍射（艾里斑）：真实小孔缩至亚毫米级时会因衍射重新变模糊，而本几何模型会单调给出模糊斑趋于零。",
+    "未模拟球差、彗差、畸变与色差：真实镜头需要多片复合镜组校正，不是单片理想薄透镜。",
+    "未模拟快门曝光时间、传感器噪声或渐晕，光圈数字变化只体现瞬时相对光通量差异。"
+  ],
+  "sections": [
+    {
+      "id": "sec-bare",
+      "heading": "一、先拿掉镜头：一块裸传感器能拍到什么？",
+      "paragraphs": [
+        "如果把相机镜头彻底拆掉，只剩下一块正对发光物体的感光传感器，它确实能记录到很多光子。问题是，传感器上的每一个像素都没有“挑光线”的能力。",
+        "物体顶端的蓝光点和底端的橙光点都在向四周扇形发光。点击[同时观察上下两点](trigger:fig-bare:both-on)，你会看到来自两点的光线几乎均匀洒满整块传感器——画面里只会得到一片混合色斑，没有任何轮廓。若[只点亮顶部物点](trigger:fig-bare:top-only)，整块屏幕依然同时被照亮。"
+      ],
+      "figure": {
+        "id": "fig-bare",
+        "stage_kind": "bare-sensor",
+        "title": "无遮挡传感器的光线混叠",
+        "caption": "蓝色代表物体顶端物点（y = +15 mm），橙色代表底端物点（y = −15 mm）。没有遮挡时，两束光覆盖同一块感光面。",
+        "what_to_notice": "注意传感器上蓝色与橙色区域几乎 100% 重叠；光通量很高，但空间位置信息完全丢失。",
+        "direct_controls": ["拖动左侧物点上下位置或切换光源开关", "拖动右侧传感器远近观察照度覆盖"],
+        "presets": [
+          {
+            "id": "both-on",
+            "label": "上下两点同时发光",
+            "params": { "so_mm": 120, "si_mm": 60, "top_on": 1, "bottom_on": 1 }
+          },
+          {
+            "id": "top-only",
+            "label": "只留顶部物点",
+            "params": { "so_mm": 120, "si_mm": 60, "top_on": 1, "bottom_on": 0 }
+          },
+          {
+            "id": "close-sensor",
+            "label": "把传感器推近（s_i = 35 mm）",
+            "params": { "so_mm": 120, "si_mm": 35, "top_on": 1, "bottom_on": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-pinhole",
+      "heading": "二、挡住大部分光：针孔换来轮廓，却牺牲了亮度",
+      "paragraphs": [
+        "既然问题出在“每个像素都能看见所有方向”，最直接的办法就是在物体和传感器之间立一块不透明挡板，只留一个小孔。现在顶部光束只能落在传感器下方，底部光束落在上方——倒像出现了。",
+        "试着点击[张开大孔（d = 20 mm）](trigger:fig-pinhole:wide-hole)，画面亮得很快，但单个物点在传感器上投出的圆斑急剧变宽，轮廓又糊成一片。再点击[缩小针孔到 4 mm](trigger:fig-pinhole:small-hole)，模糊斑立刻收缩到 6 mm，但集光面积按 d² 骤降到原来的不到 3%。这就是纯小孔相机无法逃脱的「清晰度 vs 亮度」两难。"
+      ],
+      "equation": {
+        "label": "针孔几何模糊斑与相对通量",
+        "mathml": "<math display=\"block\"><mrow><mi>b</mi><mo>=</mo><mi>d</mi><mo>·</mo><mfrac><mrow><msub><mi>s</mi><mi>o</mi></msub><mo>+</mo><msub><mi>s</mi><mi>i</mi></msub></mrow><msub><mi>s</mi><mi>o</mi></msub></mfrac><mo>,</mo><mspace width=\"1.4em\"></mspace><mi>Φ</mi><mo>∝</mo><msup><mi>d</mi><mn>2</mn></msup></mrow></math>"
+      },
+      "figure": {
+        "id": "fig-pinhole",
+        "stage_kind": "pinhole",
+        "title": "针孔孔径的两难权衡",
+        "caption": "直接拖拽挡板上的孔径上下边界（橙色圆点）或使用滑块调整 d，实时比较单点模糊斑宽度与相对进光面积。",
+        "what_to_notice": "在几何光学近似下，孔径缩小一半，模糊斑减半，但相对进光量掉到原来的四分之一（25%）。（真实极小孔还会遇到衍射变糊。）",
+        "direct_controls": ["拖动挡板开口边缘调整孔径 d", "拖动传感器平面观察投影缩放"],
+        "presets": [
+          {
+            "id": "mid-hole",
+            "label": "中等孔径 d = 10 mm",
+            "params": { "so_mm": 120, "si_mm": 60, "d_mm": 10 },
+            "expect": { "blur_mm": 15.0, "rel_flux": 0.1736 }
+          },
+          {
+            "id": "wide-hole",
+            "label": "大孔明亮 d = 20 mm",
+            "params": { "so_mm": 120, "si_mm": 60, "d_mm": 20 },
+            "expect": { "blur_mm": 30.0, "rel_flux": 0.6944 }
+          },
+          {
+            "id": "small-hole",
+            "label": "小孔锐利 d = 4 mm",
+            "params": { "so_mm": 120, "si_mm": 60, "d_mm": 4 },
+            "expect": { "blur_mm": 6.0, "rel_flux": 0.0278 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-lens",
+      "heading": "三、把发散光重新弯回去：理想薄透镜与对焦",
+      "paragraphs": [
+        "与其把多出来的光线白白挡掉，不如用一块折射介质把从同一个物点出发、穿过整个大孔径的光锥重新折回同一点。这就是凸透镜的核心作用：同时拥有大孔径的亮度与尖锐的聚焦。",
+        "先在[物距等于 2f（100 mm）处对准](trigger:fig-lens:at-2f)，传感器同样放在 100 mm 处，三条主光线与边缘光线精准交汇于一点，弥散圆为 0 mm。现在保持传感器不动，[把物体推远到 200 mm](trigger:fig-lens:far-defocus)：像面立刻缩近到 66.7 mm，原先贴在 100 mm 处的传感器截到了发散光锥，图像变得模糊。再[把传感器拉回 66.7 mm](trigger:fig-lens:refocused-far)，画面重新合焦——这就是「对焦」在物理上真正做的事情。"
+      ],
+      "equation": {
+        "label": "高斯薄透镜成像公式",
+        "mathml": "<math display=\"block\"><mrow><mfrac><mn>1</mn><msub><mi>s</mi><mi>o</mi></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>s</mi><mi>i</mi></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>f</mi></mfrac><mo>,</mo><mspace width=\"1.4em\"></mspace><mi>m</mi><mo>=</mo><mo>-</mo><mfrac><msub><mi>s</mi><mi>i</mi></msub><msub><mi>s</mi><mi>o</mi></msub></mfrac></mrow></math>"
+      },
+      "figure": {
+        "id": "fig-lens",
+        "stage_kind": "thin-lens",
+        "title": "理想薄透镜（f = 50 mm）光路与对焦",
+        "caption": "拖拽左侧物点（s_o）或右侧传感器平面（s_sensor）。绿色虚线标记理论像面 s_i，二者重合时弥散圆归零。",
+        "what_to_notice": "物体越远，真实像面越靠近焦点 f = 50 mm；只要传感器偏离 s_i，光束截出的弥散圆直径 c 就随偏离距离线性增长。",
+        "direct_controls": ["直接拖拽物点调整物距 s_o", "直接拖拽传感器垂直线进行对焦"],
+        "presets": [
+          {
+            "id": "at-2f",
+            "label": "2f 处精确合焦",
+            "params": { "f_mm": 50, "so_mm": 100, "sensor_mm": 100, "f_number": 2.8 },
+            "expect": { "si_mm": 100.0, "magnification": -1.0, "coc_mm": 0.0 }
+          },
+          {
+            "id": "far-defocus",
+            "label": "物点推远但未对焦",
+            "params": { "f_mm": 50, "so_mm": 200, "sensor_mm": 100, "f_number": 2.8 },
+            "expect": { "si_mm": 66.67, "magnification": -0.33, "coc_mm": 8.93 }
+          },
+          {
+            "id": "refocused-far",
+            "label": "移动传感器重新合焦",
+            "params": { "f_mm": 50, "so_mm": 200, "sensor_mm": 66.7, "f_number": 2.8 },
+            "expect": { "si_mm": 66.67, "magnification": -0.33, "coc_mm": 0.01 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-aperture",
+      "heading": "四、既然透镜总有失焦，光圈叶片是怎么管住景深的？",
+      "paragraphs": [
+        "现实场景里不可能所有物体都在同一个距离上。传感器一旦锁死在对焦距离 s_o = 120 mm（对应 s_sensor ≈ 85.7 mm），位于 220 mm 的背景物点必定落在传感器前方。",
+        "比较[大光圈 f/2.0 浅景深](trigger:fig-dof:wide-f2)和[小光圈 f/11.0 深景深](trigger:fig-dof:stop-f11)：收小光圈叶片并没有改变背景像面 s_i 的位置，而是截掉了最外侧倾角陡峭的边缘光线，使光锥变细、在传感器上切出的弥散圆从约 8.1 mm 缩到约 1.5 mm；代价则是相对进光量暴跌到不足原来的 4%。"
+      ],
+      "equation": {
+        "label": "弥散圆直径（景深核心关系）",
+        "mathml": "<math display=\"block\"><mrow><mi>c</mi><mo>=</mo><mfrac><mi>f</mi><mi>N</mi></mfrac><mo>·</mo><mfrac><mrow><mo>|</mo><msub><mi>s</mi><mtext>sensor</mtext></msub><mo>-</mo><msub><mi>s</mi><mi>i</mi></msub><mo>|</mo></mrow><msub><mi>s</mi><mi>i</mi></msub></mfrac></mrow></math>"
+      },
+      "figure": {
+        "id": "fig-dof",
+        "stage_kind": "aperture-dof",
+        "title": "可变光圈与背景弥散圆（锁定对焦 s_o = 120 mm）",
+        "caption": "传感器已固定在对焦面。拖拽背景物点（橙色）或调节光圈值 N = f/D，观察光锥粗细、弥散圆 c 与相对进光量的此消彼长。",
+        "what_to_notice": "缩小光圈不移动像面（绿虚线不动），只把光锥变窄；所以背景不是“重新对准焦距”，而是变得“足够细小以至于人眼不易察觉模糊”。",
+        "direct_controls": ["拖动背景物点改变前后景位置", "拖动滑块改变光圈值 f/N（1.4 – 16）"],
+        "presets": [
+          {
+            "id": "wide-f2",
+            "label": "大光圈 f/2.0（浅景深）",
+            "params": { "f_mm": 50, "focus_so_mm": 120, "test_so_mm": 220, "f_number": 2.0 },
+            "expect": { "coc_mm": 8.12, "rel_flux": 0.49 }
+          },
+          {
+            "id": "mid-f56",
+            "label": "中等光圈 f/5.6",
+            "params": { "f_mm": 50, "focus_so_mm": 120, "test_so_mm": 220, "f_number": 5.6 },
+            "expect": { "coc_mm": 2.90, "rel_flux": 0.0625 }
+          },
+          {
+            "id": "stop-f11",
+            "label": "小光圈 f/11（深景深）",
+            "params": { "f_mm": 50, "focus_so_mm": 120, "test_so_mm": 220, "f_number": 11.0 },
+            "expect": { "coc_mm": 1.48, "rel_flux": 0.0162 }
+          }
+        ]
+      }
+    }
+  ]
+}

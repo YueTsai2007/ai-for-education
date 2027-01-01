@@ -1,0 +1,13 @@
+interface:
+  display_name: 虚拟仿真实验台
+  short_description: 预习预测 + 表笔交互原理图 + 双踪示波器 + 实验记录本与控制变量审计
+  default_prompt: 使用该技能为物理/电路实验构建带控制变量审计与先散点后理论对照的单文件离线虚拟实验台 HTML。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

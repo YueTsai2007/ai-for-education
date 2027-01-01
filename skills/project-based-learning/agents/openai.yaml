@@ -1,0 +1,13 @@
+interface:
+  display_name: 项目驱动学习工作台
+  short_description: 约束里程碑 DAG + ADR 权衡 + Starter/Reference 自动验收对拍 + 离线沙盒
+  default_prompt: 使用该技能构建含可执行验收脚本、非平凡起点校验与离线权衡沙盒的项目驱动学习 HTML 工作台。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:" />
+<title>信号分析与一阶优化：从线性代数直觉到论文复现</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f7f9fc;
+    --ink: #111827;
+    --muted: #525866;
+    --blue: #175cd3;
+    --ok: #087f5b;
+    --warm: #c2410c;
+    --slate: #334155;
+    --rule: #dde3ea;
+    --paper: #eff5ff;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.66 system-ui, "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  main {
+    max-width: 1120px;
+    margin: auto;
+    padding: clamp(20px, 4vw, 42px) clamp(14px, 3.5vw, 32px) 64px;
+  }
+  header {
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+  }
+  .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--blue); }
+  h1 { font-size: clamp(24px, 3.3vw, 36px); line-height: 1.24; margin: 6px 0 8px; }
+  .subtitle { color: var(--muted); margin: 0 0 12px; font-size: 15.5px; }
+  .meta-box {
+    background: var(--surface);
+    border-left: 3px solid var(--blue);
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  .meta-box ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+  .scope { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 18px 0 26px;
+  }
+  .kpi {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--blue);
+    padding: 10px 12px;
+  }
+  .kpi .val { font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .kpi .lbl { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  section {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+  }
+  h2 { font-size: clamp(19px, 2.2vw, 24px); margin: 0 0 6px; }
+  h3 { font-size: 16.5px; margin: 6px 0; }
+  .sec-sub { color: var(--muted); font-size: 14.5px; margin: 0 0 14px; }
+  code {
+    font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  table code {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  .dag-hint {
+    display: none;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  @media (max-width: 780px) {
+    .dag-hint { display: block; }
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  button {
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    min-height: 36px;
+    padding: 4px 11px;
+  }
+  button:hover { background: var(--paper); border-color: var(--blue); }
+  button.active { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  button:focus-visible { outline: 3px solid var(--warm); outline-offset: 2px; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .dag-shell {
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: #fafcff;
+    padding: 10px;
+  }
+  .dag-scroll { overflow-x: auto; }
+  .dag-scroll svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .dag-node { cursor: pointer; }
+  .dag-node:focus { outline: none; }
+  .dag-node:focus-visible rect.node-bg { stroke: #c2410c; stroke-width: 3; }
+  .inspector {
+    margin-top: 14px;
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--blue);
+    border-radius: 6px;
+    padding: 14px 16px;
+    background: var(--bg);
+  }
+  .ins-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .form-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+  .ins-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 10px 18px;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .ins-grid ul { margin: 4px 0 0; padding-left: 18px; color: var(--ink); }
+  .ins-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .wk-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+  .wk-row {
+    display: grid;
+    grid-template-columns: 68px 1fr 86px;
+    gap: 10px;
+    align-items: center;
+    font-size: 14px;
+  }
+  .wk-track { height: 10px; background: #e5eaf1; border-radius: 99px; overflow: hidden; }
+  .wk-fill { height: 100%; background: var(--blue); border-radius: 99px; }
+  .wk-hrs { text-align: right; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .mod-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 12px;
+  }
+  .mod-card {
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--blue);
+    border-radius: 6px;
+    padding: 12px 14px;
+    cursor: pointer;
+    background: var(--bg);
+    text-align: left;
+    min-height: auto;
+  }
+  .mod-card.selected { box-shadow: 0 0 0 2px var(--blue); background: #f8fbff; }
+  .mod-card.completed { background: #f0fdf7; }
+  .mod-card.unlocked { border-style: dashed; border-top-color: var(--ok); border-right-color: var(--ok); border-bottom-color: var(--ok); }
+  .mod-card.dimmed { opacity: 0.35; }
+  .status-pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; margin-left: 6px; }
+  .status-pill.done { background: #ecfdf5; color: var(--ok); border: 1px solid #a7f3d0; }
+  .status-pill.open { background: #eff5ff; color: var(--blue); border: 1px dashed var(--ok); }
+  .status-pill.locked { background: var(--surface); color: var(--muted); border: 1px solid var(--rule); }
+  .progress-pill { font-size: 13px; font-weight: 600; color: var(--ok); background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 99px; }
+  button.done-btn { background: #ecfdf5; border-color: var(--ok); color: var(--ok); font-weight: 600; }
+  button.done-btn.is-done { background: var(--ok); color: #fff; }
+  .mod-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .mod-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .mod-skill { font-size: 12.5px; color: var(--muted); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 480px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .muted { color: var(--muted); }
+  .ms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 12px;
+  }
+  .ms-card {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--ok);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .ms-head { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+  .ms-type { background: #ecfdf5; color: var(--ok); padding: 1px 7px; border-radius: 99px; font-weight: 600; }
+  .ms-card p { margin: 6px 0; font-size: 14px; }
+  .ms-mods { font-size: 12.5px; color: var(--muted); }
+  footer {
+    margin-top: 38px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--muted);
+  }
+</style>
+<main>
+  <header>
+    <div class="eyebrow">AI for Education · 课程体系与学习路线图</div>
+    <h1>信号分析与一阶优化：从线性代数直觉到论文复现</h1>
+    <p class="subtitle">6 周大学自学路线示例：按认知任务串联交互课件、误区诊断辅导、论文最小复现与综合小项目</p>
+    <div class="meta-box">
+      <div><strong>目标学习者：</strong>具备微积分与基础线性代数计算能力、希望转向信号处理或机器学习优化的工科本科生</div>
+      <ul><li>每周投入上限 6 小时，避免连续两周安排高密度推导</li><li>先通过交互课件建立几何直觉，再做误区排雷与无提示迁移，最后进入论文复现</li><li>每个核心阶段必须产出可核验的独立证据（无提示解题 / 可运行脚本 / 实验短报告）</li></ul>
+    </div>
+    <p class="scope"><strong>规划边界声明：</strong>本路线为逆向课程设计示例；周学时为规划估算值，不代表对所有学习者的实测耗时。实际推进前建议结合前测动态调整先修模块。</p>
+  </header>
+
+  <div class="kpi-strip">
+    <div class="kpi"><div class="val">8</div><div class="lbl">学习模块</div></div>
+    <div class="kpi"><div class="val">6 周</div><div class="lbl">排期周期</div></div>
+    <div class="kpi"><div class="val">28 / 30 h</div><div class="lbl">估算学时 / 预算</div></div>
+    <div class="kpi"><div class="val">5</div><div class="lbl">覆盖学习成果</div></div>
+    <div class="kpi"><div class="val">3</div><div class="lbl">验收里程碑</div></div>
+  </div>
+
+  <section id="dag">
+    <h2>1. 先修依赖拓扑图（DAG）与教学形式路由</h2>
+    <p class="sec-sub">点击任意模块节点查看其先修依赖（蓝线）、解锁后续（橙线）以及推荐使用的教学形式 Skill。</p>
+    <div class="filter-bar" id="form-filters" role="group" aria-label="按教学形式筛选">
+      <button type="button" data-form="all" class="active">全部形式</button><button type="button" data-form="courseware">交互课件</button><button type="button" data-form="tutor-practice">诊断辅导</button><button type="button" data-form="paper-repro">论文复现</button><button type="button" data-form="project">综合项目</button>
+      <span class="progress-pill" id="progress-summary"></span>
+      <button type="button" id="btn-reset-progress" hidden>重置进度</button>
+    </div>
+    <div class="legend">
+      <span><i class="leg-dot" style="background:#175cd3"></i>交互课件 (create-interactive-courseware)</span><span><i class="leg-dot" style="background:#087f5b"></i>诊断辅导 (socratic-tutor-practice)</span><span><i class="leg-dot" style="background:#c2410c"></i>论文复现 (research-paper-repro)</span><span><i class="leg-dot" style="background:#334155"></i>综合项目 (project-based-learning)</span>
+    </div>
+    <div class="dag-shell">
+      <p class="dag-hint">← 左右滑动查看完整拓扑图，或直接点击下方周次模块卡片 →</p>
+      <div class="dag-scroll">
+        <svg id="dag-svg" role="img" aria-label="课程先修依赖拓扑图"></svg>
+      </div>
+    </div>
+    <div class="inspector" id="inspector" aria-live="polite"></div>
+  </section>
+
+  <section id="pacing">
+    <h2>2. 每周负荷分布与模块卡片</h2>
+    <p class="sec-sub">每周学时均已通过上限校验（≤ 6 h/周）；手机端可直接点击下方卡片切换详情。</p>
+    <div class="wk-list">
+      <div class="wk-row">
+  <span class="wk-lbl">第 1 周</span>
+  <div class="wk-track"><div class="wk-fill" style="width:100.0%"></div></div>
+  <span class="wk-hrs">6 / 6 h</span>
+</div><div class="wk-row">
+  <span class="wk-lbl">第 2 周</span>
+  <div class="wk-track"><div class="wk-fill" style="width:83.3%"></div></div>
+  <span class="wk-hrs">5 / 6 h</span>
+</div><div class="wk-row">
+  <span class="wk-lbl">第 3 周</span>
+  <div class="wk-track"><div class="wk-fill" style="width:66.7%"></div></div>
+  <span class="wk-hrs">4 / 6 h</span>
+</div><div class="wk-row">
+  <span class="wk-lbl">第 4 周</span>
+  <div class="wk-track"><div class="wk-fill" style="width:75.0%"></div></div>
+  <span class="wk-hrs">4.5 / 6 h</span>
+</div><div class="wk-row">
+  <span class="wk-lbl">第 5 周</span>
+  <div class="wk-track"><div class="wk-fill" style="width:41.7%"></div></div>
+  <span class="wk-hrs">2.5 / 6 h</span>
+</div><div class="wk-row">
+  <span class="wk-lbl">第 6 周</span>
+  <div class="wk-track"><div class="wk-fill" style="width:100.0%"></div></div>
+  <span class="wk-hrs">6 / 6 h</span>
+</div>
+    </div>
+    <div class="mod-grid" id="mod-grid"></div>
+  </section>
+
+  <section id="outcomes">
+    <h2>3. 可验收学习成果（Outcomes）</h2>
+    <p class="sec-sub">每个学习成果均已验证至少被一个模块覆盖。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>成果描述</th><th>评估证据</th></tr></thead>
+        <tbody><tr>
+  <td><code>out-geom</code></td>
+  <td>能够从几何与线性变换视角解释特征值、特征向量及负/零特征值的含义</td>
+  <td class="muted">无提示迁移题与几何辨析</td>
+</tr><tr>
+  <td><code>out-circuit</code></td>
+  <td>能够区分 RC 稳态与暂态响应边界，准确判断开路/短路近似的适用条件</td>
+  <td class="muted">诊断排雷与条件改变题</td>
+</tr><tr>
+  <td><code>out-freq</code></td>
+  <td>能够说明时域信号分解到频域的物理直觉及常见误解</td>
+  <td class="muted">波形与频谱联动解释</td>
+</tr><tr>
+  <td><code>out-repro</code></td>
+  <td>能够独立运行一阶动量法最小复现脚本、核对收敛率并构造超界发散反例</td>
+  <td class="muted">verify_repro 实测对拍</td>
+</tr><tr>
+  <td><code>out-project</code></td>
+  <td>能够把二阶条件数与步长稳定性知识迁移到一个开放小数据集并诚实报告局限</td>
+  <td class="muted">代码与短报告评审</td>
+</tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="milestones">
+    <h2>4. 验收里程碑（Milestones）</h2>
+    <p class="sec-sub">仅展示规划中的验收标准，实际掌握情况须以真实无提示作答、脚本对拍或项目产出为准。</p>
+    <div class="ms-grid"><div class="ms-card">
+  <div class="ms-head">
+    <span class="ms-wk">第 2 周</span>
+    <span class="ms-type">transfer</span>
+  </div>
+  <h3>M1：几何与电路双基础排雷</h3>
+  <p>两个基础概念均出现至少 1 次无提示独立迁移答对记录，且无未解决活跃误区。</p>
+  <div class="ms-mods">关联模块：<code>m-eigen-tutor</code> <code>m-rc-tutor</code></div>
+</div><div class="ms-card">
+  <div class="ms-head">
+    <span class="ms-wk">第 4 周</span>
+    <span class="ms-type">repro</span>
+  </div>
+  <h3>M2：论文最小复现与反例核验</h3>
+  <p>verify_repro.py 对拍全部通过，含至少 1 个超界发散反例，且非凸/SGD 边界已显式标为 gap。</p>
+  <div class="ms-mods">关联模块：<code>m-polyak-repro</code></div>
+</div><div class="ms-card">
+  <div class="ms-head">
+    <span class="ms-wk">第 6 周</span>
+    <span class="ms-type">project</span>
+  </div>
+  <h3>M3：综合去噪优化项目交付</h3>
+  <p>提交可独立运行的去噪实验代码、实测图表及明确适用边界声明。</p>
+  <div class="ms-mods">关联模块：<code>m-opt-diag</code> <code>m-capstone</code></div>
+</div></div>
+  </section>
+
+  <footer>
+    本页面为严格离线自包含 HTML（零外部资源请求）。结构约束由 <code>validate_curriculum.py</code> 自动校验，但学时估算与排期节奏不构成实证学习成效保证。
+  </footer>
+</main>
+<script>
+(() => {
+  const DATA = {"curriculum": {"schema": 1, "id": "signals-opt-6w", "title": "信号分析与一阶优化：从线性代数直觉到论文复现", "subtitle": "6 周大学自学路线示例：按认知任务串联交互课件、误区诊断辅导、论文最小复现与综合小项目", "target_learner": "具备微积分与基础线性代数计算能力、希望转向信号处理或机器学习优化的工科本科生", "total_hours_budget": 30, "max_hours_per_week": 6, "scope_note": "本路线为逆向课程设计示例；周学时为规划估算值，不代表对所有学习者的实测耗时。实际推进前建议结合前测动态调整先修模块。", "constraints": ["每周投入上限 6 小时，避免连续两周安排高密度推导", "先通过交互课件建立几何直觉，再做误区排雷与无提示迁移，最后进入论文复现", "每个核心阶段必须产出可核验的独立证据（无提示解题 / 可运行脚本 / 实验短报告）"], "outcomes": [{"id": "out-geom", "statement": "能够从几何与线性变换视角解释特征值、特征向量及负/零特征值的含义", "assessment_type": "无提示迁移题与几何辨析"}, {"id": "out-circuit", "statement": "能够区分 RC 稳态与暂态响应边界，准确判断开路/短路近似的适用条件", "assessment_type": "诊断排雷与条件改变题"}, {"id": "out-freq", "statement": "能够说明时域信号分解到频域的物理直觉及常见误解", "assessment_type": "波形与频谱联动解释"}, {"id": "out-repro", "statement": "能够独立运行一阶动量法最小复现脚本、核对收敛率并构造超界发散反例", "assessment_type": "verify_repro 实测对拍"}, {"id": "out-project", "statement": "能够把二阶条件数与步长稳定性知识迁移到一个开放小数据集并诚实报告局限", "assessment_type": "代码与短报告评审"}], "modules": [{"id": "m-eigen-cw", "title": "特征值与特征向量的几何直觉", "week": 1, "estimated_hours": 3.5, "form": "courseware", "recommended_skill": "create-interactive-courseware", "prerequisites": [], "outcomes": ["out-geom"], "objectives": ["在平面网格变形中识别不离开原直线的向量", "区分正特征值拉伸、负特征值反向与零特征值降维"], "deliverable": "完成交互课件观察记录，总结 3 类特殊特征方向"}, {"id": "m-rc-cw", "title": "RC 电路暂态响应与等效建模", "week": 1, "estimated_hours": 2.5, "form": "courseware", "recommended_skill": "create-interactive-courseware", "prerequisites": [], "outcomes": ["out-circuit"], "objectives": ["建立时间常数 τ=RC 与充电曲线切线斜率的对应关系", "识别稳态直流开路近似的成立条件"], "deliverable": "完成 RC 交互实验预测—观察—解释三步记录"}, {"id": "m-eigen-tutor", "title": "特征谱误区排雷与无提示迁移", "week": 2, "estimated_hours": 2.5, "form": "tutor-practice", "recommended_skill": "socratic-tutor-practice", "prerequisites": ["m-eigen-cw"], "outcomes": ["out-geom"], "objectives": ["纠偏「反向向量不算特征向量」与「λ=0 不存在非零特征向量」误解", "在无提示下完成 1 道条件改变的矩阵特征值判断"], "deliverable": "通过离线诊断练习的无提示迁移题（记录是否用过提示）"}, {"id": "m-rc-tutor", "title": "RC 稳态与条件混淆自适应练习", "week": 2, "estimated_hours": 2.5, "form": "tutor-practice", "recommended_skill": "socratic-tutor-practice", "prerequisites": ["m-rc-cw"], "outcomes": ["out-circuit"], "objectives": ["辨析高频交流与直流稳态下电容阻抗差异", "用最小反例排除混淆条件导致的误判"], "deliverable": "完成 RC 概念诊断并消除活跃误区标签"}, {"id": "m-freq-cw", "title": "时域—频域分解与正交基直觉", "week": 3, "estimated_hours": 4.0, "form": "courseware", "recommended_skill": "create-interactive-courseware", "prerequisites": ["m-eigen-tutor", "m-rc-tutor"], "outcomes": ["out-freq"], "objectives": ["将滤波与频响视作不同频率特征方向上的缩放", "观察采样或参数变化对频谱主峰的影响"], "deliverable": "用自有示例对比低通前后两幅频谱并说明能量衰减"}, {"id": "m-polyak-repro", "title": "Polyak (1964) 重球动量精读与反例复现", "week": 4, "estimated_hours": 4.5, "form": "paper-repro", "recommended_skill": "research-paper-repro", "prerequisites": ["m-eigen-tutor"], "outcomes": ["out-repro", "out-geom"], "objectives": ["将 Hessian 条件数 κ=L/μ 与矩阵特征谱联系起来", "实测最优 GD 与 Heavy Ball 收敛比，验证 α≥2(1+β)/L 发散反例", "明确标记非凸与随机小批量噪声情形为未复现缺口"], "deliverable": "通过 verify_repro.py 校验的 study.json 与精读简报 HTML"}, {"id": "m-opt-diag", "title": "病态曲率与稳定边界诊断自测", "week": 5, "estimated_hours": 2.5, "form": "tutor-practice", "recommended_skill": "socratic-tutor-practice", "prerequisites": ["m-polyak-repro", "m-freq-cw"], "outcomes": ["out-repro", "out-freq"], "objectives": ["在未见过的病态二次问题上独立判断步长越界与重根瞬态现象", "区分「合成二次实验证据」与「一般深度学习泛化断言」"], "deliverable": "完成无提示综合诊断记录"}, {"id": "m-capstone", "title": "综合小项目：病态信号去噪优化对比实验", "week": 6, "estimated_hours": 6.0, "form": "project", "recommended_skill": "project-based-learning", "prerequisites": ["m-opt-diag"], "outcomes": ["out-project", "out-repro", "out-freq"], "objectives": ["构造一个带噪一维信号正则化最小二乘目标并计算条件数", "对比 GD 与动量法实测收敛曲线及超界失稳行为", "在报告中诚实写出参数选择、运行环境与未覆盖场景"], "deliverable": "可复现 Python 脚本、误差曲线图与 2 页实验短报告"}], "milestones": [{"id": "ms-foundations", "title": "M1：几何与电路双基础排雷", "week": 2, "module_ids": ["m-eigen-tutor", "m-rc-tutor"], "evidence_type": "transfer", "criteria": "两个基础概念均出现至少 1 次无提示独立迁移答对记录，且无未解决活跃误区。"}, {"id": "ms-repro", "title": "M2：论文最小复现与反例核验", "week": 4, "module_ids": ["m-polyak-repro"], "evidence_type": "repro", "criteria": "verify_repro.py 对拍全部通过，含至少 1 个超界发散反例，且非凸/SGD 边界已显式标为 gap。"}, {"id": "ms-capstone", "title": "M3：综合去噪优化项目交付", "week": 6, "module_ids": ["m-opt-diag", "m-capstone"], "evidence_type": "project", "criteria": "提交可独立运行的去噪实验代码、实测图表及明确适用边界声明。"}]}, "summary": {"module_count": 8, "outcome_count": 5, "milestone_count": 3, "total_hours": 28.0, "week_hours": {"1": 6.0, "2": 5.0, "3": 4.0, "4": 4.5, "5": 2.5, "6": 6.0}, "form_counts": {"courseware": 3, "tutor-practice": 3, "paper-repro": 1, "project": 1}, "topo_order": ["m-eigen-cw", "m-rc-cw", "m-eigen-tutor", "m-rc-tutor", "m-polyak-repro", "m-freq-cw", "m-opt-diag", "m-capstone"], "layers": {"m-eigen-cw": 0, "m-rc-cw": 0, "m-eigen-tutor": 1, "m-rc-tutor": 1, "m-freq-cw": 2, "m-polyak-repro": 2, "m-opt-diag": 3, "m-capstone": 4}}, "form_meta": {"courseware": {"label": "交互课件", "color": "#175cd3", "bg": "#eff5ff", "skill": "create-interactive-courseware"}, "explorable-article": {"label": "交互长文", "color": "#0284c7", "bg": "#f0f9ff", "skill": "explorable-articles"}, "tutor-practice": {"label": "诊断辅导", "color": "#087f5b", "bg": "#ecfdf5", "skill": "socratic-tutor-practice"}, "virtual-lab": {"label": "虚拟实验", "color": "#0f766e", "bg": "#f0fdfa", "skill": "virtual-lab-workbench"}, "paper-repro": {"label": "论文复现", "color": "#c2410c", "bg": "#fff7ed", "skill": "research-paper-repro"}, "project": {"label": "综合项目", "color": "#334155", "bg": "#f1f5f9", "skill": "project-based-learning"}, "exam-prep": {"label": "应试复习", "color": "#b42318", "bg": "#fef3f2", "skill": "exam-prep-coach"}}};
+  const CUR = DATA.curriculum;
+  const SUM = DATA.summary;
+  const FMETA = DATA.form_meta;
+  const NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs = {}, text = "") {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  const modById = Object.fromEntries(CUR.modules.map((m) => [m.id, m]));
+  const childrenMap = Object.fromEntries(CUR.modules.map((m) => [m.id, []]));
+  CUR.modules.forEach((m) => m.prerequisites.forEach((p) => childrenMap[p].push(m.id)));
+
+  // Group by topological layer
+  const layersMap = {};
+  let maxLayer = 0;
+  CUR.modules.forEach((m) => {
+    const l = SUM.layers[m.id] || 0;
+    if (l > maxLayer) maxLayer = l;
+    (layersMap[l] = layersMap[l] || []).push(m);
+  });
+  let maxRows = 1;
+  for (let l = 0; l <= maxLayer; l++) {
+    const arr = layersMap[l] || [];
+    arr.sort((a, b) => a.week - b.week || a.id.localeCompare(b.id));
+    if (arr.length > maxRows) maxRows = arr.length;
+  }
+
+  const nodeW = 168, nodeH = 72, colGap = 48, rowGap = 24, padX = 20, padY = 26;
+  const svgW = padX * 2 + (maxLayer + 1) * nodeW + maxLayer * colGap;
+  const svgH = Math.max(220, padY * 2 + maxRows * nodeH + (maxRows - 1) * rowGap);
+  const pos = {};
+  for (let l = 0; l <= maxLayer; l++) {
+    const arr = layersMap[l] || [];
+    const colH = arr.length * nodeH + (arr.length - 1) * rowGap;
+    const startY = (svgH - colH) / 2;
+    const x = padX + l * (nodeW + colGap);
+    arr.forEach((m, idx) => {
+      pos[m.id] = { x, y: startY + idx * (nodeH + rowGap) };
+    });
+  }
+
+  let selectedId = SUM.topo_order[0];
+  let filterForm = "all";
+  const STORAGE_KEY = "ai_edu_roadmap_v1:" + CUR.id;
+  function loadCompleted() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return new Set();
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? new Set(arr.filter((id) => Boolean(modById[id]))) : new Set();
+    } catch (_) {
+      return new Set();
+    }
+  }
+  function saveCompleted() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...completedSet]));
+    } catch (_) {}
+  }
+  const completedSet = loadCompleted();
+  function isUnlocked(m) {
+    return !completedSet.has(m.id) && m.prerequisites.every((p) => completedSet.has(p));
+  }
+
+  const svg = document.getElementById("dag-svg");
+  const inspector = document.getElementById("inspector");
+  const modGrid = document.getElementById("mod-grid");
+  const progressSummary = document.getElementById("progress-summary");
+  const resetProgressBtn = document.getElementById("btn-reset-progress");
+
+  function charWidth(ch) {
+    return ch.charCodeAt(0) > 127 ? 2 : 1;
+  }
+
+  function wrapTitle(str, maxUnits = 22) {
+    const tokens = str.match(/[A-Za-z0-9().,:+-]+|\s+|./g) || [str];
+    const lines = [""];
+    let width = 0;
+    for (const tok of tokens) {
+      if (/^\s+$/.test(tok)) {
+        if (lines[lines.length - 1] && width + 1 <= maxUnits) {
+          lines[lines.length - 1] += " ";
+          width += 1;
+        }
+        continue;
+      }
+      const tw = [...tok].reduce((acc, ch) => acc + charWidth(ch), 0);
+      if (width > 0 && width + tw > maxUnits) {
+        if (lines.length === 2) {
+          const last = lines[1].replace(/\s+$/, "");
+          lines[1] = last.slice(0, Math.max(1, last.length - 1)) + "…";
+          break;
+        }
+        lines.push(tok);
+        width = tw;
+      } else {
+        lines[lines.length - 1] += tok;
+        width += tw;
+      }
+    }
+    return lines.map((s) => s.trim()).filter(Boolean);
+  }
+
+  function renderDag() {
+    svg.setAttribute("viewBox", `0 0 ${svgW} ${svgH}`);
+    svg.innerHTML = "";
+    const defs = el("defs");
+    [["arr-gray", "#94a3b8"], ["arr-blue", "#175cd3"], ["arr-warm", "#c2410c"]].forEach(([id, col]) => {
+      const mk = el("marker", { id, markerWidth: 7, markerHeight: 7, refX: 6.2, refY: 3.5, orient: "auto" });
+      mk.appendChild(el("path", { d: "M0,0 L7,3.5 L0,7 z", fill: col }));
+      defs.appendChild(mk);
+    });
+    svg.appendChild(defs);
+
+    const sel = modById[selectedId];
+    const upSet = new Set(sel ? sel.prerequisites : []);
+    const downSet = new Set(sel ? childrenMap[selectedId] : []);
+
+    // Edges
+    CUR.modules.forEach((m) => {
+      m.prerequisites.forEach((pre) => {
+        const a = pos[pre], b = pos[m.id];
+        const x1 = a.x + nodeW, y1 = a.y + nodeH / 2;
+        const x2 = b.x, y2 = b.y + nodeH / 2;
+        const cx = (x1 + x2) / 2;
+        const isUp = m.id === selectedId;
+        const isDown = pre === selectedId;
+        const stroke = isUp ? "#175cd3" : (isDown ? "#c2410c" : "#cbd5e1");
+        const marker = isUp ? "url(#arr-blue)" : (isDown ? "url(#arr-warm)" : "url(#arr-gray)");
+        svg.appendChild(el("path", {
+          d: `M${x1},${y1} C${cx},${y1} ${cx},${y2} ${x2 - 2},${y2}`,
+          fill: "none",
+          stroke,
+          "stroke-width": isUp || isDown ? 2.4 : 1.4,
+          "marker-end": marker,
+        }));
+      });
+    });
+
+    // Nodes
+    CUR.modules.forEach((m) => {
+      const p = pos[m.id];
+      const fm = FMETA[m.form];
+      const isSel = m.id === selectedId;
+      const isUp = upSet.has(m.id);
+      const isDown = downSet.has(m.id);
+      const isDone = completedSet.has(m.id);
+      const isOpen = isUnlocked(m);
+      const dim = filterForm !== "all" && m.form !== filterForm && !isSel;
+
+      const g = el("g", {
+        class: "dag-node",
+        tabindex: 0,
+        role: "button",
+        "aria-label": `${m.title}（第${m.week}周，${fm.label}${isDone ? "，已完成" : (isOpen ? "，当前可学" : "")}）`,
+        opacity: dim ? 0.3 : 1,
+        "data-id": m.id,
+      });
+      const strokeCol = isDone ? "#087f5b" : (isSel ? fm.color : (isOpen ? "#087f5b" : (isUp ? "#175cd3" : (isDown ? "#c2410c" : "#cbd5e1"))));
+      const bgFill = isDone ? "#ecfdf5" : (isSel ? fm.bg : "#ffffff");
+      const bgAttrs = {
+        class: "node-bg",
+        x: p.x, y: p.y, width: nodeW, height: nodeH, rx: 7,
+        fill: bgFill,
+        stroke: strokeCol,
+        "stroke-width": isSel ? 2.4 : (isDone || isOpen || isUp || isDown ? 1.8 : 1.2),
+      };
+      if (isOpen && !isSel && !isDone) bgAttrs["stroke-dasharray"] = "5,3";
+      g.appendChild(el("rect", bgAttrs));
+      g.appendChild(el("rect", {
+        x: p.x, y: p.y, width: 5, height: nodeH, rx: 2, fill: isDone ? "#087f5b" : fm.color,
+      }));
+      const prefix = isDone ? "✓ " : (isOpen ? "● " : "");
+      g.appendChild(el("text", {
+        x: p.x + 12, y: p.y + 18, "font-size": 10.5, fill: isDone ? "#087f5b" : "#525866", "font-weight": 600,
+      }, `${prefix}W${m.week} · ${m.estimated_hours}h · ${fm.label}`));
+      const lines = wrapTitle(m.title, 22);
+      lines.forEach((ln, idx) => {
+        g.appendChild(el("text", {
+          x: p.x + 12, y: p.y + 38 + idx * 16, "font-size": 12.2, fill: "#111827", "font-weight": 600,
+        }, ln));
+      });
+      const activate = () => { selectedId = m.id; renderAll(); };
+      g.addEventListener("click", activate);
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+      });
+      svg.appendChild(g);
+    });
+  }
+
+  function renderInspector() {
+    const m = modById[selectedId];
+    if (!m) return;
+    const fm = FMETA[m.form];
+    const isDone = completedSet.has(m.id);
+    const isOpen = isUnlocked(m);
+    inspector.innerHTML = "";
+    inspector.style.borderLeftColor = isDone ? "#087f5b" : fm.color;
+
+    const head = document.createElement("div");
+    head.className = "ins-head";
+    const badge = document.createElement("span");
+    badge.className = "form-badge";
+    badge.style.color = fm.color;
+    badge.style.background = fm.bg;
+    badge.textContent = fm.label;
+    head.appendChild(badge);
+    const stPill = document.createElement("span");
+    stPill.className = "status-pill " + (isDone ? "done" : (isOpen ? "open" : "locked"));
+    stPill.textContent = isDone ? "✓ 已完成" : (isOpen ? "当前可学" : "待完成先修");
+    head.appendChild(stPill);
+    const meta = document.createElement("span");
+    meta.style.fontSize = "13.5px";
+    meta.style.color = "#525866";
+    meta.textContent = `第 ${m.week} 周 · 估算 ${m.estimated_hours}h · 推荐 Skill：${m.recommended_skill}`;
+    head.appendChild(meta);
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.id = "btn-toggle-complete";
+    toggleBtn.className = "done-btn" + (isDone ? " is-done" : "");
+    toggleBtn.style.marginLeft = "auto";
+    toggleBtn.textContent = isDone ? "✓ 已完成（点击取消）" : "标记已完成";
+    toggleBtn.addEventListener("click", () => {
+      if (completedSet.has(m.id)) completedSet.delete(m.id);
+      else completedSet.add(m.id);
+      saveCompleted();
+      renderAll();
+    });
+    head.appendChild(toggleBtn);
+    inspector.appendChild(head);
+
+    const h3 = document.createElement("h3");
+    h3.textContent = m.title;
+    inspector.appendChild(h3);
+
+    const grid = document.createElement("div");
+    grid.className = "ins-grid";
+
+    const col1 = document.createElement("div");
+    col1.innerHTML = `<div class="ins-label">学习目标</div>`;
+    const ul = document.createElement("ul");
+    m.objectives.forEach((o) => {
+      const li = document.createElement("li");
+      li.textContent = o;
+      ul.appendChild(li);
+    });
+    col1.appendChild(ul);
+    grid.appendChild(col1);
+
+    const col2 = document.createElement("div");
+    const preNames = m.prerequisites.length ? m.prerequisites.map((id) => modById[id].title).join("、") : "无（入口模块）";
+    const nextNames = childrenMap[m.id].length ? childrenMap[m.id].map((id) => modById[id].title).join("、") : "无（终点模块）";
+    [
+      ["先修模块（蓝线）", preNames],
+      ["解锁后续（橙线）", nextNames],
+      ["预期交付物", m.deliverable],
+      ["覆盖成果 ID", m.outcomes.join(", ")],
+    ].forEach(([lbl, val]) => {
+      const wrap = document.createElement("div");
+      wrap.style.marginBottom = "6px";
+      const lb = document.createElement("div");
+      lb.className = "ins-label";
+      lb.textContent = lbl;
+      const vl = document.createElement("div");
+      vl.textContent = val;
+      wrap.appendChild(lb);
+      wrap.appendChild(vl);
+      col2.appendChild(wrap);
+    });
+    grid.appendChild(col2);
+    inspector.appendChild(grid);
+  }
+
+  function renderCards() {
+    modGrid.innerHTML = "";
+    const sorted = [...CUR.modules].sort((a, b) => a.week - b.week || a.id.localeCompare(b.id));
+    sorted.forEach((m) => {
+      const fm = FMETA[m.form];
+      const isDone = completedSet.has(m.id);
+      const isOpen = isUnlocked(m);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mod-card" + (m.id === selectedId ? " selected" : "") + (isDone ? " completed" : "") + (isOpen ? " unlocked" : "") + (filterForm !== "all" && m.form !== filterForm ? " dimmed" : "");
+      btn.style.borderLeftColor = isDone ? "#087f5b" : fm.color;
+      btn.dataset.id = m.id;
+      const top = document.createElement("div");
+      top.className = "mod-meta";
+      const left = document.createElement("span");
+      left.textContent = `第 ${m.week} 周 · ${m.estimated_hours}h · ${fm.label}`;
+      top.appendChild(left);
+      if (isDone || isOpen) {
+        const sp = document.createElement("span");
+        sp.className = "status-pill " + (isDone ? "done" : "open");
+        sp.textContent = isDone ? "✓ 已完成" : "当前可学";
+        top.appendChild(sp);
+      }
+      const tt = document.createElement("div");
+      tt.className = "mod-title";
+      tt.textContent = m.title;
+      const sk = document.createElement("div");
+      sk.className = "mod-skill";
+      sk.textContent = `Skill: ${m.recommended_skill}`;
+      btn.appendChild(top);
+      btn.appendChild(tt);
+      btn.appendChild(sk);
+      btn.addEventListener("click", () => { selectedId = m.id; renderAll(); });
+      modGrid.appendChild(btn);
+    });
+  }
+
+  function renderAll() {
+    progressSummary.textContent = `已完成 ${completedSet.size} / ${CUR.modules.length} 个模块`;
+    resetProgressBtn.hidden = completedSet.size === 0;
+    renderDag();
+    renderInspector();
+    renderCards();
+  }
+
+  resetProgressBtn.addEventListener("click", () => {
+    completedSet.clear();
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    renderAll();
+  });
+
+  document.getElementById("form-filters").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-form]");
+    if (!b) return;
+    filterForm = b.dataset.form;
+    document.querySelectorAll("#form-filters button[data-form]").forEach((x) => x.classList.toggle("active", x === b));
+    renderAll();
+  });
+
+  renderAll();
+})();
+</script>
+</html>

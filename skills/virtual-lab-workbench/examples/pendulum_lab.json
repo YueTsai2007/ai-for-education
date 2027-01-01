@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "nonlinear-simple-pendulum",
+  "title": "非线性单摆周期虚拟实验台",
+  "subtitle": "经典力学实验：比较小角近似 T₀ = 2π√(L/g) 与第一类完全椭圆积分 AGM 精确解，并检查控制变量纪律",
+  "workbench_title": "1. 单摆装置与小角近似偏差曲线",
+  "workbench_subtitle": "固定释放角 θ₀ 与重力加速度 g，逐点改变摆长 L 记录周期 T 与 T²；再尝试把 θ₀ 切到 60° 观察小角公式为何系统性偏低。",
+  "bench_script": "pendulum_bench.js",
+  "model_script": "pendulum_model.py",
+  "defaults": {
+    "l_m": 1.0,
+    "theta_deg": 5,
+    "g_mps2": 9.81
+  },
+  "noise_pct": 1.0,
+  "noise_keys": ["t_exact_s", "t_sq_s2"],
+  "autosweep_values": [0.2, 0.5, 0.8, 1.0, 1.3, 1.6, 1.8],
+  "autosweep_label": "自动 7 点改摆长参考（标注为 auto）",
+  "model_assumptions": [
+    "理想质点摆球悬挂于无质量刚性不可伸长轻杆末端，在竖直平面内由静止释放。",
+    "周期读数通过算术-几何平均 AGM(1, cos(θ₀/2)) 精确求解无阻尼单摆常微分方程。",
+    "开启“模拟 1.0% 示值噪声”时使用固定种子伪随机扰动模拟秒表读数抖动。"
+  ],
+  "model_boundaries": [
+    "忽略空气阻力、支点摩擦与转动惯量：真实复摆/球摆存在阻尼衰减与质心修正。",
+    "忽略摆线弹性伸长、三维锥摆漂移与科里奥利力效应。",
+    "动画画面采用等周期余弦相位近似以便直观阅读摆动节奏，但周期与误差读数均由 AGM 椭圆积分精确给出。"
+  ],
+  "prelab_prediction": {
+    "prompt": "保持摆长 L = 1.0 m 不变，将静止释放角 θ₀ 从 5° 增大到 60° 时，真实无阻尼周期 T 会比小角近似 T₀ = 2π√(L/g) 如何变化？",
+    "options": [
+      "完全不变，单摆周期在任意角度下都严格与振幅无关",
+      "明显变大，偏高约 7.3%，因为大角时恢复力矩 sin(θ) 小于 θ",
+      "明显变小，偏低约 7.3%，因为大角时势能更高",
+      "仅在月球重力下变化，在地球重力下不变"
+    ],
+    "answer_index": 1,
+    "explanation": "真实恢复力矩正比于 sin(θ) < θ，大角度下摆球在最高点附近滞留更久，导致周期随振幅单调增大。AGM 精确计算给出 θ₀ = 60° 时 T/T₀ = 1.0732，即偏差 +7.32%。"
+  },
+  "variables": [
+    {
+      "id": "l_m",
+      "label": "摆长 L",
+      "role": "independent",
+      "unit": "m",
+      "control": { "kind": "range", "min": 0.2, "max": 1.8, "step": 0.1, "decimals": 2 }
+    },
+    {
+      "id": "theta_deg",
+      "label": "释放角 θ₀",
+      "role": "control",
+      "unit": "°",
+      "control": { "kind": "options", "values": [5, 15, 45, 60], "button_unit": "°", "decimals": 0 }
+    },
+    {
+      "id": "g_mps2",
+      "label": "重力 g",
+      "role": "control",
+      "unit": "m/s²",
+      "control": {
+        "kind": "options",
+        "values": [9.81, 1.62],
+        "labels": { "9.81": "9.81 地球", "1.62": "1.62 月球" },
+        "decimals": 2
+      }
+    },
+    { "id": "t_exact_s", "label": "精确周期 T (s)", "role": "measured" },
+    { "id": "t_sq_s2", "label": "周期平方 T² (s²)", "role": "measured" },
+    { "id": "err_pct", "label": "相对小角偏差 (%)", "role": "measured" }
+  ],
+  "meters": [
+    { "key": "t_exact_s", "label": "精确周期 T", "unit": "s", "decimals": 4 },
+    { "key": "t_lin_s", "label": "小角近似 T₀", "unit": "s", "decimals": 4 },
+    { "key": "t_sq_s2", "label": "T²", "unit": "s²", "decimals": 3 },
+    { "key": "err_pct", "label": "大角偏差", "unit": "%", "decimals": 2, "warn_gt_val": 1.0 },
+    { "key": "omega_max_rads", "label": "最低点角速度 ωmax", "unit": "rad/s", "decimals": 2 },
+    { "key": "slope_theory_s2pm", "label": "理论 T²/L 斜率", "unit": "s²/m", "decimals": 3 }
+  ],
+  "plots": [
+    {
+      "id": "tl",
+      "title": "周期曲线：T(L) (s)",
+      "hint": "蓝虚线 = 精确解，灰点线 = 小角 T₀",
+      "empty_hint": "点击「记录本次读数」添加测点",
+      "x_key": "l_m",
+      "y_key": "t_exact_s",
+      "compare_key": "t_lin_s",
+      "x_label": "摆长 L (m)",
+      "x_range": [0.2, 1.8],
+      "x_ticks": [0.2, 0.6, 1.0, 1.4, 1.8],
+      "y_range": "auto",
+      "y_floor": 0,
+      "y_min_max": 3.2
+    },
+    {
+      "id": "t2l",
+      "title": "线性化验证：T²(L) (s²)",
+      "hint": "斜率反映 4π²/g × 修正因子²",
+      "empty_hint": "先记录至少 3 点再叠理论直线",
+      "x_key": "l_m",
+      "y_key": "t_sq_s2",
+      "compare_key": "t_lin_sq_s2",
+      "x_label": "摆长 L (m)",
+      "x_range": [0.2, 1.8],
+      "x_ticks": [0.2, 0.6, 1.0, 1.4, 1.8],
+      "y_range": "auto",
+      "y_floor": 0,
+      "y_min_max": 9.0
+    }
+  ],
+  "notebook_columns": [
+    { "key": "l_m", "label": "L (m)", "decimals": 2 },
+    { "key": "theta_deg", "label": "θ₀ (°)", "decimals": 0 },
+    { "key": "g_mps2", "label": "g (m/s²)", "decimals": 2 },
+    { "key": "t_exact_s", "label": "T (s)", "decimals": 4 },
+    { "key": "t_lin_s", "label": "T₀ (s)", "decimals": 4 },
+    { "key": "t_sq_s2", "label": "T² (s²)", "decimals": 3 },
+    { "key": "err_pct", "label": "偏差 (%)", "decimals": 2 }
+  ],
+  "tasks": [
+    {
+      "id": "task-sweep-l",
+      "title": "任务一：单变量变摆长验证 T² ∝ L",
+      "description": "保持释放角 θ₀ 与重力 g 不变，在 0.2–1.8 m 范围内记录至少 5 个摆长（跨度 ≥ 0.8 m），先看散点再叠加 T²(L) 理论直线与小角虚线。",
+      "min_trials": 5,
+      "varied_variable": "l_m",
+      "held_constants": ["theta_deg", "g_mps2"],
+      "target_metric": "slope_theory_s2pm",
+      "tolerance": 0.25,
+      "coverage_checks": [
+        { "kind": "span_at_least", "var": "l_m", "min_span": 0.8, "label": "摆长采样跨度需至少达到 0.8 m" }
+      ]
+    }
+  ],
+  "footer_note": "本实验台为严格离线自包含 HTML（零外部资源请求）。周期采用 AGM 完全椭圆积分精确求解，与 pendulum_model.py 数值一致，审计逻辑见 lab_verifier.py。"
+}

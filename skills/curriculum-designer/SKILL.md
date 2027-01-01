@@ -1,0 +1,32 @@
+---
+name: curriculum-designer
+description: 面向大学课程与个人自学路径做逆向课程设计：校验先修知识有向无环图（DAG）、周学时上限与学习目标覆盖度，按认知任务把每个模块路由至合适的教学形式 Skill（交互课件 / 误区诊断辅导 / 论文精读复现 / 综合项目），并生成可离线打开的交互式学习路线图 HTML。适用于多模块路线规划与总复习编排；不把排期模板冒充经实证验证的学习时长或掌握率。
+---
+
+# 课程体系与交互式学习路线设计
+
+## 目标与原则
+
+好的课程路线不是知识点清单，而是**先修依赖严密、每周负荷均衡、教学形式各司其职、验收证据清晰**的学习地图。
+
+- **逆向设计**：先定义可测量的 `outcomes`（学习成果）与 `milestones`（验收里程碑），再倒推模块、先修依赖与练习形态。
+- **DAG 严格无环且时序一致**：`validate_curriculum.py` 通过拓扑分层检测循环依赖、悬空先修以及「先修周次晚于后续周次」的倒置错误。
+- **按认知任务路由教学形式**：
+  - 概念直观建立 / 动态推导 → `courseware`（`create-interactive-courseware`）
+  - 易错概念排雷 / 独立迁移核验 → `tutor-practice`（`socratic-tutor-practice`）
+  - 文献假设辨析 / 可运行复现与反例 → `paper-repro`（`research-paper-repro`）
+  - 开放综合应用 → `project`（`custom-project`）
+- **诚实标明规划边界**：学时预算为规划估算值，不代表真实学习者一定能在该时长内达成掌握。
+
+详规见 [逆向设计与形式路由](references/curriculum-design.md) 与 [校验规则与边界](references/validation-and-boundaries.md)。
+
+## 工作流程
+
+1. 明确目标学习者起点、总学时预算 `total_hours_budget`、每周上限 `max_hours_per_week` 与核心限制条件。
+2. 编写可测量的 `outcomes`、带先修依赖 `prerequisites` 的 `modules` 以及要求独立产出的 `milestones`。
+3. 运行校验与离线路线图构建：
+   ```bash
+   python3 skills/curriculum-designer/scripts/validate_curriculum.py validate path/to/curriculum.json
+   python3 skills/curriculum-designer/scripts/build_roadmap.py path/to/curriculum.json out/roadmap.html
+   ```
+   `build_roadmap.py` 会强制先运行 `validate_curriculum.py`；出现循环依赖、先修周次倒置、超负荷或未覆盖目标时拒绝构建。

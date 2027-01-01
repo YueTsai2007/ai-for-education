@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "causal-sensor-filter",
+  "title": "一维含噪传感信号实时平滑与脉冲异常检出器",
+  "subtitle": "工程项目驱动学习工作台：在严格因果约束下同时压制基线噪声、剔除孤立尖峰并快速跟随真实阶跃",
+  "brief": "你正在为一台边缘传感器编写实时预处理模块 filter_stream(samples)。输入流含高斯噪声、偶然出现的 ±12 孤立尖峰以及真正的工况阶跃（0 → 10）。实现必须只依赖历史和当前采样点（严格因果），零外部库依赖。",
+  "constraints": [
+    "严格因果：输出 y[t] 不得依赖任何 t+1 及之后的未来采样点。",
+    "零外部依赖：仅使用 Python 标准库（不得调用 NumPy / SciPy）。",
+    "零方差安全：输入长时间恒定平直线时，不得除零或触发 NaN/Inf。",
+    "三项指标同时达标：平稳段 RMSE < 0.35，尖峰残差 < 0.90，阶跃 90% 响应延迟 ≤ 5 个采样点。"
+  ],
+  "scope_note": "本工作台的验收基准为固定种子（Random(42)）生成的 100 点合成传感波形，仅隔离验证因果平滑与脉冲剔除权衡；不代表真实工业现场的漂移、丢包、非平稳噪声或嵌入式微控制器功耗测试。",
+  "starter_script": "starter.py",
+  "reference_script": "reference_solution.py",
+  "acceptance_script": "acceptance.py",
+  "starter_label": "Starter（MA）",
+  "reference_label": "Reference（Median+EMA）",
+  "sandbox": {
+    "title": "信号权衡交互沙盒（浏览器实时对比）",
+    "subtitle": "调节 EMA 平滑系数 α 与 MAD 门控倍数 k，亲眼查看平稳段噪声抑制与阶跃响应延迟之间的工程权衡。",
+    "widget_script": "sandbox_widget.js"
+  },
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "M1：搭建因果流式管道与基线降噪",
+      "prerequisites": [],
+      "acceptance_checks": ["chk-causal", "chk-baseline-rmse"],
+      "deliverable": "完成 filter_stream 接口，通过因果扰动校验与平稳段降噪基线。"
+    },
+    {
+      "id": "M2",
+      "title": "M2：隔离并剔除孤立脉冲尖峰",
+      "prerequisites": ["M1"],
+      "acceptance_checks": ["chk-spike-reject"],
+      "deliverable": "引入基于中位数/MAD 的稳健门控，消除 ±12 尖峰对输出的重度拖尾。"
+    },
+    {
+      "id": "M3",
+      "title": "M3：兼顾快速阶跃跟随与零方差边界",
+      "prerequisites": ["M2"],
+      "acceptance_checks": ["chk-step-rise", "chk-flatline"],
+      "deliverable": "调优 EMA 系数与 zero-MAD 下界，在平直线单点异常与真实阶跃间取得平衡。"
+    },
+    {
+      "id": "M4",
+      "title": "M4：提交架构权衡报告与边界反思",
+      "prerequisites": ["M3"],
+      "acceptance_checks": [],
+      "deliverable": "附 1 页设计说明：解释窗口/阈值取舍并列举至少 2 类合成基准未覆盖的真实失效场景。"
+    }
+  ],
+  "design_decisions": [
+    {
+      "id": "adr-1",
+      "title": "ADR-1：用中位数/MAD 门控还是均值/标准差 Z-score？",
+      "context": "单点 ±12 的孤立尖峰会同时拉偏局部均值和局部标准差（掩蔽效应）。",
+      "chosen": "滑动窗口中位数 + MAD（中位绝对偏差）",
+      "options": [
+        { "name": "局部均值 ± 3σ", "pros": "实现简单、计算量低", "cons": "尖峰本身会撑大 σ，导致大异常值漏检（掩蔽效应）" },
+        { "name": "滑动中位数 + MAD", "pros": "崩溃点高达 50%，单点极端尖峰不影响阈值估计", "cons": "需对小窗口排序，开销略高于累加器" }
+      ]
+    },
+    {
+      "id": "adr-2",
+      "title": "ADR-2：门控清洗后用长窗均值还是快系数 EMA？",
+      "context": "工程上既要压制噪声，又要求真实阶跃（0 → 10）尽快到位。",
+      "chosen": "快速 EMA（α = 0.62）",
+      "options": [
+        { "name": "长窗口移动平均（W = 7）", "pros": "平稳段方差低", "cons": "线性拖尾严重，90% 阶跃延迟 ≥ 6 个采样点" },
+        { "name": "快系数 EMA（α = 0.62）", "pros": "O(1) 状态内存，阶跃上升陡峭", "cons": "单点残差噪声抑制比长窗略弱，依赖前级尖峰门控" }
+      ]
+    },
+    {
+      "id": "adr-3",
+      "title": "ADR-3：平直线零方差时如何避免过敏感或除零？",
+      "context": "当传感器读数连续恒定（例如全 5.0）时，MAD = 0。",
+      "chosen": "设置物理尺度下界 floor = 0.35",
+      "options": [
+        { "name": "不设下界直接使用 MAD", "pros": "完全自适应", "cons": "平直线出现微小量化跳动即误判为尖峰" },
+        { "name": "设置 σ = max(1.4826·MAD, 0.35)", "pros": "在零方差区稳定屏蔽小抖动且拦截大异常", "cons": "下界取值需结合传感器量纲与噪声本底人工设定" }
+      ]
+    }
+  ],
+  "rubric": [
+    { "id": "r-causal", "label": "严格因果性验证通过", "weight": 20, "evidence_source": "automated", "check_ids": ["chk-causal"] },
+    { "id": "r-rmse", "label": "平稳段噪声抑制 RMSE < 0.35", "weight": 15, "evidence_source": "automated", "check_ids": ["chk-baseline-rmse"] },
+    { "id": "r-spike", "label": "孤立尖峰最大残差 < 0.90", "weight": 20, "evidence_source": "automated", "check_ids": ["chk-spike-reject"] },
+    { "id": "r-step", "label": "阶跃 90% 响应延迟 ≤ 5 且平直线鲁棒", "weight": 20, "evidence_source": "automated", "check_ids": ["chk-step-rise", "chk-flatline"] },
+    { "id": "r-adr", "label": "ADR 权衡论证与代码可读性", "weight": 15, "evidence_source": "self_reported", "note": "人工对照报告核查是否说明代价与替代方案" },
+    { "id": "r-bounds", "label": "诚实列出合成测试未覆盖的真实风险", "weight": 10, "evidence_source": "self_reported", "note": "至少列举非平稳漂移、连续突发异常或量化误差" }
+  ]
+}

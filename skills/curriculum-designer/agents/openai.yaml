@@ -1,0 +1,13 @@
+interface:
+  display_name: 课程体系与学习路线设计
+  short_description: 校验先修 DAG、周学时与目标覆盖，路由教学形式并生成离线学习路线图
+  default_prompt: 使用该技能按逆向设计编排多周学习路线 JSON，校验先修无环与负荷均衡，并构建单文件离线交互路线图 HTML。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "fourier-gibbs-progressive",
+  "title": "为什么方波的傅里叶逼近总会留下一个“耳朵”",
+  "subtitle": "从单个正弦波出发，逐步叠加奇次谐波拼出理想方波，再放大跳变边缘亲眼看见永不消失的吉布斯过冲。",
+  "reading_minutes": 5,
+  "figure_runtime": "fourier_stages.js",
+  "oracle_script": "fourier_oracle.py",
+  "meta_summary": "3 幅交互傅里叶逼近示意图（零改动构建器，仅通过插件脚本扩展学科）",
+  "boundaries_intro": "本文所有波形与过冲数值均由浏览器端有限截断连续傅里叶级数直接计算：",
+  "model_assumptions": [
+    "目标方波为奇对称周期函数（周期 2π，幅值在 −1 与 +1 之间跳变，总跳变高度 = 2）。",
+    "所有系数均按连续傅里叶积分解析得出：仅含奇次正弦项 b_k = 4/(πk)。"
+  ],
+  "model_boundaries": [
+    "本长文展示的是连续无限周期傅里叶级数的截断部分和，不是离散采样序列的 FFT/DFT（后者还会引入频谱泄漏与栅栏效应）。",
+    "“过冲 ≈ 8.95%”是相对于总跳变高度 2 而言（峰高 ≈ 1.179，即高出 +1 约 0.179），并非高出 18% 总跳变。",
+    "在真实模拟电路中，有限上升时间与带宽限制会平滑掉极窄的尖峰。"
+  ],
+  "sections": [
+    {
+      "id": "sec-sine",
+      "heading": "一、单个光滑正弦波离方波有多远？",
+      "paragraphs": [
+        "方波在 0 与 π 处陡然翻转，而正弦波永远圆润。但按正交投影算出的第一项基频 [k = 1（幅值 1.273）](trigger:fig-single:k1) 已经抓住了方波“前半周正、后半周负”的整体符号。",
+        "为了补齐平坦的顶部和陡峭的边缘，我们需要加入更高频的奇次谐波，比如[三次谐波 k = 3](trigger:fig-single:k3)——它在基频正中凹下去压平波峰，却在两侧边缘同时抬高斜率。"
+      ],
+      "figure": {
+        "id": "fig-single",
+        "stage_kind": "single-sine",
+        "title": "单项奇次谐波的幅度与形状",
+        "caption": "灰虚线为目标方波（±1），蓝线为单项 (4/(πk))·sin(kx)。",
+        "what_to_notice": "随着阶数 k 增大，谐波幅度按 1/k 衰减，但上升斜率 (4/π) 保持一致，专负责雕琢边缘。",
+        "direct_controls": ["拖动滑块切换奇次谐波阶数 k"],
+        "presets": [
+          { "id": "k1", "label": "基频 k = 1", "params": { "k": 1, "max_odd_n": 1 }, "expect": { "coeff_n": 1.2732 } },
+          { "id": "k3", "label": "三次谐波 k = 3", "params": { "k": 3, "max_odd_n": 3 }, "expect": { "coeff_n": 0.4244 } },
+          { "id": "k5", "label": "五次谐波 k = 5", "params": { "k": 5, "max_odd_n": 5 }, "expect": { "coeff_n": 0.2546 } }
+        ]
+      }
+    },
+    {
+      "id": "sec-sum",
+      "heading": "二、逐项叠加：顶部变平，边缘变陡",
+      "paragraphs": [
+        "把这些奇次正弦波加在一起，就能逐步拼出方波。点击[只保留基频 N = 1](trigger:fig-sum:n1) 再对比[叠加到 N = 5（3 项）](trigger:fig-sum:n5)：波峰中间迅速塌平贴近 +1，整体方正感跃然纸上。",
+        "但当进一步[叠加到 N = 19（10 项）](trigger:fig-sum:n19) 时，奇怪的事发生了：平坦区域越来越光滑，跳变点旁却始终竖着两个尖锐的小“耳朵”！"
+      ],
+      "equation": {
+        "label": "方波奇次正弦部分和",
+        "mathml": "<math display=\"block\"><mrow><msub><mi>S</mi><mi>N</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mn>4</mn><mi>π</mi></mfrac><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>0</mn></mrow><mi>M</mi></munderover><mfrac><mrow><mo>sin</mo><mo>(</mo><mo>(</mo><mn>2</mn><mi>m</mi><mo>+</mo><mn>1</mn><mo>)</mo><mi>x</mi><mo>)</mo></mrow><mrow><mn>2</mn><mi>m</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math>"
+      },
+      "figure": {
+        "id": "fig-sum",
+        "stage_kind": "odd-harmonics",
+        "title": "奇次谐波叠加逼近方波",
+        "caption": "蓝线为前 (N+1)/2 项之和，淡橙线为最后新增的那一项高频正弦。",
+        "what_to_notice": "新增的高频项幅度虽小，但在跳变处所有正弦项恰好同相叠加，形成了顽固的边缘尖峰。",
+        "direct_controls": ["拖动滑块改变最高奇次谐波 N"],
+        "presets": [
+          { "id": "n1", "label": "N = 1（1 项）", "params": { "max_odd_n": 1 }, "expect": { "peak": 1.2732 } },
+          { "id": "n5", "label": "N = 5（3 项）", "params": { "max_odd_n": 5 }, "expect": { "peak": 1.1884 } },
+          { "id": "n19", "label": "N = 19（10 项）", "params": { "max_odd_n": 19 }, "expect": { "peak": 1.1798 } }
+        ]
+      }
+    },
+    {
+      "id": "sec-gibbs",
+      "heading": "三、放大跳变边缘：永不消失的吉布斯过冲",
+      "paragraphs": [
+        "很多人直觉上以为“项数 N 再大一点，尖峰高度就会慢慢归零”。让我们把视野放大到跳变点右侧 x ∈ [0, 1.2]：对比[N = 9 的边缘](trigger:fig-gibbs:g9) 与[拉高到 N = 39](trigger:fig-gibbs:g39)。",
+        "尖峰的确越来越窄、越贴近 x = 0，但它的峰值高度几乎纹丝不动地停在 1.18 附近（相对总跳变高度 2 的约 9.0%）。这就是吉布斯现象：在能量（L² 范数）意义下误差趋于零，但在逐点最大误差意义下过冲永不消失。"
+      ],
+      "figure": {
+        "id": "fig-gibbs",
+        "stage_kind": "gibbs-overshoot",
+        "title": "跳变边缘放大图：吉布斯过冲高度锁定",
+        "caption": "橙色虚线标注渐近过冲高度 ≈ 1.18；橙点标出当前部分和的第一个最大值位置。",
+        "what_to_notice": "随着 N 从 9 升到 39，尖峰横坐标向 0 收缩了约 4 倍，但峰值高度仍停在 1.179 左右。",
+        "direct_controls": ["拖动滑块把 N 拉至 39 观察峰高与峰位变化"],
+        "presets": [
+          { "id": "g9", "label": "N = 9（5 项）", "params": { "max_odd_n": 9 }, "expect": { "peak": 1.1823, "jump_pct": 9.12 } },
+          { "id": "g19", "label": "N = 19（10 项）", "params": { "max_odd_n": 19 }, "expect": { "peak": 1.1798, "jump_pct": 8.99 } },
+          { "id": "g39", "label": "N = 39（20 项）", "params": { "max_odd_n": 39 }, "expect": { "peak": 1.1792, "jump_pct": 8.96 } }
+        ]
+      }
+    }
+  ]
+}

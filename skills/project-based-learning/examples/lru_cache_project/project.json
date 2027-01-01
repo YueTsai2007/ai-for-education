@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "lru-cache-ordered",
+  "title": "O(1) 最近最少使用缓存（LRU Cache）实现与边界核验",
+  "subtitle": "无需定制前端插件，直接复用通用验收对比图完成计算机系统经典数据结构项目",
+  "brief": "实现 LRUCache(capacity) 类，提供 get(key) 与 put(key, value) 两个方法，在容量满时淘汰最久未使用的键，并保证单次操作均摊 O(1) 时间复杂度与零容量安全。",
+  "constraints": [
+    "仅使用 Python 标准库（如 OrderedDict 或手写双向链表 + 哈希表）。",
+    "get 命中或 put 覆盖已有键时，均须刷新该键为最近使用。",
+    "capacity == 0 时不抛出异常，put 静默忽略且 get 返回 −1。",
+    "20,000 次混合读写在纯 Python 下耗时需小于 500 ms。"
+  ],
+  "scope_note": "本验收基准仅覆盖单线程内存字符串键缓存语义；不涉及多线程锁竞争、TTL 过期策略、内存字节预算或磁盘持久化。",
+  "starter_script": "starter.py",
+  "reference_script": "reference_solution.py",
+  "acceptance_script": "acceptance.py",
+  "starter_label": "Starter（FIFO 队列）",
+  "reference_label": "Reference（OrderedDict）",
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "M1：搭建容量受限存取接口",
+      "prerequisites": [],
+      "acceptance_checks": ["chk-basic"],
+      "deliverable": "完成 get/put 接口并通过基础未命中与 FIFO 插入顺序淘汰。"
+    },
+    {
+      "id": "M2",
+      "title": "M2：支持 get 命中刷新热度",
+      "prerequisites": ["M1"],
+      "acceptance_checks": ["chk-get-promote"],
+      "deliverable": "改用可 O(1) 移至队尾的结构，淘汰真正最久未访问的键。"
+    },
+    {
+      "id": "M3",
+      "title": "M3：覆盖刷新、零容量保护与吞吐验证",
+      "prerequisites": ["M2"],
+      "acceptance_checks": ["chk-overwrite", "chk-zero-cap", "chk-perf"],
+      "deliverable": "通过覆盖更新、capacity=0 与 2 万次读写基准测试。"
+    },
+    {
+      "id": "M4",
+      "title": "M4：提交复杂度分析与并发风险笔记",
+      "prerequisites": ["M3"],
+      "acceptance_checks": [],
+      "deliverable": "说明为何 list.remove() 会退化为 O(n)，并列出多线程场景下需要补加的同步原语。"
+    }
+  ],
+  "design_decisions": [
+    {
+      "id": "adr-lru-1",
+      "title": "ADR-1：用 OrderedDict 还是 dict + list 维护访问顺序？",
+      "context": "每次 get 命中都要把对应键移到最新位置。",
+      "chosen": "collections.OrderedDict（内部双向链表 + 哈希表）",
+      "options": [
+        { "name": "dict + Python list", "pros": "语法直观", "cons": "list.remove(key) 为 O(n)，大容量下退化明显" },
+        { "name": "collections.OrderedDict", "pros": "move_to_end 与 popitem(last=False) 均为 O(1)", "cons": "封装隐藏了指针操作，面试/教学需额外讲清链表原理" }
+      ]
+    },
+    {
+      "id": "adr-lru-2",
+      "title": "ADR-2：capacity ≤ 0 时抛 ValueError 还是静默禁用缓存？",
+      "context": "上层配置偶尔用 capacity=0 表示“关闭本地缓存”。",
+      "chosen": "规范化为 max(0, capacity) 并在 put 时提前返回",
+      "options": [
+        { "name": "抛 ValueError", "pros": "配置错误立刻暴露", "cons": "若业务语义是“禁用缓存”，需调用方额外判空" },
+        { "name": "容许 capacity=0 并视为 no-op", "pros": "符合常见缓存开关语义，不因空 deque 崩掉", "cons": "若调用方误传负数会被静默吞没" }
+      ]
+    }
+  ],
+  "rubric": [
+    { "id": "r-basic", "label": "基础存取与容量上界", "weight": 20, "evidence_source": "automated", "check_ids": ["chk-basic"] },
+    { "id": "r-promo", "label": "get 命中提升热度", "weight": 25, "evidence_source": "automated", "check_ids": ["chk-get-promote"] },
+    { "id": "r-edge", "label": "覆盖刷新、零容量与吞吐基准", "weight": 30, "evidence_source": "automated", "check_ids": ["chk-overwrite", "chk-zero-cap", "chk-perf"] },
+    { "id": "r-adr", "label": "复杂度论证与方案取舍", "weight": 15, "evidence_source": "self_reported", "note": "人工检查是否解释 O(1) vs O(n) 差异" },
+    { "id": "r-thread", "label": "并发与过期边界分析", "weight": 10, "evidence_source": "self_reported", "note": "说明单线程实现尚未解决锁竞争与 TTL" }
+  ]
+}
