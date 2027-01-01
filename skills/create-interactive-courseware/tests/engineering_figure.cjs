@@ -90,8 +90,31 @@ for(const delta of [2,6,7]) {
   // Junction at x=8: gap starts at x=12; r=3.5 dot and 1 drawing unit margin overlap.
   m.anchors.push({id:"aux",x:8,y:3,net:"sig"},{id:"tail",x:1,y:12,net:"sig"});
   m.wires.push({id:"tailWire",from:"tail",to:"l",net:"sig"},{id:"branch",from:"aux",to:"l",net:"sig"});
-  assert.throws(()=>C.compile(m),/conceal a junction marker/);
+  assert.throws(()=>C.compile(m),/gap would overlap a junction marker/);
   m.anchors[0].x=6; m.anchors.find(a=>a.id==="aux").x=6;
   assert.equal(C.compile(m).junctions[0].id,"l");
+}
+// A dot on the overpassing conductor can erase the insulation gap although no anchor
+// touches the other wire. Rotate into both directions and vary across the default 4.5-unit margin.
+for(const rotate of [false,true])for(const dy of [.3,3.5,4.5,4.6,6]) {
+  const m=crossing(), b=m.anchors.find(a=>a.id==="b");b.y=12+dy;
+  m.anchors.push({id:"leftBranch",x:1,y:b.y,net:"clk"},{id:"rightBranch",x:29,y:b.y,net:"clk"});
+  m.wires.push({id:"left",from:"leftBranch",to:"b",net:"clk"},{id:"right",from:"b",to:"rightBranch",net:"clk"});
+  if(rotate)for(const a of m.anchors)[a.x,a.y]=[a.y,a.x];
+  if(dy<=4.5)assert.throws(()=>C.compile(m),/gap would overlap a junction marker/);
+  else assert.equal(C.compile(m).junctions[0].id,"b");
+}
+// A third-net marker near a gap endpoint (not on the under/over pair).
+{
+  const m=crossing();
+  m.anchors.push(...[["C",11,14],["Cleft",1,14],["Cdown",11,18],["Cup",11,13]].map(([id,x,y])=>({id,x,y,net:"third"})));
+  for(const to of ["Cleft","Cdown","Cup"])m.wires.push({id:"W"+to,from:"C",to,net:"third"});
+  assert.throws(()=>C.compile(m),/gap would overlap a junction marker/);
+  // Farther down this marker clears the gap but still lies within 4 units of B (a separate net).
+  for(const a of m.anchors.filter(a=>a.net==="third"))a.y+=6;
+  assert.throws(()=>C.compile(m),/unrelated conductor/);
+  // Shift the same third net away from B as well. No marker/segment clash.
+  for(const a of m.anchors.filter(a=>a.net==="third"))a.x-=2;
+  assert.equal(C.compile(m).junctions[0].id,"C");
 }
 console.log("Engineering figure: divider KCL, probe sign and declared-topology fixtures passed.");

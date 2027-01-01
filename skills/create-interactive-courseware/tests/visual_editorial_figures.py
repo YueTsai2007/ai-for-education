@@ -52,10 +52,16 @@ def check(path, browser, width, height, evidence):
           const axis = r('.axis-ticks'), rows = [...figure.querySelectorAll('.trace-row svg')].map(e=>e.getBoundingClientRect());
           const labels = [...figure.querySelectorAll('.trace-row')].map(row=>[...row.children].map(e=>e.getBoundingClientRect()));
           const read = r('.point-heading'), box=figure.getBoundingClientRect();
+          const labelMargin = [...figure.querySelectorAll('.signal > span, .probe > span')].every(label=>{
+            const text=document.createRange(); text.selectNodeContents(label);
+            const glyphs=text.getBoundingClientRect(), curve=label.nextElementSibling.getBoundingClientRect();
+            return curve.left-glyphs.right>=3;
+          });
           return {
             matchedAxis: rows.length===3 && rows.every(b=>Math.abs(b.left-axis.left)<1 && Math.abs(b.width-axis.width)<1 && b.height>=50),
             labelsSeparate: labels.every(([left,plot,right]) => left.right<=plot.left+1 && plot.right<=right.left+1),
             headingFits: read.left >= box.left && read.right<=box.right+1,
+            labelMargin,
             noOverflow: figure.scrollWidth <= figure.clientWidth+2
           };
         }""")
@@ -98,6 +104,15 @@ def check(path, browser, width, height, evidence):
         rc = page.locator("#rc-lab")
         assert "横虚线" in rc.locator("small").inner_text()
         assert "空心标记" in rc.locator("small").inner_text()
+        units = rc.locator(".rc-units")
+        assert units.inner_text() == "kΩ × μF = ms。"
+        assert units.evaluate("""e => {
+          const text=document.createRange();text.selectNodeContents(e);
+          const bounds=e.getBoundingClientRect(), parent=e.parentElement.getBoundingClientRect();
+          return getComputedStyle(e).whiteSpace==='nowrap' &&
+            text.getClientRects().length===1 && bounds.right<=parent.right+1 &&
+            bounds.left>=parent.left-1;
+        }"""), "RC unit note wrapped or overflowed"
         threshold = rc.locator('svg path[stroke-dasharray="5 4"]')
         ghost = rc.locator('svg polyline[stroke-dasharray="6 4"]')
         assert threshold.count() == 1 and ghost.count() == 0

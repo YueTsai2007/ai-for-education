@@ -2,7 +2,6 @@
 import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 def build():
@@ -56,6 +55,7 @@ def check(page):
     return result
 
 def run(executable=None, screenshots=None):
+    from playwright.sync_api import sync_playwright
     with TemporaryDirectory() as tmp, sync_playwright() as pw:
         file=Path(tmp)/"annotation-graph.html";file.write_text(build(),encoding="utf8")
         browser=pw.chromium.launch(executable_path=executable)

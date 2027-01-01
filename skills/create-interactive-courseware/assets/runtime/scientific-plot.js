@@ -124,7 +124,12 @@
       }else{
         if(s.errors!==undefined)fail("attach observation errors to samples, not a model");
         for(const run of runs){
-          const d=run.map((v,j)=>(j?"L":"M")+F.map(v).join(",")).join(" ");
+          const projected=run.map(v=>F.map(v));
+          // An isolated prediction is not a curve. A move-only path is invisible,
+          // and a collapsed stroke can be mistaken for an observed point.
+          if(projected.length<2||!projected.some(v=>v[0]!==projected[0][0]||v[1]!==projected[0][1]))
+            fail("each model or guide run needs two distinct projected points; do not label an isolated prediction an observed sample");
+          const d=projected.map((v,j)=>(j?"L":"M")+v.join(",")).join(" ");
           node("path",{d,fill:"none",stroke:c,"stroke-width":s.kind==="model"?2.4:1.6,"stroke-dasharray":s.kind==="guide"?"4 4":"none","stroke-linecap":"round","stroke-linejoin":"round"},g);
         }
       }

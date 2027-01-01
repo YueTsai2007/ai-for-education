@@ -814,6 +814,8 @@ body:not(.reading) article:has(.panorama) {
 article:has(.panorama) h1 {
   margin-bottom: var(--space-3);
 }
+/* Treat the unit conversion as one short statement instead of an orphaned = ms. */
+#rc-lab .rc-units { white-space: nowrap; display: inline-block; }
 .directions {
   display: flex;
   justify-content: center;
@@ -1157,7 +1159,7 @@ div[data-equation-number] > .katex-display {flex:1 0 auto}
     <div class="transport"><button class="back">退一步</button><button class="play">播放</button><button class="step">前进一步</button>
     <select aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value="2">2×</option></select></div>
     <div class="instruments"><div class="fields"></div><button class="save">留作对照</button><button class="reset">重置</button></div>
-    <small>理想串联 RC。横虚线标出 63.2% 阈值，橙点是当前读数。留作对照后出现灰色旧曲线及空心标记。kΩ × μF = ms。</small></div></article></section><section id="rc-test"><article><div class="phase">04　独立练习</div><h1>用时间常数预测电压</h1><div class="rhythm practice"><div><h2>算一算</h2><form data-answer="6" data-tolerance="0.01" data-low="时间偏小了，确认是否把 R 和 C 相乘而不是相加。" data-high="时间偏大了，注意 kΩ × μF 直接得到 ms，不必再乘 1000。" data-hint="令 t = RC，再检查单位。" data-hint2="t = RC = 2 kΩ × 3 μF = 6 ms，此时 1 − e⁻¹ ≈ 63.2%。">
+    <small>理想串联 RC。横虚线是 63.2% 阈值，橙点是当前读数；留作对照后用灰色曲线及空心标记表示旧条件。<span class="rc-units">kΩ × μF = ms。</span></small></div></article></section><section id="rc-test"><article><div class="phase">04　独立练习</div><h1>用时间常数预测电压</h1><div class="rhythm practice"><div><h2>算一算</h2><form data-answer="6" data-tolerance="0.01" data-low="时间偏小了，确认是否把 R 和 C 相乘而不是相加。" data-high="时间偏大了，注意 kΩ × μF 直接得到 ms，不必再乘 1000。" data-hint="令 t = RC，再检查单位。" data-hint2="t = RC = 2 kΩ × 3 μF = 6 ms，此时 1 − e⁻¹ ≈ 63.2%。">
     <label>R = 2 kΩ，C = 3 μF。求到达终值约 63.2% 的时间，单位 ms。<br><input required type="number" step="any" aria-label="数值答案"></label>
     <button class="primary">核对结果</button><p role="status"></p></form>
     <details><summary>一点提示</summary><p>把题目中的 R 和 C 代入时间常数 τ 的定义，并核对 kΩ × μF 的量纲。</p></details><details><summary>参考解答</summary><p>1 − exp(−1) ≈ 0.632，所以 t ≈ 2 × 3 = 6 ms。</p></details></div>
@@ -1234,13 +1236,13 @@ div[data-equation-number] > .katex-display {flex:1 0 auto}
     <p><a href="#eigen-lab">返回实验验证</a></p></div></div></article></section><section id="fourier-start"><article><div class="phase">01　先做预测</div><h1>如何识别波形中的频率？</h1><div class="opening panorama"><p>拖动竖线，看同一时刻的乘积。内积却要把整秒内的有符号面积相加。</p><figure class="wave-plate" data-no-advance>
         <div class="trace-heading"><span>固定积分窗口</span><span class="point-heading">瞬时值</span></div>
         <div class="traces"><div class="trace-row signal">
-          <span>信号 · 3 Hz</span>
-          <svg viewBox="0 0 800 100" preserveAspectRatio="none" role="img" aria-label="信号 · 3 Hz">
+          <span>信号 3 Hz</span>
+          <svg viewBox="0 0 800 100" preserveAspectRatio="none" role="img" aria-label="信号 3 Hz">
             <path class="guides" d="M0 50H800 M200 0V100 M400 0V100 M600 0V100"/>
             <path class="above"/><path class="below"/><path class="wave"/>
           </svg><b></b></div><div class="trace-row probe">
-          <span>试探 · 4 Hz</span>
-          <svg viewBox="0 0 800 100" preserveAspectRatio="none" role="img" aria-label="试探 · 4 Hz">
+          <span>试探 4 Hz</span>
+          <svg viewBox="0 0 800 100" preserveAspectRatio="none" role="img" aria-label="试探 4 Hz">
             <path class="guides" d="M0 50H800 M200 0V100 M400 0V100 M600 0V100"/>
             <path class="above"/><path class="below"/><path class="wave"/>
           </svg><b></b></div><div class="trace-row product">

@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>表笔换位，电流也掉头吗？</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light;background:#fff;color:#1a2526;font:16px/1.55 system-ui,-apple-system,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}body{margin:0}main{max-width:1000px;margin:auto;padding:clamp(18px,5vw,62px) clamp(16px,5vw,62px)}header{border-top:3px solid #182827;padding-top:17px}.kicker,.tag{font:650 .8rem/1.4 system-ui;letter-spacing:.07em;color:#405e58}.kicker{margin:0}h1{font-size:clamp(1.7rem,4.5vw,3rem);letter-spacing:-.04em;line-height:1.22;margin:.35em 0 .38em}h2{font-size:1.12rem;margin:.35em 0 .65em}p{margin:.35em 0}.lead{color:#3c5151;max-width:42em}.spread{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(225px,1fr);gap:clamp(20px,4vw,55px);align-items:center;margin:28px 0}figure{margin:0}.sheet{background:#f6f8f6;border-radius:9px;padding:clamp(4px,1.6vw,15px)}svg{width:100%;height:auto;display:block;overflow:visible}.wire,.sym,.line{fill:none;stroke:#253e3a;stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round}.sym{fill:#fff}.dot{fill:#253e3a}.ticks{stroke:#263d39;stroke-width:2.3}.numeric{font:600 16px system-ui;fill:#263d39}svg text{dominant-baseline:middle}.coord{font:600 15px system-ui;fill:#334c48}.arrow{fill:#007763}.probe circle{stroke-width:2.5;fill:#fff}.probe text{font:700 18px system-ui;text-anchor:middle}.plus circle{stroke:#ac3c27}.plus text{fill:#ac3c27}.minus circle{stroke:#334c48}.minus text{fill:#334c48}
+figcaption,.meta{font-size:.9rem;color:#415351}figcaption{padding:10px 2px 0}aside{min-width:0}.measure{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:.6rem 0;border-bottom:1px solid #ccd8d3}output{font:650 clamp(1.38rem,3.3vw,2rem)/1.1 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}.red{color:#a23926}.green{color:#006b58}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:15px}button{font:inherit;line-height:1.25;border:1px solid #69847e;background:white;color:#203f38;padding:11px 13px;border-radius:6px;min-height:44px;cursor:pointer}button:hover,button[aria-pressed=true]{color:white;background:#264a42}button:focus-visible{outline:3px solid #186fa1;outline-offset:3px}.explain{min-height:3.2em;margin-top:10px}.deriv{border-top:1px solid #83978e;padding-top:12px}.math{font-family:Georgia,"Times New Roman",serif;font-size:1.13rem}.deriv p{max-width:46em}@media(max-width:660px){.spread{grid-template-columns:minmax(0,1fr);gap:19px;margin:18px 0}.sheet{max-width:450px;margin:auto}.explain{min-height:0}.measure{padding:.4rem 0}}@media print{.actions{display:none}.spread{grid-template-columns:1.3fr 1fr}main{padding:0}.sheet{border:1px solid #ddd}}
+</style><main><header><p class="kicker">电路读图　/　直流测量</p><h1>表笔换位，电流也掉头吗？</h1><p class="lead">先看 A 和 B。两处之间没有开关，先别动电源。预测一下：如果只对调表笔，两个读数中哪一个会变号？</p></header>
+<section class="spread"><figure><div class="sheet"><svg viewBox="0 0 360 292" role="img" aria-labelledby="title desc"><title id="title">双电阻串联分压器</title><desc id="desc">两个一千欧电阻串联，A 接两电阻中点，B 接参考地。左侧为可反转数值的理想电压源。顶部箭头始终是电流的参考方向，不代表求得的实际方向。表笔状态在观察窗口中同步说明。</desc>
+<path class="wire" data-net="supply" data-wire="sp_sl" d="M60 42V123"/><path class="wire" data-net="supply" data-wire="sl_sr" d="M60 42H201"/><path class="wire" data-net="supply" data-wire="sr_r1u" d="M201 42V81"/><path class="wire" data-net="mid" data-wire="r1d_m" d="M201 113V146"/><path class="wire" data-net="mid" data-wire="m_r2u" d="M201 146V179"/><path class="wire" data-net="mid" data-wire="m_a" d="M201 146H296"/><path class="wire" data-net="ground" data-wire="sn_bl" d="M60 169V249"/><path class="wire" data-net="ground" data-wire="bl_g" d="M60 249H201"/><path class="wire" data-net="ground" data-wire="g_r2d" d="M201 211V249"/><path class="wire" data-net="ground" data-wire="g_b" d="M201 249H296"/><path class="wire" data-net="ground" data-wire="g_gref" d="M201 249V273"/><circle class="dot" data-junction="m" cx="201" cy="146" r="3.5"/><circle class="dot" data-junction="g" cx="201" cy="249" r="3.5"/>
+<g class="sym"><circle id="source-body" cx="60" cy="146" r="23"/><rect id="r1-body" x="194" y="81" width="14" height="32"/><rect id="r2-body" x="194" y="179" width="14" height="32"/></g>
+<g class="ticks"><path d="M54 136h12m-6-6v12m-6 13h12M190 273h22m-18 5h14m-10 5h6"/></g>
+<g aria-label="固定的电流参考方向"><path id="i-arrow" class="arrow" d="M94 38h31v-4l12 8-12 8v-4H94Z"/><text class="numeric" x="109" y="23">i</text></g>
+<g class="numeric"><text x="20" y="100" id="source">+6 V</text><text x="220" y="96">R₁  1 kΩ</text><text x="220" y="195">R₂  1 kΩ</text><text x="221" y="276">0 V</text></g>
+<g class="coord"><text x="319" y="146">A</text><text x="319" y="249">B</text></g>
+<g id="mark-a" class="probe plus"><circle cx="296" cy="146" r="13"/><text id="probe-a" x="296" y="147">+</text></g>
+<g id="mark-b" class="probe minus"><circle cx="296" cy="249" r="13"/><text id="probe-b" x="296" y="250">−</text></g></svg></div>
+<figcaption>圆圈 + 是红表笔，− 是 COM。实心点表示导线相连；底部的地符号规定 0 V，不是另一个电源。</figcaption></figure>
+<aside><p class="tag">观察窗口</p><h2>两个读数，各有各的参考</h2><div aria-live="polite" aria-atomic="true"><div class="measure"><span>电压表 <small id="voltage-rule">V(A) − V(B)</small></span><output class="red" id="voltage">+3.0 V</output></div>
+<div class="measure"><span>支路电流 <i>i</i></span><output class="green" id="current">+3.0 mA</output></div><p class="explain" id="explain">红笔在 A，COM 在 B。实际电流沿参考箭头流动。</p></div>
+<div class="actions"><button id="probe-switch" aria-pressed="false">对调表笔</button><button id="source-switch" aria-pressed="false">反转电源</button></div></aside></section>
+<section class="deriv"><p class="tag">纸上核对　/　初始状态</p><h2>一个负号，可能只是在说“量反了”。</h2>
+<p class="math">i = 6 V / (1 kΩ + 1 kΩ) = 3 mA，　V(A) − V(B) = i R₂ = 3 V。</p><p>电压表测的是红表笔处的电势减去 COM 处的电势。对调表笔只改变减法顺序；反转电源才会改变实际电流方向。这里按理想直流电源和理想电压表计算，忽略测量负载。</p></section></main>
+<script>// Optional, original teaching-figure helper. Orthogonal straight wire segments in drawing units.
+// Geometry audits declared connectivity; geometry never creates electrical connectivity.
+(function (root, factory) {
+  const api = factory(); if (typeof module === "object" && module.exports) module.exports = api;
+  else root.SchematicFigure = api;
+})(typeof globalThis === "object" ? globalThis : this, function () {
+  "use strict";
+  function fail(s) { throw new Error(s); }
+  function requireThat(p,s) { if (!p) fail(s); }
+  const GAP_HALF=3, GAP_MARGIN=1, JUNCTION_MARKER=3.5;
+  const pair = (a,b) => [a,b].sort().join("|");
+  const between = (v,a,b,strict=false) => strict ? v>Math.min(a,b)&&v<Math.max(a,b) : v>=Math.min(a,b)&&v<=Math.max(a,b);
+  function compile(model) {
+    const anchors=new Map(), coords=new Set(), wires=new Map(), adj=new Map(), degree=new Map(), pins=new Set();
+    const id=s=>typeof s==="string" && /^[A-Za-z][A-Za-z0-9_-]*$/.test(s);
+    for (const a of model.anchors) {
+      requireThat(id(a.id)&&id(a.net)&&!anchors.has(a.id)&&Number.isFinite(a.x)&&Number.isFinite(a.y),"invalid anchor");
+      const xy=a.x+","+a.y; requireThat(!coords.has(xy),"coincident anchors: declare one shared node");
+      anchors.set(a.id,{...a});coords.add(xy);adj.set(a.id,[]);degree.set(a.id,0);
+    }
+    const anchor = n=>anchors.get(n)||fail("unknown anchor: "+n);
+    const inc=n=>degree.set(n,degree.get(n)+1);
+    for (const p of model.pins||[]) {
+      const a=anchor(p.at);
+      requireThat(id(p.id)&&!pins.has(p.id)&&p.net===a.net,"invalid pin / wrong terminal net: "+p.id);
+      inc(a.id); pins.add(p.id);
+    }
+    for (const w of model.wires) {
+      const a=anchor(w.from), b=anchor(w.to);
+      requireThat(id(w.id)&&!wires.has(w.id)&&a.id!==b.id,"invalid wire");
+      requireThat(a.net===b.net && w.net===a.net,"wire would short distinct nets: "+w.id);
+      requireThat(a.x===b.x || a.y===b.y,"use a named bend rather than a diagonal wire");
+      wires.set(w.id,{id:w.id,net:a.net,a,b,h:a.y===b.y,gaps:[],overpasses:[]});
+      adj.get(a.id).push(b.id);adj.get(b.id).push(a.id);inc(a.id);inc(b.id);
+    }
+    const xs=new Map();
+    for (const x of model.crossings||[]) {
+      const k=pair(x.under,x.over);
+      requireThat(!xs.has(k)&&x.under!==x.over&&wires.has(x.under)&&wires.has(x.over),"invalid crossing");
+      xs.set(k,x);
+    }
+    const arr=[...wires.values()];
+    for (const [i,u] of arr.entries()) for (const v of arr.slice(i+1)) {
+      if (u.h===v.h) {
+        const [p,q]=u.h?["x","y"]:["y","x"];
+        if(u.a[q]===v.a[q]) requireThat(Math.max(Math.min(u.a[p],u.b[p]),Math.min(v.a[p],v.b[p]))>=Math.min(Math.max(u.a[p],u.b[p]),Math.max(v.a[p],v.b[p])),"collinear wires overlap");
+        continue;
+      }
+      const h=u.h?u:v, z=u.h?v:u, x=z.a.x,y=h.a.y;
+      if (!between(x,h.a.x,h.b.x)||!between(y,z.a.y,z.b.y)) continue;
+      if ([u.a.id,u.b.id].some(n=>n===v.a.id||n===v.b.id)) continue;
+      // An apparent T without a shared explicit endpoint is ambiguous even if net names match.
+      requireThat(between(x,h.a.x,h.b.x,true)&&between(y,z.a.y,z.b.y,true),"T junction must share an explicit anchor");
+      const k=pair(u.id,v.id), mark=xs.get(k); requireThat(mark,"intersection not classified: "+k);
+      const under=wires.get(mark.under), over=wires.get(mark.over);
+      under.gaps.push(under.h?x:y); over.overpasses.push(over.h?x:y);xs.delete(k);
+    }
+    requireThat(!xs.size,"declared crossing does not cross");
+    // Named points on any conductor must be explicit endpoints there, never ghost pins or ghost junctions.
+    for (const a of anchors.values()) for (const w of arr) {
+      const [p,q]=w.h?["x","y"]:["y","x"];
+      if (a[q]===w.a[q] && between(a[p],w.a[p],w.b[p],true)) fail("unsplit wire at named anchor: "+a.id);
+    }
+    const seen=new Set(),nets=new Set();
+    for (const a of anchors.values()) {
+      if (seen.has(a.id)) continue;
+      requireThat(!nets.has(a.net),"same net drawn as disconnected islands: "+a.net);
+      nets.add(a.net); const stack=[a.id]; while(stack.length) {const n=stack.pop();if(seen.has(n))continue;seen.add(n);stack.push(...adj.get(n));}
+    }
+    for (const p of model.pins||[]) requireThat(degree.get(p.at)>=2 && (adj.get(p.at).length>0||degree.get(p.at)>1),"dangling terminal: "+p.id);
+    const junctions=[...anchors.values()].filter(a=>degree.get(a.id)>=3);
+    const distanceToSegment=(node,p,q,lo,hi,constant)=>Math.hypot(
+      node[p]-Math.min(Math.max(node[p],lo),hi), node[q]-constant);
+    // Markers have area, unlike topological anchors. A neighboring net's dot can
+    // fill an insulated crossing gap even when the center is not on the gap.
+    const markerClearance=JUNCTION_MARKER+GAP_MARGIN;
+    const paths = arr.map(w=>{
+      const [p,q]=w.h?["x","y"]:["y","x"], lo=Math.min(w.a[p],w.b[p]), hi=Math.max(w.a[p],w.b[p]);
+      const seg=(a,b)=>w.h?'M'+a+' '+w.a[q]+'H'+b:'M'+w.a[q]+' '+a+'V'+b;
+      const cs=w.gaps.sort((a,b)=>a-b); let s=lo,d="";
+      for(const c of cs) {
+        const left=c-GAP_HALF, right=c+GAP_HALF;
+        requireThat(left<c&&right>c&&left-s>GAP_MARGIN&&hi-right>GAP_MARGIN,
+          "crossing too close for a visible gap");
+        // A conductor which is over one wire and under another must remain continuous at the overpass.
+        // Collect *all* crossing roles before drawing, so this is independent of wire declaration order.
+        requireThat(w.overpasses.every(x=>Math.abs(c-x)>GAP_HALF+GAP_MARGIN),
+          "crossing gap would conceal another overpass");
+        requireThat(junctions.every(a=>distanceToSegment(a,p,q,left,right,w.a[q])>markerClearance),
+          "crossing gap would overlap a junction marker (possibly on another conductor)");
+        d+=seg(s,left);s=right;
+      }
+      return {id:w.id,net:w.net,d:d+seg(s,hi)};
+    });
+    // Also reject accidental bridges by a nearby dot outside a crossing gap.
+    // Checking the full segment (rather than just its visible pieces) is conservative.
+    for(const j of junctions) for(const w of arr) {
+      if(j.net===w.net)continue;
+      const [p,q]=w.h?["x","y"]:["y","x"];
+      requireThat(distanceToSegment(j,p,q,Math.min(w.a[p],w.b[p]),Math.max(w.a[p],w.b[p]),w.a[q])>markerClearance,
+        "junction marker would overlap an unrelated conductor");
+    }
+    return {paths,junctions};
+  }
+  function readVoltage(v,red,com) {
+    requireThat(Object.hasOwn(v,red)&&Object.hasOwn(v,com)&&Number.isFinite(v[red])&&Number.isFinite(v[com]),"unknown probe potential");
+    const value=v[red]-v[com];
+    requireThat(Number.isFinite(value),"voltage difference outside representable range");
+    return value;
+  }
+  function seriesDivider(vs,r1,r2) {
+    requireThat([vs,r1,r2].every(Number.isFinite)&&r1>0&&r2>0,"finite source and positive finite resistances required");
+    const sum=r1+r2, scale=Math.max(r1,r2), normalized=r1/scale+r2/scale;
+    // Divide by the scaled sum only if the actual sum overflows.
+    // Computing voltage from a resistor ratio avoids a premature current underflow.
+    const i=Number.isFinite(sum)?vs/sum:(vs/scale)/normalized;
+    const fraction=Number.isFinite(sum)?r2/sum:(r2/scale)/normalized;
+    // A subnormal resistor ratio may lose useful digits before a large source multiplies it.
+    // Here the finite branch current supplies a better intermediate.
+    const mid=fraction<2**-1022?i*r2:vs*fraction;
+    requireThat(Number.isFinite(i)&&Number.isFinite(mid)&&(vs===0||(i!==0&&mid!==0)),
+      "divider output outside representable range (overflow/underflow)");
+    return {i,V:{supply:vs,mid,ground:0}};
+  }
+  return Object.freeze({compile,readVoltage,seriesDivider});
+});
+</script><script>// Pin symbols are kept separate from copper geometry. This is an unloaded DC demonstrator, not SPICE.
+(function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory(require("../../assets/runtime/schematic-figure.js"));else root.DividerLesson=factory(root.SchematicFigure);})(globalThis,function(api){
+  "use strict";
+  const spec=[
+    ["supply", [["sp",60,123],["sl",60,42],["sr",201,42],["r1u",201,81]]],
+    ["mid", [["r1d",201,113],["m",201,146],["r2u",201,179],["a",296,146]]],
+    ["ground", [["sn",60,169],["bl",60,249],["g",201,249],["r2d",201,211],["b",296,249],["gref",201,273]]]
+  ];
+  const anchors=spec.flatMap(([net,as])=>as.map(([id,x,y])=>({id,x,y,net})));
+  const seq=(net,seq)=>seq.slice(1).map((to,i)=>({id:seq[i]+"_"+to,from:seq[i],to,net}));
+  const wires=[...seq("supply",["sp","sl","sr","r1u"]),...seq("mid",["r1d","m","r2u"]),...seq("mid",["m","a"]),
+    ...seq("ground",["sn","bl","g","r2d"]),...seq("ground",["g","b"]),...seq("ground",["g","gref"])];
+  const pins=[["Vpos","sp"],["Vneg","sn"],["R1pos","r1u"],["R1neg","r1d"],["R2pos","r2u"],["R2neg","r2d"],["REF","gref"],["TPA","a"],["TPB","b"]]
+    .map(([id,at])=>({id,at,net:anchors.find(a=>a.id===at).net}));
+  const model={anchors,wires,pins};
+  function metal(){
+    const {paths,junctions}=api.compile(model);
+    return paths.map(s=>'<path class="wire" data-net="'+s.net+'" data-wire="'+s.id+'" d="'+s.d+'"/>').join("")+
+      junctions.map(a=>'<circle class="dot" data-junction="'+a.id+'" cx="'+a.x+'" cy="'+a.y+'" r="3.5"/>').join("");
+  }
+  function attach(d){
+    let flipped=false,vs=6;const $=s=>d.querySelector(s);
+    const print=(v,k,u)=>(v<0?"−":v>0?"+":"") + Math.abs(v).toFixed(k)+" "+u;
+    function draw(){
+      const {i,V}=api.seriesDivider(vs,1000,1000),red=flipped?"ground":"mid",com=flipped?"mid":"ground";
+      const val=api.readVoltage(V,red,com);
+      $("#voltage").textContent=print(val,1,"V");$("#current").textContent=print(i*1000,1,"mA");
+      $("#voltage-rule").textContent=flipped?"V(B) − V(A)":"V(A) − V(B)";
+      $("#probe-a").textContent=flipped?"−":"+";$("#probe-b").textContent=flipped?"+":"−";
+      $("#mark-a").setAttribute("class",flipped?"probe minus":"probe plus");
+      $("#mark-b").setAttribute("class",flipped?"probe plus":"probe minus");
+      $("#source").textContent=vs===6?"+6 V":"−6 V";
+      $("#probe-switch").setAttribute("aria-pressed",String(flipped));$("#source-switch").setAttribute("aria-pressed",String(vs<0));
+      $("#explain").textContent=(flipped?"红笔在 B，COM 在 A。":"红笔在 A，COM 在 B。")+
+        (vs>0?"实际电流沿参考箭头流动。":"实际电流与参考箭头相反。");
+    }
+    $("#probe-switch").onclick=()=>{flipped=!flipped;draw();};$("#source-switch").onclick=()=>{vs=-vs;draw();};draw();
+  }
+  return {model,metal,attach};
+});
+</script><script>DividerLesson.attach(document)</script><noscript><style>.actions{display:none}</style></noscript></html>

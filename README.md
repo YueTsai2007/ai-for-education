@@ -46,7 +46,7 @@ python scripts/build.py out/rc.json out/lesson.html
 |---|---|
 | 数学几何与数据的精确读取 | [数学与数据图](skills/create-interactive-courseware/references/math-data-illustration.md)：`ScientificPlot.draw`、`frame`、`ticks`、`segments`、`angle` 辅助等比例几何、明确单位和定义域、样本/模型及缺测的区分。 |
 | 工程原理图与结构 | [工程插图](skills/create-interactive-courseware/references/engineering-illustration.md)：从端口及电气网络恢复导线几何，区分交叉与连接；`SchematicFigure.compile` 检查所描述的拓扑，`readVoltage` 与 `seriesDivider` 供指定理想分压器教学使用。 |
-| 标注拥挤但对象不能随意挪动 | [可选标注布局](skills/create-interactive-courseware/assets/runtime/figure-label-layout.js)：独立于对象本身布置文字和引线，必要时保留编号及对应图例；在实际窄屏复查读序，不压缩到难辨。 |
+| 标注拥挤但对象不能随意挪动 | [可选标注布局](skills/create-interactive-courseware/references/annotation-layout.md)：独立于对象本身布置文字和引线，必要时保留编号及对应图例；在实际窄屏复查读序，不压缩到难辨。 |
 | 从教材推导出专业、准确的视觉语言 | [学科绘图判断依据](skills/create-interactive-courseware/references/discipline-figure-standards.md)、[作品拆解](skills/create-interactive-courseware/references/visual-research.md)：借鉴 Bartosz 的结构与读数联读、3Blue1Brown 的几何构建、Distill 的证据与解释、Red Blob Games 的算法状态，以及 Observable Plot、Penrose、CircuiTikZ、Mafs 和 IBM 的具体方法。 |
 
 这些是作者可按需内嵌的小工具和写作指南，不是通用仿真求解器、自动绘制任意电路的 CAD 工具、科学正确性保证或强制版式。原有默认构建仍然可用。复杂定量模型与教学证据仍由作者提供并独立检验；标注排布不得通过移动本应固定的几何对象“修好”重叠。
@@ -133,6 +133,14 @@ python tests/editorial_review.py
 以上不需要真实浏览器，最后一项只用合成图验证审稿流程。要看实际渲染，请用上面的捕获命令或工作流产物。更多版本信息见[更新记录](CHANGELOG.md)。
 
 ## 下载与预览
+
+v2.7 的三个独立小课与回归测试共用源码，无需安装即可下载供阅读：
+
+- [数学与数据图：坐标变换与缺测（HTML）](examples/scientific-plot-demo.html)。
+- [工程图：交换表笔与反转电源（HTML）](examples/engineering-divider-demo.html)。
+- [算法图：第一次入队与最短路径（HTML）](examples/annotation-graph-demo.html)。
+
+这些片段用于检验特定科学图解和标注方法，不是新课件必须模仿的模板。像其他示例一样保存 raw file，浏览器打开即可。维护者在仓库根目录执行 `python scripts/build_figure_demos.py --check` 检查三份下载文件与测试共用的构建函数输出逐字节一致，修改源码后以 `--rebuild` 同步；生成只需 Python 和 Node，不需要浏览器或联网。
 
 - [六个短课合辑（24 页）](examples/all.html)：RC 充电、共射放大、特征方向、正弦投影、光纤截止、TDLAS。第 13 页可拖动竖线，对齐信号、试探波和乘积；某一时刻同号，并不保证整段积分为正。
 - [RC 独立实验课](skills/create-interactive-courseware/examples/rc-studio.html)：切换开关，对照同一初态之后的轨迹。极板是三维坐标的 SVG 投影，不是电场数值求解器。

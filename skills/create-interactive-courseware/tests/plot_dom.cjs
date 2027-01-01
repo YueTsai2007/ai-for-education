@@ -11,8 +11,11 @@ assert.match(svg.textContent,/t \(s\)/);assert.match(svg.textContent,/U \(V\)/);
 const prior=svg.outerHTML;
 for(const change of [{xDomain:[2,2]},{series:[{...obs,errorMeaning:""}]},{series:[{...obs,errors:[[1,.002,0,.003]]}]},{series:[{...obs,errors:[[4,.002,0,.01]]}]},{series:[{...obs,errors:[[4,.002,.003,.001]]}]},{series:[{...obs,points:[[6,.001]]}]},{series:[{...obs,kind:"model"}]},{yAxis:{name:"U"}},{series:[{kind:'samples',name:'bad point',points:[[1,NaN]]}]},
  {series:[{...obs,points:[[,.001]]}]},{series:[{...obs,points:[[4,,]]}]},{series:[{...obs,points:Array(1)}]},
- {series:[{...obs,errors:[[4,.002,,.003]]}]},{series:[{...obs,errors:Array(1)}]},{series:Array(1)},{series:""}]){
+ {series:[{...obs,errors:[[4,.002,,.003]]}]},{series:[{...obs,errors:Array(1)}]},{series:Array(1)},{series:""},
+ {series:[{kind:"model",name:"isolated prediction",points:[[1,.002]]}]},
+ {series:[{kind:"guide",name:"isolated guide",points:[[1,.001],[2,.002],null,[3,.001]]}]},
+ {series:[{kind:"model",name:"collapsed stroke",points:[[1,.001],[1,.001]]}]}]){
  assert.throws(()=>P.draw(svg,{...spec,...change}));assert.equal(svg.outerHTML,prior);
 }
 P.draw(svg,{...spec,series:[{kind:"model",name:"empty",points:[null,null]}]});assert.equal(svg.querySelectorAll("[data-kind=model] path").length,0);
-console.log("scientific plot DOM: measured marks vs models, disconnected paths, units, accessible tolerance and 16 negative controls passed");
+console.log("scientific plot DOM: measured marks vs models, disconnected paths, units, accessible tolerance and 19 negative controls passed");

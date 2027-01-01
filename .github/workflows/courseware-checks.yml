@@ -62,6 +62,10 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         working-directory: .
         run: python scripts/refresh_examples.py --check
+      - name: Public v2.7 scientific figure demos match the test builders
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: python -S scripts/build_figure_demos.py --check
       - name: Capture actual public example previews
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         id: previews

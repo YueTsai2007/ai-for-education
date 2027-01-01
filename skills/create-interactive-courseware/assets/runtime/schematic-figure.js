@@ -68,6 +68,12 @@
       nets.add(a.net); const stack=[a.id]; while(stack.length) {const n=stack.pop();if(seen.has(n))continue;seen.add(n);stack.push(...adj.get(n));}
     }
     for (const p of model.pins||[]) requireThat(degree.get(p.at)>=2 && (adj.get(p.at).length>0||degree.get(p.at)>1),"dangling terminal: "+p.id);
+    const junctions=[...anchors.values()].filter(a=>degree.get(a.id)>=3);
+    const distanceToSegment=(node,p,q,lo,hi,constant)=>Math.hypot(
+      node[p]-Math.min(Math.max(node[p],lo),hi), node[q]-constant);
+    // Markers have area, unlike topological anchors. A neighboring net's dot can
+    // fill an insulated crossing gap even when the center is not on the gap.
+    const markerClearance=JUNCTION_MARKER+GAP_MARGIN;
     const paths = arr.map(w=>{
       const [p,q]=w.h?["x","y"]:["y","x"], lo=Math.min(w.a[p],w.b[p]), hi=Math.max(w.a[p],w.b[p]);
       const seg=(a,b)=>w.h?'M'+a+' '+w.a[q]+'H'+b:'M'+w.a[q]+' '+a+'V'+b;
@@ -80,13 +86,21 @@
         // Collect *all* crossing roles before drawing, so this is independent of wire declaration order.
         requireThat(w.overpasses.every(x=>Math.abs(c-x)>GAP_HALF+GAP_MARGIN),
           "crossing gap would conceal another overpass");
-        requireThat([w.a,w.b].every(a=>degree.get(a.id)<3||Math.abs(a[p]-c)>GAP_HALF+JUNCTION_MARKER+GAP_MARGIN),
-          "crossing gap would conceal a junction marker");
+        requireThat(junctions.every(a=>distanceToSegment(a,p,q,left,right,w.a[q])>markerClearance),
+          "crossing gap would overlap a junction marker (possibly on another conductor)");
         d+=seg(s,left);s=right;
       }
       return {id:w.id,net:w.net,d:d+seg(s,hi)};
     });
-    return {paths,junctions:[...anchors.values()].filter(a=>degree.get(a.id)>=3)};
+    // Also reject accidental bridges by a nearby dot outside a crossing gap.
+    // Checking the full segment (rather than just its visible pieces) is conservative.
+    for(const j of junctions) for(const w of arr) {
+      if(j.net===w.net)continue;
+      const [p,q]=w.h?["x","y"]:["y","x"];
+      requireThat(distanceToSegment(j,p,q,Math.min(w.a[p],w.b[p]),Math.max(w.a[p],w.b[p]),w.a[q])>markerClearance,
+        "junction marker would overlap an unrelated conductor");
+    }
+    return {paths,junctions};
   }
   function readVoltage(v,red,com) {
     requireThat(Object.hasOwn(v,red)&&Object.hasOwn(v,com)&&Number.isFinite(v[red])&&Number.isFinite(v[com]),"unknown probe potential");

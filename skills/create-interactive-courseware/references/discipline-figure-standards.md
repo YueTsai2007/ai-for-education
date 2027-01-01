@@ -55,7 +55,7 @@
 
 ## 跨学科的标注与视觉复核
 
-如果布局互相牵制，先确定不可移动的图元和边界，之后才安放标签、引线和图例。初排可以选择贴近对象的合适方向；冲突时改变标签位置、边距或分图，不能将错误值/少一条导线当作避免重叠的办法。借[Penrose · Diagram Layout in Stages](https://penrose.cs.cmu.edu/blog/staged-layout) 的分阶段布局思想，避免所有变量同时移动造成错误的几何关系；可选[标注布局辅助](../assets/runtime/figure-label-layout.js)。求得某个布局不代表几何定理或数据已经验证。
+如果布局互相牵制，先确定不可移动的图元和边界，之后才安放标签、引线和图例。初排可以选择贴近对象的合适方向；冲突时改变标签位置、边距或分图，不能将错误值/少一条导线当作避免重叠的办法。借[Penrose · Diagram Layout in Stages](https://penrose.cs.cmu.edu/blog/staged-layout) 的分阶段布局思想，避免所有变量同时移动造成错误的几何关系；可选[标注布局辅助](annotation-layout.md)。求得某个布局不代表几何定理或数据已经验证。
 
 [IBM Design Language 的 2x Grid](https://www.ibm.com/design/language/2x-grid/) 和[排版技巧](https://www.ibm.com/design/language/layout/tips-and-techniques/)用重复对齐线、间距及字号层级建立读序。这里借用一致的视觉语言，不强制 8 px 栅格或固定版式。若标签再少就会造成误解，可加页、用图外图例、局部放大、分步揭示或作者特意设计的构图；以完整证据为准。不要仅用颜色区分相近曲线或正负号；形状、线型、文字、位置也是有效通道。
 

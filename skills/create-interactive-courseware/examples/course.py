@@ -13,7 +13,7 @@ lessons = []
 def wave_plate():
     """One common time axis. HTML handles type, SVG handles only geometry."""
     rows = []
-    for label, role in [("信号 · 3 Hz", "signal"), ("试探 · 4 Hz", "probe"), ("瞬时乘积", "product")]:
+    for label, role in [("信号 3 Hz", "signal"), ("试探 4 Hz", "probe"), ("瞬时乘积", "product")]:
         # Positive/negative area is a different visual variable from signal
         # identity. Use neutral solid/hatch fills with a signed text key.
         area_defs = """<defs><pattern id="wave-negative-fill" width="18" height="12" patternUnits="userSpaceOnUse">
@@ -236,7 +236,7 @@ lesson(
         ),
     ],
     "先留作对照，再把 R 调到 2。将 t 调到新的 RC，比较两次读数。",
-    "理想串联 RC。横虚线标出 63.2% 阈值，橙点是当前读数。留作对照后出现灰色旧曲线及空心标记。kΩ × μF = ms。",
+    "理想串联 RC。横虚线是 63.2% 阈值，橙点是当前读数；留作对照后用灰色曲线及空心标记表示旧条件。<span class=\"rc-units\">kΩ × μF = ms。</span>",
     "R = 2 kΩ，C = 3 μF。求到达终值约 63.2% 的时间，单位 ms。",
     6,
     0.01,

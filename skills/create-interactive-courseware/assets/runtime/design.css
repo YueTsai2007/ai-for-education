@@ -86,6 +86,8 @@ body:not(.reading) article:has(.panorama) {
 article:has(.panorama) h1 {
   margin-bottom: var(--space-3);
 }
+/* Treat the unit conversion as one short statement instead of an orphaned = ms. */
+#rc-lab .rc-units { white-space: nowrap; display: inline-block; }
 .directions {
   display: flex;
   justify-content: center;
