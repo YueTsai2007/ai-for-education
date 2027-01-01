@@ -14,6 +14,10 @@ with sync_playwright() as p:
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,page.url)
   loc=page.locator
   page.goto((root/'linalg-review-routes.html').as_uri());page.evaluate('document.fonts.ready');fit();page.screenshot(path=str(out/f'route-{w}-start.png'))
+  assert loc('#entry-probe').evaluate('e=>e.open')
+  assert loc('#entry-probe').bounding_box()['y']<loc('.switcher').bounding_box()['y']<loc('#next-title').bounding_box()['y']
+  loc('#entry-probe summary').press('Enter');assert not loc('#entry-probe').evaluate('e=>e.open')
+  loc('#entry-probe summary').press('Enter');assert loc('#entry-probe').evaluate('e=>e.open')
   row=loc('#next-action .equation-row')
   assert row.inner_text()=='[0　0｜3]' and row.evaluate("""e=>{let r=document.createRange();r.selectNodeContents(e);return r.getClientRects().length===1 && getComputedStyle(e).display==='block'}""")
   assert '3 分' in loc('#next-title').inner_text() and '入口' in loc('#next-title').inner_text()
@@ -31,7 +35,7 @@ with sync_playwright() as p:
   loc('#quick').click();assert loc('.schedule li:visible').count()==7
   if w==1366:page.pdf(path=str(out/'route-quick.pdf'),prefer_css_page_size=True)
   # Enter a plausible wrong prediction, then fail the contrast and pass it.
-  loc('#entry-probe summary').click();loc('[data-probe=unknown]').focus();page.keyboard.press('Enter')
+  assert loc('#entry-probe').evaluate('e=>e.open');loc('[data-probe=unknown]').focus();page.keyboard.press('Enter')
   assert '未知数' in loc('#probe-result').inner_text() and loc('#probe-repair').is_visible()
   loc('[data-repair=unique]').click();assert '暂缓丙' in loc('#probe-decision').inner_text()
   assert loc('#jump').get_attribute('href')=='#stop-a'
@@ -53,7 +57,7 @@ with sync_playwright() as p:
  for i,v in enumerate([2,-32,-8,3],1):page.locator(f'[name=q{i}]').fill(str(v))
  page.locator('#submit').click();assert '4/4' in page.locator('#feedback').inner_text() and '未声明无提示' in page.locator('#feedback').inner_text()
  ctx=b.new_context(offline=True);page=ctx.new_page();page.goto((root/'linalg-review-routes.html').as_uri())
- loc=page.locator;loc('#entry-probe summary').click();loc('[data-probe=contradiction]').click()
+ loc=page.locator;assert loc('#entry-probe').evaluate('e=>e.open');loc('[data-probe=contradiction]').click()
  assert loc('#jump').get_attribute('href')=='#stop-c' and loc('#probe-repair').is_hidden()
  assert '未提交' in loc('#progress').inner_text()
  page.reload();assert loc('[data-probe=contradiction]').is_disabled() and loc('#jump').get_attribute('href')=='#stop-c'
@@ -61,7 +65,7 @@ with sync_playwright() as p:
  for why,jump in [('equation','#stop-c'),('zero','#stop-a'),('skip','#stop-entry')]:
   ctx=b.new_context(offline=True,viewport={'width':320,'height':790},reduced_motion='reduce');page=ctx.new_page();loc=page.locator
   page.goto((root/'linalg-review-routes.html').as_uri())
-  loc('#entry-probe summary').press('Enter');loc('[data-probe=contradiction]').press('Enter')
+  assert loc('#entry-probe').evaluate('e=>e.open');loc('[data-probe=contradiction]').press('Enter')
   assert '理由未提供' in loc('#probe-result').inner_text() and '理由未辨' in loc('#probe-decision').inner_text()
   loc(f'[data-why={why}]').press('Enter');assert loc('#jump').get_attribute('href')==jump
   assert not loc('[data-read=entry]').is_checked() and '未提交出口' in loc('#progress').inner_text()
@@ -71,13 +75,13 @@ with sync_playwright() as p:
    loc('#deep').click();loc('#quick').click();assert read()==prior
    loc('#entry-probe').screenshot(path=str(out/'route-same-answer-320.png'))
    page.reload();assert loc('#once-example button').get_attribute('aria-expanded')=='false'
-   loc('#entry-probe summary').press('Enter');loc('[data-repair=no-constraint]').press('Enter')
+   assert loc('#entry-probe').evaluate('e=>e.open');loc('[data-repair=no-constraint]').press('Enter')
    assert loc('#jump').get_attribute('href')=='#stop-c' and read()['why']=='zero' and read()['done']==prior['done']
   elif why=='skip':
    assert '未验证' in loc('#probe-result').inner_text() and loc('#probe-repair').is_hidden()
   ctx.close()
  ctx=b.new_context(offline=True);page=ctx.new_page();loc=page.locator
- page.goto((root/'linalg-review-routes.html').as_uri());loc('#entry-probe summary').click();loc('[data-probe=unsure]').click()
+ page.goto((root/'linalg-review-routes.html').as_uri());assert loc('#entry-probe').evaluate('e=>e.open');loc('[data-probe=unsure]').click()
  assert '原因未定' in loc('#probe-result').inner_text() and '相符' not in loc('#probe-decision').inner_text()
  assert loc('#jump').get_attribute('href')=='#stop-entry' and '暂缓' not in loc('#probe-decision').inner_text()
  ctx.close()

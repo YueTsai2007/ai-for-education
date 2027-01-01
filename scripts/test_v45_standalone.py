@@ -15,9 +15,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 # install directory | builder [input] | public example basename | H1 fragment
 ROWS = [
-    ('create-interactive-courseware','examples/column-space-3d/build.py','column-space-3d-view','影子重合'),
-    ('curriculum-designer','examples/review-routes/build.py','linalg-review-routes','两种走法'),
-    ('explorable-articles','examples/quadratic-frame/build.py','quadratic-frame-essay','钉子去哪了'),
+    ('create-interactive-courseware','examples/column-space-3d/build.py','column-space-3d-view','从上面看'),
+    ('curriculum-designer','examples/review-routes/build.py','linalg-review-routes','答对了'),
+    ('explorable-articles','examples/quadratic-frame/build.py','quadratic-frame-essay','转动坐标轴'),
     ('exam-prep-coach','scripts/build_evidence_exam.py examples/four-chapter-evidence-exam.json','evidence-exam-30','三十分钟'),
     ('socratic-tutor-practice','scripts/build_witness_dialogue.py examples/rank-witness-bank.json','vector-witness-dialogue','向量证人'),
     ('virtual-lab-workbench','scripts/build_angle_notebook.py','pendulum-boundary-notebook','摆角多大'),

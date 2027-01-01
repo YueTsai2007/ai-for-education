@@ -43,3 +43,43 @@
  .instrument .stage svg{max-height:clamp(138px,23vh,188px)}
  .preds{display:grid;grid-template-columns:1fr}.preds button{font-size:15px}
 }
+
+/* Sequential scenes: quiet prose, a single diagram and its local action. */
+@media screen{
+:root{--cream:white;--ink:#242624;--muted:#505753;--line:#dedfdd;--serif:var(--sans)}
+body{background:white}main{width:min(43rem,calc(100% - 2.5rem));margin:0 auto 3rem}
+html[data-slide] .mast{border:0;height:auto;padding-top:1.35rem;color:#647069;font-size:13px;font-weight:500}
+.hero{padding:1.2rem 0 .25rem}.hero h1{font:680 clamp(1.7rem,3.2vw,2.55rem)/1.24 var(--sans);letter-spacing:-.035em}
+.hero p.lead,.hero>p.lead:last-child{font:400 clamp(16px,1.35vw,18px)/1.72 var(--sans);color:var(--ink);margin:.68em 0}
+.ref-b{color:var(--rust)}.ref-q{color:#184d47}
+.instrument .stage,.input-fig svg,.static-pair svg{background:white}
+.instrument .stage svg,.input-fig svg{height:auto;max-height:clamp(215px,41vh,350px);margin:auto}
+.instrument #output-caption,.input-fig figcaption{justify-content:center;color:var(--muted)}
+.legend{justify-content:center}.camera{border:0}.camera .buttons{gap:.35rem}
+button,select,input{background:white;border-color:#b9bfbb;border-radius:4px}button:disabled{background:#f7f8f7}
+button[aria-pressed=true],.dark{background:#35423d}.preds button{font-weight:500}
+.axis-label,.tick,.point-label,.line-label{stroke:white}
+#inputs:not([hidden]){display:flex;flex-flow:column;gap:.5rem}
+.input-copy{display:contents}.input-copy>h2,.input-copy>.eyebrow,.input-copy>p:not(.formula){order:0}.input-fig{order:1;width:100%}.input-copy>*{order:2}.page-turns{order:3}
+.input-copy output,.input-copy select{align-self:flex-start}.input-copy>p{margin:.4em 0}.paper,.input-part{border:0;margin:1.2rem 0}
+.inquiry{margin-top:.8rem}.reply,.camera p{line-height:1.6}
+}
+@media screen and (max-width:740px){main{width:calc(100% - 2rem)}.hero{padding:.9em 0 0}.hero h1{font-size:1.8rem}.instrument .stage svg{max-height:unset}.preds{display:flex;gap:.4em}.preds button{font-size:14px;padding:5px 8px}.input-copy>p{line-height:1.75}}
+
+@media screen{html[data-slide] main{min-height:calc(100svh - 3rem)}.mast #folio{display:inline;font:500 13px/1.5 var(--sans);letter-spacing:.025em;color:#59645e}.page-turns{display:flex;justify-content:space-between;align-items:center;gap:1em}.page-turn,.page-turns a{font-weight:600}.page-turns a{padding-block:.5rem}}
+
+@media screen{
+html[data-slide] main{min-height:calc(100svh - 2rem)}.show-hint{color:#758079;font-size:12px;text-align:right;margin-top:.25rem}#slidecue{font-size:14px;color:#893b25;text-align:right;margin:.2rem 0;min-height:1.4em}
+html[data-slide] #static{display:none!important}html[data-slide] #paperStart{display:none!important}
+.input-copy .input-fragment[data-step="2"]{order:3}
+.appear{animation:explain-appear .3s cubic-bezier(.2,.8,.25,1) both}
+@keyframes explain-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#observation:not([hidden]),#camera-tools:not([hidden]),#heightCheck:not([hidden]),#height-tools:not([hidden]){animation:explain-appear .3s ease both}
+@media(prefers-reduced-motion:reduce){.appear,#observation:not([hidden]),#camera-tools:not([hidden]),#heightCheck:not([hidden]),#height-tools:not([hidden]){animation:none!important}}
+}
+@media screen and (max-width:740px){.show-hint{font-size:10px}.mast #folio{font-size:11px}}
+@media print{.show-hint,#slidecue{display:none!important}}
+
+@media screen{html{scroll-snap-type:none!important}body{overflow-anchor:none}#slidecue:empty{min-height:0;margin:0}.hero{padding-top:.9rem}}
+
+@media screen and (prefers-reduced-motion:no-preference){html[data-slide=inputs] #inputs,html[data-slide=paper] #paper{animation:explain-appear .3s ease both}}

@@ -65,9 +65,13 @@ with sync_playwright() as pw:
                 key('#mark-current', 'Space')
                 assert p.locator('#next-title').inner_text() != before
             else:
+                initial_angle = float(p.locator('#angle').input_value())
                 key('#angle', 'ArrowRight')
-                assert p.locator('#angle').get_attribute('aria-valuetext') == '0.5 度'
-                assert p.locator('#mix-angle').get_attribute('aria-valuetext') == '0.5 度'
+                next_angle = initial_angle + 0.5
+                assert float(p.locator('#angle').input_value()) == next_angle
+                assert float(p.locator('#mix-angle').input_value()) == next_angle
+                assert p.locator('#angle').get_attribute('aria-valuetext') == f'{next_angle:g} 度'
+                assert p.locator('#mix-angle').get_attribute('aria-valuetext') == f'{next_angle:g} 度'
             session = c.new_cdp_session(p)
             nodes = session.send('Accessibility.getFullAXTree')['nodes']
             roles = [(n.get('role', {}).get('value'), n.get('name', {}).get('value', '')) for n in nodes if not n.get('ignored')]

@@ -82,7 +82,11 @@ def run_browser(browser,html,width,screens):
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
             assert el('#world').evaluate("""s=>{const box=s.viewBox.baseVal;return [...s.querySelectorAll('text')].every(t=>{
               const b=t.getBBox();return b.x>=box.x&&b.y>=box.y&&b.x+b.width<=box.x+box.width&&b.y+b.height<=box.y+box.height})}""")
+        def nav(key):
+            el('.mast').evaluate('e=>{document.activeElement.blur();e.setAttribute("tabindex","-1");e.focus()}')
+            p.keyboard.press(key)
         check_geometry(p,'top',2);view_size();shot('top')
+        assert el('#height-tools').is_hidden()
         require(el('#camera-tools').is_hidden() and el('#paper').is_hidden() and el('#preds button:visible').count()==2,'first slide must ask for one prediction, not expose a control panel')
         assert el('[data-v=section]').is_disabled() and not el('#quiz').is_visible()
         choice='no' if width==390 else 'yes'
@@ -93,11 +97,7 @@ def run_browser(browser,html,width,screens):
         # Attack the observation, not the world: keep the marker in precisely the
         # correct screen position but transplant a different trial's provenance.
         el('#geometry [data-role=b]').evaluate("e=>e.dataset.frame='section:0'")
-        # details.open changes before the queued toggle handlers update the evidence.
-        # Wait for that actual event independently of whether the evidence is correct.
-        el('#point-note').evaluate("d=>{d.dataset.observedOpen='0';d.addEventListener('toggle',()=>{if(d.open)d.dataset.observedOpen='1'},{once:true})}")
-        el('#point-note summary').press('Enter')
-        el('#point-note[data-observed-open="1"]').wait_for(state="attached", timeout=3000)
+        nav("ArrowRight")
         require('未核实' in el('#camnote').inner_text() and '不沿用' in el('#point-reading').inner_text(),'stale frame presented as current')
         el('#qRead').fill('1');el('#bRead').fill('2');el('#bRead').press('Enter')
         require(el('#height').is_disabled() and '不能确认' in el('#readMsg').inner_text(),'stale frame accepted')
@@ -106,7 +106,7 @@ def run_browser(browser,html,width,screens):
         el('#bRead').press('Enter');assert '未核实' in el('#camnote').inner_text() and el('#height').is_disabled()
         click(el('[data-v=section]'));el('#qRead').fill('');el('#bRead').fill('')
         assert '初始组' in el('#point-reading').inner_text() and '上方' in el('#point-reading').inner_text()
-        el('#point-note summary').press('Enter')
+        assert el('#point-note').is_visible()
 
         el('#qRead').focus();p.keyboard.type('2');p.keyboard.press('Tab');p.keyboard.type('1');p.keyboard.press('Enter')
         assert el('#height').is_disabled() and '竖线' in el('#readMsg').inner_text()
@@ -120,7 +120,7 @@ def run_browser(browser,html,width,screens):
             assert el('#param').is_disabled()==(s!=1)
             assert el('#inGeo .solution').count()==int(s==1) and el('#inGeo .empty').count()==int(s!=1)
             if s==1:
-                click(el('#next-input'))
+                click(el('.mast'));require(el('#rule').is_hidden(),'formula appeared before first teaching step');nav('ArrowRight')
                 require(el('#inputs').is_visible() and el('#world').is_hidden() and el('#paper').is_hidden(),'slide competes with another task')
                 for t in [-1,0,1]:
                     el('#param').select_option(str(t));u=(2-t,1-2*t,t)
@@ -129,7 +129,7 @@ def run_browser(browser,html,width,screens):
                     assert near(tuple(float(inp.get_attribute(k)) for k in ('cx','cy')),oracle('source',u))
                     check_geometry(p,'section',s)
                 shot('input','.input-part')
-                click(el('.page-turns [href="#output-slide"]'));require(el('#inputs').is_hidden(),'input slide did not close')
+                nav('PageUp');require(el('#rule').is_hidden(),'reverse step failed');nav('ArrowLeft');require(el('#inputs').is_hidden(),'input slide did not close')
             state=snap(p)
             for v in ('top','oblique','side','section'):
                 click(el('[data-v='+v+']'))
@@ -142,12 +142,14 @@ def run_browser(browser,html,width,screens):
                 if v=='side' and s!=1:assert '深度为 '+str(2-s) in note
                 if s==2 and v!='top':shot(v,'.instrument')
                 if width==320 and s==0 and v=='section':shot('negative','.instrument')
-        # Native page turns retain the observation and can be followed without a pointer.
-        el('#next-input').press('Enter');require(p.url.endswith('#inputs'),'output slide did not lead to inputs')
-        el('.page-turns [href="#output-slide"]').press('Enter');require(p.url.endswith('#output-slide'),'return lost output slide')
-        el('#next-input').press('Enter');el('.page-turns [href="#paper"]').press('Enter')
-        require(p.url.endswith('#paper'),'input slide did not lead to transfer')
-        click(el('#paperStart'));no_leak(p)
+        # Surface click advances; keyboard advances/reverses independently of form focus.
+        click(el('.mast'));p.wait_for_url('**#inputs');require(p.url.endswith('#inputs'),'output slide did not lead to inputs')
+        assert el('#rule').is_hidden()
+        nav('Space');assert el('#rule').is_visible()
+        assert el('#rule').evaluate("e=>getComputedStyle(e).animationName==='none'")
+        nav('PageDown');assert el('.input-fragment[data-step="2"]').is_visible()
+        nav('PageDown');p.wait_for_url('**#paper');require(p.url.endswith('#paper'),'input slide did not lead to transfer')
+        assert el('#quiz').is_hidden();nav('ArrowRight');no_leak(p)
         for key,val in [('ansS','−3'),('ansU','−1, 2, 0'),('ansV','−1, 2, 0')]:el('#'+key).fill(val)
         el('#ansU').press('ArrowLeft')
         require(el('#ansU').evaluate('e=>document.activeElement===e') and p.url.endswith('#paper'),'editing an answer advanced the presentation')
@@ -168,6 +170,33 @@ def run_browser(browser,html,width,screens):
         assert not err and not calls,(err,calls)
     finally:
         ctx.close()
+
+def show_path_check(browser,html,screens):
+    ctx=browser.new_context(viewport={'width':1366,'height':768},reduced_motion='reduce',offline=True)
+    try:
+        p=ctx.new_page();p.goto(html.resolve().as_uri());el=p.locator
+        p.mouse.click(20,100);assert '未作预测' in el('#predmsg').inner_text() and el('#height').is_disabled()
+        p.mouse.click(20,100);assert el('#heightCheck').is_visible()
+        p.mouse.click(20,100);assert '未提交读数' in el('#predmsg').inner_text() and el('#height').is_enabled()
+        assert not el('#qRead').input_value() and not el('#bRead').input_value()
+        p.mouse.click(20,100);assert el('#height').input_value()=='1' and '只把目标高度' in el('#slidecue').inner_text()
+        p.mouse.click(20,100);p.wait_for_url('**#inputs');assert el('#rule').is_hidden()
+        p.mouse.move(20,100);p.mouse.down();p.mouse.move(90,160,steps=10);p.mouse.up()
+        assert el('#rule').is_hidden(),'drag moved presentation'
+        p.mouse.click(20,100);assert el('#rule').is_visible()
+        p.mouse.click(20,100);assert el('.input-fragment[data-step="2"]').is_visible()
+        p.mouse.click(20,100);p.wait_for_url('**#paper');assert el('#quiz').is_hidden()
+        if screens:p.screenshot(path=screens/'1366-transfer.png')
+        p.mouse.click(20,100);no_leak(p)
+    finally:ctx.close()
+
+def motion_check(browser,html):
+    ctx=browser.new_context(reduced_motion='no-preference',offline=True)
+    try:
+        p=ctx.new_page();p.goto(html.resolve().as_uri());p.locator('[data-p=no]').click()
+        assert p.locator('#camera-tools').evaluate("e=>getComputedStyle(e).animationName==='explain-appear'")
+        p.wait_for_timeout(360);assert p.locator('#camera-tools').evaluate("e=>getComputedStyle(e).opacity==='1'")
+    finally:ctx.close()
 
 def static_check(browser,html,tmp,screens):
     ctx=browser.new_context(java_script_enabled=False,offline=True,viewport={'width':390,'height':840})
@@ -224,7 +253,7 @@ def main():
             browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN') or shutil.which('chromium'),args=['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'])
             print('Testing Chromium',browser.version,flush=True)
             for w in [1366,390,320]:run_browser(browser,args.html,w,args.screens)
-            static_check(browser,args.html,tmp,args.screens)
+            static_check(browser,args.html,tmp,args.screens);motion_check(browser,args.html);show_path_check(browser,args.html,args.screens)
             if args.mutations:mutations(browser,args.html,tmp)
             browser.close()
     print('PASS: deterministic, offline, model + projected surfaces/markers, keyboard, touch emulation, transfer, no-JS, A4 print.')

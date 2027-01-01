@@ -52,6 +52,8 @@ def render(study, study_path, runs):
     header = "".join(f'<th scope="col">{esc(h)}</th>' for h in evidence["summary_labels"])
     rows = "".join(f'<tr id="summary-{i}" tabindex="-1">'+''.join('<td>'+esc(format(x,'.7g') if isinstance(x,float) else x)+'</td>'
                        for x in row)+'</tr>' for i,row in enumerate(evidence["summary"]))
+    sample_rows = "".join(f'<tr><th scope="row">{i}/7</th><td>{a:.6f}</td><td>{b:.6f}</td></tr>'
+                          for i, (_, a, b) in enumerate(evidence["samples"]))
     bounds = []
     for case in study["experiments"] + study["counterexamples"]:
         vals = metrics if publication else runs[case["id"]]["output"]["metrics"]
@@ -71,7 +73,7 @@ def render(study, study_path, runs):
         edition=esc(study["interactive_lab"].get("edition","01")), paper=esc(paper["title"]),
         author=esc(paper["authors"]), venue=esc(paper["venue_year"]), scope=esc(study.get("scope_note","")),
         setup=esc(paper.get("problem_setting","")), source_link=esc(paper.get("url","#claims")),
-        claims=claims, equations=equations, symbols=symbols, header=header, rows=rows, bounds="".join(bounds),
+        claims=claims, equations=equations, symbols=symbols, header=header, sample_rows=sample_rows, rows=rows, bounds="".join(bounds),
         interpreter=esc(manifest.get("interpreter","")),
         run_label=("已发布的实际原精度快照；重建页面时实跑验证每个字段。不同数学库的末位差异允许至 5e-13；精确重放另行检查。"
                    if publication else "构建时实跑。"),

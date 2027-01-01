@@ -28,5 +28,18 @@ def main():
         ax=p.context.new_cdp_session(p).send('Accessibility.getFullAXTree')['nodes']
         assert any(n.get('role',{}).get('value')=='table' and '八个采样时刻' in n.get('name',{}).get('value','') for n in ax)
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        pj=b.new_page(java_script_enabled=False,viewport={"width":320,"height":780})
+        pj.goto(pagefile.as_uri())
+        summary=pj.locator("summary").filter(has_text="逐点核对图 1")
+        summary.focus()
+        pj.keyboard.press("Enter")
+        sample=pj.locator("#static-witness-data tr")
+        assert sample.count()==8 and sample.first.is_visible()
+        for i,row in enumerate(sample.all()):
+            t,a,c=row.locator("th,td").all_text_contents()
+            assert t==f"{i}/7"
+            for value,hz in ((a,5),(c,2)):
+                assert abs(float(value)-math.cos(2*math.pi*hz*i/7))<0.00000051
+        assert pj.evaluate("document.documentElement.scrollWidth<=innerWidth")
         b.close()
 if __name__=='__main__': main()

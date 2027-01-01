@@ -15,7 +15,7 @@ window.PAPER_LAB_MOUNT = function(root, D) {
   `;
   document.head.append(css);
   root.innerHTML = `
-  <div class="witness"><p class="exposition">图 1 的八个圆点是同一秒内留下的记录。先沿实线读一遍，再换成另一条候选曲线：究竟是哪一个圆点移动了？</p><figure>
+  <div class="witness"><p class="exposition">看一眼实线经过的八个圆点。把每秒五次起伏换成两次，再看：有没有哪一个圆点落在线外？</p><figure>
   <svg id="witness" role="img" aria-label="7 Hz 的八个固定采样点与所选的连续候选波"></svg>
   <figcaption><b>图 1</b>　横轴为时间（秒），纵轴为归一化幅度。○ 是固定样本；<span id="witness-key" aria-live="polite">当前仅显示实线：5 Hz 原波。</span></figcaption>
   <div class="actions" id="tones" role="group" aria-label="连续候选波"><button data-tone="5" aria-pressed="true">5 Hz 原波</button><button data-tone="2" aria-pressed="false">2 Hz 候选</button><button data-tone="both" aria-pressed="false">叠看两条</button></div><details><summary>逐点核对图 1</summary><div class="scroll"><table><caption>八个采样时刻：两条连续候选波的幅度（无量纲，保留六位小数）</caption><thead><tr><th scope="col">时刻 / 秒</th><th scope="col">5 Hz 原波</th><th scope="col">2 Hz 候选</th></tr></thead><tbody id="witness-data"></tbody></table></div></details></figure>
@@ -65,7 +65,7 @@ window.PAPER_LAB_MOUNT = function(root, D) {
     return {x,y,path,line,top,bot};
   }
   function drawWitness(){
-    const svg=$('#witness'),f=frame(svg,178,1.2,true,false);
+    const svg=$('#witness'),f=frame(svg,Math.max(174,Math.min(258,svg.clientWidth*.46)),1.2,true,false);
     // Include the actual acquisition instants as vertices, not just the evaluation grid.
     const points=vals.slice(0,101).map(r=>[r[3],r[4],r[5]])
       .concat(E.samples.slice(1,-1)).sort((a,b)=>a[0]-b[0]);

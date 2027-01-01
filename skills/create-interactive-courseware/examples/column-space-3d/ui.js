@@ -1,6 +1,6 @@
 (() => {
   const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
-  let v='top', s=2, t=0, predicted=null, checked=false, writing=false;
+  let v='top', s=2, t=0, predicted=null, checked=false, writing=false, step=0, page='#output-slide', demoNeedsCompatible=false;
   const names={top:'俯视',oblique:'斜视总图',side:'侧视整面',section:'正视 b₂ = 1 剖面'};
   const notes={top:'沿 b₃ 轴往下看，只留下 (b₁, b₂)。',oblique:'平行投影；粗绿线是切片位置。为便于比较，点与轴均保留可见，不按遮挡隐藏。',side:'沿 b₂ 轴看整张面：绿色区域叠加了不同深度。与正视剖面用同一镜头、同一刻度。',section:'只保留 b₂ = 1 的截面，横读 b₁、竖读 b₃。轴的单位长度相同。'};
   const signed=x=>x>0?'+'+x:String(x).replace('-','−'), fmt=u=>'('+u.join(', ').replaceAll('-','−')+')';
@@ -44,14 +44,14 @@
     $('camera-tools').hidden=!predicted;
     $('preds').hidden=!!predicted;
     $('question').classList.toggle('answered',!!predicted);
-    $('next-input').hidden=$('height-tools').hidden=!checked;
+    $('height-tools').hidden=!checked;
     $('paper').hidden=!checked;
     all('[data-v]').forEach(k=>k.hidden=!!predicted&&!checked&&k.dataset.v!=='section');
     $('observation').querySelector('h2').textContent=checked?'只改目标高度，会怎样？':'在同一个横坐标，读两个高度。';
     $('observation').querySelector('div>p:not(.eyebrow)').textContent=checked?'换一个 s，用圆环与实点核对相容条件。':'选「正视剖面」，沿 b₁ = 2 的竖线读 q 和 b。';
     readPair();
   }
-  $('point-note').addEventListener('toggle',()=>{if($('point-note').open)readPair();});
+
   all('[data-p]').forEach(k=>k.addEventListener('click',()=>{
     if(predicted)return;predicted=k.dataset.p;all('[data-p]').forEach(b=>{b.setAttribute('aria-pressed',String(k===b));b.disabled=true;});
     $('predmsg').textContent=predicted==='yes'?'你的预测：能。让剖面的高度检验它。':'你的预测：不能。俯视没有给出高度。';show();document.querySelector('[data-v="section"]').focus();
@@ -63,7 +63,7 @@
     if(!q||!b||q[0]!==1||b[0]!==2){$('readMsg').textContent='沿 b₁ = 2 的竖线分别找实点 q、圆环 b，再向左对齐纵轴的刻度。';return;}
     checked=true;show();$('height').focus();
   });
-  $('height').addEventListener('change',()=>{s=Number($('height').value);show();});
+  $('height').addEventListener('change',()=>{demoNeedsCompatible=false;s=Number($('height').value);show();});
   $('param').addEventListener('change',()=>{t=Number($('param').value);show();});
   // One sheet at a time; only the current question participates in tab order.
   // Native links and Back retain their meaning. No arrow key is stolen from a form.
@@ -72,17 +72,15 @@
     const id=sheets[hash]&&checked?hash:'#output-slide';
     if(id!=='#paper'&&writing){
       writing=false;$('quizmsg').textContent='';$('bench').hidden=false;$('static').hidden=false;$('quiz').hidden=true;
-      $('paper-back').hidden=false;$('paperStart').textContent='开始作答 →';
+      $('paperStart').textContent='开始作答 →';
     }
+    page=id;step=0;
     document.documentElement.dataset.slide=sheets[id];
+    renderSteps();
     if(focus)$(id.slice(1)).focus({preventScroll:true});
     window.scrollTo(0,0);
   }
-  all('a[href^="#"]').forEach(a=>{if(sheets[a.hash])a.addEventListener('click',e=>{
-    e.preventDefault();if(!checked)return;
-    if(location.hash===a.hash)present(a.hash);
-    else {present(a.hash);location.hash=a.hash;}
-  });});
+
   // A skip link is a focus movement, not an asynchronous slide transition.
   // Replacing the address synchronously avoids a queued hashchange stealing
   // focus back from the learner's very next Tab.
@@ -94,10 +92,65 @@
   });
   window.addEventListener('hashchange',()=>{if(location.hash==='#predict-title'){present('#output-slide',false);$('predict-title').focus()}else present(location.hash)});
   $('paperStart').addEventListener('click',()=>{
-    writing=!writing;$('bench').hidden=writing;$('quiz').hidden=!writing;$('paper-back').hidden=writing;
+    writing=!writing;$('bench').hidden=writing;$('quiz').hidden=!writing;
     $('paperStart').textContent=writing?'回看输出图':'开始作答 →';$('static').hidden=writing;$('quizmsg').textContent='';
-    if(writing)$('ansS').focus();else {present('#output-slide');location.hash='output-slide';}
+    if(writing)$('ansS').focus();else {moveTo('#output-slide');}
   });
+
+  const cue=msg=>$('slidecue').textContent=msg;
+  function renderSteps(){
+    document.documentElement.dataset.step=step;
+    $('folio').textContent=({'#output-slide':'01 / 03　观察','#inputs':'02 / 03　解释','#paper':'03 / 03　迁移'})[page]+(page==='#inputs'?'　·　'+(step+1)+'/3':'');
+    all('.input-fragment').forEach(el=>{
+      const showNow=Number(el.dataset.step)<=step, wasHidden=el.hidden;
+      el.hidden=!showNow;
+      if(showNow&&wasHidden){el.classList.remove('appear');void el.offsetWidth;el.classList.add('appear');}
+    });
+    cue('');
+  }
+  function moveTo(id){
+    if(id===page)return;
+    present(id);
+    history.pushState(null,'',id);
+  }
+  function advance(dir){
+    if(dir<0){
+      if(page==='#inputs'&&step>0){step--;renderSteps();return;}
+      if(page==='#inputs'){moveTo('#output-slide');return;}
+      if(page==='#paper'&&writing){writing=false;$('quiz').hidden=true;$('quizmsg').textContent='';$('bench').hidden=false;$('static').hidden=false;cue('已隐藏答题，继续向左返回解释。');return;}
+      if(page==='#paper'){moveTo('#inputs');step=2;renderSteps();return;}
+      cue('已经是第一页。');return;
+    }
+    if(page==='#output-slide'){
+      if(!predicted){predicted='skip';$('predmsg').textContent='未作预测 · 演示：图上重合还不能断定两个点在空间中重合。';show();cue('下一步用同一空间的剖面检验。');return;}
+      if(!checked&&v!=='section'){v='section';show();cue('现在读同一竖线上的两个高度。');return;}
+      if(!checked){if(!readPair()){cue('当前标记无法核实，请重新选择剖面。');return;}checked=true;demoNeedsCompatible=true;show();$('predmsg').textContent+=' 未提交读数 · 演示读数：q 高度为 1，b 高度为 2。';cue('这组读数来自演示，不记作你的作答。');return;}
+      if(demoNeedsCompatible){demoNeedsCompatible=false;s=1;$('height').value='1';show();cue('演示：只把目标高度移至 1；圆环落在平面上。下一步寻找输入。');return;}
+      moveTo('#inputs');return;
+    }
+    if(page==='#inputs'){
+      if(step<2){step++;renderSteps();return;}
+      moveTo('#paper');return;
+    }
+    if(!writing){$('paperStart').click();$('quiz').classList.add('appear');return;}
+    cue('这是最后一页。完成四项并核对自己的证据。');
+  }
+  const interactive='button,input,select,textarea,label,a,summary,[contenteditable=true],svg';
+  const stopped=e=>e.target instanceof Element&&e.target.closest(interactive);
+  document.addEventListener('keydown',e=>{
+    if(stopped(e)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing||e.keyCode===229||e.repeat)return;
+    if(['ArrowRight','PageDown',' ','ArrowLeft','PageUp'].includes(e.key)){
+      e.preventDefault();advance(['ArrowLeft','PageUp'].includes(e.key)?-1:1);
+    }
+  });
+  let down=null;
+  document.addEventListener('pointerdown',e=>{if(!e.isPrimary){down=null;return;}down={x:e.clientX,y:e.clientY,scroll:scrollY,id:e.pointerId,selection:String(getSelection())};});
+  document.addEventListener('pointercancel',()=>{down=null;});
+  document.addEventListener('click',e=>{
+    if(stopped(e)||e.button!==0||!down||(e.pointerId!=null&&e.pointerId!==down.id)||Math.hypot(e.clientX-down.x,e.clientY-down.y)>8||Math.abs(scrollY-down.scroll)>2||(String(getSelection()).length>0&&String(getSelection())!==down.selection)){down=null;return;}
+    down=null;advance(1);
+  });
+
   present('#output-slide',false);
   function nums(str,howMany){const raw=str.trim().replaceAll('−','-').replace(/^[（(]|[）)]$/g,'').split(/[，,、\s]+/);
     return raw.length===howMany&&raw.every(a=>/^[+-]?\d+$/.test(a)&&Number.isSafeInteger(+a)&&Math.abs(+a)<=1e9)?raw.map(Number):null;}

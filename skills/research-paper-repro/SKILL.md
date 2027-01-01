@@ -32,3 +32,5 @@ python3 skills/research-paper-repro/scripts/build_reading_brief.py skills/resear
 跑[通用精读测试](tests/test_paper_repro.py)和[采样证据测试](tests/test_nyquist_evidence.py)。换组后用键盘回查对应行；对“增大窗口总更准”，用同输入、同参考但误差上升的数值反驳。没有实测、数据来自另一面板、把查看快照写成“重现原实验”，都要退回。
 
 选图前先比较两种不同的证据组织方式，写明弃案的教学代价；正文先提出要观察的问题，再把交互当作带图注的教材插图。见 [证据构图约定](references/reading-protocol.md)。
+
+**当前视觉方向：** 从一句具体研究问题进入同一图上的当前数据与候选模型，正文指出观察对象、图后给出限定结论。样点表与真值可回查，无脚本仍能读数；复核全表和下载按需出现，不用数据大屏代替论文论证。

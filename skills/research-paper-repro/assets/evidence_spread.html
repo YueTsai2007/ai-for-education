@@ -20,10 +20,19 @@ body{font-family:var(--serif);line-height:1.78}main{max-width:58rem;padding:0 cl
 h1{font-size:clamp(28px,3.5vw,43px);line-height:1.35;letter-spacing:0}h2{font-size:clamp(23px,2.5vw,31px);letter-spacing:0}.lead,.exposition{max-width:39em;font-size:clamp(16px,1.5vw,19px);color:var(--ink)}
 h3{font-family:var(--serif)}.claims{display:block}.claims article{padding:0;border:0;margin:1.4em 0;max-width:42em}.claims p,details p{font-size:1rem}
 button,select,input,.download,summary,table{font-family:system-ui,sans-serif}section.audit{border-top:1px solid var(--rule)}.downloads a{background:none;border:0;padding:.3em 0;text-decoration:underline;min-height:30px}.downloads{column-gap:1.2em}
+
+:root{--ink:#262928;--soft:#58605e;--sheet:white;--paper:white;--rule:#dee3e0;--serif:system-ui,"Noto Sans CJK SC",sans-serif}
+body{background:white;font:17px/1.8 system-ui,"Noto Sans CJK SC",sans-serif;color:var(--ink)}
+main{max-width:51rem;margin:0 auto;background:white;border:0;box-shadow:none;padding:clamp(20px,4vw,56px) clamp(16px,4vw,44px) 64px}
+h1,h2,h3{font-family:var(--serif);letter-spacing:0}p{max-width:37em}.mast,.stepnum,.strip small,.audit>small,.worktop>small{display:none}main>header h1,.intro h1{font-size:clamp(1.65rem,3vw,2.3rem);line-height:1.35;margin:0 0 .6em}
+button,select{font-family:inherit;border-radius:3px}details{border-bottom-color:#dee3e0}.actions,.events{row-gap:.4em}
+@media(max-width:480px){body{font-size:16px}main{padding:20px 16px 48px}}
+
+main>header h1{margin-top:0!important}.lead{font-size:1.06em;color:var(--ink);margin:.5em 0 1.1em}.exposition{margin:1em 0 .4em}.claims{display:block}.claims article{border:0;padding:0;margin:1.1em 0}section.audit{border-color:var(--rule)}.actions button[aria-pressed=true]{background:#e9f1ee;color:#23473e;border-color:#6e9087}
 </style></head><body><main>
 <header><div class="mast"><span>复现实验刊 </span><span class="folio">NO. $edition</span></div>
 <h1 style="margin-top:18px">$title</h1><p class="lead">$subtitle</p></header>
-<div id="lab-root"></div><noscript><p>脚本已关闭；仍可核读以下纸面证据、六组运行数值及定理边界。</p></noscript>
+<div id="lab-root"></div><noscript><p>脚本已关闭；仍可核读图 1 的固定样本、六组运行数值及定理边界。</p><details><summary>逐点核对图 1</summary><table><caption>八个采样时刻：两种波的归一化幅度</caption><thead><tr><th scope="col">时间（秒）</th><th scope="col">5 Hz</th><th scope="col">2 Hz</th></tr></thead><tbody id="static-witness-data">$sample_rows</tbody></table></details></noscript>
 <section class="audit" id="claims"><small>03　/　证据归属</small><h2>哪些话可以写进结论？</h2><p><a href="$source_link">$paper</a> · $author · $venue</p><p class="subtle">$setup</p><div class="claims">$claims</div>
 <details><summary>展开数学依据与符号</summary>$equations$symbols</details></section>
 <section class="audit" id="ledger"><small>04　/　运行底稿</small><h2>让数字可以逐行复核。</h2><p>$scope</p><div class="scroll"><table><caption>实跑输出摘要 · 幅度为无量纲</caption><thead><tr>$header</tr></thead><tbody>$rows</tbody></table></div>

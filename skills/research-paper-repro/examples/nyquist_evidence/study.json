@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "shannon-1949-two-interventions",
   "title": "同一组采样点，能画出几条波？",
-  "subtitle": "采样定理说，若原信号的频率被限制在一定范围，理想条件下、遍及整条时间轴的足够密等间隔样本便能唯一确定它。下面故意让采样变稀：看着落在纸上的点，你还敢断定点与点之间是哪一条波吗？",
+  "subtitle": "一台仪器每秒读数七次。你在相邻的读数之间画出一条平滑的波，经过了每一个点。这就一定是原来的波吗？",
   "paper": {
     "title": "Communication in the Presence of Noise",
     "authors": "C. E. Shannon",

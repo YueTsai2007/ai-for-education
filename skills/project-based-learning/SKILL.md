@@ -36,3 +36,5 @@ python3 skills/project-based-learning/examples/sensor_filter_project/build_recei
 跑[通用项目测试](tests/test_pbl.py)、[失败收据测试](tests/test_failure_receipt.py)和[独立复算](tests/test_receipt_oracle.py)。里程碑成环、越界路径、不合格基线须拒绝。试在 B 条款写便签再切到 A 导出，仍须引用 B；换实现或夹具，旧收据不能证明新通过。
 
 选图前先比较两种不同的证据组织方式，写明弃案的教学代价；正文先提出要观察的问题，再把交互当作带图注的教材插图。见 [证据构图约定](references/pbl-architecture.md)。
+
+**当前视觉方向：** 用同一图和正文追问最先失败的指标来自何处，再让读者修改一个方案并核对。输入/输出/真值用线型和文字标记；换条件时阅读问题随图变，设计和验收版本不藏在视觉堆栈。
