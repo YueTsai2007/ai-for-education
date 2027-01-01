@@ -5,7 +5,7 @@
       "file": "layout-preview.jpg",
       "state": "fourier-sampling-desktop",
       "source": "examples/all.html",
-      "source_sha256": "07370b2f7984639bdf89a5c4572a1fcceb9d00fa8e242b8abedefc8b7ccfcc9a",
+      "source_sha256": "948c9cd37e140386f93bf88807c9bc416e753849118893ed0d4848d79e95d6c5",
       "anchor": "fourier-start",
       "viewport": [
         1366,
@@ -25,13 +25,13 @@
         ],
         "page": "13 / 24"
       },
-      "jpeg_sha256": "5979ebb751aa7b831efa1676ca2ff34ac4e361dc86c53ce141182bb9fa03cf48"
+      "jpeg_sha256": "104fd820f56654652c6cd71affb92ff5aae7c016a4a2fc4f14a0b834f2f9ad62"
     },
     {
       "file": "mobile-preview.jpg",
       "state": "fourier-sampling-phone",
       "source": "examples/all.html",
-      "source_sha256": "07370b2f7984639bdf89a5c4572a1fcceb9d00fa8e242b8abedefc8b7ccfcc9a",
+      "source_sha256": "948c9cd37e140386f93bf88807c9bc416e753849118893ed0d4848d79e95d6c5",
       "anchor": "fourier-start",
       "viewport": [
         390,
@@ -51,13 +51,13 @@
         ],
         "page": "13 / 24"
       },
-      "jpeg_sha256": "731d54f9919e313fb1f90dc7384f6e7c1cde370f896173624811cf2e58909e38"
+      "jpeg_sha256": "8f5cac88b2e3d0c25d2d155d4aeacdcddc5bc00b8f8236a774cd4df64080e876"
     },
     {
       "file": "lab-preview.jpg",
       "state": "rc-charging-one-time-constant",
       "source": "examples/all.html",
-      "source_sha256": "07370b2f7984639bdf89a5c4572a1fcceb9d00fa8e242b8abedefc8b7ccfcc9a",
+      "source_sha256": "948c9cd37e140386f93bf88807c9bc416e753849118893ed0d4848d79e95d6c5",
       "anchor": "rc-lab",
       "viewport": [
         1366,
@@ -71,13 +71,13 @@
         "readout": "τ = 1 ms，电压 3.161 V，电流 1.839 mA",
         "page": "3 / 24"
       },
-      "jpeg_sha256": "ca07c383083715092a7268a938f6fa30f4cd9f3f29d3e5d3e2ab76fd512f07ad"
+      "jpeg_sha256": "86777fb6e7418cc8d94ab5f023003dc9a16b420ae677b74905318ec20bd04fb2"
     },
     {
       "file": "eigen-preview.jpg",
       "state": "eigen-diagonal-input",
       "source": "examples/all.html",
-      "source_sha256": "07370b2f7984639bdf89a5c4572a1fcceb9d00fa8e242b8abedefc8b7ccfcc9a",
+      "source_sha256": "948c9cd37e140386f93bf88807c9bc416e753849118893ed0d4848d79e95d6c5",
       "anchor": "eigen-start",
       "viewport": [
         1366,
@@ -98,7 +98,7 @@
         "input_direction": "diagonal",
         "page": "9 / 24"
       },
-      "jpeg_sha256": "bec263f81b22fd7654d92cd14d6f5824974de52205f8afec82559769b28f83bd"
+      "jpeg_sha256": "ba84b8b8f7a1892c455857e3023831ce14770cb7c03077d9bac2fcd0d0aebd93"
     },
     {
       "file": "rc-preview.jpg",
