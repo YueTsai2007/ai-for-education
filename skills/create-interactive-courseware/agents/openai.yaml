@@ -1,7 +1,7 @@
 interface:
   display_name: 交互式数字教材制作
   short_description: 依据教材制作直观严谨、精美流畅且可独立学习的交互式课件
-  default_prompt: 依据我的材料和学习目标，找出最容易误解的一步，选择能解释它的文字、公式、图形或交互，制作可独立学习的课件，并在交付前复算、读图和实测。
+  default_prompt: 请使用 $create-interactive-courseware，按我指定的范围设计、制作、审查或修订交互课件。从学生容易误解的一步出发，让读者能独立判断。区分计划与实测结果。
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

@@ -6,6 +6,8 @@
 
 从 [Skill 入口](skills/create-interactive-courseware/SKILL.md) 开始。先用真实题目定位学生需要独立作出的判断，比较两种解释，选能区分它们的证据，再决定表现形式。制作端按需调用下列工具。既有课件无需更换引擎。
 
+维护时用[独立任务评测](skills/create-interactive-courseware/tests/skill-routing.md)区分自动选择、教学设计、只审查和最小修复。
+
 | 遇到的问题 | 先读 | 可执行核验 |
 |---|---|---|
 | 公式、器件或路径跨页后认不出来 | [连续推演](skills/create-interactive-courseware/references/continuous-scenes.md) | 对象身份、反向拖动、切页中断和离散拓扑 |
